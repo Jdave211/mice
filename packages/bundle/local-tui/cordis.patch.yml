@@ -1,0 +1,34 @@
+# The dsh-local-tui bundle patch: the interactive terminal application layered
+# over dsh-base, dsh-headless, and dsh-local. It replaces the one-shot startup
+# and runner rows with the interactive REPL/TUI while keeping the local
+# model profile's tools, context, and sandbox configuration.
+
+# The one-shot headless app rows are not part of the interactive terminal.
+- id: headless-startup
+  disabled: true
+- id: headless-runner
+  disabled: true
+
+# The headless startup service used to supply workspace-write roots; the
+# interactive app uses its own startup service instead.
+- id: sandbox-policy
+  inject: [tuiStartup]
+  config:
+    mode: !!js process.env.DSH_PERMISSION_MODE ?? 'workspace-write'
+    workspaceRoot: !!js process.cwd()
+    additionalWritableRoots: !!js ctx.tuiStartup.additionalWritableRoots
+
+- insert:
+    - id: local-tui-startup
+      name: '@deepseek-ai/dsh-local-tui/startup'
+    - id: local-tui
+      name: '@deepseek-ai/dsh-local-tui'
+      inject: [tuiStartup]
+      config:
+        initialPrompt: !!js ctx.tuiStartup.prompt
+        resumeSessionId: !!js ctx.tuiStartup.resumeSessionId
+        model: !!js ctx.tuiStartup.model
+        permissionMode: !!js ctx.tuiStartup.permissionMode
+        trace: !!js ctx.tuiStartup.trace
+        color: !!js ctx.tuiStartup.color
+        taskMode: !!js ctx.tuiStartup.taskMode

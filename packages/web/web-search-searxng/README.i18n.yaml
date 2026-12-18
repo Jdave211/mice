@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/web/web-search-searxng/README.md
+/:
+  en: aa284c12468b42bc
+  zh: de128cf77f4dbf59
+/deepseek-ai-dsh-web-search-searxng:
+  en: bbd2343526932028
+  zh: 9c036d33c506b6a9
+/deepseek-ai-dsh-web-search-searxng/summary:
+  en: 7930dbc20535574e
+  zh: c8ebacce719b0406
+/deepseek-ai-dsh-web-search-searxng/table-of-contents:
+  en: 76368b6b1da79c80
+  zh: 52384aee991ac542
+/deepseek-ai-dsh-web-search-searxng/use-this-package:
+  en: a06e05081227fa42
+  zh: af1dd7c75eebcc35
+/deepseek-ai-dsh-web-search-searxng/understand-the-implementation:
+  en: 852336f18c2f162f
+  zh: d414846a85683c4b
+/deepseek-ai-dsh-web-search-searxng/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-web-search-searxng/model-experience/searxng-search-outcome:
+  en: 5178b6728a6a32ec
+  zh: cd08ba553b6fad50
+/deepseek-ai-dsh-web-search-searxng/model-experience/searxng-search-outcome/what-the-model-sees:
+  en: dcab519245bfe0f6
+  zh: df80a0981740f588
+/deepseek-ai-dsh-web-search-searxng/model-experience/searxng-search-outcome/token-effect:
+  en: aeb0c299c1ad6eec
+  zh: ed020f590ae2f54e
+/deepseek-ai-dsh-web-search-searxng/model-experience/searxng-search-outcome/kv-cache-effect:
+  en: 93e9675abb659bba
+  zh: 5edc5765932ffdf9
+/deepseek-ai-dsh-web-search-searxng/known-limitations-and-deferred-work:
+  en: f57a389f547e9ec1
+  zh: 68e27aa0aa560a48
+/deepseek-ai-dsh-web-search-searxng/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

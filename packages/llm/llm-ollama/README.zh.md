@@ -1,0 +1,85 @@
+---
+description: "DeepSeek Harness LLM 服务的原生本地 Ollama 适配器：动态发现已安装模型、本地聊天/工具/图像流式调用、无需凭据，以及选择文件辅助函数。"
+kind: "package-reference"
+---
+
+# @deepseek-ai/dsh-llm-ollama
+
+[English](README.md) | 中文
+
+## 概述
+
+使用 `dsh-llm-ollama` 可通过原生 HTTP API 把模型请求路由到本地运行的 Ollama 进程。它注册一个 provider 路由（默认 `local`），从 `/api/tags` 动态发现已安装模型，从 `/api/show` 解析每个模型的上下文长度与视觉能力，并通过 `/api/chat` 流式处理文本、推理、工具调用与图像。不发送 API key，也不涉及云路由。它还导出 `local-models` 命令使用的本地客户端与选择文件辅助函数。
+
+## 目录
+
+- [使用本包](#use-this-package)
+- [理解实现](#understand-the-implementation)
+- [模型体验](#model-experience)
+- [已知限制与延期工作](#known-limitations-and-deferred-work)
+- [开发备注](#dev-note)
+
+-----
+
+<a id="use-this-package"></a>
+## 使用本包
+
+在已提供 `ctx.llm`（读取图像时可选提供 `ctx.attachments`）且本机运行 Ollama 的组合中挂载该插件。
+
+```yaml
+- name: '@deepseek-ai/dsh-llm'
+- name: '@deepseek-ai/dsh-llm-ollama'
+  config:
+    provider: local
+    baseURL: http://127.0.0.1:11434
+    contextWindow: 32768
+    maxTokens: 4096
+    think: false
+    keepAlive: 15m
+```
+
+| 字段 | 默认值 | 含义 |
+|---|---|---|
+| `provider` | `local` | provider 路由键；必须非空且在适配器中唯一 |
+| `baseURL` | `$DSH_OLLAMA_URL`，其次 `$DSH_LOCAL_BASE_URL`，最后 `http://127.0.0.1:11434` | 本地 Ollama 根地址（不含 `/api`）；容忍末尾 `/v1` |
+| `contextWindow` | `32768` | `/api/show` 未报告 `*.context_length` 时的后备窗口 |
+| `maxTokens` | `4096` | 每次请求的输出上限与模型元数据默认值 |
+| `think` | 省略 | 作为 `think` 传给 `/api/chat`；省略时沿用 Ollama 自身默认值 |
+| `maxToolCallsPerStep` | `1` | 单次助手响应中最多执行的工具调用数 |
+| `keepAlive` | `15m` | 随 `/api/chat` 发送的 Ollama `keep_alive`，让本地模型在回合之间保持加载 |
+
+包根与 `@deepseek-ai/dsh-llm-ollama/client` 导出 `OllamaClient` 与选择辅助函数：`listTags`、`show`、`pull`、`deleteModel`、`readLocalModelSelection` 与 `writeLocalModelSelection`。
+
+<a id="understand-the-implementation"></a>
+## 理解实现
+
+`OllamaAdapter` 继承 Harness 的 `LlmAdapter`。`listModels` 每次查询时调用 `GET /api/tags`，因此已安装模型无需修改配置即可出现。`resolveModel` 调用 `POST /api/show`（在适配器生命周期内按模型缓存）获取模型的 `*.context_length` 与 `capabilities`（视觉能力决定是否支持图像输入）；缺失模型映射为 `UNKNOWN_MODEL`。`stream` 发送一次 `/api/chat` 请求并流式读取 NDJSON：把 Harness 的 system、developer、user、assistant 与 tool 消息转换为 Ollama 聊天消息，把工具定义转换为 function 工具，将 `options.num_ctx` 设为解析出的上下文窗口，并把流式 `content`、`thinking` 与 `tool_calls` 映射为 Harness 文本、推理与工具调用块。终止记录 `done` 提供用量计数与结束原因。HTTP 错误、端点不可达、非法 NDJSON 与空响应都会变成结构化的 `LlmError` 失败。图像块通过挂载的附件服务解析并以 base64 发送；已卸载图像变成占位文本。
+
+<a id="model-experience"></a>
+## 模型体验
+
+### Ollama 请求与响应投影
+
+#### 模型看到什么
+
+模型以 Ollama 聊天格式接收组装好的系统提示、历史消息与工具定义。工具调用以带已解析参数对象的 Ollama `tool_calls` 到达；工具结果作为携带原始工具名的 `tool` 消息返回。图像句柄以文本形式出现在 base64 图像数据旁。推理以 Ollama `thinking` 增量到达，并记录为推理内容。
+
+#### Token 影响
+
+每次请求以 Ollama 消息格式重放完整 Harness 历史；`options.num_ctx` 设为解析出的上下文窗口，当调用方设置 `maxTokens` 时 `options.num_predict` 限制输出。用量来自 Ollama 的 `prompt_eval_count` 与 `eval_count`。
+
+#### KV Cache 影响
+
+请求是无状态 HTTP 调用；适配器不保留缓存状态。请求前缀不变时 Ollama 可能复用自身 prompt 缓存；压缩、裁剪与 spill 会替换较早历史，并从该位置起终止提供方侧复用。
+
+## 已知限制与延期工作
+<a id="known-limitations-and-deferred-work"></a>
+
+- **仅限原生 Ollama API。** 适配器使用 `/api/chat`、`/api/tags` 与 `/api/show`；不支持 LM Studio、llama.cpp 或 vLLM 等 OpenAI 兼容服务器。
+- **没有流式工具参数增量。** Ollama 在单个块中返回完整工具调用；适配器为每次调用发出一个 `tool-call-delta`。
+- **缺少元数据时使用默认上下文长度。** `/api/show` 缺少 `context_length` 的模型使用配置的后备值，可能与模型训练窗口不同。
+
+<a id="dev-note"></a>
+### 开发备注
+
+无。

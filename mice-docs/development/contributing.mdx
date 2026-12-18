@@ -1,0 +1,47 @@
+---
+title: "Contributing"
+description: "Build, test, lint targeted packages, and preview the docs."
+---
+
+## Build
+
+```sh
+pnpm install
+pnpm exec tsc -b apps/cli packages/bundle/local packages/bundle/local-tui packages/bundle/local-models packages/bundle/local-web packages/llm/llm-ollama packages/guard/repeat-tool-reminder packages/web/web-search-playwright
+pnpm exec tsdown --config-loader native --env.DSH_BUILD_FACE host
+```
+
+The full `pnpm run build` includes the desktop and web surfaces; targeted builds are faster when changing only Mice packages.
+
+## Tests
+
+```sh
+pnpm exec vitest run apps/cli/tests/mice-args.spec.ts packages/bundle/local-tui/tests packages/bundle/local-models/tests packages/bundle/local/tests packages/bundle/local-web/tests packages/llm/llm-ollama/tests packages/guard/repeat-tool-reminder/tests packages/web/web-search-playwright/tests
+```
+
+Focused tests:
+
+```sh
+pnpm exec vitest run packages/bundle/local-tui/tests/documents.spec.ts
+pnpm exec vitest run packages/web/web-search-playwright/tests
+pnpm exec vitest run packages/bundle/local-tui/tests/memory-enrichment.spec.ts
+```
+
+## Docs preview
+
+The docs use the open-source DevDocs docs-browser structure (manifest, entry index, content DB, instant sidebar search, and keyboard navigation) with `site.json` + `.mdx` and a zero-dependency preview renderer styled after `mantisagent.cc/docs/api`.
+
+```sh
+pnpm docs:mice                 # build static preview to mice-docs/.preview
+pnpm docs:mice:dev             # build and serve http://127.0.0.1:4173
+```
+
+The preview build fails if an internal link points to a missing page. It writes the DevDocs-style `docs.json` manifest, `mice/meta.json`, `mice/index.json`, `mice/db.json`, and `search-index.json` alongside the static pages.
+
+## Conventions
+
+- Keep model-facing prompts and tool descriptions compact; local context is a budget.
+- Add a failing test for tool-selection, memory, document, and search changes before fixing behavior.
+- Never auto-download models; keep new enrichment paths optional with graceful fallbacks.
+- Preserve existing facts when transforming documents; do not invent numbers or schema details.
+- Keep docs pages in `mice-docs/` as `.mdx` with frontmatter `title` and `description` so the local preview can render and index them.

@@ -1,0 +1,39 @@
+---
+title: "Memory format"
+description: "SQLite schema, memory kinds, provenance, embedding storage, and consolidation metadata."
+---
+
+Mice memory is a single SQLite database (`node:sqlite`) at `$MICE_HOME/mice-memory.db`.
+
+## Tables
+
+- `memories` — one row per item (`id`, `kind`, `scope`, `title`, `text`, `cwd`, `source_session`, `source`, `embedding`, `last_recalled_at`, `consolidated`, `created_at`, `updated_at`)
+- `memories_fts` — FTS5 virtual table (`title`, `text`, `unicode61`) synchronized on insert/update/delete
+- `memory_meta` — key/value metadata such as `last_consolidation_at`
+
+Schema migration adds newer columns to existing databases when opened.
+
+## Kinds and scopes
+
+| Field | Values |
+| --- | --- |
+| `kind` | `fact`, `profile`, `procedure`, `episode` |
+| `scope` | `user` (global) or `project` (cwd-scoped; user items and null-cwd project items are visible) |
+| `source` | `user` (explicit save), `session` (episode recording), `consolidated` (distilled) |
+
+Project-scoped recall includes `scope = 'user'`, `cwd IS NULL`, or the current project directory.
+
+## Embeddings
+
+When `MICE_EMBED_MODEL` is set, `save` and episode recording call Ollama `/api/embed` (with `/api/embeddings` compatibility fallback) and store little-endian float vectors in `embedding`. Searches compute cosine similarity over matching rows, backfill missing embeddings lazily, and blend FTS5 relevance (55%), cosine similarity (35%), and recency (10%) when both are present. Missing models or failures fall back to FTS5 plus recency.
+
+## Consolidation
+
+- Pending episodes: `kind = 'episode' AND consolidated = 0`.
+- Automatic run triggers when pending count reaches `MICE_CONSOLIDATE_EVERY`, or manually with `/memory consolidate`.
+- Distilled items are matched against existing durable items by normalized text, token Jaccard similarity, embedding cosine similarity, or matching title/kind; matching rows are updated and explicit `user` provenance is preserved.
+- Pruning deletes consolidated entries older than `MICE_MEMORY_STALE_DAYS`, consolidated items beyond 200, and old consolidated episodes beyond the latest 30 or older than the stale window.
+
+## Recalled context
+
+Before each turn, `recallForPrompt` searches the prompt, adds recent profiles and matching procedures, marks chosen rows with `last_recalled_at`, and injects a bounded `<memory_context>` block (default 1,400 chars). Procedure matches include a reminder that they are reusable skills.

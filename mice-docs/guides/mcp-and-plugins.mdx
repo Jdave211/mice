@@ -1,0 +1,40 @@
+---
+title: "MCP and plugins"
+description: "Register MCP servers by pasting configuration and manage profile plugins from the terminal."
+---
+
+## Paste an MCP server config
+
+Paste a Claude/Cursor-style config in regular chat and Mice detects it before calling the model:
+
+```text
+› {"mcpServers":{"github":{"command":"npx","args":["-y","@modelcontextprotocol/server-github"]}}}
+✓ Added MCP server "github" as profile plugin mcp-github.
+```
+
+The server row is inserted through the profile config editor and appears as tools named `mcp__<serverName>__<tool>` on the next turn. Single server objects, shell command lines, and HTTP URLs are also accepted by `/plugin mcp` or the model's `add_mcp_server` tool.
+
+## Manage plugins
+
+```text
+› /plugin
+Plugins (4) · add|remove · enable|disable <bundle> · rows · toggle <row> · mcp <config>
+
+› /plugin rows subagent
+Plugin rows (1) · /plugin toggle <entryId|module>
+  [ ] tool-subagent  @deepseek-ai/dsh-tool-subagent
+
+› /plugin toggle subagent
+✓ plugin tool-subagent (applied)
+
+› /plugin add @scope/extra
+✓ plugin @scope/extra@1.2.3 (restart-required)
+```
+
+- `/plugin list` — enabled/installed bundles and descriptions.
+- `/plugin rows [filter]` — live loader rows with enablement and lock reasons.
+- `/plugin toggle <entryId|module>` — enable or disable one row by id or unambiguous substring.
+- `/plugin add <package-or-path>` / `/plugin remove <name>` — install or remove a profile bundle.
+- `/plugin enable|disable <bundle>` — select or deselect an installed bundle.
+
+Changes that require a restart are reported explicitly. The local profile keeps `tool-skill` disabled for a lean prompt; procedures are handled by [memory and skills](/guides/memory).

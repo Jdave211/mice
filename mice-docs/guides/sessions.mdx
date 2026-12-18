@@ -1,0 +1,54 @@
+---
+title: "Sessions and traces"
+description: "Persisted conversations, resume by id, JSONL export, and structured local trace spans."
+---
+
+Every Mice turn is persisted as a Session under `$MICE_HOME/sessions`.
+
+## Resume and switch sessions
+
+```sh
+mice --resume session-1234
+```
+
+Resume requires the same working directory and a compatible local profile. Inside the terminal:
+
+```text
+› /new      # start a fresh session
+› /export   # write the current session trace as JSONL
+```
+
+`/export [path]` writes a JSONL file containing a header and every session event; the default path is `$MICE_HOME/traces/<session-id>.jsonl`.
+
+## Structured trace spans
+
+Each interactive turn records spans under `$MICE_HOME/traces/<session-id>.jsonl` (the same directory as exports, per session id):
+
+| Kind | Example |
+| --- | --- |
+| `turn` | Whole user turn with status, steps, source count, citation flag |
+| `model` | One model step with turn/step attributes |
+| `tool` | Tool call duration, result size, error status |
+| `memory` | Recall pass with prompt/recall sizes |
+| `context` | Context RAM render pass |
+| `compaction` | Summary compaction start/end |
+| `consolidation` | Exit/new session memory pass |
+
+Inspect recent spans from chat:
+
+```text
+› /trace spans
+Trace spans (7 recorded)
+  ✓ turn         turn                   1840ms  sources=1 cited=true
+  ✓ memory       recall                   41ms  chars=220 recalled=1
+  ✓ context      context-ram               0ms  chars=188
+  ✓ model        model-step              640ms
+  ✓ tool         web_search              910ms  resultChars=2410
+  ✓ model        model-step              250ms
+```
+
+`/trace` toggles the inline tool trace lines; `/trace spans` shows the recorded span list.
+
+## Evals history
+
+`mice models eval` writes per-test records to `$MICE_HOME/evals.jsonl` and per-test spans to `$MICE_HOME/traces/<eval-trace-id>.jsonl`. Each record carries the shared `traceId`, making eval failures linkable to span timing and token data.

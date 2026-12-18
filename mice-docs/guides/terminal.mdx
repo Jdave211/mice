@@ -1,0 +1,64 @@
+---
+title: "The Mice terminal"
+description: "Streaming output, live status, slash commands, task modes, and one-shot execution."
+---
+
+Run `mice` in a project directory. The banner shows the selected model, context window, task mode, tool count, workspace, and session id.
+
+## During a turn
+
+- On a fresh prompt, Mice checks whether the selected local model is still loaded. If Ollama must wake it, the spinner shows `Waking qwen3.5:4b…` with elapsed seconds, then prints `✓ qwen3.5:4b awake in 4.2s` before switching to the `Thinking…` phase.
+- Once the model is awake and generating, the spinner shows the current step and elapsed seconds.
+- Tool calls print the tool name and compact arguments; results print a green check or red cross with a short preview.
+- Reasoning streams under a separate `thinking:` block when the model returns it and thinking is enabled.
+- Assistant Markdown is rendered into terminal styling: markers such as `**`, `###`, backticks, and table pipes are converted or removed.
+- `Ctrl-C` cancels the active turn.
+
+## Slash commands
+
+| Command | Effect |
+| --- | --- |
+| `/help` | Show the command list |
+| `/model [tag]` | Show or switch the session model |
+| `/models` | List installed local models |
+| `/profile` | Show model context, output cap, modalities, and thinking state |
+| `/tools` | List tools visible to the model in the current mode |
+| `/task [mode]` | Show or switch the deterministic tool mode (`coding`, `extract`, `search`, `docs`, `vision`) |
+| `/permission [preset]` | Show or switch permissions |
+| `/think [on\|off]` | Toggle model thinking/reasoning output when supported |
+| `/context` | Show structured working-memory slots |
+| `/memory [query\|recent\|status\|consolidate\|forget <id>\|clear]` | Manage local memory |
+| `/remember <fact>` | Save a durable preference or fact |
+| `/learn <title>: <steps>` | Save a reusable procedural skill |
+| `/skills [query]` | List or search procedural skills |
+| `/plugin [...]` | Manage bundles, plugin rows, and MCP registration |
+| `/browser [status\|on [headless\|headed]\|off]` | Toggle opt-in Playwright browser tools |
+| `/search [status\|json]` | Show search route status or print SearXNG patch help |
+| `/trace [on\|off\|spans]` | Toggle tool trace lines or show recent trace spans |
+| `/export [path]` | Export the session trace as JSONL |
+| `/new` | Start a fresh persisted session |
+| `/clear` | Clear the screen and redraw the banner |
+| `/exit`, `/quit` | Flush and leave |
+
+The full reference is in [Slash commands](/reference/slash-commands).
+
+## Task modes
+
+`/task` narrows the visible tool schema list without changing the profile:
+
+| Mode | Tools |
+| --- | --- |
+| `coding` | Every profile-approved tool (default) |
+| `extract` | Read/inspect, document conversion, web, browser, memory — no shell or edits |
+| `search` | Web, browser, and memory only |
+| `docs` | Read/inspect, conversion, web, browser, writes/edits, todos, memory |
+| `vision` | Image/text reading, document conversion, writes/edits, memory |
+
+## One-shot mode
+
+```sh
+mice run "fix the failing test"
+mice -p "summarize this repository"
+```
+
+`mice run` uses the `local` profile, writes compact tool lines to stderr, and exits with the final answer. Session state is still persisted, and `--session-id` can adopt a saved session.

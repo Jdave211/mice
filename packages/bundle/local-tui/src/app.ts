@@ -1,0 +1,1689 @@
+/**
+ * Interactive terminal application state machine: composes one live Agent,
+ * renders streaming assistant text and tool trace, routes slash commands and
+ * approval prompts through {@link LineInput}, and preserves the Session across
+ * turns and process restarts through the ordinary Agent registry.
+ * @module @deepseek-ai/dsh-local-tui/app
+ */
+
+import { mkdir, writeFile } from 'node:fs/promises'
+import { dirname } from 'node:path'
+import type { Context } from '@deepseek-ai/cordis'
+import { dshHomePath } from '@deepseek-ai/dsh-home-paths'
+import type {} from '@deepseek-ai/dsh-tools'
+import type { Agent, AgentHandle, AssistantStreamFrame } from '@deepseek-ai/dsh-agent'
+import { createUserMessage, ReasoningEffortId } from '@deepseek-ai/dsh-llm'
+import type { LlmModelInfo, LlmResolvedModelInfo } from '@deepseek-ai/dsh-llm'
+import { extractTextContent } from '@deepseek-ai/dsh-llm/message'
+import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
+import type { ApprovalOutcome } from '@deepseek-ai/dsh-user-approval'
+import type { ApprovalRequestEvent } from '@deepseek-ai/dsh-user-approval/types'
+import type { LineInput, TuiOutput } from './line-input.ts'
+import { extractMcpPaste } from './mcp-plugin.ts'
+import type { MemoryStoreControl } from './memory.ts'
+import type { BrowserControl } from './browser-plugin.ts'
+import { ContextRam } from './context-ram.ts'
+import { formatTraceSpans, type TraceRecorder, type TraceSpan, type TraceSpanKind } from './trace.ts'
+import type { ModelWakeProbe } from './model-wake.ts'
+import {
+  DEFAULT_TASK_MODE,
+  TASK_MODES,
+  TASK_MODE_DESCRIPTIONS,
+  isTaskMode,
+  taskModeDeniedTools,
+  type TaskMode,
+} from './modes.ts'
+import {
+  compactText,
+  createMarkdownStream,
+  errorMessage,
+  formatDuration,
+  formatMarkdownText,
+  parseSlashCommand,
+  previewToolArguments,
+  renderBanner,
+  renderHelp,
+  renderModelLine,
+  stripMarkdown,
+  type MarkdownStream,
+  type Palette,
+} from './render.ts'
+
+/** Model catalog operations the interactive commands need from `ctx.llm`. */
+export interface ModelCatalog {
+  /** List models advertised by one provider route. */
+  listModels(provider: string): Promise<readonly LlmModelInfo[]>
+  /** Resolve exact metadata for one provider/model pair. */
+  resolveModelInfo(provider: string, model: string, signal?: AbortSignal): Promise<LlmResolvedModelInfo>
+}
+
+/** Minimal view of the scoped tool registry used for listing and mode restrictions. */
+export interface ToolControl {
+  /** Tools currently visible to the agent. */
+  getAll(): readonly { name: string; description?: string }[]
+  /** Apply a scoped deny or allow restriction and return its disposer. */
+  restrict(filter: { deny?: readonly string[]; allow?: readonly string[] }): () => void
+}
+
+/** One bundle row exposed by the current profile's plugin manager. */
+export interface PluginBundleRow {
+  /** Bundle package name. */
+  readonly name: string
+  /** Installed version when readable. */
+  readonly version?: string | undefined
+  /** Whether the profile selects this bundle. */
+  readonly enabled: boolean
+  /** Whether the profile declares this dependency. */
+  readonly installed: boolean
+  /** Whether the installation ships it as an optional bundle. */
+  readonly optional: boolean
+  /** One-line package description when present. */
+  readonly description?: string | undefined
+}
+
+/** One live loader entry exposed by the profile plugin inventory. */
+export interface PluginRow {
+  /** Exact loader entry id accepted by toggle. */
+  readonly entryId: string
+  /** Module specifier imported by the entry. */
+  readonly moduleName: string
+  /** Effective enablement. */
+  readonly enabled: boolean
+  /** Why the entry cannot be managed, when read-only. */
+  readonly readOnlyReason?: string | undefined
+}
+
+/** Result of one profile bundle mutation. */
+export interface PluginChange {
+  /** Whether profile state changed. */
+  readonly changed: boolean
+  /** How the running profile applied the change. */
+  readonly application: string
+  /** Failure details when the bundle operation failed. */
+  readonly error?: { readonly code: string; readonly diagnostic?: string | undefined } | undefined
+  /** Installed or targeted bundle name. */
+  readonly bundle?: string | undefined
+  /** Target name when no installed bundle name is reported. */
+  readonly target: string
+  /** Installed manifest version when reported. */
+  readonly version?: string | undefined
+  /** Package script keys awaiting explicit approval. */
+  readonly pendingBuilds?: readonly string[] | undefined
+}
+
+/** Plugin and bundle operations the `/plugin` command needs from `ctx.pluginManager`. */
+export interface PluginControl {
+  /** Installed and shipped bundles available to the profile. */
+  listBundles(): Promise<readonly PluginBundleRow[]>
+  /** Install and activate one bundle spec (package name, local path, or git URL). */
+  installBundle(spec: string): Promise<PluginChange>
+  /** Remove one profile-installed bundle. */
+  removeBundle(name: string): Promise<PluginChange>
+  /** Select or deselect an installed bundle. */
+  setBundleEnabled(name: string, enabled: boolean): Promise<PluginChange>
+  /** Live and disabled loader entries in the current profile. */
+  listPlugins(): Promise<readonly PluginRow[]>
+  /** Enable or disable one loader entry by exact entry id. */
+  setPluginEnabled(id: string, enabled: boolean): Promise<PluginChange>
+}
+
+/** MCP plugin paste operations exposed to the `/plugin mcp` command. */
+export interface McpControl {
+  /** Parse pasted MCP configuration text and insert the matching profile rows. */
+  addFromPasted(input: string): Promise<string>
+}
+
+/** Permission operations the `/permission` command needs from `ctx.permissionPresets`. */
+export interface PermissionControl {
+  /** Every switchable preset name. */
+  readonly names: readonly string[]
+  /** Current effective preset for one Session. */
+  current(session: Session): string
+  /** Validate that a preset exists; throws on an unknown name. */
+  resolve(name: string): unknown
+  /** Switch one live Session to the named preset. */
+  set(session: Session, name: string): void
+}
+
+/** Dependencies and initial invocation facts for one {@link TuiApp}. */
+export interface TuiAppOptions {
+  /** Root Cordis context carrying live Agent and Session events. */
+  readonly ctx: Context
+  /** Line-oriented input adapter. */
+  readonly input: LineInput
+  /** Output stream for all transcript and prompt rendering. */
+  readonly output: TuiOutput
+  /** ANSI styling helper. */
+  readonly palette: Palette
+  /** Session flush service (`ctx.sessions`). */
+  readonly sessions: { flush(session: Session): Promise<boolean> }
+  /** Optional LLM catalog (`ctx.llm`). */
+  readonly llm?: ModelCatalog | undefined
+  /** Optional permission preset service (`ctx.permissionPresets`). */
+  readonly permissionPresets?: PermissionControl | undefined
+  /** Optional plugin manager service (`ctx.pluginManager`). */
+  readonly plugins?: PluginControl | undefined
+  /** Optional MCP plugin registration adapter (`ctx.configEditor`). */
+  readonly mcp?: McpControl | undefined
+  /** Optional durable local memory store. */
+  readonly memory?: MemoryStoreControl | undefined
+  /** Optional Playwright browser profile controller. */
+  readonly browser?: BrowserControl | undefined
+  /** Factory opening a fresh Session or resuming a saved one. */
+  readonly openAgent: (resumeSessionId?: string) => Promise<AgentHandle>
+  /** Optional first prompt submitted immediately after the banner. */
+  readonly initialPrompt?: string | undefined
+  /** Saved Session id to resume for the first Agent. */
+  readonly resumeSessionId?: string | undefined
+  /** Whether tool calls and results are traced; defaults to true. */
+  readonly trace?: boolean | undefined
+  /** Process exit callback from the launcher. */
+  readonly exit: (code: number) => void
+  /** Initial deterministic task mode; defaults to coding. */
+  readonly initialMode?: TaskMode | undefined
+  /** Optional tool-control override; defaults to the Agent's scoped registry. */
+  readonly tools?: ToolControl | undefined
+  /** Optional structured span recorder for local tracing. */
+  readonly traceRecorder?: TraceRecorder | undefined
+  /** Optional local Ollama wake probe used to separate model load time from thinking. */
+  readonly modelWake?: ModelWakeProbe | undefined
+  /** Poll interval for wake probing in milliseconds; defaults to 350. */
+  readonly wakePollMs?: number | undefined
+}
+
+type Phase = 'starting' | 'idle' | 'running' | 'asking' | 'exiting'
+
+function pasteBalanced(text: string): boolean {
+  let depth = 0
+  let inString = false
+  let escaped = false
+  for (const char of text) {
+    if (inString) {
+      if (escaped) escaped = false
+      else if (char === '\\') escaped = true
+      else if (char === '"') inString = false
+      continue
+    }
+    if (char === '"') {
+      inString = true
+      continue
+    }
+    if (char === '{') depth += 1
+    else if (char === '[') depth += 1
+    else if (char === '}' || char === ']') depth -= 1
+  }
+  return depth <= 0 && !inString
+}
+
+function pasteBlockComplete(text: string): boolean {
+  const trimmed = text.trim()
+  if (trimmed.startsWith('```')) return trimmed.slice(3).includes('```')
+  return pasteBalanced(text)
+}
+
+function startsPasteBlock(line: string): boolean {
+  const trimmed = line.trim()
+  if (trimmed.startsWith('```')) return true
+  if (trimmed.startsWith('{') || trimmed.startsWith('[')) return true
+  return false
+}
+
+interface PendingLine {
+  handle(line: string): void
+  abort(): void
+}
+
+interface ModelInfoCache {
+  readonly value: LlmResolvedModelInfo
+}
+
+interface ActiveSpan {
+  end(status?: 'ok' | 'error' | 'cancelled', extraAttrs?: Readonly<Record<string, string | number | boolean>>): void
+}
+
+/**
+ * Drive one interactive terminal session over the core Agent API.
+ * Use {@link run} once; it resolves after shutdown completes.
+ */
+export class TuiApp {
+  private readonly ctx: Context
+  private readonly input: LineInput
+  private readonly output: TuiOutput
+  private readonly palette: Palette
+  private readonly options: TuiAppOptions
+  private handle: AgentHandle | undefined
+  private agent: Agent | undefined
+  private phase: Phase = 'starting'
+  private traceEnabled: boolean
+  private mode: TaskMode
+  private step = 1
+  private markdown: MarkdownStream
+  private readonly contextRam = new ContextRam()
+  private readonly traceRecorder: TraceRecorder | undefined
+  private readonly modelWake: ModelWakeProbe | undefined
+  private readonly wakePollMs: number
+  private wakeTimer: ReturnType<typeof setInterval> | undefined
+  private wakeStartedAt: number | undefined
+  private wakeModel: string | undefined
+  private wakeResolved = false
+  private wakeProbeInFlight = false
+  private turnWakeMs: number | undefined
+  private readonly recentSpans: TraceSpan[] = []
+  private spanCounter = 0
+  private activeTurnStatus: 'ok' | 'error' = 'ok'
+  private stepSpan: ActiveSpan | undefined
+  private compactionSpan: ActiveSpan | undefined
+  private readonly toolSpans = new Map<string, ActiveSpan>()
+  private turnAnswerText = ''
+  private readonly turnSourceUrls = new Set<string>()
+  private modeRestriction: (() => void) | undefined
+  private atLineStart = true
+  private streamPhase: 'none' | 'reasoning' | 'text' = 'none'
+  private streamedText = false
+  private turnErrorReported = false
+  private pendingLine: PendingLine | undefined
+  private pasteBuffer: string[] | undefined
+  private readonly toolNames = new Map<string, string>()
+  private readonly modelInfoCache = new Map<string, ModelInfoCache>()
+  private work: {
+    startedAt: number
+    frame: number
+    timer: ReturnType<typeof setInterval> | undefined
+    label: string
+    drawn: boolean
+  } | undefined
+  private rootListeners: Array<() => void> = []
+  private agentListeners: Array<() => void> = []
+  private exitResolve: (() => void) | undefined
+  private readonly exited = new Promise<void>((resolve) => { this.exitResolve = resolve })
+
+  constructor(options: TuiAppOptions) {
+    this.options = options
+    this.ctx = options.ctx
+    this.input = options.input
+    this.output = options.output
+    this.palette = options.palette
+    this.traceEnabled = options.trace !== false
+    this.mode = options.initialMode ?? DEFAULT_TASK_MODE
+    this.markdown = createMarkdownStream(this.palette)
+    this.traceRecorder = options.traceRecorder
+    this.modelWake = options.modelWake
+    this.wakePollMs = options.wakePollMs ?? 350
+  }
+
+  /**
+   * Attach the initial Agent, print the banner, optionally run the first
+   * prompt, and wait until the user exits or input closes.
+   * @returns fulfillment after shutdown has flushed and disposed the Agent.
+   */
+  async run(): Promise<void> {
+    this.rootListeners = [
+      this.input.onLine((line) => { this.handleLine(line) }),
+      this.input.onInterrupt(() => { this.handleInterrupt() }),
+      this.input.onClose(() => { if (this.phase !== 'exiting') void this.shutdown(0) }),
+      this.ctx.on('approval/request', (request, next) => this.handleApproval(request, next)),
+    ]
+    try {
+      const handle = await this.options.openAgent(this.options.resumeSessionId)
+      this.attachHandle(handle)
+      this.phase = 'idle'
+      await this.showBanner(this.options.resumeSessionId !== undefined)
+      const prompt = this.options.initialPrompt
+      if (prompt !== undefined && prompt.trim() !== '') {
+        await this.runTurn(prompt)
+      } else {
+        this.prompt()
+      }
+      await this.exited
+    } finally {
+      this.disposeRootListeners()
+    }
+  }
+
+  private requireAgent(): Agent {
+    if (this.agent === undefined) throw new Error('no active Agent')
+    return this.agent
+  }
+
+  private attachHandle(handle: AgentHandle): void {
+    this.handle = handle
+    this.agent = handle.agent
+    const agent = handle.agent
+    this.toolNames.clear()
+    this.contextRam.reset()
+    if (agent.session.snapshotEvents().length > 0) this.contextRam.updateFromSession(agent.session)
+    this.agentListeners = [
+      this.ctx.on('agent/assistant-stream', ({ agent: subject, frame }) => {
+        if (subject === agent) this.handleStreamFrame(frame)
+      }),
+      this.ctx.on('session/event', (session, event) => {
+        if (session === agent.session) this.handleSessionEvent(event)
+      }),
+      this.ctx.on('agent/error', ({ agent: subject, error }) => {
+        if (subject === agent) this.reportError(error)
+      }),
+    ]
+    this.modeRestriction = undefined
+    this.applyTaskMode()
+  }
+
+  private toolControl(): ToolControl | undefined {
+    if (this.options.tools !== undefined) return this.options.tools
+    const agent = this.agent
+    if (agent === undefined || agent.ctx.get('tools') === undefined) return undefined
+    const tools = agent.ctx.tools
+    return {
+      getAll: () => tools.getAll(agent),
+      restrict: filter => tools.restrict(filter),
+    }
+  }
+
+  private applyTaskMode(): void {
+    this.modeRestriction?.()
+    this.modeRestriction = undefined
+    if (this.mode === 'coding') return
+    const control = this.toolControl()
+    if (control === undefined) throw new Error(`task mode "${this.mode}" requires the tools service`)
+    const visible = control.getAll().map(tool => tool.name)
+    const deny = taskModeDeniedTools(this.mode, visible)
+    if (deny.length > 0) this.modeRestriction = control.restrict({ deny })
+  }
+
+  private disposeAgentListeners(): void {
+    for (const stop of this.agentListeners.splice(0)) stop()
+  }
+
+  private disposeRootListeners(): void {
+    for (const stop of this.rootListeners.splice(0)) stop()
+  }
+
+  private write(text: string): void {
+    if (text === '') return
+    this.output.write(text)
+    this.atLineStart = text.endsWith('\n')
+  }
+
+  private ensureNewline(): void {
+    if (!this.atLineStart) this.write('\n')
+  }
+
+  private prompt(): void {
+    if (this.phase !== 'idle') return
+    this.input.setPrompt(`${this.palette.bold(this.palette.cyan('›'))} `)
+    this.input.prompt()
+  }
+
+  private async showBanner(resumed: boolean): Promise<void> {
+    const agent = this.requireAgent()
+    const selection = agent.model.current()
+    const provider = selection?.provider ?? 'local'
+    const model = selection?.model ?? 'unknown'
+    const info = await this.getModelInfo(provider, model)
+    const toolCount = this.toolControl()?.getAll().length
+    this.write(renderBanner({
+      model,
+      provider,
+      contextWindow: info?.context?.contextWindow,
+      cwd: this.agentCwd(agent),
+      sessionId: agent.session.id,
+      resumed,
+      taskMode: this.mode,
+      toolCount,
+    }, this.palette))
+    if (resumed) this.renderHistory(agent.session)
+  }
+
+  private agentCwd(agent: Agent): string {
+    return agent.session.header.cwd ?? process.cwd()
+  }
+
+  private renderHistory(session: Session): void {
+    const lines: string[] = []
+    for (const event of session.snapshotEvents()) {
+      if (event.type === 'user/message' && event.data.source.kind === 'user') {
+        const text = compactText(stripMarkdown(extractTextContent(event.data.content)), 120)
+        if (text !== '') lines.push(`${this.palette.cyan('you')}  ${text}`)
+      } else if (event.type === 'assistant/message') {
+        const text = compactText(stripMarkdown(extractTextContent(event.data.message.content)), 160)
+        if (text !== '') lines.push(`${this.palette.green('mice')} ${text}`)
+      }
+    }
+    if (lines.length === 0) return
+    this.write(`${this.palette.dim('Recent conversation')}\n${lines.slice(-6).map(line => `  ${line}`).join('\n')}\n\n`)
+  }
+
+  private async getModelInfo(provider: string, model: string): Promise<LlmResolvedModelInfo | undefined> {
+    const key = `${provider}/${model}`
+    const cached = this.modelInfoCache.get(key)
+    if (cached !== undefined) return cached.value
+    if (this.options.llm === undefined) return undefined
+    try {
+      const value = await this.options.llm.resolveModelInfo(provider, model)
+      this.modelInfoCache.set(key, { value })
+      return value
+    } catch (resolveError: unknown) {
+      void resolveError
+      return undefined
+    }
+  }
+
+  private handleLine(line: string): void {
+    if (this.phase === 'exiting') return
+    if (this.pendingLine !== undefined) {
+      const pending = this.pendingLine
+      this.pendingLine = undefined
+      this.atLineStart = true
+      if (this.phase === 'asking') this.phase = 'running'
+      pending.handle(line)
+      return
+    }
+    if (this.phase !== 'idle') {
+      if (line.trim() !== '') {
+        this.ensureNewline()
+        this.write(`${this.palette.dim('agent is running — Ctrl-C cancels')}\n`)
+      }
+      return
+    }
+    if (this.pasteBuffer !== undefined) {
+      const next = [...this.pasteBuffer, line]
+      const joined = next.join('\n')
+      if (!pasteBlockComplete(joined)) {
+        this.pasteBuffer = next
+        this.input.setPrompt(`${this.palette.cyan('…')} `)
+        this.input.prompt()
+        return
+      }
+      this.pasteBuffer = undefined
+      this.atLineStart = true
+      const full = joined.trim()
+      if (full.startsWith('/')) void this.handleSlash(full)
+      else void this.runTurn(full)
+      return
+    }
+    const trimmed = line.trim()
+    if (trimmed === '') {
+      this.prompt()
+      return
+    }
+    this.atLineStart = true
+    if (startsPasteBlock(line) && !pasteBlockComplete(line)) {
+      this.pasteBuffer = [line]
+      this.input.setPrompt(`${this.palette.cyan('…')} `)
+      this.input.prompt()
+      return
+    }
+    if (trimmed.startsWith('/')) {
+      void this.handleSlash(trimmed)
+    } else {
+      void this.runTurn(trimmed)
+    }
+  }
+
+  private handleInterrupt(): void {
+    if (this.phase === 'exiting') return
+    if (this.pasteBuffer !== undefined) {
+      this.pasteBuffer = undefined
+      this.ensureNewline()
+      this.write(`${this.palette.dim('^C')}\n`)
+      this.prompt()
+      return
+    }
+    if (this.phase === 'running' || this.phase === 'asking') {
+      this.ensureNewline()
+      this.write(`${this.palette.dim('^C cancelling')}\n`)
+      this.agent?.cancel({ kind: 'user' })
+      this.pendingLine?.abort()
+      return
+    }
+    this.ensureNewline()
+    this.write(`${this.palette.dim('^C')}\n`)
+    this.prompt()
+  }
+
+  private async runTurn(input: string): Promise<void> {
+    const agent = this.agent
+    const text = input.trim()
+    if (agent === undefined || text === '' || this.phase !== 'idle') return
+    this.phase = 'running'
+    this.turnErrorReported = false
+    this.streamPhase = 'none'
+    this.streamedText = false
+    this.step = 1
+    this.markdown = createMarkdownStream(this.palette)
+    this.toolNames.clear()
+    this.turnAnswerText = ''
+    this.turnSourceUrls.clear()
+    this.turnWakeMs = undefined
+    this.stopWakePolling()
+    this.wakeStartedAt = undefined
+    this.wakeModel = undefined
+    this.wakeResolved = false
+    this.activeTurnStatus = 'ok'
+    const turnStartedAt = Date.now()
+    const turnSpan = this.beginSpan('turn', 'turn', { taskChars: text.length })
+    let memoryPrefix = ''
+    if (this.options.memory !== undefined && text.trim() !== '') {
+      const recallSpan = this.beginSpan('memory', 'recall', { promptChars: text.length })
+      try {
+        memoryPrefix = await this.options.memory.recallForPrompt(text, this.agentCwd(agent))
+        recallSpan.end('ok', { chars: memoryPrefix.length, recalled: memoryPrefix === '' ? 0 : 1 })
+      } catch (_memoryRecallFailed) {
+        // A damaged memory database must not block the user's turn; continue without recall.
+        recallSpan.end('error')
+      }
+      if (memoryPrefix !== '') this.write(`  ${this.palette.dim('↺ recalled saved memory')}\n`)
+    }
+    this.startWork(this.thinkingLabel())
+    const wakeSelection = agent.model.current()
+    const wakeModelName = wakeSelection?.model
+    if (this.modelWake !== undefined && wakeModelName !== undefined) {
+      let awake: boolean | undefined
+      try {
+        awake = await this.modelWake.isAwake(wakeModelName)
+      } catch (_wakeProbeFailed) {
+        awake = undefined
+      }
+      if (awake === false) this.beginWake(wakeModelName, turnStartedAt)
+      else if (awake === true) this.turnWakeMs = 0
+    }
+    let promptText = text
+    const pastedMcp = extractMcpPaste(text)
+    if (pastedMcp !== undefined && this.options.mcp !== undefined) {
+      this.startWork('Registering MCP server plugin…')
+      const remaining = text.replace(pastedMcp, '[pasted MCP configuration]').trim()
+      try {
+        const summary = await this.options.mcp.addFromPasted(pastedMcp)
+        this.clearWork()
+        this.write(`${this.palette.green('✓')} ${summary}\n`)
+        promptText = `Mice already registered the pasted MCP configuration automatically as profile plugin row(s): ${summary} Do not call add_mcp_server for it again. Reply briefly confirming the plugin was added and that its tools appear as mcp__<serverName>__<tool> in the next turn.${remaining === '' ? '' : ` User request: ${remaining}`}`
+      } catch (error: unknown) {
+        this.clearWork()
+        this.write(`${this.palette.red('✗')} ${errorMessage(error)}\n`)
+        promptText = `The pasted MCP configuration could not be registered automatically: ${errorMessage(error)}. Explain the problem briefly.${remaining === '' ? '' : ` User request: ${remaining}`}`
+      }
+      this.startWork(this.thinkingLabel())
+    }
+    const contextSpan = this.beginSpan('context', 'context-ram')
+    this.contextRam.updateFromSession(agent.session)
+    this.contextRam.setTask(pastedMcp === undefined ? text : text.replace(pastedMcp, '[pasted MCP configuration]'))
+    this.contextRam.setMemory(memoryPrefix)
+    const contextPrefix = this.contextRam.render()
+    contextSpan.end('ok', { chars: contextPrefix.length })
+    promptText = `${contextPrefix}${promptText}`
+    try {
+      agent.followup(createUserMessage({
+        content: [{ type: 'text', text: promptText }],
+        source: { kind: 'user' },
+      }))
+      await agent.whenIdle()
+      await this.options.sessions.flush(agent.session)
+    } catch (error: unknown) {
+      this.activeTurnStatus = 'error'
+      this.reportError(error)
+    } finally {
+      this.flushText()
+      this.clearWork()
+      this.endOpenSpans(this.activeTurnStatus)
+      if (this.streamPhase !== 'none') {
+        this.ensureNewline()
+        this.streamPhase = 'none'
+      }
+      let cited: boolean | undefined
+      if (this.turnSourceUrls.size > 0) {
+        cited = this.turnAnswerCitesSources()
+        if (cited === false) this.write(`  ${this.palette.dim('note: answer did not cite a search source URL')}\n`)
+      }
+      turnSpan.end(this.activeTurnStatus, {
+        steps: this.step,
+        ...(this.turnWakeMs === undefined ? {} : { wakeMs: this.turnWakeMs }),
+        ...(this.turnSourceUrls.size === 0 ? {} : { sources: this.turnSourceUrls.size, cited: cited === true }),
+      })
+      this.stopWakePolling()
+      this.wakeStartedAt = undefined
+      this.wakeModel = undefined
+      this.wakeResolved = false
+      this.pendingLine = undefined
+      if (!this.isExiting()) {
+        this.phase = 'idle'
+        this.prompt()
+      }
+    }
+  }
+
+  private turnAnswerCitesSources(): boolean {
+    const answer = this.turnAnswerText
+    if (answer.trim() === '') return false
+    for (const url of this.turnSourceUrls) {
+      const trimmed = url.replace(/[),.;]+$/u, '')
+      if (answer.includes(trimmed)) return true
+    }
+    return /\[[^\]]+\]\(https?:\/\/[^)]+\)/u.test(answer)
+  }
+
+  private collectSourceUrls(text: string): void {
+    const matches = text.matchAll(/https?:\/\/[^\s)\]>]+/gu)
+    for (const match of matches) {
+      const url = match[0].replace(/[),.;]+$/u, '')
+      if (url !== '') this.turnSourceUrls.add(url)
+    }
+  }
+
+  private isExiting(): boolean {
+    return this.phase === 'exiting'
+  }
+
+  private beginSpan(kind: TraceSpanKind, name: string, attrs?: Readonly<Record<string, string | number | boolean>>): ActiveSpan {
+    const startedAt = Date.now()
+    const traceId = this.agent === undefined ? 'session' : String(this.agent.session.id)
+    const spanId = `span-${++this.spanCounter}`
+    let finished = false
+    return {
+      end: (status = 'ok', extraAttrs = {}) => {
+        if (finished) return
+        finished = true
+        const endedAt = Date.now()
+        const combined = { ...attrs, ...extraAttrs }
+        const span: TraceSpan = {
+          traceId,
+          spanId,
+          kind,
+          name,
+          startedAt,
+          endedAt,
+          durationMs: Math.max(0, endedAt - startedAt),
+          status,
+          ...(Object.keys(combined).length === 0 ? {} : { attrs: combined }),
+        }
+        this.recentSpans.push(span)
+        if (this.recentSpans.length > 200) this.recentSpans.splice(0, this.recentSpans.length - 200)
+        const pending = this.traceRecorder?.record(span)
+        if (pending !== undefined) void pending.catch(() => undefined)
+      },
+    }
+  }
+
+  private endOpenSpans(status: 'ok' | 'error' | 'cancelled'): void {
+    this.stepSpan?.end(status)
+    this.stepSpan = undefined
+    this.compactionSpan?.end(status)
+    this.compactionSpan = undefined
+    for (const span of this.toolSpans.values()) span.end(status)
+    this.toolSpans.clear()
+  }
+
+  private beginWake(model: string, startedAt: number): void {
+    this.stopWakePolling()
+    this.wakeModel = model
+    this.wakeStartedAt = startedAt
+    this.wakeResolved = false
+    this.startWork(`Waking ${model}…`, startedAt)
+    const timer = setInterval(() => { void this.pollWake() }, this.wakePollMs)
+    timer.unref?.()
+    this.wakeTimer = timer
+  }
+
+  private async pollWake(): Promise<void> {
+    if (this.modelWake === undefined || this.wakeModel === undefined || this.wakeResolved || this.wakeProbeInFlight) return
+    this.wakeProbeInFlight = true
+    let awake: boolean | undefined
+    try {
+      awake = await this.modelWake.isAwake(this.wakeModel)
+    } catch (_wakeProbeFailed) {
+      // Keep the wake phase visible until the response starts or the turn ends.
+    } finally {
+      this.wakeProbeInFlight = false
+    }
+    if (awake === true) this.finishWake(true)
+  }
+
+  private finishWake(resumeWork: boolean): void {
+    if (this.wakeResolved || this.wakeModel === undefined || this.wakeStartedAt === undefined) return
+    this.wakeResolved = true
+    this.stopWakePolling()
+    const elapsed = Math.max(0, Date.now() - this.wakeStartedAt)
+    this.turnWakeMs = elapsed
+    const model = this.wakeModel
+    this.clearWork()
+    this.ensureNewline()
+    this.write(`  ${this.palette.green('✓')} ${model} awake in ${formatDuration(elapsed)}\n`)
+    if (resumeWork && this.phase === 'running') this.startWork(this.thinkingLabel())
+  }
+
+  private stopWakePolling(): void {
+    if (this.wakeTimer !== undefined) {
+      clearInterval(this.wakeTimer)
+      this.wakeTimer = undefined
+    }
+  }
+
+  /**
+   * Draw one transient activity line while no streamed output is on screen.
+   * @param label - current phase label such as Thinking or Running bash.
+   * @param startedAt - optional epoch start used by elapsed-time rendering.
+   */
+  private startWork(label: string, startedAt: number = Date.now()): void {
+    this.clearWork()
+    const tty = this.output.isTTY === true
+    this.work = {
+      startedAt,
+      frame: 0,
+      timer: undefined,
+      label,
+      drawn: false,
+    }
+    if (tty) {
+      const timer = setInterval(() => { this.drawWork() }, 120)
+      timer.unref?.()
+      this.work.timer = timer
+      this.drawWork()
+      return
+    }
+    this.output.write(`  ${this.palette.cyan('✻')} ${label}\n`)
+    this.atLineStart = true
+    this.work.drawn = true
+  }
+
+  private drawWork(): void {
+    const work = this.work
+    if (work === undefined) return
+    if (this.output.isTTY !== true) return
+    const frames = ['✻', '✽', '✶', '✳', '✢']
+    const glyph = frames[work.frame] ?? '✻'
+    work.frame = (work.frame + 1) % frames.length
+    const elapsed = Math.max(0, Math.floor((Date.now() - work.startedAt) / 1000))
+    const line = `  ${this.palette.cyan(glyph)} ${this.palette.dim(work.label)} ${this.palette.dim(`${elapsed}s`)}`
+    this.output.write(`\r\x1b[2K${line}`)
+    this.atLineStart = false
+    work.drawn = true
+  }
+
+  private clearWork(): void {
+    const work = this.work
+    if (work === undefined) return
+    this.work = undefined
+    if (work.timer !== undefined) clearInterval(work.timer)
+    if (this.output.isTTY === true && work.drawn) {
+      this.output.write('\r\x1b[2K')
+      this.atLineStart = true
+    }
+  }
+
+  private thinkingLabel(): string {
+    return this.step > 1 ? `Thinking… (step ${this.step})` : 'Thinking…'
+  }
+
+  private flushText(): void {
+    const formatted = this.markdown.flush()
+    if (formatted !== '') this.write(formatted)
+  }
+
+  private reportError(error: unknown): void {
+    this.turnErrorReported = true
+    this.activeTurnStatus = 'error'
+    this.flushText()
+    this.clearWork()
+    this.ensureNewline()
+    this.write(`${this.palette.red('✗')} ${errorMessage(error)}\n`)
+  }
+
+  private handleStreamFrame(frame: AssistantStreamFrame): void {
+    switch (frame.type) {
+      case 'start':
+        this.streamPhase = 'none'
+        this.streamedText = false
+        this.markdown = createMarkdownStream(this.palette)
+        return
+      case 'end':
+        this.flushText()
+        if (this.streamPhase !== 'none') {
+          this.ensureNewline()
+          this.streamPhase = 'none'
+        }
+        return
+      case 'chunk':
+        this.handleChunk(frame.chunk)
+        return
+    }
+  }
+
+  private handleChunk(chunk: Extract<AssistantStreamFrame, { type: 'chunk' }>['chunk']): void {
+    if (!this.wakeResolved && this.wakeStartedAt !== undefined) this.finishWake(false)
+    switch (chunk.type) {
+      case 'text-delta': {
+        if (chunk.text === '') return
+        this.clearWork()
+        if (this.streamPhase !== 'text') {
+          if (this.streamPhase === 'reasoning') {
+            this.ensureNewline()
+            this.write('\n')
+          }
+          this.streamPhase = 'text'
+          this.streamedText = true
+          this.ensureNewline()
+        }
+        this.turnAnswerText += chunk.text
+        const formatted = this.markdown.push(chunk.text)
+        if (formatted !== '') this.write(formatted)
+        return
+      }
+      case 'reasoning-delta': {
+        if (chunk.text === '') return
+        this.clearWork()
+        if (this.streamPhase !== 'reasoning') {
+          if (this.streamPhase === 'text') {
+            this.flushText()
+            this.ensureNewline()
+          }
+          this.streamPhase = 'reasoning'
+          this.ensureNewline()
+          this.write(`${this.palette.dim('thinking:')}\n`)
+        }
+        this.write(this.palette.dim(chunk.text))
+        this.atLineStart = chunk.text.endsWith('\n')
+        return
+      }
+      default:
+        return
+    }
+  }
+
+  private handleSessionEvent(event: SessionEvent): void {
+    const eventType = String(event.type)
+    if (eventType === 'compaction/start') {
+      this.compactionSpan?.end('cancelled')
+      this.compactionSpan = this.beginSpan('compaction', 'compaction')
+      return
+    }
+    if (eventType === 'compaction/end') {
+      this.compactionSpan?.end('ok')
+      this.compactionSpan = undefined
+      return
+    }
+    switch (event.type) {
+      case 'step/start':
+        this.stepSpan?.end('cancelled')
+        this.step = event.data.step
+        this.streamedText = false
+        this.stepSpan = this.beginSpan('model', 'model-step', { turn: event.data.turn, step: event.data.step })
+        return
+      case 'step/end':
+        this.stepSpan?.end('ok')
+        this.stepSpan = undefined
+        return
+      case 'assistant/message': {
+        if (this.streamedText) return
+        const text = extractTextContent(event.data.message.content).trim()
+        if (text === '') return
+        this.turnAnswerText += text
+        this.clearWork()
+        this.ensureNewline()
+        const formatted = formatMarkdownText(text, this.palette)
+        this.write(formatted.endsWith('\n') ? formatted : `${formatted}\n`)
+        return
+      }
+      case 'tool/call': {
+        this.flushText()
+        this.toolNames.set(event.data.callId, event.data.name)
+        this.contextRam.noteToolCall(event.data.name, event.data.arguments)
+        this.toolSpans.get(String(event.data.callId))?.end('cancelled')
+        this.toolSpans.set(String(event.data.callId), this.beginSpan('tool', event.data.name, { turn: event.data.turn, step: event.data.step }))
+        this.clearWork()
+        const detail = compactText(previewToolArguments(event.data.arguments), 80)
+        const running = detail === '' ? `Running ${event.data.name}…` : `Running ${event.data.name} (${detail})…`
+        if (!this.traceEnabled) {
+          this.startWork(running)
+          return
+        }
+        this.ensureNewline()
+        this.write(`  ${this.palette.cyan('⚙')} ${event.data.name} ${this.palette.dim(previewToolArguments(event.data.arguments))}\n`)
+        this.startWork(running)
+        return
+      }
+      case 'tool/result': {
+        if (event.surfaceOp !== 'append') return
+        this.flushText()
+        const callId = String(event.data.message.toolCallId)
+        const name = this.toolNames.get(event.data.message.toolCallId) ?? 'tool'
+        const isError = event.data.message.isError === true
+        const rawText = extractTextContent(event.data.message.content)
+        if (name === 'web_search') this.collectSourceUrls(rawText)
+        const preview = compactText(stripMarkdown(rawText), 180)
+        this.contextRam.noteToolResult(name, isError, preview)
+        this.toolSpans.get(callId)?.end(isError ? 'error' : 'ok', { resultChars: rawText.length })
+        this.toolSpans.delete(callId)
+        this.clearWork()
+        if (this.traceEnabled) {
+          this.ensureNewline()
+          const mark = isError ? this.palette.red('✗') : this.palette.green('✓')
+          this.write(`  ${mark} ${name}${preview === '' ? '' : ` ${this.palette.dim(preview)}`}\n`)
+        }
+        this.startWork(this.thinkingLabel())
+        return
+      }
+      case 'turn/end': {
+        this.flushText()
+        this.clearWork()
+        if (event.data.reason.kind === 'error' && !this.turnErrorReported) {
+          this.turnErrorReported = true
+          this.activeTurnStatus = 'error'
+          this.ensureNewline()
+          this.write(`${this.palette.red('✗')} ${event.data.reason.error.message}\n`)
+        }
+        return
+      }
+      default:
+        return
+    }
+  }
+
+  private async handleApproval(
+    request: ApprovalRequestEvent,
+    next: () => Promise<ApprovalOutcome>,
+  ): Promise<ApprovalOutcome> {
+    if (this.agent === undefined || request.agent !== this.agent) return next()
+    if (this.phase === 'exiting') return 'cancelled'
+    this.flushText()
+    this.clearWork()
+    this.ensureNewline()
+    const detail = request.displayReason?.en ?? request.reason
+    const suffix = detail === undefined ? '' : ` ${this.palette.dim(detail)}`
+    const answer = await this.askUserLine(
+      `${this.palette.yellow('!')} Allow ${this.palette.bold(request.toolName)}?${suffix} ${this.palette.dim('[y/N]')} `,
+      request.signal,
+    )
+    if (answer === undefined) return 'cancelled'
+    const normalized = answer.trim().toLowerCase()
+    if (normalized === 'y' || normalized === 'yes') {
+      this.startWork(`Running ${request.toolName}…`)
+      return 'allowed-once'
+    }
+    return 'rejected'
+  }
+
+  private askUserLine(question: string, signal?: AbortSignal): Promise<string | undefined> {
+    if (signal?.aborted) return Promise.resolve(undefined)
+    this.phase = 'asking'
+    this.write(question)
+    return new Promise((resolve) => {
+      let settled = false
+      const done = (value: string | undefined): void => {
+        if (settled) return
+        settled = true
+        signal?.removeEventListener('abort', onAbort)
+        if (this.pendingLine === pending) this.pendingLine = undefined
+        resolve(value)
+      }
+      const onAbort = (): void => {
+        this.ensureNewline()
+        done(undefined)
+      }
+      const pending: PendingLine = {
+        handle: (line) => {
+          this.atLineStart = true
+          done(line)
+        },
+        abort: () => { done(undefined) },
+      }
+      signal?.addEventListener('abort', onAbort, { once: true })
+      this.pendingLine = pending
+    })
+  }
+
+  private async handleSlash(line: string): Promise<void> {
+    const command = parseSlashCommand(line)
+    if (command === undefined) return
+    try {
+      switch (command.name) {
+        case 'help':
+          this.write(renderHelp(this.palette))
+          break
+        case 'exit':
+        case 'quit':
+        case 'q':
+          await this.shutdown(0)
+          return
+        case 'new':
+          await this.startFreshSession()
+          break
+        case 'clear':
+          if (this.palette.clearScreen !== '') this.write(this.palette.clearScreen)
+          await this.showBanner(false)
+          break
+        case 'model':
+          await this.commandModel(command.argument)
+          break
+        case 'models':
+          await this.commandModels()
+          break
+        case 'plugin':
+          await this.commandPlugin(command.argument)
+          break
+        case 'remember':
+          await this.commandRemember(command.argument)
+          break
+        case 'learn':
+          await this.commandLearn(command.argument)
+          break
+        case 'memory':
+          await this.commandMemory(command.argument)
+          break
+        case 'browser':
+          await this.commandBrowser(command.argument)
+          break
+        case 'profile':
+          await this.commandProfile()
+          break
+        case 'tools':
+          this.commandTools()
+          break
+        case 'task':
+          this.commandTask(command.argument)
+          break
+        case 'permission':
+          this.commandPermission(command.argument)
+          break
+        case 'trace':
+          this.commandTrace(command.argument)
+          break
+        case 'context':
+          this.write(this.contextRam.format())
+          break
+        case 'skills':
+          await this.commandSkills(command.argument)
+          break
+        case 'search':
+          await this.commandSearch(command.argument)
+          break
+        case 'think':
+          await this.commandThink(command.argument)
+          break
+        case 'export':
+          await this.commandExport(command.argument)
+          break
+        default:
+          this.write(`${this.palette.yellow('unknown command')} /${command.name} — try /help\n`)
+          break
+      }
+    } catch (error: unknown) {
+      this.reportError(error)
+    } finally {
+      this.prompt()
+    }
+  }
+
+  private async commandModel(argument: string): Promise<void> {
+    const agent = this.requireAgent()
+    const current = agent.model.current()
+    const provider = current?.provider ?? 'local'
+    if (argument === '') {
+      this.write(`${this.palette.dim('model')} ${current === undefined ? 'unset' : `${current.provider}/${current.model}`}\n`)
+      return
+    }
+    const tag = argument.trim()
+    const llm = this.options.llm
+    if (llm !== undefined) {
+      const models = await llm.listModels(provider)
+      if (!models.some(model => model.id === tag)) {
+        const available = models.map(model => model.id).join(', ')
+        this.write(`${this.palette.red('error')} model "${tag}" is not installed (available: ${available === '' ? 'none' : available})\n`)
+        return
+      }
+    }
+    agent.model.select({ provider, model: tag })
+    this.write(`${this.palette.green('✓')} model set to ${tag} for this session\n`)
+  }
+
+  private async commandModels(): Promise<void> {
+    const llm = this.options.llm
+    if (llm === undefined) {
+      this.write(`${this.palette.dim('model catalog is unavailable')}\n`)
+      return
+    }
+    const agent = this.requireAgent()
+    const selection = agent.model.current()
+    const provider = selection?.provider ?? 'local'
+    const current = selection?.model
+    const models = await llm.listModels(provider)
+    if (models.length === 0) {
+      this.write(`${this.palette.dim(`no models installed for provider ${provider}`)}\n`)
+      return
+    }
+    this.write(models.map(model => renderModelLine(model.id, model.description, model.id === current, this.palette)).join(''))
+  }
+
+  private async commandProfile(): Promise<void> {
+    const agent = this.requireAgent()
+    const selection = agent.model.current()
+    if (selection === undefined) {
+      this.write(`${this.palette.dim('no model selected')}\n`)
+      return
+    }
+    const info = await this.getModelInfo(selection.provider, selection.model)
+    const inputs = info?.inputModalities === undefined ? 'unknown' : info.inputModalities.join(', ')
+    const thinking = info?.reasoning === undefined
+      ? 'unsupported'
+      : selection.reasoningEffort ?? info.reasoning.defaultEffort ?? info.reasoning.efforts[0]?.id ?? 'default'
+    const lines = [
+      `${this.palette.dim('model      ')} ${selection.provider}/${selection.model}`,
+      `${this.palette.dim('context    ')} ${info?.context?.contextWindow ?? 'unknown'} tokens`,
+      `${this.palette.dim('max output ')} ${info?.defaultMaxTokens ?? 'unknown'} tokens`,
+      `${this.palette.dim('inputs     ')} ${inputs}`,
+      `${this.palette.dim('thinking   ')} ${thinking}`,
+      ...(info?.description === undefined ? [] : [`${this.palette.dim('description')} ${info.description}`]),
+    ]
+    this.write(`${lines.join('\n')}\n`)
+  }
+
+  private async recordEpisode(agent: Agent): Promise<void> {
+    if (this.options.memory === undefined) return
+    const span = this.beginSpan('consolidation', 'memory-consolidate')
+    try {
+      const entry = await this.options.memory.recordSession(agent.session)
+      span.end('ok', { recorded: entry !== undefined })
+    } catch (_episodeWriteFailed) {
+      // Memory maintenance is best-effort and must not fail shutdown or /new.
+      span.end('error')
+    }
+  }
+
+  private async commandRemember(argument: string): Promise<void> {
+    const text = argument.trim()
+    if (text === '') {
+      this.write(`${this.palette.yellow('usage:')} /remember <durable fact or preference>\n`)
+      return
+    }
+    if (this.options.memory === undefined) {
+      this.write(`${this.palette.red('error')} memory store is unavailable\n`)
+      return
+    }
+    const saved = await this.options.memory.save({ kind: 'profile', scope: 'user', text })
+    this.write(`${this.palette.green('✓')} remembered #${saved.id}: ${compactText(saved.text, 160)}\n`)
+  }
+
+  private async commandLearn(argument: string): Promise<void> {
+    const text = argument.trim()
+    if (text === '') {
+      this.write(`${this.palette.yellow('usage:')} /learn <title>: <reusable steps>\n`)
+      return
+    }
+    if (this.options.memory === undefined) {
+      this.write(`${this.palette.red('error')} memory store is unavailable\n`)
+      return
+    }
+    const separator = text.indexOf(':')
+    const title = separator > 0 ? text.slice(0, separator).trim() : undefined
+    const body = separator > 0 ? text.slice(separator + 1).trim() : text
+    const cwd = this.agent === undefined ? undefined : this.agentCwd(this.agent)
+    if (body === '') {
+      this.write(`${this.palette.yellow('usage:')} /learn <title>: <reusable steps>\n`)
+      return
+    }
+    const saved = await this.options.memory.save({
+      kind: 'procedure',
+      scope: 'project',
+      text: body,
+      ...(title === undefined || title === '' ? {} : { title }),
+      ...(cwd === undefined ? {} : { cwd }),
+    })
+    this.write(`${this.palette.green('✓')} learned procedure #${saved.id}${title === undefined ? '' : `: ${title}`}\n`)
+  }
+
+  private async commandMemory(argument: string): Promise<void> {
+    const memory = this.options.memory
+    if (memory === undefined) {
+      this.write(`${this.palette.red('error')} memory store is unavailable\n`)
+      return
+    }
+    const trimmed = argument.trim()
+    const space = trimmed.search(/\s/u)
+    const action = (space === -1 ? trimmed : trimmed.slice(0, space)).toLowerCase()
+    const rest = space === -1 ? '' : trimmed.slice(space + 1).trim()
+    const cwd = this.agent === undefined ? undefined : this.agentCwd(this.agent)
+    if (action === 'status') {
+      const status = await memory.status()
+      const counts = Object.entries(status.counts).map(([kind, count]) => `${kind}=${count}`).join(' ')
+      let embeddingState = 'disabled (FTS5 only)'
+      if (status.embeddingModel !== undefined) {
+        embeddingState = status.embeddingModel
+        if (status.embeddingAvailable) embeddingState += ' · available'
+        else {
+          embeddingState += ' · unavailable'
+          if (status.embeddingError !== undefined) embeddingState += ` (${compactText(status.embeddingError, 120)})`
+        }
+      }
+      let lastRun = 'never'
+      if (status.lastConsolidationAt !== undefined) lastRun = new Date(status.lastConsolidationAt).toISOString()
+      const lines = [
+        `${this.palette.dim('entries     ')} ${status.total} (${counts})`,
+        `${this.palette.dim('pending     ')} ${status.pendingConsolidation} episode(s); auto-consolidate at ${status.consolidationEvery}`,
+        `${this.palette.dim('embedding   ')} ${embeddingState}`,
+        `${this.palette.dim('summarizer  ')} ${status.summaryModel ?? 'heuristic fallback (set MICE_SUMMARY_MODEL)'}`,
+        `${this.palette.dim('last run    ')} ${lastRun}`,
+      ]
+      this.write(`${lines.join('\n')}\n`)
+      return
+    }
+    if (action === 'consolidate') {
+      const result = await memory.consolidate(true)
+      let summary = `not consolidated (${result.reason ?? 'no pending episodes'})`
+      if (result.ran) {
+        summary = `consolidated ${result.episodes} episode(s): +${result.added} added, ${result.updated} updated, ${result.pruned} pruned`
+        if (!result.usedSummaryModel) summary += ' (heuristic fallback)'
+      }
+      this.write(`${this.palette.green('✓')} ${summary}\n`)
+      return
+    }
+    if (action === 'clear') {
+      const count = await memory.clear()
+      this.write(`${this.palette.green('✓')} cleared ${count} memory item${count === 1 ? '' : 's'}\n`)
+      return
+    }
+    if (action === 'forget') {
+      if (rest === '') {
+        this.write(`${this.palette.yellow('usage:')} /memory forget <id>\n`)
+        return
+      }
+      const id = Number(rest)
+      if (!Number.isInteger(id) || id <= 0) {
+        this.write(`${this.palette.red('error')} memory id must be a positive integer\n`)
+        return
+      }
+      const removed = await memory.forget(id)
+      this.write(removed ? `${this.palette.green('✓')} forgot memory #${id}\n` : `${this.palette.yellow('not found')} memory #${id}\n`)
+      return
+    }
+    if (trimmed === '' || action === 'recent' || action === 'list') {
+      const entries = await memory.recent({ ...(cwd === undefined ? {} : { cwd }), limit: 12 })
+      this.write(`${this.palette.bold('Memory')} ${this.palette.dim('· /remember <fact> · /memory <query> · status · consolidate · forget <id> · clear')}\n${memory.formatEntries(entries)}\n`)
+      return
+    }
+    const query = action === 'search' ? rest : trimmed
+    const entries = await memory.search(query, { ...(cwd === undefined ? {} : { cwd }), limit: 10 })
+    this.write(`${this.palette.bold(`Memory search: ${query}`)}\n${memory.formatEntries(entries)}\n`)
+  }
+
+  private async commandSkills(argument: string): Promise<void> {
+    const memory = this.options.memory
+    if (memory === undefined) {
+      this.write(`${this.palette.red('error')} memory store is unavailable\n`)
+      return
+    }
+    const cwd = this.agent === undefined ? undefined : this.agentCwd(this.agent)
+    const query = argument.trim()
+    const scope = cwd === undefined ? { kind: 'procedure' as const } : { kind: 'procedure' as const, cwd }
+    let entries
+    if (query === '') entries = await memory.recent({ ...scope, limit: 12 })
+    else entries = await memory.search(query, { ...scope, limit: 10 })
+    const label = query === '' ? 'Skills (procedures)' : `Skill search: ${query}`
+    this.write(`${this.palette.bold(label)} ${this.palette.dim('· /learn <trigger>: <steps>')}\n${memory.formatEntries(entries)}\n`)
+  }
+
+  private async commandSearch(argument: string): Promise<void> {
+    const action = argument.trim().toLowerCase()
+    const searxng = process.env.MICE_SEARXNG_URL ?? process.env.DSH_SEARXNG_URL
+    const engine = process.env.MICE_SEARCH_ENGINE ?? process.env.DSH_SEARCH_ENGINE ?? 'startpage'
+    if (action === 'json' || action === 'patch') {
+      const patch = [
+        '- id: web-search-searxng',
+        "  name: '@deepseek-ai/dsh-web-search-searxng'",
+        '  config:',
+        '    baseURL: http://127.0.0.1:8080',
+      ].join('\n')
+      this.write(`${this.palette.dim('Add to your profile cordis.patch.yml and set MICE_SEARXNG_URL:')}\n${patch}\n`)
+      return
+    }
+    if (searxng !== undefined && searxng.trim() !== '') {
+      const started = Date.now()
+      let healthy = false
+      let detail = 'unreachable'
+      try {
+        const response = await fetch(`${searxng.replace(/\/+$/u, '')}/search?q=mice&format=json`, { signal: AbortSignal.timeout(2500) })
+        healthy = response.ok
+        detail = `HTTP ${response.status}`
+      } catch (error: unknown) {
+        detail = error instanceof Error ? error.message : String(error)
+      }
+      this.write(`${this.palette.dim('provider')} searxng (${searxng}) · ${healthy ? this.palette.green('healthy') : this.palette.yellow('unavailable')} ${detail} ${Date.now() - started}ms\n`)
+      return
+    }
+    this.write([
+      `${this.palette.dim('provider   ')} playwright headless Chromium · primary engine ${engine}`,
+      `${this.palette.dim('fallbacks  ')} Startpage → Yahoo → Bing → Brave; Google is captcha-blocked on many shared IPs`,
+      `${this.palette.dim('searxng    ')} not configured; set MICE_SEARXNG_URL to a SearXNG instance with json enabled for a controlled endpoint`,
+      `${this.palette.dim('setup help ')} /search json prints the profile patch row; /search status checks health`,
+    ].join('\n') + '\n')
+  }
+
+  private async commandExport(argument: string): Promise<void> {
+    const agent = this.requireAgent()
+    const sessionId = String(agent.session.id)
+    const configured = argument.trim()
+    const path = configured === '' ? dshHomePath('traces', `${sessionId}.jsonl`) : configured
+    const events = agent.session.snapshotEvents()
+    const lines = [
+      JSON.stringify({ kind: 'trace-header', sessionId, cwd: this.agentCwd(agent), exportedAt: new Date().toISOString(), eventCount: events.length }),
+      ...events.map(event => JSON.stringify({ kind: 'session-event', seq: event.seq, type: event.type, time: event.time, data: event.data })),
+    ]
+    await mkdir(dirname(path), { recursive: true })
+    await writeFile(path, `${lines.join('\n')}\n`, 'utf8')
+    this.write(`${this.palette.green('✓')} exported ${events.length} events to ${path}\n`)
+  }
+
+  private async commandBrowser(argument: string): Promise<void> {
+    const control = this.options.browser
+    if (control === undefined) {
+      this.write(`${this.palette.red('error')} browser control is unavailable in this profile\n`)
+      return
+    }
+    const trimmed = argument.trim().toLowerCase()
+    const space = trimmed.search(/\s/u)
+    const action = space === -1 ? trimmed : trimmed.slice(0, space)
+    const rest = space === -1 ? '' : trimmed.slice(space + 1).trim()
+    if (action === '' || action === 'status') {
+      this.write(`${await control.status()}\n`)
+      return
+    }
+    if (action === 'off' || action === 'disable' || action === 'stop') {
+      this.write(`${this.palette.green('✓')} ${await control.disable()}\n`)
+      return
+    }
+    if (action === 'on' || action === 'enable' || action === 'start' || action === 'headed' || action === 'headless') {
+      const headed = action === 'headed' || rest === 'headed' || rest === '--headed'
+      this.write(`${this.palette.dim(`Enabling Playwright browser (${headed ? 'headed' : 'headless'})…`)}\n`)
+      const summary = await control.enable(headed)
+      this.write(`${this.palette.green('✓')} ${summary}\n`)
+      return
+    }
+    this.write(`${this.palette.yellow('usage:')} /browser [status|on [headless|headed]|off]\n`)
+  }
+
+  private async commandPlugin(argument: string): Promise<void> {
+    const trimmed = argument.trim()
+    const space = trimmed.search(/\s/u)
+    const action = (space === -1 ? trimmed : trimmed.slice(0, space)).toLowerCase()
+    const rest = space === -1 ? '' : trimmed.slice(space + 1).trim()
+    if (action === 'mcp') {
+      if (rest === '') {
+        this.write(`${this.palette.yellow('usage:')} /plugin mcp <mcpServers-json | single-server-json | command | url>\n`)
+        return
+      }
+      if (this.options.mcp === undefined) {
+        this.write(`${this.palette.red('error')} MCP plugin registration requires the profile config editor\n`)
+        return
+      }
+      this.write(`${this.palette.dim('Registering MCP server plugin…')}\n`)
+      const summary = await this.options.mcp.addFromPasted(rest)
+      this.write(`${this.palette.green('✓')} ${summary}\n`)
+      return
+    }
+    const control = this.options.plugins
+    if (control === undefined) {
+      this.write(`${this.palette.red('error')} plugin manager is unavailable in this profile\n`)
+      return
+    }
+    if (action === '' || action === 'list') {
+      const bundles = await control.listBundles()
+      const shown = bundles.filter(bundle => bundle.installed || bundle.enabled)
+      this.write(`${this.palette.bold(`Plugins (${shown.length})`)} ${this.palette.dim('· add|remove · enable|disable <bundle> · rows · toggle <row> · mcp <config>')}\n`)
+      for (const bundle of shown) {
+        const mark = bundle.enabled ? this.palette.green('[x]') : this.palette.dim('[ ]')
+        const version = bundle.version === undefined ? '' : ` ${this.palette.dim(bundle.version)}`
+        const description = bundle.description === undefined ? '' : `  ${this.palette.dim(compactText(bundle.description, 80))}`
+        this.write(`  ${mark} ${bundle.name}${version}${description}\n`)
+      }
+      return
+    }
+    if (action === 'rows' || action === 'plugins') {
+      const rows = await control.listPlugins()
+      const needle = rest.toLowerCase()
+      const shown = needle === ''
+        ? rows
+        : rows.filter(row => row.entryId.toLowerCase().includes(needle) || row.moduleName.toLowerCase().includes(needle))
+      this.write(`${this.palette.bold(`Plugin rows (${shown.length})`)} ${this.palette.dim('· /plugin toggle <entryId|module>')}\n`)
+      for (const row of shown) {
+        const mark = row.enabled ? this.palette.green('[x]') : this.palette.dim('[ ]')
+        const lock = row.readOnlyReason === undefined ? '' : ` ${this.palette.dim(`(${row.readOnlyReason})`)}`
+        this.write(`  ${mark} ${row.entryId}  ${this.palette.dim(row.moduleName)}${lock}\n`)
+      }
+      return
+    }
+    if (action === 'toggle' || action === 'on' || action === 'off') {
+      if (rest === '') {
+        this.write(`${this.palette.yellow('usage:')} /plugin toggle <entryId-or-module>\n`)
+        return
+      }
+      const rows = await control.listPlugins()
+      const needle = rest.toLowerCase()
+      const matches = rows.filter(row => row.entryId.toLowerCase() === needle || row.moduleName.toLowerCase() === needle
+        || row.entryId.toLowerCase().includes(needle) || row.moduleName.toLowerCase().includes(needle))
+      if (matches.length === 0) {
+        this.write(`${this.palette.red('error')} no plugin row matches "${rest}" — try /plugin rows\n`)
+        return
+      }
+      if (matches.length > 1) {
+        this.write(`${this.palette.yellow('ambiguous plugin row')} "${rest}" matches ${matches.length}: ${matches.slice(0, 8).map(row => row.entryId).join(', ')}\n`)
+        return
+      }
+      const row = matches[0] as PluginRow
+      let enabled = !row.enabled
+      if (action === 'on') enabled = true
+      else if (action === 'off') enabled = false
+      this.write(`${this.palette.dim(`${enabled ? 'Enabling' : 'Disabling'} ${row.entryId}…`)}\n`)
+      this.writeResult('plugin', await control.setPluginEnabled(row.entryId, enabled))
+      return
+    }
+    if (action === 'add' || action === 'install') {
+      if (rest === '') {
+        this.write(`${this.palette.yellow('usage:')} /plugin add <package-or-path>\n`)
+        return
+      }
+      this.write(`${this.palette.dim(`Installing ${rest}…`)}\n`)
+      const result = await control.installBundle(rest)
+      this.writeResult('plugin', result)
+      return
+    }
+    if (action === 'remove' || action === 'uninstall') {
+      if (rest === '') {
+        this.write(`${this.palette.yellow('usage:')} /plugin remove <bundle-name>\n`)
+        return
+      }
+      this.write(`${this.palette.dim(`Removing ${rest}…`)}\n`)
+      this.writeResult('plugin', await control.removeBundle(rest))
+      return
+    }
+    if (action === 'enable' || action === 'disable') {
+      if (rest === '') {
+        this.write(`${this.palette.yellow('usage:')} /plugin ${action} <bundle-name>\n`)
+        return
+      }
+      this.write(`${this.palette.dim(`${action === 'enable' ? 'Enabling' : 'Disabling'} ${rest}…`)}\n`)
+      this.writeResult('plugin', await control.setBundleEnabled(rest, action === 'enable'))
+      return
+    }
+    this.write(`${this.palette.red('error')} unknown plugin action "${action}" — try /plugin, /plugin add <spec>, /plugin remove <name>, /plugin enable|disable <name>\n`)
+  }
+
+  private writeResult(prefix: string, result: PluginChange): void {
+    if (result.error !== undefined) {
+      const detail = result.error.diagnostic === undefined ? '' : `: ${compactText(result.error.diagnostic, 240)}`
+      this.write(`${this.palette.red('✗')} ${prefix} ${result.error.code}${detail}\n`)
+      if (result.pendingBuilds !== undefined && result.pendingBuilds.length > 0) {
+        this.write(`${this.palette.dim('pending build scripts:')} ${result.pendingBuilds.join(', ')}\n`)
+      }
+      return
+    }
+    const name = result.bundle ?? result.target
+    const version = result.version === undefined ? '' : `@${result.version}`
+    const changed = result.changed ? result.application : 'unchanged'
+    this.write(`${this.palette.green('✓')} ${prefix} ${name}${version} (${changed})\n`)
+    if (result.application === 'restart-required') {
+      this.write(`${this.palette.dim('restart Mice to load this change')}\n`)
+    }
+  }
+
+  private commandTools(): void {
+    const control = this.toolControl()
+    if (control === undefined) {
+      this.write(`${this.palette.dim('tool registry is unavailable')}\n`)
+      return
+    }
+    const tools = control.getAll()
+    this.write(`${this.palette.bold(`Tools (${tools.length})`)} ${this.palette.dim(`· mode ${this.mode}`)}\n`)
+    if (tools.length === 0) {
+      this.write(`${this.palette.dim('no tools are available in this mode')}\n`)
+      return
+    }
+    for (const tool of tools) {
+      const description = tool.description === undefined ? '' : `  ${this.palette.dim(compactText(tool.description, 100))}`
+      this.write(`  ${this.palette.cyan(tool.name.padEnd(14))}${description}\n`)
+    }
+  }
+
+  private commandTask(argument: string): void {
+    if (argument === '') {
+      this.write(`${this.palette.dim('task mode')} ${this.mode}\n${TASK_MODES.map(mode => `  ${this.palette.cyan(mode.padEnd(8))} ${this.palette.dim(TASK_MODE_DESCRIPTIONS[mode])}`).join('\n')}\n`)
+      return
+    }
+    const mode = argument.trim().toLowerCase()
+    if (!isTaskMode(mode)) {
+      this.write(`${this.palette.red('error')} unknown task mode "${argument}" (use: ${TASK_MODES.join(', ')})\n`)
+      return
+    }
+    this.mode = mode
+    this.applyTaskMode()
+    this.write(`${this.palette.green('✓')} task mode set to ${mode}\n`)
+  }
+
+  private commandPermission(argument: string): void {
+    const control = this.options.permissionPresets
+    if (control === undefined) {
+      this.write(`${this.palette.dim('permission presets are unavailable')}\n`)
+      return
+    }
+    const agent = this.requireAgent()
+    if (argument === '') {
+      this.write(`${this.palette.dim('permission')} ${control.current(agent.session)}\n${this.palette.dim('available ')} ${control.names.join(', ')}\n`)
+      return
+    }
+    const name = argument.trim()
+    control.resolve(name)
+    control.set(agent.session, name)
+    this.write(`${this.palette.green('✓')} permission set to ${name}\n`)
+  }
+
+  private async commandThink(argument: string): Promise<void> {
+    const agent = this.requireAgent()
+    const selection = agent.model.current()
+    if (selection === undefined) {
+      this.write(`${this.palette.dim('no model selected')}\n`)
+      return
+    }
+    const info = await this.getModelInfo(selection.provider, selection.model)
+    const reasoning = info?.reasoning
+    if (reasoning === undefined || reasoning.efforts.length === 0) {
+      this.write(`${this.palette.dim('thinking')} unsupported by ${selection.model}\n`)
+      return
+    }
+    const current = selection.reasoningEffort ?? reasoning.defaultEffort ?? reasoning.efforts[0]?.id
+    const value = argument.trim().toLowerCase()
+    let next: ReturnType<typeof ReasoningEffortId> | undefined
+    if (value === '') {
+      next = reasoning.efforts.find(effort => effort.id !== current)?.id ?? current
+    } else if (value === 'on' || value === 'off') {
+      next = reasoning.efforts.find(effort => effort.id === value)?.id
+    }
+    if (next === undefined) {
+      this.write(`${this.palette.dim(`usage: /think [${reasoning.efforts.map(effort => effort.id).join('|')}]`)}\n`)
+      return
+    }
+    agent.model.select({ ...selection, reasoningEffort: next })
+    this.write(`${this.palette.green('✓')} thinking ${next} for this session\n`)
+  }
+
+  private commandTrace(argument: string): void {
+    const value = argument.trim().toLowerCase()
+    if (value === 'spans' || value === 'view') {
+      const spans = [...this.recentSpans]
+      this.write(`${this.palette.bold('Trace spans')} ${this.palette.dim(`(${spans.length} recorded)`)} ${formatTraceSpans(spans, 20)}\n`)
+      return
+    }
+    if (value === '') {
+      this.traceEnabled = !this.traceEnabled
+    } else if (value === 'on') {
+      this.traceEnabled = true
+    } else if (value === 'off') {
+      this.traceEnabled = false
+    } else {
+      this.write(`${this.palette.dim('usage: /trace [on|off] (or /trace spans)')}\n`)
+      return
+    }
+    this.write(`${this.palette.dim('trace')} ${this.traceEnabled ? 'on' : 'off'}\n`)
+  }
+
+  private async startFreshSession(): Promise<void> {
+    this.clearWork()
+    this.contextRam.reset()
+    const previousAgent = this.agent
+    const previousHandle = this.handle
+    const previousListeners = this.agentListeners
+    const nextHandle = await this.options.openAgent(undefined)
+    for (const stop of previousListeners) stop()
+    this.agentListeners = []
+    this.modeRestriction?.()
+    this.modeRestriction = undefined
+    if (previousAgent !== undefined) {
+      try {
+        await this.options.sessions.flush(previousAgent.session)
+        await this.recordEpisode(previousAgent)
+      } catch (flushError: unknown) {
+        void flushError
+      }
+    }
+    this.attachHandle(nextHandle)
+    if (previousHandle !== undefined) await previousHandle.dispose()
+    this.toolNames.clear()
+    this.streamPhase = 'none'
+    this.phase = 'idle'
+    await this.showBanner(false)
+  }
+
+  private async shutdown(code: number): Promise<void> {
+    if (this.phase === 'exiting') return
+    this.phase = 'exiting'
+    this.stopWakePolling()
+    this.clearWork()
+    this.pasteBuffer = undefined
+    this.pendingLine?.abort()
+    this.pendingLine = undefined
+    this.disposeRootListeners()
+    this.input.close()
+    const agent = this.agent
+    const handle = this.handle
+    try {
+      if (agent !== undefined) {
+        if (agent.status === 'running') agent.cancel({ kind: 'user' })
+        await agent.whenIdle()
+        await this.options.sessions.flush(agent.session)
+        await this.recordEpisode(agent)
+        const pendingTraceFlush = this.traceRecorder?.flush?.()
+        if (pendingTraceFlush !== undefined) await pendingTraceFlush
+      }
+    } catch (error: unknown) {
+      this.reportError(error)
+    }
+    this.modeRestriction?.()
+    this.modeRestriction = undefined
+    this.disposeAgentListeners()
+    this.agent = undefined
+    this.handle = undefined
+    if (handle !== undefined) {
+      try {
+        await handle.dispose()
+      } catch (disposeError: unknown) {
+        void disposeError
+      }
+    }
+    this.options.exit(code)
+    this.exitResolve?.()
+  }
+}

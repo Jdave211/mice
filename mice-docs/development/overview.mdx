@@ -1,0 +1,42 @@
+---
+title: "Architecture"
+description: "How the Mice CLI, local profiles, terminal app, memory, context RAM, document conversion, search, and evals fit together."
+---
+
+Mice is assembled from Cordis plugins in this repository. Product-facing docs call the external surface **Mice**; internal package identifiers still use the workspace scope.
+
+## Request flow
+
+1. `apps/cli` normalizes `mice` arguments (`mice-args.ts`) and maps `MICE_*` environment names to the internal launcher configuration.
+2. Profiles compose bundle patches for `local`, `local-tui`, `local-models`, and `local-web`.
+3. `packages/bundle/local` wires the Ollama adapter, lean tools, serial loop, compaction, tool budget, memory tools, and headless options.
+4. `packages/bundle/local-tui` mounts the interactive runner, plugins, MCP registration, browser controller, document conversion tool, memory tools, Context RAM, and trace recorder.
+
+## Components
+
+| Module | Responsibility |
+| --- | --- |
+| `packages/llm/llm-ollama` | Native Ollama adapter, model profile derivation, thinking effort, prompted/grammar tool fallback |
+| `packages/bundle/local-tui/src/app.ts` | Streaming REPL, slash commands, spans, citation checks, context injection |
+| `packages/bundle/local-tui/src/memory.ts` | SQLite FTS5 memory, hybrid vectors, episodes, consolidation, recall |
+| `packages/bundle/local-tui/src/embedding.ts` | Optional Ollama embedding client and vector math |
+| `packages/bundle/local-tui/src/distiller.ts` | Configurable summarizer distiller and heuristic fallback |
+| `packages/bundle/local-tui/src/context-ram.ts` | Bounded working-memory slot renderer |
+| `packages/bundle/local-tui/src/documents.ts` | PDF/DOCX/Markdown/HTML/TXT conversion tool |
+| `packages/bundle/local-tui/src/mcp-plugin.ts` | Paste-to-register MCP config |
+| `packages/bundle/local-tui/src/serve-http.ts` | Persistent local static server tool |
+| `packages/bundle/local-tui/src/trace.ts` | JSONL span recorder |
+| `packages/web/web-search-playwright` | Headless Playwright search provider with serialized multi-query execution |
+| `packages/bundle/local-models` | Model manager and eval metrics/gates |
+
+## Local runtime loop
+
+- `agent-loop` runs one step at a time with a single tool call per response by default.
+- `repeat-tool-reminder` enforces repetition warnings and the per-turn call budget.
+- `fs-observation-policy` enforces read-before-write.
+- `compaction-basic` compacts early for small windows; `MICE_SUMMARY_MODEL` routes summaries through a separate local model when configured.
+- `local-tui` injects `<memory_context>` and `<working_memory>` before turns and records span/trace data after operations.
+
+## Docs site
+
+`mice-docs/` uses the Mintlify starter structure (`docs.json` + `.mdx`) with a built-in preview renderer (`mice-docs/preview.mjs`) styled after Mantis docs. Run `node mice-docs/preview.mjs --out mice-docs/.preview` or `pnpm docs:mice:dev`.

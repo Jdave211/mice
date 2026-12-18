@@ -1,0 +1,70 @@
+# Bilingual-pair consistency record for cli-help.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/cli-help.md
+/:
+  en: d11ca88bdc409249
+  zh: d11ca88bdc409249
+/dsh-cli-help:
+  en: b7174eab3476579d
+  zh: 5ddab967320e3cff
+/dsh-cli-help/contents:
+  en: aa56c207c5a07de0
+  zh: cdfe25cca9ccbdbf
+/dsh-cli-help/dsh:
+  en: e0695abcf7d8b521
+  zh: 712c23b3c8a115ca
+/dsh-cli-help/dsh-plugin:
+  en: adad99c125d0ac51
+  zh: f11024971184f737
+/dsh-cli-help/dsh-acp:
+  en: bcb0f84577ce5f03
+  zh: 4382e617006849db
+/dsh-cli-help/dsh-headless:
+  en: 808538f92d5a8681
+  zh: f8fe0fcdf8855ed2
+/dsh-cli-help/dsh-local-models:
+  en: f523c1f35e349867
+  zh: e618e65272ebbc56
+/dsh-cli-help/dsh-local-models-list:
+  en: b926a04e7a35d8fb
+  zh: 2b49500cde874b8f
+/dsh-cli-help/dsh-local-models-current:
+  en: 41ed333aad3714eb
+  zh: 51ef994f8057e8e7
+/dsh-cli-help/dsh-local-models-info:
+  en: 51de5181ab297b44
+  zh: 3dcb2fb6d50ffbc5
+/dsh-cli-help/dsh-local-models-profile:
+  en: 0328cbd17bc299c7
+  zh: dbb013e084232639
+/dsh-cli-help/dsh-local-models-guide:
+  en: 726f410095ef8abb
+  zh: ae71b4b9148b916d
+/dsh-cli-help/dsh-local-models-eval:
+  en: 07815dc0f1e34c97
+  zh: 8166137cb00feb15
+/dsh-cli-help/dsh-local-models-recommend:
+  en: 77f6560ff277a80d
+  zh: 6a1c4456faff94f5
+/dsh-cli-help/dsh-local-models-pull:
+  en: 3c491745f7bdea3b
+  zh: e966c6d3e86eb61d
+/dsh-cli-help/dsh-local-models-use:
+  en: 295ee3519c139058
+  zh: 95c27670953be809
+/dsh-cli-help/dsh-local-models-delete:
+  en: 836eed7e1c2da7c8
+  zh: 0551addf01de6609
+/dsh-cli-help/dsh-local-tui:
+  en: 5db94b3004134b51
+  zh: fcbf2dc4840577a6
+/dsh-cli-help/dsh-local-web:
+  en: 5af080cbf764610a
+  zh: 9b9682b093f70eb4
+/dsh-cli-help/dsh-sdk:
+  en: 701f239c5157dedb
+  zh: ee11be2932b05ce4
+/dsh-cli-help/dsh-sdk-minimal:
+  en: f3e7860282b8344c
+  zh: 10d1c782ffa8ae01

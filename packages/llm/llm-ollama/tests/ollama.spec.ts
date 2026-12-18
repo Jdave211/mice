@@ -1,0 +1,445 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { createServer, type Server } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { OllamaAdapter, OllamaClient, normalizeOllamaBaseURL, readLocalModelSelection, writeLocalModelSelection } from '@deepseek-ai/dsh-llm-ollama'
+import { OllamaRequestError } from '../src/client.ts'
+import { ReasoningEffortId } from '@deepseek-ai/dsh-llm'
+
+let server: Server
+let base: string
+let handler: (url: URL, body: unknown, res: import('node:http').ServerResponse) => void
+
+beforeEach(async () => {
+  handler = (_url, _body, res) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end('{}') }
+  server = createServer((req, res) => {
+    let text = ''
+    req.on('data', (chunk) => { text += chunk })
+    req.on('end', () => {
+      const url = new URL(req.url ?? '/', base)
+      let body: unknown
+      if (text === '') body = undefined
+      else {
+        try { const parsed: unknown = JSON.parse(text); body = parsed } catch (_malformedBody) { body = text }
+      }
+      handler(url, body, res)
+    })
+  })
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
+  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
+})
+
+afterEach(async () => {
+  await new Promise<void>(resolve => server.close(() => { resolve() }))
+})
+
+function streamBody(lines: unknown[]): string {
+  return `${lines.map(line => JSON.stringify(line)).join('\n')}\n`
+}
+
+describe('OllamaClient', () => {
+  it('normalizes base URLs and lists tags and show metadata', async () => {
+    expect(normalizeOllamaBaseURL('http://127.0.0.1:11434/v1/')).toBe('http://127.0.0.1:11434')
+    expect(() => normalizeOllamaBaseURL('ftp://bad')).toThrow(/http/)
+    expect(() => normalizeOllamaBaseURL('not a url')).toThrow(/invalid base URL/)
+
+    handler = (url, _body, res) => {
+      res.writeHead(200, { 'content-type': 'application/json' })
+      if (url.pathname === '/api/tags') {
+        res.end(JSON.stringify({
+          models: [
+            { name: 'qwen3.5:9b', model: 'qwen3.5:9b', size: 6_500_000_000, modified_at: '2026-12-01T00:00:00Z', details: { parameter_size: '9B', quantization_level: 'Q4_K_M', family: 'qwen3' } },
+            { model: 'fallback:1b' },
+            { name: '' },
+            null,
+          ],
+        }))
+        return
+      }
+      if (url.pathname === '/api/show') {
+        res.end(JSON.stringify({
+          capabilities: ['completion', 'tools', 'vision'],
+          model_info: { 'qwen3.context_length': 65536 },
+          details: { family: 'qwen3' },
+        }))
+        return
+      }
+      res.end('{}')
+    }
+    const client = new OllamaClient(`${base}/v1/`)
+    expect(client.baseURL).toBe(base)
+    expect(await client.listTags()).toEqual([
+      { name: 'qwen3.5:9b', model: 'qwen3.5:9b', size: 6_500_000_000, modified_at: '2026-12-01T00:00:00Z', details: { parameter_size: '9B', quantization_level: 'Q4_K_M', family: 'qwen3' } },
+      { name: 'fallback:1b', model: 'fallback:1b' },
+    ])
+    const show = await client.show('qwen3.5:9b')
+    expect(show.capabilities).toContain('vision')
+    expect(show.model_info?.['qwen3.context_length']).toBe(65536)
+    expect((await client.show('other'))).toMatchObject({ capabilities: expect.any(Array) })
+  })
+
+  it('maps tags/show/pull/delete failures to OllamaRequestError', async () => {
+    handler = (_url, _body, res) => {
+      res.writeHead(500, { 'content-type': 'application/json' })
+      res.end(JSON.stringify({ error: 'boom' }))
+    }
+    const client = new OllamaClient(base)
+    await expect(client.listTags()).rejects.toBeInstanceOf(OllamaRequestError)
+    await expect(client.show('x')).rejects.toMatchObject({ message: 'boom', status: 500 })
+    const pull = (async () => { for await (const _ of client.pull('x')) { /* drain */ } })()
+    await expect(pull).rejects.toMatchObject({ message: 'boom' })
+    await expect(client.deleteModel('x')).rejects.toMatchObject({ message: 'boom' })
+
+    handler = (_url, _body, res) => {
+      res.writeHead(200, { 'content-type': 'application/x-ndjson' })
+      res.end(streamBody([{ status: 'pulling', total: 100, completed: 10 }, { error: 'pull failed' }]))
+    }
+    const progress: unknown[] = []
+    await expect((async () => {
+      for await (const record of client.pull('x')) progress.push(record)
+    })()).rejects.toThrow('pull failed')
+    expect(progress).toEqual([{ status: 'pulling', total: 100, completed: 10 }])
+  })
+
+  it('streams pull progress and deletes models', async () => {
+    const requests: Array<{ path: string; body: unknown }> = []
+    handler = (url, body, res) => {
+      requests.push({ path: url.pathname, body })
+      if (url.pathname === '/api/pull') {
+        res.writeHead(200, { 'content-type': 'application/x-ndjson' })
+        res.end(streamBody([{ status: 'pulling manifest' }, { status: 'success', digest: 'abc' }]))
+        return
+      }
+      res.writeHead(200)
+      res.end(JSON.stringify({}))
+    }
+    const client = new OllamaClient(base)
+    const records = []
+    for await (const record of client.pull('qwen3.5:9b')) records.push(record)
+    expect(records).toEqual([{ status: 'pulling manifest' }, { status: 'success', digest: 'abc' }])
+    await client.deleteModel('qwen3.5:9b')
+    expect(requests.map(request => request.path)).toEqual(['/api/pull', '/api/delete'])
+    expect(requests[0]?.body).toEqual({ model: 'qwen3.5:9b', stream: true })
+    expect(requests[1]?.body).toEqual({ model: 'qwen3.5:9b' })
+  })
+})
+
+describe('OllamaAdapter', () => {
+  function adapter(options: Partial<ConstructorParameters<typeof OllamaAdapter>[0]> = {}): OllamaAdapter {
+    return new OllamaAdapter({ provider: 'local', baseURL: base, contextWindow: 32768, maxTokens: 4096, ...options })
+  }
+
+  it('discovers installed models and resolves model metadata', async () => {
+    handler = (url, _body, res) => {
+      res.writeHead(200, { 'content-type': 'application/json' })
+      if (url.pathname === '/api/tags') {
+        res.end(JSON.stringify({ models: [{ name: 'qwen3.5:9b', details: { parameter_size: '9B', quantization_level: 'Q4_K_M' } }] }))
+      } else if (url.pathname === '/api/show') {
+        res.end(JSON.stringify({ capabilities: ['completion', 'tools'], model_info: { 'general.architecture': 'qwen3', 'qwen3.context_length': 32768 } }))
+      } else {
+        res.end('{}')
+      }
+    }
+    const a = adapter()
+    expect(a.providerInfo('local')).toEqual({ id: 'local', name: 'Ollama (local)' })
+    expect(await a.listModels('local')).toEqual([
+      { provider: 'local', id: 'qwen3.5:9b', name: 'qwen3.5:9b', description: '9B · Q4_K_M', inputModalities: ['text', 'image'] },
+    ])
+    expect(await a.resolveModel('local', 'qwen3.5:9b')).toEqual({
+      provider: 'local', id: 'qwen3.5:9b', name: 'qwen3.5:9b', description: expect.stringContaining('ctx 16384'), inputModalities: ['text'],
+      context: { contextWindow: 16384 }, defaultMaxTokens: 4096,
+    })
+
+    handler = (_url, _body, res) => {
+      res.writeHead(404, { 'content-type': 'application/json' })
+      res.end(JSON.stringify({ error: 'model not found' }))
+    }
+    await expect(a.resolveModel('local', 'missing')).rejects.toMatchObject({ code: 'UNKNOWN_MODEL' })
+  })
+
+  it('streams text and reasoning chunks with usage', async () => {
+    let seenBody: Record<string, unknown> | undefined
+    handler = (url, body, res) => {
+      if (url.pathname === '/api/show') {
+        res.writeHead(200, { 'content-type': 'application/json' })
+        res.end(JSON.stringify({ capabilities: ['completion', 'tools', 'thinking'], model_info: { 'x.context_length': 8192 } }))
+        return
+      }
+      seenBody = body as Record<string, unknown>
+      res.writeHead(200, { 'content-type': 'application/x-ndjson' })
+      res.end(streamBody([
+        { message: { thinking: 'hmm' }, done: false },
+        { message: { content: 'Hello' }, done: false },
+        { message: { content: ' world' }, done: false },
+        { message: {}, done: true, done_reason: 'stop', prompt_eval_count: 12, eval_count: 5 },
+      ]))
+    }
+    const a = adapter({ think: false })
+    const chunks = []
+    for await (const chunk of a.stream({ provider: 'local', model: 'qwen3.5:9b', messages: [{ role: 'user', content: [{ type: 'text', text: 'hi' }] }], tools: [{ name: 'read', description: 'Read', parameters: { type: 'object' } }], temperature: 0.2, maxTokens: 100, stop: ['STOP'] })) chunks.push(chunk)
+    expect(chunks).toEqual([
+      { type: 'block-start', index: 0, blockType: 'reasoning' },
+      { type: 'reasoning-delta', index: 0, text: 'hmm' },
+      { type: 'block-end', index: 0, block: { type: 'reasoning', text: 'hmm' } },
+      { type: 'block-start', index: 1, blockType: 'text' },
+      { type: 'text-delta', index: 1, text: 'Hello' },
+      { type: 'text-delta', index: 1, text: ' world' },
+      { type: 'block-end', index: 1, block: { type: 'text', text: 'Hello world' } },
+      { type: 'usage', usage: { inputTokens: 12, outputTokens: 5, totalTokens: 17 } },
+      { type: 'finish', reason: { kind: 'stop' } },
+    ])
+    expect(seenBody).toMatchObject({
+      model: 'qwen3.5:9b',
+      stream: true,
+      think: false,
+      tools: [{ type: 'function', function: { name: 'read', description: 'Read', parameters: { type: 'object' } } }],
+      options: { num_ctx: 8192, temperature: 0.2, num_predict: 100, stop: ['STOP'] },
+    })
+  })
+
+  it('advertises thinking efforts and honors an explicit reasoningEffort override', async () => {
+    let seenBody: Record<string, unknown> | undefined
+    handler = (url, body, res) => {
+      if (url.pathname === '/api/show') {
+        res.writeHead(200, { 'content-type': 'application/json' })
+        res.end(JSON.stringify({ capabilities: ['completion', 'tools', 'thinking'], details: { parameter_size: '4.5B' }, model_info: { 'qwen3_5.context_length': 16384 } }))
+        return
+      }
+      seenBody = body as Record<string, unknown>
+      res.writeHead(200, { 'content-type': 'application/x-ndjson' })
+      res.end(streamBody([
+        { message: { thinking: 'considering' }, done: false },
+        { message: { content: 'answer' }, done: false },
+        { message: {}, done: true, done_reason: 'stop' },
+      ]))
+    }
+    const a = adapter()
+    const info = await a.resolveModel('local', 'qwen3.5:4b')
+    expect(info.reasoning?.efforts.map(effort => effort.id)).toEqual(['off', 'on'])
+    expect(info.reasoning?.defaultEffort).toBe('off')
+    const chunks = []
+    for await (const chunk of a.stream({
+      provider: 'local', model: 'qwen3.5:4b', messages: [], reasoningEffort: ReasoningEffortId('on'),
+    })) chunks.push(chunk)
+    expect(seenBody?.think).toBe(true)
+    expect(chunks).toContainEqual({ type: 'reasoning-delta', index: 0, text: 'considering' })
+    for await (const _chunk of a.stream({
+      provider: 'local', model: 'qwen3.5:4b', messages: [], reasoningEffort: ReasoningEffortId('off'),
+    })) { /* drain */ }
+    expect(seenBody?.think).toBe(false)
+  })
+
+  it('maps tool calls and history roles into Ollama chat messages', async () => {
+    let seen: Record<string, unknown> | undefined
+    handler = (url, body, res) => {
+      if (url.pathname === '/api/show') {
+        res.writeHead(200, { 'content-type': 'application/json' })
+        res.end(JSON.stringify({ capabilities: ['completion', 'tools'] }))
+        return
+      }
+      seen = body as Record<string, unknown>
+      res.writeHead(200, { 'content-type': 'application/x-ndjson' })
+      res.end(streamBody([
+        { message: { content: 'checking', tool_calls: [{ function: { name: 'read', arguments: { file_path: 'a.txt' } } }] }, done: false },
+        { message: {}, done: true, done_reason: 'stop' },
+      ]))
+    }
+    const a = adapter()
+    const options = {
+      provider: 'local', model: 'qwen3.5:9b', system: 'be brief',
+      messages: [
+        { role: 'developer', content: [{ type: 'text', text: 'guidance' }] },
+        { role: 'user', content: [{ type: 'text', text: 'hello' }] },
+        { role: 'assistant', content: [{ type: 'text', text: 'sure' }, { type: 'reasoning', text: 'why' }, { type: 'tool-call', id: 'call-1', name: 'read', arguments: '{"file_path":"a.txt"}' }] },
+        { role: 'tool', toolCallId: 'call-1', source: { kind: 'tool', callId: 'call-1' }, content: [{ type: 'text', text: 'data' }] },
+      ],
+    } as never
+    const chunks = []
+    for await (const chunk of a.stream(options)) chunks.push(chunk)
+    expect(chunks.filter(chunk => chunk.type === 'block-end').map(chunk => (chunk as { block: unknown }).block)).toEqual([
+      { type: 'text', text: 'checking' },
+      { type: 'tool-call', id: expect.stringMatching(/^ollama-/), name: 'read', arguments: '{"file_path":"a.txt"}' },
+    ])
+    expect(chunks.at(-1)).toEqual({ type: 'finish', reason: { kind: 'tool-calls' } })
+    expect(seen).toMatchObject({
+      messages: [
+        { role: 'system', content: 'be brief' },
+        { role: 'system', content: 'guidance' },
+        { role: 'user', content: 'hello' },
+        { role: 'assistant', content: 'sure', thinking: 'why', tool_calls: [{ function: { name: 'read', arguments: { file_path: 'a.txt' } } }] },
+        { role: 'tool', content: 'data', tool_name: 'read' },
+      ],
+    })
+  })
+
+  it('falls back to prompted JSON or grammar-constrained tool calls without native tool templates', async () => {
+    let seenBody: Record<string, unknown> | undefined
+    handler = (url, body, res) => {
+      if (url.pathname === '/api/show') {
+        res.writeHead(200, { 'content-type': 'application/json' })
+        res.end(JSON.stringify({ capabilities: ['completion'], model_info: { 'x.context_length': 8192 } }))
+        return
+      }
+      seenBody = body as Record<string, unknown>
+      res.writeHead(200, { 'content-type': 'application/x-ndjson' })
+      res.end(streamBody([
+        { message: { content: '{"tool":"read",' }, done: false },
+        { message: { content: '"arguments":{"file_path":"a.txt"}}' }, done: false },
+        { message: {}, done: true, done_reason: 'stop' },
+      ]))
+    }
+    const tools = [{ name: 'read', description: 'Read a file', parameters: { type: 'object', properties: { file_path: { type: 'string' } } } }]
+    const prompted = adapter()
+    const promptedChunks = []
+    for await (const chunk of prompted.stream({ provider: 'local', model: 'ornith-1.5:9b', messages: [], tools } as never)) promptedChunks.push(chunk)
+    expect(seenBody?.tools).toBeUndefined()
+    expect(seenBody?.format).toBeUndefined()
+    expect(JSON.stringify(seenBody?.messages)).toContain('no native tool-calling channel')
+    expect(promptedChunks.filter(chunk => chunk.type === 'block-end').map(chunk => (chunk as { block: { type: string; name?: string; arguments?: string } }).block)).toEqual([
+      { type: 'tool-call', id: expect.stringMatching(/^ollama-/), name: 'read', arguments: '{"file_path":"a.txt"}' },
+    ])
+    expect(promptedChunks.at(-1)).toEqual({ type: 'finish', reason: { kind: 'tool-calls' } })
+
+    handler = (url, body, res) => {
+      if (url.pathname === '/api/show') {
+        res.writeHead(200, { 'content-type': 'application/json' })
+        res.end(JSON.stringify({ capabilities: ['completion'] }))
+        return
+      }
+      seenBody = body as Record<string, unknown>
+      res.writeHead(200, { 'content-type': 'application/x-ndjson' })
+      res.end(streamBody([
+        { message: { content: '{"answer":"hello"}' }, done: false },
+        { message: {}, done: true, done_reason: 'stop' },
+      ]))
+    }
+    const grammar = adapter()
+    const grammarChunks = []
+    for await (const chunk of grammar.stream({ provider: 'local', model: 'lfm3:1.7b', messages: [], tools } as never)) grammarChunks.push(chunk)
+    expect(seenBody?.format).toMatchObject({ type: 'object', properties: { tool: { enum: ['read'] } } })
+    expect(seenBody?.tools).toBeUndefined()
+    expect(grammarChunks.map(chunk => chunk.type)).toEqual(['block-start', 'text-delta', 'block-end', 'finish'])
+    expect(grammarChunks[1]).toEqual({ type: 'text-delta', index: 0, text: 'hello' })
+
+    handler = (url, _body, res) => {
+      if (url.pathname === '/api/show') {
+        res.writeHead(200, { 'content-type': 'application/json' })
+        res.end(JSON.stringify({ capabilities: ['completion'] }))
+        return
+      }
+      res.writeHead(200, { 'content-type': 'application/x-ndjson' })
+      res.end(streamBody([
+        { message: { content: 'plain answer' }, done: false },
+        { message: {}, done: true, done_reason: 'stop' },
+      ]))
+    }
+    const plainChunks = []
+    for await (const chunk of prompted.stream({ provider: 'local', model: 'ornith-1.5:9b', messages: [], tools } as never)) plainChunks.push(chunk)
+    expect(plainChunks[1]).toEqual({ type: 'text-delta', index: 0, text: 'plain answer' })
+  })
+
+  it('retries without grammar format when the runner reports structured output unavailable', async () => {
+    let chatCalls = 0
+    let retriedBody: Record<string, unknown> | undefined
+    handler = (url, body, res) => {
+      if (url.pathname === '/api/show') {
+        res.writeHead(200, { 'content-type': 'application/json' })
+        res.end(JSON.stringify({ capabilities: ['completion'] }))
+        return
+      }
+      chatCalls += 1
+      if (chatCalls === 1) {
+        res.writeHead(400, { 'content-type': 'application/json' })
+        res.end(JSON.stringify({ error: 'structured output is unavailable' }))
+        return
+      }
+      retriedBody = body as Record<string, unknown>
+      res.writeHead(200, { 'content-type': 'application/x-ndjson' })
+      res.end(streamBody([
+        { message: { content: '{"answer":"fallback ok"}' }, done: false },
+        { message: {}, done: true, done_reason: 'stop' },
+      ]))
+    }
+    const a = adapter()
+    const chunks = []
+    for await (const chunk of a.stream({
+      provider: 'local', model: 'lfm3:1.7b', messages: [],
+      tools: [{ name: 'read', description: 'Read', parameters: { type: 'object' } }],
+    } as never)) chunks.push(chunk)
+    expect(chatCalls).toBe(2)
+    expect(retriedBody?.format).toBeUndefined()
+    expect(chunks.map(chunk => chunk.type)).toEqual(['block-start', 'text-delta', 'block-end', 'finish'])
+    expect(chunks[1]).toEqual({ type: 'text-delta', index: 0, text: 'fallback ok' })
+  })
+
+  it('limits one assistant response to maxToolCallsPerStep tool calls', async () => {
+    handler = (url, _body, res) => {
+      if (url.pathname === '/api/show') {
+        res.writeHead(200, { 'content-type': 'application/json' })
+        res.end(JSON.stringify({ capabilities: ['tools'] }))
+        return
+      }
+      res.writeHead(200, { 'content-type': 'application/x-ndjson' })
+      res.end(streamBody([
+        { message: { tool_calls: [
+          { function: { name: 'read', arguments: { file_path: 'a' } } },
+          { function: { name: 'write', arguments: { file_path: 'b' } } },
+        ] }, done: false },
+        { message: {}, done: true, done_reason: 'stop' },
+      ]))
+    }
+    const a = adapter({ maxToolCallsPerStep: 1 })
+    const chunks = []
+    for await (const chunk of a.stream({ provider: 'local', model: 'qwen3.5:9b', messages: [] } as never)) chunks.push(chunk)
+    const ends = chunks.filter(chunk => chunk.type === 'block-end').map(chunk => (chunk as { block: { name?: string } }).block)
+    expect(ends.map(block => block.name)).toEqual(['read'])
+  })
+
+  it('classifies HTTP errors, empty responses, and malformed streams', async () => {
+    const a = adapter()
+    handler = (url, _body, res) => {
+      if (url.pathname === '/api/show') { res.writeHead(200, { 'content-type': 'application/json' }); res.end('{}'); return }
+      res.writeHead(404, { 'content-type': 'application/json' }); res.end(JSON.stringify({ error: 'model not found' }))
+    }
+    const drain = async (options: Record<string, unknown>) => {
+      for await (const _chunk of a.stream({ provider: 'local', model: 'qwen3.5:9b', messages: [], ...options } as never)) { /* drain */ }
+    }
+    await expect(drain({})).rejects.toMatchObject({ code: 'UNKNOWN_MODEL' })
+
+    handler = (url, _body, res) => {
+      if (url.pathname === '/api/show') { res.writeHead(200, { 'content-type': 'application/json' }); res.end('{}'); return }
+      res.writeHead(500, { 'content-type': 'application/json' }); res.end(JSON.stringify({ error: 'context length exceeded' }))
+    }
+    await expect(drain({})).rejects.toMatchObject({ code: 'SERVER' })
+
+    handler = (url, _body, res) => {
+      if (url.pathname === '/api/show') { res.writeHead(200, { 'content-type': 'application/json' }); res.end('{}'); return }
+      res.writeHead(200, { 'content-type': 'application/x-ndjson' })
+      res.end(streamBody([{ message: {}, done: true, done_reason: 'stop' }]))
+    }
+    await expect(drain({})).rejects.toMatchObject({ code: 'EMPTY_RESPONSE' })
+
+    handler = (url, _body, res) => {
+      if (url.pathname === '/api/show') { res.writeHead(200, { 'content-type': 'application/json' }); res.end('{}'); return }
+      res.writeHead(200, { 'content-type': 'application/x-ndjson' })
+      res.end('{bad json}\n')
+    }
+    await expect(drain({})).rejects.toMatchObject({ code: 'MALFORMED_RESPONSE' })
+  })
+})
+
+describe('local model selection helpers', () => {
+  it('reads and writes the selected model atomically', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'dsh-ollama-selection-'))
+    try {
+      const file = join(dir, 'nested', 'local-model.json')
+      expect(await readLocalModelSelection(file)).toBeUndefined()
+      await writeLocalModelSelection(file, 'qwen3.5:9b')
+      expect(await readLocalModelSelection(file)).toBe('qwen3.5:9b')
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+})

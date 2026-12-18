@@ -1,0 +1,65 @@
+---
+title: "Installation"
+description: "Requirements, checkout build, and optional local tools for Mice."
+---
+
+Mice runs directly from a built checkout of this repository. It is not published to npm yet.
+
+## Requirements
+
+- **Node.js** `^24.22.3 || >=26.13.1` (pnpm `11.x` is used for the workspace)
+- **pnpm** with Corepack available
+- **Ollama** running locally, with a model you already have or choose to pull
+- Optional: a Playwright Chromium install for browser tools and headless web search
+- Optional: an Ollama embedding model (`MICE_EMBED_MODEL`) and a summarizer model (`MICE_SUMMARY_MODEL`)
+
+## Build from source
+
+```sh
+pnpm install
+pnpm run build
+pnpm mice
+```
+
+The `mice` script launches the built CLI entry point. During development you can also run it through pnpm, or create a launcher on your PATH:
+
+```sh
+pnpm link --global
+mice --help
+```
+
+## Verify the install
+
+```sh
+mice models list
+mice models profile
+```
+
+If you have `qwen3.5:4b` installed, you should see it marked with `*` after `mice models use qwen3.5:4b`.
+
+## Optional browser runtime
+
+Browser tools are opt-in. Install Playwright Chromium once:
+
+```sh
+npx playwright-core install chromium
+```
+
+Or point Mice at an existing Chromium/Chrome binary with `MICE_BROWSER_EXECUTABLE`. Headless web search uses the same Chromium runtime.
+
+## Optional local models
+
+Embeddings and background distillation are optional and never downloaded automatically:
+
+```sh
+ollama pull nomic-embed-text
+ollama pull qwen3.5:0.8b
+```
+
+Then enable them for a session:
+
+```sh
+MICE_EMBED_MODEL=nomic-embed-text MICE_SUMMARY_MODEL=qwen3.5:0.8b mice
+```
+
+Without them, memory stays on SQLite FTS5 plus recency and consolidation uses a deterministic heuristic fallback.

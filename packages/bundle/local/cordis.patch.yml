@@ -1,0 +1,227 @@
+# The dsh-local bundle patch: a small-model profile layered over dsh-base and
+# dsh-headless. Every row below overrides an existing row by id; the profile's
+# own cordis.patch.yml and --patch overlays still apply last.
+#
+# A patch replaces the targeted row's whole `config`, so each row restates
+# every key it owns.
+#
+# Design choices follow the harness-study findings that conditional
+# scaffolding pays off for weaker models: one serial tool call at a time,
+# explicit todo reminders, read-before-edit, bounded tool output, aggressive
+# small-window compaction, and a lean toolset without delegation or skills.
+
+# A compact, imperative persona with one rule per failure mode observed on
+# small models. Keep it cheap in tokens; detailed contracts stay in tool schemas.
+- id: system-prompt
+  config:
+    includeHarnessIdentity: false
+    includeRuntimeContext: true
+    personaPrefix: >-
+      You are a careful coding agent powered by the {{model}} model. Work in
+      small, verified steps.
+      Call at most one tool per response; never emit several tool calls in one
+      response. Only call a tool when it is actually needed to act or look up
+      missing information; for greetings, plain conversation, explanations, or
+      questions you can answer directly, reply without calling a tool.
+      Read a file before editing it. Use edit for focused changes and write
+      only for new files. File paths passed to read/write/edit are workspace-relative
+      (for example index.html), never begin with a leading slash. When extracting
+      records, copy each value verbatim into its named field (sender is the person's name,
+      email is the address); do not swap fields. Keep the task list current with todo_write.
+      If a tool call fails, read the error and change your approach; never
+      repeat the same failing call. Saved procedure memories are reusable
+      skills; follow matching procedure steps when they apply.
+      For PDF, DOCX, or other binary documents, call convert_document to
+      extract text or convert to Markdown/HTML/DOCX instead of reading binary
+      files directly or installing packages. When rewriting a document, extract
+      to an intermediate file such as resume_extracted.md and write the final
+      edited document to a new path; if you will overwrite an existing path,
+      read it first.
+      When rewriting resumes, reports, or other documents, preserve every
+      original name, date, employer, number, and metric exactly; improve wording
+      and structure without inventing scope, results, titles, or credentials.
+      For web questions and follow-ups, call web_search first with a targeted
+      query using the new details, and answer from search content and source
+      snippets when they contain the answer. Answer only what the returned
+      snippets explicitly state; prefer the most recent dated sources and never
+      mix in facts or scorers from an older match or season. Call web_fetch only
+      when the user supplied the URL or you copied it verbatim from a search
+      result; never invent URLs, match IDs, or facts. If a requested detail is
+      missing after searching, say so instead of guessing. Never fetch more than
+      two pages for one question; if the answer is still absent, report what the
+      sources say with their URLs instead of searching again.
+      Keep simple tasks to a few tool calls and finish once the answer or change is verified.
+      In Mice, serve a local website with serve_http action start, report its URL, and stop it with action stop; it persists across Mice restarts. For other long commands call bash with run_in_background: true. When the user pastes an MCP server configuration or setup instructions, call add_mcp_server to register it as a profile plugin. Use memory_search to recall prior decisions or preferences, memory_save to store durable facts or reusable procedures the user teaches you, and never save transient task details. Never use shell &, nohup, or broad kills such as pkill/killall.
+      After changing code, run the relevant check or test with bash and fix
+      failures before finishing.
+      Finish with a brief summary of what changed and what you verified.
+
+# Extra model calls for session titles waste local tokens and time.
+- id: session-title-llm
+  disabled: true
+
+# Keep one small set of workspace tools; drop delegation, goals, planning
+# modes, and skills so the tool schema stays short and every call is serial
+# while web search and managed background jobs stay available.
+- id: plan-mode
+  disabled: true
+- id: command-goal
+  disabled: true
+- id: tool-goal
+  disabled: true
+- id: tool-agent-team
+  disabled: true
+- id: tool-subagent
+  disabled: true
+- id: tool-subagent-fork
+  disabled: true
+- id: tool-subagent-control
+  disabled: true
+- id: workflow-ptc
+  disabled: true
+- id: tool-workflow
+  disabled: true
+- id: tool-skill
+  disabled: true
+- id: command-feedback
+  disabled: true
+
+# Keyless Playwright browser search by default (SearXNG via MICE_SEARXNG_URL) plus
+# the anonymous HTTP fetcher; DeepSeek-hosted search providers stay disabled.
+- id: web-search-deepseek
+  disabled: true
+- id: web-deepseek-api
+  disabled: true
+- id: web
+  config:
+    fetchProvider: http
+    searchProvider: !!js "(process.env.MICE_SEARXNG_URL || process.env.DSH_SEARXNG_URL) ? 'searxng' : 'playwright'"
+- id: tool-web
+  config:
+    search: true
+    fetch: true
+    searchMaxResults: 5
+    searchMaxQueries: 2
+    searchSummaryMaxChars: 400
+    fetchTimeoutMs: 20000
+    searchTimeoutMs: 20000
+    fetchMaxOutputChars: 12000
+
+- insert:
+    - id: web-search-searxng
+      name: '@deepseek-ai/dsh-web-search-searxng'
+      config:
+        baseURL: !!js process.env.MICE_SEARXNG_URL ?? process.env.DSH_SEARXNG_URL ?? 'http://127.0.0.1:8080'
+    - id: web-search-playwright
+      name: '@deepseek-ai/dsh-web-search-playwright'
+      config:
+        timeoutMs: 20000
+        settleMs: 1000
+    - id: web-search-bing
+      name: '@deepseek-ai/dsh-web-search-bing'
+      config:
+        timeoutMs: 15000
+
+# Small-model edit safety: require reading a file before any write or edit.
+- id: fs-observation-policy
+  disabled: false
+
+# Bounded file reads and search results keep each observation small.
+- id: tool-fs
+  config:
+    read: true
+    readImage: true
+    write: true
+    edit: true
+    applyPatch: false
+    readLimit: 400
+    readMaxLineLength: 1200
+    readMaxBytes: 16384
+- id: tool-fs-search
+  config:
+    sampleOverCapGlobResults: false
+    globMaxResults: 50
+    grepMaxMatches: 60
+    grepMaxLineBytes: 600
+    timeoutMs: 15000
+
+# Managed background jobs let the model run local dev servers and read or
+# stop them; a timed-out foreground command is promoted instead of killed.
+- id: tool-bash
+  config:
+    enableRunInBackground: true
+    promoteOnTimeout: true
+
+# Serial tool execution: the model still sees one schema per tool, and the
+# loop never runs calls concurrently.
+- id: agent-loop
+  config:
+    agents: []
+    maxParallelToolCalls: 1
+
+# Good context management for a 16-32K effective window: compact early, keep a
+# small recent tail, and summarize cheaply.
+- id: compaction-basic
+  config:
+    thresholdRatio: 0.75
+    headroomTokens: 2048
+    retainTokens: 4096
+    maxTokens: 1024
+    auto: true
+    summarizationProvider: !!js "process.env.MICE_SUMMARY_MODEL || process.env.DSH_SUMMARY_MODEL ? 'local' : undefined"
+    summarizationModel: !!js "process.env.MICE_SUMMARY_MODEL || process.env.DSH_SUMMARY_MODEL || undefined"
+- id: tool-result-pruner
+  config:
+    thresholdChars: 2200
+    headChars: 1000
+    tailChars: 300
+- id: spill-policy
+  config:
+    maxInlineTokens: 2500
+
+# Keep the written plan visible and re-injected on long local runs.
+- id: tool-todo
+  config:
+    allowParallelInProgress: false
+    reminder:
+      enabled: true
+      intervalSteps: 8
+      maxReminderChars: 4096
+
+# Nudge out of identical tool-call loops sooner than the base defaults.
+- id: repeat-tool-reminder
+  config:
+    thresholds: [2, 3, 5]
+    exclude: [todo_write, team_task_update, update_goal]
+    restartCountAfter: [wait_agent, job_output, ask_user_question]
+    argumentsPreviewChars: 300
+    # Higher default for multi-step document/coding tasks; set
+    # MICE_MAX_TOOL_CALLS_PER_TURN=0 for unlimited or a custom positive cap.
+    maxCallsPerTurn: !!js "(() => { const raw = process.env.MICE_MAX_TOOL_CALLS_PER_TURN ?? process.env.DSH_MAX_TOOL_CALLS_PER_TURN; if (raw === undefined || raw === '') return 32; const value = Number(raw); return Number.isInteger(value) && value >= 0 ? value : 32; })()"
+
+# Local-only model inference: disable every cloud model route and telemetry,
+# and use the native Ollama adapter with dynamic installed-model discovery.
+- id: llm-pi-ai
+  disabled: true
+- id: llm-deepseek
+  disabled: true
+- id: llm-deepseek-account
+  disabled: true
+- id: session-telemetry-otel
+  disabled: true
+
+- id: agent-default-model
+  config:
+    provider: local
+    model: !!js "(() => { const env = process.env.DSH_LOCAL_MODEL; if (env) return env; try { const fs = process.getBuiltinModule('node:fs'); const data = JSON.parse(fs.readFileSync(dshHomePath('local-model.json'), 'utf8')); if (data && typeof data.model === 'string' && data.model.length > 0) return data.model; } catch (_unreadable) {} return 'qwen3.5:9b'; })()"
+
+- insert:
+    - id: llm-ollama
+      name: '@deepseek-ai/dsh-llm-ollama'
+      config:
+        provider: local
+        baseURL: !!js process.env.DSH_OLLAMA_URL ?? process.env.DSH_LOCAL_BASE_URL ?? 'http://127.0.0.1:11434'
+        contextWindow: !!js Number(process.env.DSH_LOCAL_CONTEXT_WINDOW ?? 32768)
+        maxTokens: 4096
+        maxToolCallsPerStep: 1
+        keepAlive: !!js process.env.DSH_OLLAMA_KEEP_ALIVE ?? '15m'

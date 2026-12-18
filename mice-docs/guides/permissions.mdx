@@ -1,0 +1,46 @@
+---
+title: "Permissions"
+description: "Permission presets, workspace sandboxing, approvals, and loop guardrails."
+---
+
+## Presets
+
+The sandbox policy runs in `workspace-write` by default. Switch presets per invocation or per session:
+
+```sh
+mice --permission-mode read-only
+mice --add-dir /path/to/shared-repo
+```
+
+```text
+› /permission
+permission workspace-write
+available read-only, workspace-write
+
+› /permission read-only
+✓ permission set to read-only
+```
+
+Writes outside allowed workspace roots are rejected by the sandbox. Additional writable roots must be physical absolute directories passed with `--add-dir`.
+
+## Approvals
+
+When an operation requires approval, the terminal prompts:
+
+```text
+! Allow bash? reason [y/N]
+```
+
+`y`/`yes` allows that request once; anything else rejects it. `Ctrl-C` cancels a pending prompt. Standing permission changes go through `/permission`.
+
+## Loop and tool guardrails
+
+| Guard | Behavior |
+| --- | --- |
+| Tool call budget | Local profile caps tool calls per turn (`maxCallsPerTurn: 32` by default; override with `MICE_MAX_TOOL_CALLS_PER_TURN`, `0` = unlimited); the final allowed call receives a finish notice and later calls get `TOOL_BUDGET_EXCEEDED` |
+| Repeat-tool reminder | Reminds at 2, 3, and 5 identical calls; structured repeated calls can be denied |
+| Serial execution | `maxParallelToolCalls: 1` |
+| Read before write | `fs-observation-policy` requires a prior read before overwriting/editing |
+| Bounded output | Read, grep, glob, and tool-result pruner limits keep observations small |
+| Background promotion | Timed-out foreground shell commands can promote to managed background jobs instead of being killed blindly |
+| Web fetch caution | Persona requires copying URLs verbatim from search results and forbids inventing URLs |

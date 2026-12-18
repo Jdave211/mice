@@ -1,0 +1,268 @@
+/**
+ * Minimal client for the local Ollama HTTP API (`/api/tags`, `/api/show`,
+ * `/api/pull`, `/api/chat`). It talks only to the configured localhost/LAN
+ * endpoint and sends no credential.
+ * @module @deepseek-ai/dsh-llm-ollama/client
+ */
+
+import { attributionHeaders } from '@deepseek-ai/dsh-llm'
+
+/** One installed model reported by `GET /api/tags`. */
+export interface OllamaModelTag {
+  /** Model name used by requests, for example `qwen3.5:9b`. */
+  name: string
+  /** Underlying model id; usually equals {@link name}. */
+  model?: string
+  /** Size in bytes when the server reports it. */
+  size?: number
+  /** Last modification timestamp when reported. */
+  modified_at?: string
+  /** Format, family, parameter size, and quantization metadata when reported. */
+  details?: {
+    parameter_size?: string
+    quantization_level?: string
+    family?: string
+  }
+}
+
+/** Response of `POST /api/show` for one installed model. */
+export interface OllamaShow {
+  /** Supported capabilities such as `completion`, `tools`, `vision`, or `thinking`. */
+  capabilities?: string[]
+  /** Model metadata including the architecture-prefixed `*.context_length` entry. */
+  model_info?: Record<string, unknown>
+  /** Parameter details when reported. */
+  details?: Record<string, unknown>
+}
+
+/** One progress record streamed by `POST /api/pull`. */
+export interface OllamaPullProgress {
+  status?: string
+  digest?: string
+  total?: number
+  completed?: number
+  error?: string
+}
+
+/** Failure response from the Ollama HTTP API. */
+export class OllamaRequestError extends Error {
+  constructor(
+    message: string,
+    readonly status?: number,
+  ) {
+    super(message)
+    this.name = 'OllamaRequestError'
+  }
+}
+
+/**
+ * Normalize a configured Ollama root, accepting a trailing `/v1` from OpenAI-style configuration.
+ * @param raw - configured base URL.
+ * @returns normalized root URL without a trailing slash.
+ */
+export function normalizeOllamaBaseURL(raw: string): string {
+  let url: URL
+  try {
+    url = new URL(raw)
+  } catch (error) {
+    throw new Error(`ollama: invalid base URL "${raw}"`, { cause: error })
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+    throw new Error('ollama: base URL must use http or https')
+  }
+  const trimmed = url.href.replace(/\/+$/u, '').replace(/\/v1$/u, '')
+  return trimmed
+}
+
+/** Read an NDJSON response body line by line. */
+async function* ndjson(body: ReadableStream<Uint8Array> | null): AsyncGenerator<unknown> {
+  if (body === null) return
+  const reader = body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      buffer += decoder.decode(value, { stream: true })
+      let newline = buffer.indexOf('\n')
+      while (newline >= 0) {
+        const line = buffer.slice(0, newline).trim()
+        buffer = buffer.slice(newline + 1)
+        if (line.length > 0) yield JSON.parse(line)
+        newline = buffer.indexOf('\n')
+      }
+    }
+    buffer += decoder.decode()
+    const tail = buffer.trim()
+    if (tail.length > 0) yield JSON.parse(tail)
+  } finally {
+    await reader.cancel().catch(() => {
+      // Cleanup after a completed or abandoned read; the caller owns the failure.
+    })
+  }
+}
+
+function errorText(body: unknown, status: number): string {
+  if (typeof body === 'object' && body !== null && 'error' in body && typeof body.error === 'string') {
+    return body.error
+  }
+  return `Ollama request failed with HTTP ${status}`
+}
+
+/** Local Ollama HTTP client. */
+export class OllamaClient {
+  /** Normalized base URL without a trailing slash. */
+  readonly baseURL: string
+
+  constructor(
+    baseURL: string,
+    private readonly fetchImpl: typeof fetch = fetch,
+  ) {
+    this.baseURL = normalizeOllamaBaseURL(baseURL)
+  }
+
+  private headers(accept: string): Record<string, string> {
+    return { ...attributionHeaders(), accept, 'content-type': 'application/json' }
+  }
+
+  /**
+   * List installed models.
+   * @param signal - optional cancellation signal.
+   * @returns installed model tags.
+   */
+  async listTags(signal?: AbortSignal): Promise<OllamaModelTag[]> {
+    let response: Response
+    try {
+      response = await this.fetchImpl(`${this.baseURL}/api/tags`, { headers: this.headers('application/json'), signal: signal ?? null })
+    } catch (error) {
+      throw new OllamaRequestError(`could not reach Ollama at ${this.baseURL}: ${error instanceof Error ? error.message : String(error)}`)
+    }
+    if (!response.ok) {
+      const body = await response.json().catch(() => undefined)
+      throw new OllamaRequestError(errorText(body, response.status), response.status)
+    }
+    const payload = await response.json() as { models?: unknown }
+    const raw = Array.isArray(payload.models) ? payload.models : []
+    const models: OllamaModelTag[] = []
+    for (const entry of raw) {
+      if (typeof entry !== 'object' || entry === null) continue
+      const record = entry as Record<string, unknown>
+      let name = ''
+      if (typeof record.name === 'string') name = record.name
+      else if (typeof record.model === 'string') name = record.model
+      if (name.length === 0) continue
+      let details: Record<string, unknown> | undefined
+      if (typeof record.details === 'object' && record.details !== null) {
+        details = record.details as Record<string, unknown>
+      }
+      const tag: OllamaModelTag = { name }
+      if (typeof record.model === 'string') tag.model = record.model
+      if (typeof record.size === 'number') tag.size = record.size
+      if (typeof record.modified_at === 'string') tag.modified_at = record.modified_at
+      if (details !== undefined) {
+        const parsed: NonNullable<OllamaModelTag['details']> = {}
+        if (typeof details.parameter_size === 'string') parsed.parameter_size = details.parameter_size
+        if (typeof details.quantization_level === 'string') parsed.quantization_level = details.quantization_level
+        if (typeof details.family === 'string') parsed.family = details.family
+        tag.details = parsed
+      }
+      models.push(tag)
+    }
+    return models
+  }
+
+  /**
+   * Return metadata and capabilities for one installed model.
+   * @param model - Ollama model tag.
+   * @param signal - optional cancellation signal.
+   * @returns model metadata from `/api/show`.
+   */
+  async show(model: string, signal?: AbortSignal): Promise<OllamaShow> {
+    let response: Response
+    try {
+      response = await this.fetchImpl(`${this.baseURL}/api/show`, {
+        method: 'POST',
+        headers: this.headers('application/json'),
+        body: JSON.stringify({ model }),
+        signal: signal ?? null,
+      })
+    } catch (error) {
+      throw new OllamaRequestError(`could not reach Ollama at ${this.baseURL}: ${error instanceof Error ? error.message : String(error)}`)
+    }
+    if (!response.ok) {
+      const body = await response.json().catch(() => undefined)
+      throw new OllamaRequestError(errorText(body, response.status), response.status)
+    }
+    const payload = await response.json() as Record<string, unknown>
+    return {
+      ...(Array.isArray(payload.capabilities)
+        ? { capabilities: payload.capabilities.filter((entry): entry is string => typeof entry === 'string') }
+        : {}),
+      ...(typeof payload.model_info === 'object' && payload.model_info !== null
+        ? { model_info: payload.model_info as Record<string, unknown> }
+        : {}),
+      ...(typeof payload.details === 'object' && payload.details !== null
+        ? { details: payload.details as Record<string, unknown> }
+        : {}),
+    }
+  }
+
+  /**
+   * Download one model from the configured Ollama registry and yield progress records.
+   * @param model - Ollama model tag.
+   * @param signal - optional cancellation signal.
+   * @returns async generator of progress records.
+   */
+  async *pull(model: string, signal?: AbortSignal): AsyncGenerator<OllamaPullProgress> {
+    let response: Response
+    try {
+      response = await this.fetchImpl(`${this.baseURL}/api/pull`, {
+        method: 'POST',
+        headers: this.headers('application/x-ndjson'),
+        body: JSON.stringify({ model, stream: true }),
+        signal: signal ?? null,
+      })
+    } catch (error) {
+      throw new OllamaRequestError(`could not reach Ollama at ${this.baseURL}: ${error instanceof Error ? error.message : String(error)}`)
+    }
+    if (!response.ok) {
+      const body = await response.json().catch(() => undefined)
+      throw new OllamaRequestError(errorText(body, response.status), response.status)
+    }
+    for await (const raw of ndjson(response.body)) {
+      if (typeof raw !== 'object' || raw === null) continue
+      const record = raw as Record<string, unknown>
+      if (typeof record.error === 'string') throw new OllamaRequestError(record.error)
+      yield {
+        ...(typeof record.status === 'string' ? { status: record.status } : {}),
+        ...(typeof record.digest === 'string' ? { digest: record.digest } : {}),
+        ...(typeof record.total === 'number' ? { total: record.total } : {}),
+        ...(typeof record.completed === 'number' ? { completed: record.completed } : {}),
+      }
+    }
+  }
+
+  /**
+   * Delete one installed model.
+   * @param model - Ollama model tag.
+   * @param signal - optional cancellation signal.
+   */
+  async deleteModel(model: string, signal?: AbortSignal): Promise<void> {
+    let response: Response
+    try {
+      response = await this.fetchImpl(`${this.baseURL}/api/delete`, {
+        method: 'DELETE',
+        headers: this.headers('application/json'),
+        body: JSON.stringify({ model }),
+        signal: signal ?? null,
+      })
+    } catch (error) {
+      throw new OllamaRequestError(`could not reach Ollama at ${this.baseURL}: ${error instanceof Error ? error.message : String(error)}`)
+    }
+    if (!response.ok) {
+      const body = await response.json().catch(() => undefined)
+      throw new OllamaRequestError(errorText(body, response.status), response.status)
+    }
+  }
+}

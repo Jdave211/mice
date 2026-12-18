@@ -1,0 +1,56 @@
+---
+title: "Web search"
+description: "Headless Playwright browser search with engine fallback, clean snippets, SearXNG support, and citation checks."
+---
+
+Mice uses a keyless headless Playwright browser provider for `web_search`, plus `web_fetch` for page reads.
+
+## Default route
+
+```text
+Startpage → Yahoo → Bing → Brave
+```
+
+- **Startpage** is the default for clean result titles and snippets.
+- **Yahoo** renders live score cards and widgets well and is the first fallback if Startpage challenges the browser.
+- **Google** can be selected with `MICE_SEARCH_ENGINE=google`, but Google often shows a captcha to shared IPs; fallback still runs.
+- **Brave** is a later fallback and may rate-limit repeated automated queries.
+
+```sh
+MICE_SEARCH_ENGINE=startpage mice
+```
+
+## Query and result handling
+
+- Queries are normalized before URL building and searches are serialized so multi-query calls do not race the shared browser.
+- Startpage, Yahoo, and Bing result cards are parsed into clean titles, links, and snippets.
+- Empty or challenged pages fall through to the next engine; when fallback is used, the returned content starts with a visible note naming the primary and actual engines.
+- Result content combines leading context/score widgets with clean result digests and a host-diverse source list.
+
+## SearXNG
+
+For a controlled endpoint, run SearXNG with the JSON format enabled and set:
+
+```sh
+MICE_SEARXNG_URL=http://127.0.0.1:8080 mice
+```
+
+Check status or print a profile patch row from chat:
+
+```text
+› /search status
+provider    playwright headless Chromium · primary engine startpage
+fallbacks   Startpage → Yahoo → Bing → Brave; Google is captcha-blocked on many shared IPs
+searxng     not configured; set MICE_SEARXNG_URL to a SearXNG instance with json enabled
+
+› /search json
+Add to your profile cordis.patch.yml and set MICE_SEARXNG_URL:
+- id: web-search-searxng
+  name: '@deepseek-ai/dsh-web-search-searxng'
+  config:
+    baseURL: http://127.0.0.1:8080
+```
+
+## Citation checks
+
+When a turn used `web_search`, Mice checks whether the answer cites a source URL from the results. If not, it prints a short note and records `cited=false` on the turn's trace span. Source snippets should be preferred over `web_fetch` unless more detail is needed; the local persona forbids inventing URLs.

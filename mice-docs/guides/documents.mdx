@@ -1,0 +1,45 @@
+---
+title: "Documents and PDFs"
+description: "Extract PDFs and convert Markdown, text, HTML, RTF, and DOCX locally with no package installs."
+---
+
+Mice ships a `convert_document` tool so document tasks do not fail on missing system PDF utilities or blocked package installs.
+
+## Supported conversions
+
+| Input | Output |
+| --- | --- |
+| PDF | Markdown, TXT, HTML, DOCX |
+| Markdown / TXT | Markdown, TXT, HTML, DOCX |
+| HTML / RTF / DOCX | TXT, Markdown, HTML, DOCX |
+
+Output paths must stay inside the current workspace.
+
+## Examples
+
+Convert a resume PDF to Markdown and Word:
+
+```text
+› Convert resume.pdf to both resume.docx and resume.md. Keep the original PDF unchanged.
+⚙ convert_document {"input":"resume.pdf","output":"resume.md","format":"md"}
+⚙ convert_document {"input":"resume.pdf","output":"resume.docx","format":"docx"}
+```
+
+Rewrite a resume from its extracted content:
+
+```text
+› Read resume.pdf and create an updated Markdown resume at updated-resume.md. Preserve all real facts and dates.
+```
+
+The tool returns the extracted text with the conversion result so the model can work from it directly. See [Tools](/reference/tools) for the full argument shape.
+
+## How extraction works locally
+
+- **PDF on macOS** uses PDFKit through `/usr/bin/swift` (no package install).
+- **Fallbacks** try `pdftotext` and Python `pypdf`/`PyPDF2` if present.
+- **DOCX output on macOS** uses `textutil`; `pandoc` is used as a fallback where available.
+- **Plain Markdown/TXT/HTML** conversion is implemented in Node with no external binaries.
+
+## Notes
+
+PDF text extraction preserves content but may carry line breaks from the PDF layout (for example headings split across lines or multi-column contact headers). The model can clean up layout while rewriting.

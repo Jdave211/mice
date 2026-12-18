@@ -1,0 +1,52 @@
+---
+title: "CLI"
+description: "Command-line entry points for the interactive agent, one-shot runs, and model management."
+---
+
+## `mice`
+
+```sh
+mice                              # interactive terminal agent (local-tui profile)
+mice "fix the failing test"       # start with an initial prompt
+mice --model qwen3.5:4b           # override the model for this run
+mice --permission-mode read-only  # permission preset override
+mice --resume session-…           # resume a saved session in this directory
+mice --task search "…"            # narrow the tool surface deterministically
+mice --no-trace                   # hide inline tool call/result lines
+mice --no-color                   # disable ANSI styling
+mice --add-dir <path>             # add writable root (repeatable)
+mice run "answer once"            # one-shot local profile with compact trace
+mice -p "answer once"             # alias for one-shot run
+mice models <command>             # local model manager
+```
+
+## `mice models`
+
+| Command | Purpose |
+| --- | --- |
+| `mice models` / `list` | List installed models and mark the selected one |
+| `mice models current` | Print the selected model |
+| `mice models info <model>` | Size, context, capabilities, tool support, RAM/disk fit |
+| `mice models profile [model]` | Derived harness profile (tier, category, context, tool mode, thinking) |
+| `mice models guide` | Hardware-aware catalog and rules of thumb |
+| `mice models recommend [--task <task>]` | Catalog models fitting this machine, optionally by task |
+| `mice models pull <model>` | Download one model with streamed progress |
+| `mice models use <model>` | Download if needed, then persist selection |
+| `mice models delete <model>` | Delete an installed model; clears selection if selected |
+| `mice models eval [options]` | Run eval suites with baseline comparison and gates |
+
+### `mice models eval` options
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `--model <model>` | selected model | Model tag to evaluate |
+| `--suite <core\|agent\|usecases\|all>` | `all` | Eval suite (`usecases` runs 100 strict workflow cases across 12 categories) |
+| `--timeout <ms>` | `60000` | Per-test timeout |
+| `--min-pass-rate <0..1>` | `1` | Minimum pass fraction |
+| `--max-avg-ms <ms>` | none | Maximum average latency |
+| `--max-latency-regression <percent>` | none | Allowed latency increase over baseline |
+| `--max-token-regression <percent>` | none | Allowed token increase over baseline |
+
+## Exit behavior
+
+`mice models` exits non-zero on failed eval gates or command errors. The interactive app flushes the session and records memory episodes before exit.

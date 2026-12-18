@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/bundle/local-tui/README.md
+/:
+  en: 1d957034786b2b9c
+  zh: 3e3ce6efbc5215d6
+/deepseek-ai-dsh-local-tui:
+  en: 9176ecb39e94f33d
+  zh: 725ce9044f990b8d
+/deepseek-ai-dsh-local-tui/summary:
+  en: cf02546ef69c02a8
+  zh: 4535f9aa239b62d9
+/deepseek-ai-dsh-local-tui/table-of-contents:
+  en: 76368b6b1da79c80
+  zh: 52384aee991ac542
+/deepseek-ai-dsh-local-tui/use-this-package:
+  en: 26433b733cc6919b
+  zh: 5ce0380b6e2d3398
+/deepseek-ai-dsh-local-tui/understand-the-implementation:
+  en: 5c900b862c3745d2
+  zh: 32f0184121840246
+/deepseek-ai-dsh-local-tui/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-local-tui/model-experience/local-terminal-request-context:
+  en: 174055e44d0e6b43
+  zh: 0196903afab7fcb2
+/deepseek-ai-dsh-local-tui/model-experience/local-terminal-request-context/what-the-model-sees:
+  en: 47807b5b869508a3
+  zh: 42dd0e170ceb16d5
+/deepseek-ai-dsh-local-tui/model-experience/local-terminal-request-context/token-effect:
+  en: fc4f62ac70c8875f
+  zh: babf0983314d66cd
+/deepseek-ai-dsh-local-tui/model-experience/local-terminal-request-context/kv-cache-effect:
+  en: a4806c55b079aa3b
+  zh: b0053c6f3dffaa01
+/deepseek-ai-dsh-local-tui/known-limitations-and-deferred-work:
+  en: 4a2aa6dc32f53758
+  zh: 90e0ddddb7b5c84b
+/deepseek-ai-dsh-local-tui/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

@@ -1,0 +1,35 @@
+---
+title: "Environment"
+description: "Environment variables that control Mice home, models, search, memory, browser, and permissions."
+---
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `MICE_HOME` | `~/.mice` | Data home (sessions, memory DB, traces, profiles) |
+| `MICE_MODEL` / `MICE_LOCAL_MODEL` | `local-model.json` selection | One-run model override |
+| `MICE_OLLAMA_URL` | `http://127.0.0.1:11434` | Local Ollama root without `/api` |
+| `MICE_LOCAL_BASE_URL` | `MICE_OLLAMA_URL` | Fallback Ollama root alias |
+| `MICE_CONTEXT_WINDOW` | `32768` | Fallback context window when `/api/show` reports none |
+| `MICE_OLLAMA_KEEP_ALIVE` | `15m` | Ollama keep-alive duration; `0` unloads after each reply |
+| `MICE_SEARCH_ENGINE` | `startpage` | Primary Playwright search engine: `startpage`, `yahoo`, `google`, `brave`, `bing` |
+| `MICE_SEARXNG_URL` | unset | Use SearXNG JSON search at this URL |
+| `MICE_BING_URL` | `https://www.bing.com/search` | Bing HTML endpoint override for the Bing provider |
+| `MICE_MEMORY_DB` | `$MICE_HOME/mice-memory.db` | SQLite memory database path |
+| `MICE_EMBED_MODEL` | unset | Installed Ollama embedding model for hybrid memory |
+| `MICE_SUMMARY_MODEL` | selected model | Installed Ollama summarizer/distiller model for consolidation and compaction summaries |
+| `MICE_CONSOLIDATE_EVERY` | `4` | Pending episode count threshold for automatic consolidation |
+| `MICE_MEMORY_STALE_DAYS` | `90` | Age in days before distilled memory pruning |
+| `MICE_BROWSER_EXECUTABLE` | Playwright Chromium | Explicit Chromium/Chrome path for browser tools and search |
+| `MICE_PERMISSION_MODE` | `workspace-write` | Permission preset for `mice --profile local` startup |
+| `MICE_MAX_TOOL_CALLS_PER_TURN` | `32` | Per-turn tool-call budget in the local profile; `0` = unlimited |
+
+Legacy `DSH_*` names corresponding to these variables remain accepted internally for compatibility. `MICE_*` takes precedence when both are set.
+
+## Examples
+
+```sh
+MICE_HOME=/tmp/mice-test MICE_MODEL=qwen3.5:4b mice
+MICE_EMBED_MODEL=nomic-embed-text MICE_SUMMARY_MODEL=qwen3.5:0.8b mice
+MICE_SEARCH_ENGINE=yahoo mice
+MICE_SEARXNG_URL=http://127.0.0.1:8080 mice
+```

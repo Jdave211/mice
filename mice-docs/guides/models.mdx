@@ -1,0 +1,74 @@
+---
+title: "Models and Ollama"
+description: "Switch local models, understand derived profiles, and control context and thinking."
+---
+
+Mice routes every request through the native Ollama adapter (`/api/chat`, `/api/tags`, `/api/show`). It does not expose a cloud model route in the local profiles.
+
+## Switch models
+
+```sh
+mice models list              # installed models, * marks the active one
+mice models use qwen3.5:4b    # download if needed, then persist selection
+mice models current
+mice models info qwen3.5:4b   # size, context, capabilities, tool support
+mice models profile           # derived harness profile
+```
+
+Inside a session, `/model <tag>` switches the active model for that session without changing the persisted selection.
+
+## Derived model profiles
+
+Mice derives a profile from the model name, Ollama metadata, and host RAM:
+
+| Field | Meaning |
+| --- | --- |
+| `tier` | `tiny` (<4B), `small` (4–9B), `medium` (10–25B), or `large` |
+| `category` | `coder`, `agentic`, `general`, `reasoning`, `multimodal`, or `tool-caller-extractor` |
+| `contextBudget` | Usable context capped by host memory class |
+| `toolCallMode` | `native-template`, `grammar-constrained`, or `prompted-json` |
+| `think` | Default thinking output policy |
+| `deniedTools` | Tools removed for tiny/tool-extractor or non-vision models |
+
+The adapter also emits a compact profile summary in `/profile` and `mice models profile`.
+
+## Tool-call fallback
+
+Native tool templates are used when the model advertises tool support. Models without a tool template use prompted JSON, or grammar-constrained JSON when appropriate. If the Ollama runner rejects structured output tools with `structured output is unavailable`, Mice retries the call without the format field and prompts for JSON.
+
+## Model wake-up timing
+
+When a local model has been unloaded (for example after `MICE_OLLAMA_KEEP_ALIVE=0` or Ollama's idle expiry), Mice distinguishes loading from thinking:
+
+```text
+› summarize this repo
+  ✻ Waking qwen3.5:4b… 4s
+  ✓ qwen3.5:4b awake in 4.2s
+  ✻ Thinking… 1s
+```
+
+The wake check uses Ollama `/api/ps`; when the model is already loaded, the turn goes straight to `Thinking…`. The wake time is also recorded as `wakeMs` on the turn trace span.
+
+## Context and keep-alive
+
+The local profile compacts early (threshold ratio `0.75`), keeps a small recent tail, prunes oversized tool results, and caps output. `MICE_OLLAMA_KEEP_ALIVE` controls Ollama's keep-alive (default `15m`; `0` unloads after each reply).
+
+## Thinking output
+
+```text
+› /think on
+✓ thinking on for this session
+› /think off
+✓ thinking off for this session
+```
+
+When enabled, reasoning streams under a `thinking:` block before the answer. The default for smaller models is off to keep responses fast and focused.
+
+## Evaluate a model
+
+```sh
+mice models eval --model qwen3.5:4b --suite all
+mice models eval --model qwen3.5:4b --suite agent --min-pass-rate 0.8
+```
+
+Evals check tool-call formatting, JSON schema output, context recall, direct chat without unnecessary tools, tool argument selection, MCP config extraction, and memory extraction. Results compare against the latest baseline for the same model/suite and can enforce pass-rate and regression thresholds. See [Evals and traces](/guides/evals-and-traces).

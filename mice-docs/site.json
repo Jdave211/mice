@@ -1,0 +1,91 @@
+{
+  "name": "Mice",
+  "description": "Mice documentation: a local-first terminal coding agent for Ollama and quantized models.",
+  "version": "0.2.3-alpha.4",
+  "favicon": "/favicon.png",
+  "logo": {
+    "light": "/logo/mice-logo.png",
+    "dark": "/logo/mice-logo.png"
+  },
+  "install": "pnpm mice",
+  "navbar": {
+    "links": [
+      {
+        "label": "Docs",
+        "href": "/"
+      },
+      {
+        "label": "Guides",
+        "href": "/guides/overview"
+      },
+      {
+        "label": "API",
+        "href": "/reference/api"
+      },
+      {
+        "label": "GitHub",
+        "href": "https://github.com/Jdave211/mice"
+      }
+    ],
+    "primary": {
+      "type": "button",
+      "label": "Quickstart",
+      "href": "/getting-started/quickstart"
+    }
+  },
+  "footer": {
+    "github": "https://github.com/Jdave211/mice"
+  },
+  "navigation": {
+    "pages": [
+      "index",
+      {
+        "group": "Start",
+        "pages": [
+          "getting-started/overview",
+          "getting-started/installation",
+          "getting-started/quickstart",
+          "getting-started/local-setup",
+          "getting-started/configuration"
+        ]
+      },
+      {
+        "group": "Guides",
+        "pages": [
+          "guides/overview",
+          "guides/terminal",
+          "guides/models",
+          "guides/tools",
+          "guides/memory",
+          "guides/documents",
+          "guides/search",
+          "guides/sessions",
+          "guides/mcp-and-plugins",
+          "guides/permissions",
+          "guides/evals-and-traces"
+        ]
+      },
+      {
+        "group": "Reference",
+        "pages": [
+          "reference/api",
+          "reference/overview",
+          "reference/cli",
+          "reference/slash-commands",
+          "reference/tools",
+          "reference/environment",
+          "reference/memory",
+          "reference/traces"
+        ]
+      },
+      {
+        "group": "Development",
+        "pages": [
+          "development/overview",
+          "development/repository",
+          "development/contributing"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/bundle/local-web/README.md
+/:
+  en: f95e4e38c03e8db4
+  zh: 69a09652d8b25980
+/deepseek-ai-dsh-local-web:
+  en: 132b5b0b5cfa03d8
+  zh: 87bde7d6699479bb
+/deepseek-ai-dsh-local-web/summary:
+  en: 5769000c2ec63e11
+  zh: 9bffb7eb2acc380a
+/deepseek-ai-dsh-local-web/table-of-contents:
+  en: 76368b6b1da79c80
+  zh: 52384aee991ac542
+/deepseek-ai-dsh-local-web/use-this-package:
+  en: 6f00b4014718677d
+  zh: 4e34deaa3e5ab8ad
+/deepseek-ai-dsh-local-web/understand-the-implementation:
+  en: ab9c05a393a7655f
+  zh: 7c96d3a107e4db76
+/deepseek-ai-dsh-local-web/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-local-web/model-experience/local-preset-composition:
+  en: c0d4b47a4af745a6
+  zh: e0ed34262e0c6ad4
+/deepseek-ai-dsh-local-web/model-experience/local-preset-composition/what-the-model-sees:
+  en: 71d05512df20ee0d
+  zh: 953e2c9ac6bcdeba
+/deepseek-ai-dsh-local-web/model-experience/local-preset-composition/token-effect:
+  en: 641ea6a8b4a3cf64
+  zh: 9399468c77cb0686
+/deepseek-ai-dsh-local-web/model-experience/local-preset-composition/kv-cache-effect:
+  en: 581dc13da32ecf2c
+  zh: df3bb0448bb4f187
+/deepseek-ai-dsh-local-web/known-limitations-and-deferred-work:
+  en: 78cdd25fed6a5a5f
+  zh: d808b1f32408e303
+/deepseek-ai-dsh-local-web/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

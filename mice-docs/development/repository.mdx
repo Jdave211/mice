@@ -1,0 +1,45 @@
+---
+title: "Repository map"
+description: "Where the CLI, local bundles, memory, search, document conversion, tests, and docs live."
+---
+
+## Product entry points
+
+- `apps/cli/src/mice-args.ts` — Mice argument normalization and `MICE_*` env aliases
+- `apps/cli/src/mice-bin.ts` — `mice` entry point
+- `~/.local/bin/mice` (developer launcher in a built checkout) — invokes `apps/cli/lib/mice.js`
+
+## Local bundles
+
+- `packages/bundle/local/` — small-model profile: compact persona, serial tools, context budgets, loop budget guard, Ollama route
+- `packages/bundle/local-tui/` — interactive terminal app, memory, context RAM, skills, document conversion, MCP, browser, static server, traces
+- `packages/bundle/local-models/` — `mice models` commands and eval suite/metrics
+- `packages/bundle/local-web/` — local agent preset for the web surface
+
+## Integrations
+
+- `packages/llm/llm-ollama/` — Ollama client, adapter, model profile derivation
+- `packages/web/web-search-playwright/` — headless Playwright search provider (Startpage/Yahoo/Bing/Google/Brave)
+- `packages/web/web-search-searxng/` — SearXNG JSON search provider
+- `packages/web/web-search-bing/` — legacy Bing HTML provider
+- `packages/guard/repeat-tool-reminder/` — repeated-call guard and per-turn call budget
+
+## Docs
+
+- `mice-docs/` — DevDocs-structured MDX docs with Mantis-style preview
+- `mice-docs/site.json` — navigation, brand, navbar, footer
+- `mice-docs/reference/api.mdx` — public API reference modelled on Mantis `/docs/api`
+- `mice-docs/preview.mjs` — zero-dependency builder/server emitting DevDocs manifest, index, DB, and search index
+- `mice-docs/assets/docs.css` — dark Mantis-style stylesheet
+- `mice-docs/assets/docs-search.js` — instant sidebar search and keyboard navigation
+- `mice-docs/logo/mice-logo.png` & `mice-docs/favicon.png` — cropped from `packages/bundle/local-tui/assets/mice-logo.png`
+
+## Tests
+
+Focused suites live beside packages, including:
+
+- `packages/bundle/local-tui/tests/` — app, memory, enrichment, context, documents, MCP, browser, serve-http, modes, render, startup
+- `packages/bundle/local-models/tests/` — catalog, bundle, eval metrics
+- `packages/web/web-search-playwright/tests/` — provider extraction, fallbacks, normalization, serialization
+- `packages/llm/llm-ollama/tests/` — adapter, tool fallback, reasoning effort
+- `packages/guard/repeat-tool-reminder/tests/` — call budget and repeat guards

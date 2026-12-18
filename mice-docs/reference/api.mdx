@@ -1,0 +1,95 @@
+---
+title: "API reference"
+description: "The public surface — what you can import or command from Mice and rely on across minor versions."
+---
+
+## Top-level imports
+
+```ts
+import {
+  // Terminal runner and working memory
+  TuiApp,
+  ContextRam,
+  DEFAULT_CONTEXT_RAM_BUDGETS,
+
+  // Memory, embeddings, and distillation
+  LocalMemoryStore,
+  createMemoryTools,
+  OllamaEmbeddingProvider,
+  createEmbeddingFromEnv,
+  OllamaMemoryDistiller,
+  createDistillerFromEnv,
+  heuristicDistill,
+  cosineSimilarity,
+  encodeVector,
+  decodeVector,
+
+  // Documents and PDF conversion
+  convertDocument,
+  createDocumentTool,
+  markdownToHtml,
+
+  // Local traces and model wake timing
+  LocalTraceRecorder,
+  formatTraceSpans,
+  createOllamaModelWake,
+  ollamaModelMatches,
+} from '@deepseek-ai/dsh-local-tui'
+
+import {
+  OllamaAdapter,
+  OllamaClient,
+  deriveModelProfile,
+  readLocalModelSelection,
+  writeLocalModelSelection,
+} from '@deepseek-ai/dsh-llm-ollama'
+
+import {
+  PlaywrightSearchProvider,
+  buildSearchUrl,
+  normalizeSearchQuery,
+  parseRenderedSearchPage,
+} from '@deepseek-ai/dsh-web-search-playwright'
+```
+
+Mice is pre-1.0. The package scope remains internal workspace plumbing; the external product surface is the `mice` command, the tools, memory files, and trace files documented here.
+
+## By topic
+
+- [CLI](/reference/cli) — `mice`, `mice run`, and `mice models` commands.
+- [Slash commands](/reference/slash-commands) — every interactive `/command`.
+- [Tools](/reference/tools) — every tool exposed to the model.
+- [Environment](/reference/environment) — `MICE_*` variables and legacy aliases.
+- [Memory format](/reference/memory) — schema, provenance, embeddings, consolidation.
+- [Trace spans](/reference/traces) — span fields, files, and eval trace linkage.
+- [Architecture](/development/overview) — packages, modules, and request flow.
+
+## Exported types and values without a guide of their own
+
+These are part of the documented runtime surface but belong to pages above or are read rather than constructed directly.
+
+| Name | What it is |
+| --- | --- |
+| `LocalMemoryStore` / `LocalMemoryOptions` | SQLite FTS5 memory store with optional embeddings and a background distiller. |
+| `MemoryEntry` / `MemorySaveInput` / `MemoryStatus` | Stored item, save input, and `/memory status` snapshot. |
+| `MemoryConsolidationResult` | Counts and state returned by `/memory consolidate`. |
+| `EmbeddingProvider` / `OllamaEmbeddingProvider` | Local embedding abstraction and Ollama HTTP implementation with FTS fallback. |
+| `MemoryDistiller` / `OllamaMemoryDistiller` / `DistilledMemory` | Optional summarizer contract, Ollama implementation, and distilled item shape. |
+| `ContextRam` / `ContextRamSnapshot` | Bounded working-memory slots and `/context` snapshot. |
+| `convertDocument` / `ConvertDocumentInput` / `ConvertDocumentResult` | Local PDF/Markdown/TXT/HTML/RTF/DOCX conversion entry point. |
+| `TraceRecorder` / `TraceSpan` / `TraceSpanKind` | JSONL trace sink and span record schema. |
+| `ModelWakeProbe` / `ModelWakeState` | Ollama `/api/ps` wake probe for `Waking <model>…` status. |
+| `OllamaAdapter` / `OllamaClient` / `OllamaAdapterOptions` | Native Ollama chat, tool, image, and metadata client. |
+| `ModelProfile` | Derived tier, context budget, tool-call mode, thinking default, and denied tools. |
+| `PlaywrightSearchProvider` / `PlaywrightSearchOptions` | Headless Playwright search provider with serialized queries and engine fallback. |
+| `WebSearchProvider` / `WebSearchResult` / `WebSearchSource` | Provider contract and normalized search result from `@deepseek-ai/dsh-web`. |
+| `ToolDefinition` | Model-facing tool contract from `@deepseek-ai/dsh-tools`. |
+
+## Versioning
+
+Mice is pre-1.0. Until a stable release:
+
+- The `mice` CLI, `MICE_*` environment variables, slash commands, and model-facing tool names are documented here and kept compatible across patch releases.
+- Internal package identifiers under `@deepseek-ai/dsh-*` and source-only helpers may move between minor releases.
+- Session persistence is versioned and guarded; trace and eval JSONL records include schema fields documented in [Trace spans](/reference/traces) and [Memory format](/reference/memory).
+- Local model behavior is not guaranteed by version: use `mice models eval --suite all` and `--suite usecases` to measure the model on your hardware.

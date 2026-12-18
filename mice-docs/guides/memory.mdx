@@ -1,0 +1,73 @@
+---
+title: "Memory and skills"
+description: "Durable local memory, optional embeddings, episode consolidation, unique provenance, and reusable procedures."
+---
+
+Mice stores memory in a single SQLite database at `$MICE_HOME/mice-memory.db`.
+
+## Memory kinds
+
+| Kind | Purpose |
+| --- | --- |
+| `fact` | Durable project or world facts |
+| `profile` | User preferences and profile details |
+| `procedure` | Reusable skills/procedures with optional trigger title |
+| `episode` | Extractive summary of a completed session |
+
+## Saving and recalling
+
+In chat:
+
+```text
+› /remember I prefer pnpm and concise answers
+✓ remembered #7: I prefer pnpm and concise answers
+
+› /learn Release flow: run pnpm test, then pnpm build, then verify the output
+✓ learned procedure #8: Release flow
+```
+
+From the model: `memory_save`, `memory_search`, and `memory_forget`. Memory recall runs automatically before each turn and injects a bounded `<memory_context>` block into the working memory.
+
+## Hybrid search
+
+- **Lexical** — SQLite FTS5 always works, blended with recency.
+- **Vector** — when `MICE_EMBED_MODEL` names an installed Ollama embedding model, vectors are stored as blobs and search blends FTS5, cosine similarity, and recency.
+- **No auto-download** — if the embedding model is missing or fails, Mice falls back to FTS5 and shows the state in `/memory status`.
+
+```sh
+MICE_EMBED_MODEL=nomic-embed-text mice
+```
+
+## Episodes and consolidation
+
+On `/new` or exit, Mice records an episode summary from the session. Pending episodes are consolidated after `MICE_CONSOLIDATE_EVERY` episodes (default `4`) or when you run:
+
+```text
+› /memory consolidate
+✓ consolidated 4 episode(s): +3 added, 1 updated, 0 pruned
+```
+
+Consolidation uses `MICE_SUMMARY_MODEL` when configured (falling back to the selected model, then a deterministic heuristic). Distilled facts, preferences, and procedures are deduplicated against existing entries, preserve explicit user provenance, and old automatically distilled entries are pruned after `MICE_MEMORY_STALE_DAYS` (default `90`).
+
+## Skills and procedures
+
+Saved procedure entries are injected as reusable skills when their trigger/description matches the prompt. Use `/skills [query]` to inspect them. Successful workflows and reusable steps can be distilled into procedures during consolidation; explicit `/learn` remains the most reliable way to define one.
+
+## Status and management
+
+```text
+› /memory status
+entries      12 (fact=5 profile=3 procedure=2 episode=2)
+pending      1 episode(s); auto-consolidate at 4
+embedding    nomic-embed-text · available
+summarizer   qwen3.5:0.8b
+last run     2026-12-17T18:00:00.000Z
+
+› /memory status
+› /memory recent
+› /memory <query>
+› /memory forget 7
+› /memory clear
+```
+
+See [Memory format](/reference/memory) for storage details and provenance fields.

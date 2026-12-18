@@ -1,0 +1,61 @@
+---
+title: "Configuration"
+description: "Where Mice stores data, how profiles compose, and which environment variables override behavior."
+---
+
+## Data home
+
+Mice stores state under `$MICE_HOME` (defaults to `~/.mice`):
+
+| Path | Contents |
+| --- | --- |
+| `local-model.json` | Persisted model selection |
+| `mice-memory.db` | SQLite memory database |
+| `sessions/` | Persisted session logs |
+| `traces/` | Structured JSONL trace spans |
+| `evals.jsonl` | Eval history with baselines and trace ids |
+| `profiles/` | Generated profile roots and user patch layers |
+| `dev-servers.json` | Persistent local static server records |
+
+Set `MICE_HOME` to isolate a test or project workspace:
+
+```sh
+MICE_HOME=/tmp/mice-test mice
+```
+
+## Profiles and bundles
+
+The installed `mice` command normalizes arguments to the appropriate profile:
+
+- **`local-tui`** — interactive terminal agent (default)
+- **`local`** — one-shot headless execution (`mice run`)
+- **`local-models`** — model manager (`mice models`)
+- **`local-web`** — browser surface with the local preset
+
+Profiles compose bundles from `base`, `headless`, and `local`. User overrides live in a profile's `cordis.patch.yml`. `/plugin` manages bundles and individual plugin rows at runtime.
+
+## Environment
+
+The full table lives in [Environment reference](/reference/environment). The most common variables are:
+
+```sh
+MICE_MODEL=qwen3.5:4b
+MICE_OLLAMA_URL=http://127.0.0.1:11434
+MICE_CONTEXT_WINDOW=16384
+MICE_SEARCH_ENGINE=startpage
+MICE_EMBED_MODEL=nomic-embed-text
+MICE_SUMMARY_MODEL=qwen3.5:0.8b
+MICE_PERMISSION_MODE=workspace-write
+```
+
+`mice` maps `MICE_*` names to the internal launcher configuration; legacy `DSH_*` names remain accepted.
+
+## Search configuration
+
+By default web search renders Startpage results with headless Playwright Chromium and falls back through Yahoo, Bing, and Brave. For a controlled endpoint, point `MICE_SEARXNG_URL` at a SearXNG instance with `json` enabled:
+
+```sh
+MICE_SEARXNG_URL=http://127.0.0.1:8080 mice
+```
+
+Ask Mice for status or a ready profile patch with `/search status` and `/search json`.

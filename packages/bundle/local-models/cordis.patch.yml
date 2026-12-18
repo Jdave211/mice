@@ -1,0 +1,10 @@
+# Standalone local Ollama model-management app. This insert is the complete
+# profile tree: it talks only to the configured locally served Ollama API and
+# writes the selected model under the Harness home.
+
+- insert:
+    - id: local-models-app
+      name: '@deepseek-ai/dsh-local-models'
+      config:
+        baseURL: !!js process.env.DSH_OLLAMA_URL ?? process.env.DSH_LOCAL_BASE_URL ?? 'http://127.0.0.1:11434'
+        selectionFile: !!js dshHomePath('local-model.json')

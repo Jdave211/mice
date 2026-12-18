@@ -1,0 +1,63 @@
+---
+title: "A local-first coding agent for models that run on your machine."
+description: "Mice is a terminal agent harness for Ollama and quantized models — tools, memory, web search, document conversion, sessions, evals and traces, with no cloud key required."
+---
+
+```sh
+pnpm install
+pnpm run build
+pnpm mice
+```
+
+<Note>
+  Mice runs against your local Ollama server. It needs no API key, sends no telemetry, and never downloads a model unless you run `mice models use` or `mice models pull`.
+</Note>
+
+## Start
+
+Four short pages take you from a checkout to a working local agent.
+
+<CardGroup cols={2}>
+  <Card title="Overview" href="/getting-started/overview">What Mice is, what it includes, and how the pieces fit together.</Card>
+  <Card title="Installation" href="/getting-started/installation">Build from a checkout, check requirements, and install optional Chromium.</Card>
+  <Card title="Quickstart" href="/getting-started/quickstart">Run the terminal agent, ask a question, and let it choose a tool.</Card>
+  <Card title="Local setup" href="/getting-started/local-setup">Install Ollama, pull a model, and inspect the derived model profile.</Card>
+</CardGroup>
+
+## Guides
+
+Topic-oriented walkthroughs for the terminal, tools, memory, search, documents, sessions, plugins, permissions, and evals.
+
+| Guide | What it covers |
+| --- | --- |
+| [The Mice terminal](/guides/terminal) | Streaming REPL, spinner, reasoning, Markdown, slash commands, task modes |
+| [Models and Ollama](/guides/models) | Model profiles, context budgets, thinking toggles, local-only routing |
+| [Tools](/guides/tools) | Workspace tools, document conversion, background jobs, static servers, budgets |
+| [Memory and skills](/guides/memory) | Hybrid FTS5/vector recall, consolidation, provenance, `/learn` procedures |
+| [Documents and PDFs](/guides/documents) | PDF text extraction and Markdown/HTML/DOCX conversion without network access |
+| [Web search](/guides/search) | Headless Playwright search, engine fallback, SearXNG, citation checks |
+| [Sessions and traces](/guides/sessions) | Persisted sessions, resume, `/export`, JSONL span traces |
+| [MCP and plugins](/guides/mcp-and-plugins) | Paste-to-register MCP servers, `/plugin` bundle and row controls |
+| [Permissions](/guides/permissions) | Permission presets, sandbox roots, approvals, loop guardrails |
+| [Evals and traces](/guides/evals-and-traces) | Core/agent eval suites, baselines, thresholds, trace-linked spans |
+
+## Reference
+
+Exact command, environment, tool, and trace surfaces.
+
+| Reference | What it covers |
+| --- | --- |
+| [API reference](/reference/api) | Public imports, surfaces, exported types, and versioning |
+| [CLI](/reference/cli) | `mice`, `mice run`, and `mice models` commands |
+| [Slash commands](/reference/slash-commands) | Every interactive `/command` |
+| [Tools](/reference/tools) | Every tool exposed to the model |
+| [Environment](/reference/environment) | `MICE_*` variables and legacy `DSH_*` aliases |
+| [Trace spans](/reference/traces) | Span kinds, fields, and where traces are written |
+
+## Development
+
+<CardGroup cols={2}>
+  <Card title="Architecture" href="/development/overview">How the CLI, local bundles, memory, context RAM, document tool, and search provider fit together.</Card>
+  <Card title="Repository map" href="/development/repository">The package and source layout behind the Mice product.</Card>
+  <Card title="Contributing" href="/development/contributing">Build, test, gate, and preview the docs locally.</Card>
+</CardGroup>

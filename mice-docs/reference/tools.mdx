@@ -1,0 +1,44 @@
+---
+title: "Tools"
+description: "Model-facing tool names, arguments, and behavior."
+---
+
+Local profiles expose a lean serial tool set. Task modes and model profiles can narrow it further.
+
+## Workspace and shell
+
+| Tool | Key arguments | Notes |
+| --- | --- | --- |
+| `read` | `file_path`, optional range | Line-numbered, bounded bytes/lines; binary files rejected |
+| `read_image` | `file_path` | Vision-capable models only; image budget by tier |
+| `write` | `file_path`, `content` | Requires prior read when overwriting under observation policy |
+| `edit` | `file_path`, edits | Focused replacement after reading |
+| `glob` | `pattern`, optional path | Capped results |
+| `grep` | `pattern`, optional path/glob | Capped matches and line length |
+| `bash` | `command`, optional `run_in_background` | Managed background jobs; timeout promotion option |
+| `todo_write` | `todos[]` | Maintains visible plan; periodic reminders |
+| `job_output` | `job_id`, wait | Read/wait for managed background job |
+| `job_kill` | `job_id` | Stop a background job |
+
+## Web and documents
+
+| Tool | Key arguments | Notes |
+| --- | --- | --- |
+| `web_search` | `queries[]` | Headless Playwright provider; normalized query, serialized searches, engine fallback |
+| `web_fetch` | `url` | HTTP(S) fetch returned as Markdown; capped output |
+| `convert_document` | `input`, optional `output`, optional `format` (`md\|txt\|html\|docx`) | Local conversion; output must stay inside workspace |
+
+## Local services and memory
+
+| Tool | Key arguments | Notes |
+| --- | --- | --- |
+| `serve_http` | `action` (`start\|status\|stop`), optional `port`, `directory` | Persistent detached localhost static server |
+| `memory_search` | `query`, optional `kind`, `limit` | Hybrid FTS5/vector recall with scope filter |
+| `memory_save` | `text`, optional `kind` (`fact\|profile\|procedure`), `scope`, `title` | Durable memory item |
+| `memory_forget` | `id` | Delete one memory item |
+| `add_mcp_server` | pasted config / command / URL | Registers an MCP server plugin row |
+| `browser_navigate` | `url` | Opt-in Playwright browser session |
+| `browser_snapshot` | — | Visible text and numbered refs |
+| `browser_click` | `ref` | Click a snapshot ref |
+| `browser_type` | `ref`, `text` | Type into a snapshot ref |
+| `browser_screenshot` | optional path | Capture a screenshot |

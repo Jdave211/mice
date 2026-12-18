@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/web/web-search-playwright/README.md
+/:
+  en: 3da3f9ab008d5fef
+  zh: 6aa6079e8927fd9d
+/deepseek-ai-dsh-web-search-playwright:
+  en: dac525023edd64d3
+  zh: c017e3b99615217f
+/deepseek-ai-dsh-web-search-playwright/summary:
+  en: 4164f1360889355c
+  zh: 8c0abe7cca2a028c
+/deepseek-ai-dsh-web-search-playwright/table-of-contents:
+  en: 76368b6b1da79c80
+  zh: 52384aee991ac542
+/deepseek-ai-dsh-web-search-playwright/use-this-package:
+  en: a464ad1515133a42
+  zh: be067b9fdf8f83ef
+/deepseek-ai-dsh-web-search-playwright/understand-the-implementation:
+  en: ec4d3062ad339f32
+  zh: c1b3a3fcac3622a2
+/deepseek-ai-dsh-web-search-playwright/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-web-search-playwright/model-experience/rendered-search-context:
+  en: 0351713d81793b73
+  zh: 2686165a2c1c62dd
+/deepseek-ai-dsh-web-search-playwright/model-experience/rendered-search-context/what-the-model-sees:
+  en: 92c5a19af0e9ecd9
+  zh: 61ffbfbb1d16946e
+/deepseek-ai-dsh-web-search-playwright/model-experience/rendered-search-context/token-effect:
+  en: 2b54380670f819a6
+  zh: 5fe05b8ce8eb9efd
+/deepseek-ai-dsh-web-search-playwright/model-experience/rendered-search-context/kv-cache-effect:
+  en: d71ed667a6b36baf
+  zh: 85584cfd50aaa5d8
+/deepseek-ai-dsh-web-search-playwright/known-limitations-and-deferred-work:
+  en: 0ac0dc5a9d861c62
+  zh: 6b1bc0dc6f0bcbc5
+/deepseek-ai-dsh-web-search-playwright/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

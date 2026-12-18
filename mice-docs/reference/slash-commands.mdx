@@ -1,0 +1,28 @@
+---
+title: "Slash commands"
+description: "Every interactive command supported by the Mice terminal."
+---
+
+| Command | Arguments | Effect |
+| --- | --- | --- |
+| `/help` | — | Show help |
+| `/model` | `[tag]` | Show or switch session model |
+| `/models` | — | List installed local models |
+| `/plugin` | `list\|add\|remove\|enable\|disable\|rows\|toggle\|mcp …` | Manage profile bundles, plugin rows, and MCP servers |
+| `/remember` | `<fact>` | Save a durable user preference/fact |
+| `/learn` | `<title>: <steps>` | Save a reusable procedure skill |
+| `/skills` | `[query]` | List or search procedure skills |
+| `/memory` | `[query\|recent\|status\|consolidate\|forget <id>\|clear]` | Inspect, search, consolidate, or clear memory |
+| `/context` | — | Show structured working-memory slots |
+| `/trace` | `[on\|off\|spans]` | Toggle inline tool trace or show recent spans |
+| `/think` | `[on\|off]` | Toggle model thinking output when supported |
+| `/browser` | `[status\|on [headless\|headed]\|off]` | Toggle opt-in Playwright browser session |
+| `/search` | `[status\|json]` | Search provider status/health or SearXNG patch help |
+| `/profile` | — | Show model context, output cap, modalities, thinking |
+| `/tools` | — | List visible tools in current mode |
+| `/task` | `[mode]` | Show or switch `coding`, `extract`, `search`, `docs`, `vision` |
+| `/permission` | `[preset]` | Show or switch permission preset |
+| `/new` | — | Start a fresh persisted session |
+| `/clear` | — | Clear terminal and redraw banner |
+| `/export` | `[path]` | Export session events as JSONL |
+| `/exit`, `/quit`, `/q` | — | Flush and leave Mice |

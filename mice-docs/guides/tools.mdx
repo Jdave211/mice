@@ -1,0 +1,63 @@
+---
+title: "Tools"
+description: "The workspace, web, document, memory, job, server, and browser tools available to the model."
+---
+
+Tools are exposed through the scoped tool registry. The visible list depends on the task mode, model profile, and optional plugins.
+
+| Tool | Purpose |
+| --- | --- |
+| `read` | Read a file with line numbers; bounded lines and bytes |
+| `read_image` | Attach a local image for vision-capable models |
+| `write` | Create a file; requires prior read for overwrite in workspace-write mode |
+| `edit` | Apply focused edits after reading |
+| `glob`, `grep` | Search paths and contents with bounded results |
+| `bash` | Run a shell command; supports background jobs and timeout promotion |
+| `todo_write` | Maintain a visible task list with periodic reminders |
+| `web_search`, `web_fetch` | Search the web and fetch URL content as Markdown |
+| `convert_document` | Extract/convert PDF, Markdown, TXT, HTML, RTF, and DOCX locally |
+| `serve_http` | Start, list, or stop a persistent localhost static server |
+| `memory_search`, `memory_save`, `memory_forget` | Hybrid durable memory operations |
+| `add_mcp_server` | Register a pasted MCP server configuration as a plugin row |
+| `browser_*` | Opt-in Playwright tools (`navigate`, `snapshot`, `click`, `type`, `screenshot`) |
+| `job_output`, `job_kill` | Read or stop managed background bash jobs |
+
+## Workspace discipline
+
+- **Serial tools** — `maxParallelToolCalls: 1`, one tool call per response in the local persona.
+- **Read before write** — file writes and edits require a prior `read` observation.
+- **Bounded output** — reads are capped (400 lines / 16 KB default), grep/glob results are capped, and oversized tool results are pruned after 2,200 characters to 1,000 leading + 300 trailing characters.
+- **Turn budget** — a per-turn cap stops runaway loops; later calls receive `TOOL_BUDGET_EXCEEDED`.
+
+## Document conversion
+
+`convert_document` is the reliable path for PDFs and binary documents:
+
+```text
+› Convert resume.pdf to resume.docx and resume.md.
+⚙ convert_document {"input":"resume.pdf","output":"resume.md","format":"md"}
+⚙ convert_document {"input":"resume.pdf","output":"resume.docx","format":"docx"}
+```
+
+See [Documents and PDFs](/guides/documents) for behavior and platform requirements.
+
+## Background jobs and serving
+
+`bash` can start managed background jobs; use `job_output` to wait/read and `job_kill` to stop. For a static site in a workspace, `serve_http` starts a detached loopback server that stays up across Mice exits:
+
+```text
+› serve the current directory on port 8080
+⚙ serve_http {"action":"start","port":8080,"directory":"."}
+Started http://127.0.0.1:8080 (pid …) serving …
+```
+
+## Browser tools
+
+Browser tools are opt-in and use one Playwright Chromium session shared across turns:
+
+```text
+› /browser on headless
+› open http://127.0.0.1:8080 and read the heading
+```
+
+The browser session runs in the Mice process and closes on exit. A captured screenshot stays alive across turns while the process is running.

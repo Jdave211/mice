@@ -1,0 +1,629 @@
+#!/usr/bin/env node
+/**
+ * Zero-dependency preview builder for the Mice docs site.
+ *
+ * The docs browser follows the open-source DevDocs structure
+ * (https://github.com/freeCodeCamp/devdocs): a manifest, per-doc entry index,
+ * per-doc content DB, instant sidebar search, and keyboard navigation. The
+ * rendered API and guide layout matches https://mantisagent.cc/docs/api.
+ *
+ * Usage:
+ *   node mice-docs/preview.mjs --out mice-docs/.preview
+ *   node mice-docs/preview.mjs --serve --port 4173
+ */
+import { createServer } from 'node:http'
+import { cp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { dirname, extname, join, normalize, resolve, sep } from 'node:path'
+
+const root = import.meta.dirname
+const args = process.argv.slice(2)
+function argValue(name, fallback) {
+  const index = args.indexOf(name)
+  return index >= 0 && args[index + 1] ? args[index + 1] : fallback
+}
+const outArg = argValue('--out', undefined)
+const outDir = outArg ? resolve(process.cwd(), outArg) : resolve(root, '.preview')
+const serve = args.includes('--serve') || !args.includes('--out')
+const port = Number(argValue('--port', '4173'))
+
+const docs = JSON.parse(await readFile(join(root, 'site.json'), 'utf8'))
+
+function flattenNavigation(navigation) {
+  const groups = []
+  const pages = new Map()
+  for (const entry of navigation.pages ?? []) {
+    if (typeof entry === 'string') {
+      groups.push({ name: 'documentation', pages: [entry] })
+      continue
+    }
+    const group = { name: entry.group ?? 'docs', pages: Array.isArray(entry.pages) ? entry.pages : [] }
+    groups.push(group)
+  }
+  for (const group of groups) {
+    for (const page of group.pages) {
+      pages.set(page, { group: group.name, path: page, file: join(root, `${page}.mdx`) })
+    }
+  }
+  return { groups, pages }
+}
+
+const nav = flattenNavigation(docs.navigation ?? {})
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/gu, '&amp;')
+    .replace(/</gu, '&lt;')
+    .replace(/>/gu, '&gt;')
+    .replace(/"/gu, '&quot;')
+}
+
+function slugify(value) {
+  return value
+    .toLowerCase()
+    .replace(/[`*_~]/gu, '')
+    .replace(/[^a-z0-9]+/gu, '-')
+    .replace(/^-+|-+$/gu, '')
+}
+
+function markdownToPlain(markdown) {
+  return markdown
+    .replace(/```[a-zA-Z0-9_-]*\n?/gu, ' ')
+    .replace(/`([^`]+)`/gu, '$1')
+    .replace(/<[^>]+>/gu, ' ')
+    .replace(/!\[([^\]]*)\]\([^)]+\)/gu, '$1')
+    .replace(/\[([^\]]+)\]\([^)]+\)/gu, '$1')
+    .replace(/^#{1,6}\s+/gmu, ' ')
+    .replace(/\*\*([^*]+)\*\*/gu, '$1')
+    .replace(/\*([^*]+)\*/gu, '$1')
+    .replace(/~~([^~]+)~~/gu, '$1')
+    .replace(/\s+/gu, ' ')
+    .trim()
+}
+
+function resolveLink(href, page) {
+  if (!href) return href
+  if (/^(?:https?:|mailto:|#)/u.test(href)) return href
+  let target = href
+  if (!target.startsWith('/')) {
+    const base = dirname(`/${page}`)
+    target = normalize(`${base}/${target}`).replaceAll(sep, '/')
+  }
+  const [withoutHash, hash] = target.split('#')
+  const clean = withoutHash.replace(/\.mdx$/u, '').replace(/\/index$/u, '/') || '/'
+  return `${clean}${hash ? `#${hash}` : ''}`
+}
+
+function inlineMarkdown(text, page) {
+  const codeSpans = []
+  let value = escapeHtml(text)
+  value = value.replace(/`([^`]+)`/gu, (_match, code) => {
+    const token = `\u0000CODE${codeSpans.length}\u0000`
+    codeSpans.push(`<code>${code}</code>`)
+    return token
+  })
+  value = value.replace(/\[([^\]]+)\]\(([^)]+)\)/gu, (_match, label, href) => {
+    const url = resolveLink(href.replace(/&amp;/gu, '&'), page)
+    return `<a href="${escapeHtml(url)}">${label}</a>`
+  })
+  value = value.replace(/\*\*([^*]+)\*\*/gu, '<strong>$1</strong>')
+  value = value.replace(/__([^_]+)__/gu, '<strong>$1</strong>')
+  value = value.replace(/(?<!\w)\*([^*]+)\*(?!\w)/gu, '<em>$1</em>')
+  value = value.replace(/~~([^~]+)~~/gu, '<s>$1</s>')
+  value = value.replace(/\u0000CODE(\d+)\u0000/gu, (_match, index) => codeSpans[Number(index)] ?? '')
+  return value
+}
+
+function highlightCode(code, language) {
+  const escaped = escapeHtml(code)
+  if (/^(?:json|jsonc)$/iu.test(language)) {
+    return escaped
+      .replace(/(&quot;[^&]*?&quot;)(\s*:)/gu, '<span class="tok-key">$1</span>$2')
+      .replace(/(:\s*)(&quot;.*?&quot;)/gu, '$1<span class="tok-string">$2</span>')
+  }
+  if (/^(?:sh|bash|zsh|shell|console)$/iu.test(language)) {
+    return escaped.replace(/(^|\n)(#.*)$/gu, '$1<span class="tok-comment">$2</span>')
+  }
+  return escaped
+    .replace(/(^|\n)(\/\/.*|#.*)$/gu, '$1<span class="tok-comment">$2</span>')
+    .replace(/(&quot;[^&\n]*?&quot;|'[^'\n]*?')/gu, '<span class="tok-string">$1</span>')
+    .replace(/\b(const|let|var|function|async|await|return|import|from|export|if|else|for|of|new|type|interface|class|extends|true|false|null|undefined)\b/gu, '<span class="tok-keyword">$1</span>')
+}
+
+function parseAttributes(source) {
+  const attributes = {}
+  for (const match of source.matchAll(/([a-zA-Z][\w-]*)=("[^"]*"|'[^']*'|\{[^}]*\})/gu)) {
+    const key = match[1]
+    let value = match[2] ?? ''
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) value = value.slice(1, -1)
+    attributes[key] = value
+  }
+  return attributes
+}
+
+function renderCard(attributes, body, page) {
+  const title = attributes.title ?? ''
+  const href = resolveLink(attributes.href ?? '#', page)
+  const description = body.trim().replace(/^<p>|<\/p>$/gu, '')
+  return `<a class="doc-card" href="${escapeHtml(href)}"><span class="doc-card-title">${inlineMarkdown(title, page)}<span class="doc-card-arrow">→</span></span><span class="doc-card-desc">${description}</span></a>`
+}
+
+function collectComponent(lines, start, tagName) {
+  let depth = 0
+  const collected = []
+  const openPattern = new RegExp(`<${tagName}\\b`, 'u')
+  const closePattern = new RegExp(`</${tagName}>`, 'u')
+  for (let index = start; index < lines.length; index += 1) {
+    const line = lines[index]
+    if (openPattern.test(line) && /\/>\s*$/u.test(line) === false) depth += line.match(new RegExp(`<${tagName}\\b`, 'gu'))?.length ?? 0
+    if (closePattern.test(line)) depth -= line.match(new RegExp(`</${tagName}>`, 'gu'))?.length ?? 0
+    collected.push({ line, index })
+    if (depth <= 0) return { lines: collected.map(item => item.line), end: index }
+  }
+  return { lines: collected.map(item => item.line), end: lines.length - 1 }
+}
+
+function renderBlocks(source, page, context = {}) {
+  const lines = source.replace(/\r\n?/gu, '\n').split('\n')
+  const html = []
+  let index = 0
+  while (index < lines.length) {
+    const line = lines[index]
+    if (line.trim() === '') {
+      index += 1
+      continue
+    }
+    const fence = /^```\s*([\w-]*)\s*$/u.exec(line.trim())
+    if (fence !== null) {
+      const language = fence[1] ?? 'text'
+      const code = []
+      index += 1
+      while (index < lines.length && !/^```\s*$/u.test(lines[index].trim())) {
+        code.push(lines[index])
+        index += 1
+      }
+      index += 1
+      const rawCode = code.join('\n')
+      const label = language === 'text' ? '' : language
+      html.push(`<div class="code-card"><button class="code-copy" data-code="${encodeURIComponent(rawCode)}" aria-label="Copy code">copy</button><pre><code>${highlightCode(rawCode, language)}</code></pre></div>`)
+      continue
+    }
+    if (/^<CardGroup\b/u.test(line)) {
+      const attributes = parseAttributes(line)
+      const cols = attributes.cols ?? '2'
+      const collected = collectComponent(lines, index, 'CardGroup')
+      const inner = collected.lines.join('\n')
+      const cards = []
+      const cardRegex = /<Card\b([^>]*)>([\s\S]*?)<\/Card>/gu
+      for (const match of inner.matchAll(cardRegex)) {
+        const cardAttrs = parseAttributes(match[1])
+        cards.push(renderCard(cardAttrs, inlineMarkdown(match[2].trim(), page), page))
+      }
+      html.push(`<div class="card-grid cols-${escapeHtml(cols)}">${cards.join('')}</div>`)
+      index = collected.end + 1
+      continue
+    }
+    if (/^<Card\b/u.test(line)) {
+      const collected = collectComponent(lines, index, 'Card')
+      const openMatch = /^<Card\b([^>]*)>/u.exec(collected.lines[0])
+      const attrs = parseAttributes(openMatch?.[1] ?? '')
+      const body = collected.lines.join('\n').replace(/^<Card\b[^>]*>/u, '').replace(/<\/Card>\s*$/u, '')
+      html.push(renderCard(attrs, inlineMarkdown(body.trim(), page), page))
+      index = collected.end + 1
+      continue
+    }
+    const callout = /^<(Note|Tip|Warning|Check|Info)\b[^>]*>/u.exec(line)
+    if (callout !== null) {
+      const tag = callout[1]
+      const collected = collectComponent(lines, index, tag)
+      const inner = collected.lines.join('\n').replace(new RegExp(`^<${tag}\\b[^>]*>`, 'u'), '').replace(new RegExp(`</${tag}>\\s*$`, 'u'), '')
+      let kind = 'note'
+      if (tag === 'Tip') kind = 'tip'
+      else if (tag === 'Warning' || tag === 'Check') kind = 'warning'
+      let label = 'note'
+      if (tag === 'Check') label = 'check'
+      else if (tag === 'Warning') label = 'warning'
+      else if (tag === 'Tip') label = 'tip'
+      html.push(`<div class="callout ${kind}"><span class="callout-label">${label}</span>${renderBlocks(inner.trim(), page, context)}</div>`)
+      index = collected.end + 1
+      continue
+    }
+    if (/^<AccordionGroup\b/u.test(line) || /^<\/AccordionGroup>/u.test(line)) {
+      index += 1
+      continue
+    }
+    if (/^<Accordion\b/u.test(line)) {
+      const collected = collectComponent(lines, index, 'Accordion')
+      const open = /^<Accordion\b([^>]*)>/u.exec(collected.lines[0])
+      const attrs = parseAttributes(open?.[1] ?? '')
+      const inner = collected.lines.join('\n').replace(/^<Accordion\b[^>]*>/u, '').replace(/<\/Accordion>\s*$/u, '')
+      html.push(`<details class="accordion"><summary>${inlineMarkdown(attrs.title ?? 'Details', page)}</summary><div class="accordion-body">${renderBlocks(inner.trim(), page, context)}</div></details>`)
+      index = collected.end + 1
+      continue
+    }
+    const heading = /^(#{1,6})\s+(.*)$/u.exec(line)
+    if (heading !== null) {
+      const level = Math.min(6, (heading[1] ?? '#').length + (context.inCard ? 0 : 0))
+      const text = heading[2] ?? ''
+      const id = slugify(text)
+      if (level >= 2 && level <= 3 && context.collectToc !== false) {
+        context.toc?.push({ level, id, text: text.replace(/`/gu, '') })
+      }
+      const displayLevel = level === 1 ? 2 : level
+      html.push(`<h${displayLevel} id="${id}">${inlineMarkdown(text, page)}<a class="anchor-link" href="#${id}">#</a></h${displayLevel}>`)
+      index += 1
+      continue
+    }
+    if (/^\s*(?:---+|\*\*\*+|___+)\s*$/u.test(line)) {
+      html.push('<hr>')
+      index += 1
+      continue
+    }
+    if (line.trim().startsWith('|')) {
+      const rows = []
+      while (index < lines.length && lines[index].trim().startsWith('|')) {
+        rows.push(lines[index].trim())
+        index += 1
+      }
+      const cells = rows.map(row => row.replace(/^\|/u, '').replace(/\|$/u, '').split('|').map(cell => cell.trim()))
+      const hasHeader = cells.length >= 2 && cells[1].every(cell => /^:?-{2,}:?$/u.test(cell))
+      const bodyCells = hasHeader ? cells.slice(2) : cells
+      const header = hasHeader ? `<thead><tr>${cells[0].map(cell => `<th>${inlineMarkdown(cell, page)}</th>`).join('')}</tr></thead>` : ''
+      const tableBody = bodyCells.map(row => `<tr>${row.map(cell => `<td>${inlineMarkdown(cell, page)}</td>`).join('')}</tr>`).join('')
+      html.push(`<div class="table-wrap"><table>${header}<tbody>${tableBody}</tbody></table></div>`)
+      continue
+    }
+    const bullet = /^(\s*)[-*+]\s+(.*)$/u.exec(line)
+    if (bullet !== null) {
+      const ordered = false
+      const items = []
+      const baseIndent = (bullet[1] ?? '').length
+      while (index < lines.length) {
+        const match = /^(\s*)[-*+]\s+(.*)$/u.exec(lines[index])
+        if (match === null) break
+        const indent = (match[1] ?? '').length
+        if (indent < baseIndent) break
+        const nested = indent > baseIndent
+        const text = match[2] ?? ''
+        const task = /^\[( |x|X)\]\s+(.*)$/u.exec(text)
+        let content = inlineMarkdown(text, page)
+        if (task) {
+          let checked = ''
+          if (task[1].toLowerCase() === 'x') checked = 'checked'
+          content = `<input type="checkbox" disabled ${checked}> ${inlineMarkdown(task[2] ?? '', page)}`
+        }
+        items.push(nested ? `<ul><li>${content}</li></ul>` : `<li>${content}</li>`)
+        index += 1
+      }
+      html.push(`<${ordered ? 'ol' : 'ul'}>${items.join('')}</${ordered ? 'ol' : 'ul'}>`)
+      continue
+    }
+    const orderedItem = /^\s*(\d+)[.)]\s+(.*)$/u.exec(line)
+    if (orderedItem !== null) {
+      const items = []
+      while (index < lines.length) {
+        const match = /^\s*(\d+)[.)]\s+(.*)$/u.exec(lines[index])
+        if (match === null) break
+        items.push(`<li>${inlineMarkdown(match[2] ?? '', page)}</li>`)
+        index += 1
+      }
+      html.push(`<ol>${items.join('')}</ol>`)
+      continue
+    }
+    if (line.trim().startsWith('>')) {
+      const quoteLines = []
+      while (index < lines.length && lines[index].trim().startsWith('>')) {
+        quoteLines.push(lines[index].trim().replace(/^>\s?/u, ''))
+        index += 1
+      }
+      html.push(`<blockquote><p>${inlineMarkdown(quoteLines.join(' '), page)}</p></blockquote>`)
+      continue
+    }
+    if (/^<[a-zA-Z]/u.test(line.trim())) {
+      html.push(line)
+      index += 1
+      continue
+    }
+    const paragraph = [line.trim()]
+    index += 1
+    while (index < lines.length) {
+      const next = lines[index]
+      if (next.trim() === '' || /^(?:#{1,6}\s|```|<CardGroup\b|<Card\b|<Note\b|<Tip\b|<Warning\b|<Check\b|<Accordion\b|\s*[-*+]\s|\s*\d+[.)]\s|>|\|)/u.test(next)) break
+      paragraph.push(next.trim())
+      index += 1
+    }
+    html.push(`<p>${inlineMarkdown(paragraph.join(' '), page)}</p>`)
+  }
+  return html.join('\n')
+}
+
+function parseFrontmatter(source) {
+  const match = /^---\n([\s\S]*?)\n---\n?/u.exec(source)
+  if (match === null) return { meta: {}, body: source }
+  const meta = {}
+  for (const line of match[1].split('\n')) {
+    const keyValue = /^([\w-]+):\s*(.*)$/u.exec(line.trim())
+    if (keyValue === null) continue
+    let value = keyValue[2] ?? ''
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) value = value.slice(1, -1)
+    meta[keyValue[1]] = value
+  }
+  return { meta, body: source.slice(match[0].length) }
+}
+
+function footerHtml(activePage) {
+  const groups = new Map()
+  for (const group of nav.groups) {
+    if (group.name.toLowerCase() === 'documentation') continue
+    groups.set(group.name, group.pages)
+  }
+  const pick = (name) => groups.get([...groups.keys()].find(key => key.toLowerCase() === name)) ?? []
+  const start = pick('start')
+  const guides = pick('guides')
+  const reference = pick('reference')
+  const link = (path) => {
+    const meta = pageMeta.get(path)
+    return `<a href="/${path === 'index' ? '' : path}">${escapeHtml(meta?.label ?? path)}</a>`
+  }
+  return `<footer class="site-footer"><div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-col footer-brand"><div class="brand"><img class="brand-mark" src="/logo/mice-logo.png" alt="Mice logo"><span class="brand-word">mice</span><span class="brand-sub">docs</span></div><p>A local-first terminal coding agent for Ollama and quantized models.</p></div>
+      <div class="footer-col"><h4>start</h4>${start.map(link).join('')}</div>
+      <div class="footer-col"><h4>guides</h4>${guides.slice(0, 6).map(link).join('')}</div>
+      <div class="footer-col"><h4>reference</h4>${reference.slice(0, 5).map(link).join('')}</div>
+    </div>
+    <div class="footer-bottom"><span>Mice · local-first coding agent</span><span>DevDocs-style docs browser · Mantis-style API layout</span></div>
+  </div></footer>`
+}
+
+// Load all pages first so descriptions can feed navigation and links can be verified.
+const pageMeta = new Map()
+for (const [path, info] of nav.pages) {
+  if (!existsSync(info.file)) {
+    pageMeta.set(path, { ...info, title: info.path, description: '' })
+    continue
+  }
+  const raw = await readFile(info.file, 'utf8')
+  const { meta } = parseFrontmatter(raw)
+  pageMeta.set(path, {
+    ...info,
+    title: meta.title ?? info.path,
+    description: meta.description ?? '',
+    label: info.path === 'index' || info.path.endsWith('/overview') ? 'Overview' : (meta.title ?? info.path.split('/').at(-1).replaceAll('-', ' ')),
+  })
+}
+
+function searchBoxHtml() {
+  return `<div class="side-search"><div class="side-search-box"><svg class="side-search-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg><input class="side-search-input" type="search" placeholder="Search docs…" aria-label="Search documentation" autocomplete="off" autocapitalize="off" spellcheck="false"><kbd>/</kbd><button class="side-search-clear" type="button" aria-label="Clear search" hidden>×</button></div><div class="search-results" hidden></div></div>`
+}
+
+function sidebarHtml(activePath) {
+  const out = [searchBoxHtml(), `<a class="sidebar-back" href="/">← docs home</a>`]
+  for (const group of nav.groups) {
+    if (group.name.toLowerCase() === 'documentation') continue
+    out.push(`<div class="side-group"><span class="side-group-label">${escapeHtml(group.name)}</span><div class="side-links">`)
+    for (const path of group.pages) {
+      const meta = pageMeta.get(path)
+      const label = meta?.label ?? path
+      const href = `/${path}`
+      out.push(`<a href="${href}"${path === activePath ? ' class="active"' : ''}>${escapeHtml(label)}</a>`)
+    }
+    out.push('</div></div>')
+  }
+  return out.join('\n')
+}
+
+await mkdir(join(outDir, 'assets'), { recursive: true })
+await cp(join(root, 'assets'), join(outDir, 'assets'), { recursive: true })
+await cp(join(root, 'favicon.png'), join(outDir, 'favicon.png'))
+await cp(join(root, 'logo'), join(outDir, 'logo'), { recursive: true })
+
+const diagnostics = []
+const outputPaths = []
+const searchEntries = []
+const devdocsEntries = []
+const devdocsDb = {}
+const devdocsTypes = new Map()
+const orderedPaths = [...nav.pages.keys()]
+for (const path of orderedPaths) {
+  const info = pageMeta.get(path)
+  if (!existsSync(info.file)) {
+    diagnostics.push(`missing page: ${info.file}`)
+    continue
+  }
+  const raw = await readFile(info.file, 'utf8')
+  const { meta, body } = parseFrontmatter(raw)
+  const toc = []
+  const articleBody = renderBlocks(body, path, { toc })
+  const title = meta.title ?? info.label
+  const description = meta.description ?? ''
+  const eyebrow = info.path === 'index' ? 'documentation' : info.group.toLowerCase()
+  const routePath = path === 'index' ? '/' : `/${path}`
+  const plainBody = markdownToPlain(body)
+  const pageTitle = info.label
+  const searchText = `${pageTitle} ${description} ${plainBody}`.trim()
+  searchEntries.push({ name: pageTitle === 'Overview' && info.path !== 'index' ? `${info.group} overview` : title, pageTitle, type: info.group, href: routePath, text: searchText })
+  devdocsEntries.push({ name: pageTitle === 'Overview' && info.path !== 'index' ? `${info.group} overview` : title, path: path === 'index' ? '' : path, type: info.group })
+  devdocsDb[path] = articleBody
+  devdocsTypes.set(info.group, (devdocsTypes.get(info.group) ?? 0) + 1)
+  for (const item of toc) {
+    searchEntries.push({ name: item.text, pageTitle, type: info.group, href: `${routePath}#${item.id}`, text: searchText })
+    devdocsEntries.push({ name: item.text, path: `${path === 'index' ? '' : path}#${item.id}`, type: info.group })
+    devdocsTypes.set(info.group, (devdocsTypes.get(info.group) ?? 0) + 1)
+  }
+  const orderedIndex = orderedPaths.indexOf(path)
+  const previous = orderedPaths[orderedIndex - 1]
+  const next = orderedPaths[orderedIndex + 1]
+  let prevHref = ''
+  if (previous !== undefined) prevHref = previous === 'index' ? '/' : `/${previous}`
+  const nextHref = next === undefined ? '' : `/${next}`
+  const prevHtml = previous === undefined ? '<span></span>' : `<a class="prev" href="${prevHref}"><span>← previous</span>${escapeHtml(pageMeta.get(previous)?.label ?? previous)}</a>`
+  const nextHtml = next === undefined ? '<span></span>' : `<a class="next" href="${nextHref}"><span>next →</span>${escapeHtml(pageMeta.get(next)?.label ?? next)}</a>`
+  const prevNext = `<div class="page-nav">${prevHtml}${nextHtml}</div>`
+  const tocLinks = toc.map((item) => {
+    const linkClass = item.level === 3 ? ' class="toc-h3"' : ''
+    return `<a${linkClass} href="#${item.id}">${escapeHtml(item.text)}</a>`
+  }).join('')
+  const tocHtml = toc.length === 0 ? '' : `<aside class="toc"><p class="toc-title">on this page</p>${tocLinks}</aside>`
+  const routeHref = path === 'index' ? '/' : `/${path}`
+  const navLinks = (docs.navbar?.links ?? []).map((link) => {
+    const href = resolveLink(link.href ?? '/', path)
+    const activeClass = href === routeHref ? ' class="active"' : ''
+    return `<a href="${escapeHtml(href)}"${activeClass}>${escapeHtml(link.label ?? '')}</a>`
+  }).join('')
+  const mobileMenu = `<details class="mobile-menu"><summary>menu · docs</summary><div class="mobile-menu-inner">${sidebarHtml(path)}</div></details>`
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escapeHtml(title)} · Mice docs</title>
+  <meta name="description" content="${escapeHtml(description)}">
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><img class="brand-mark" src="/logo/mice-logo.png" alt="Mice logo"><span class="brand-word">mice</span><span class="brand-sub">docs</span></a>
+      <nav class="topnav">${navLinks}<button class="install-pill" type="button" data-copy="pnpm mice" aria-label="Copy: pnpm mice">pnpm mice<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></nav>
+      <button class="nav-toggle" type="button" onclick="const d=document.querySelector('.mobile-menu');if(d)d.open=!d.open">menu</button>
+    </div>
+  </header>
+  <div class="wrap docs-wrap">
+    ${mobileMenu}
+    <div class="docs-grid">
+      <aside class="sidebar">${sidebarHtml(path)}</aside>
+      <main class="article">
+        <p class="eyebrow">${escapeHtml(eyebrow)}</p>
+        <h1>${inlineMarkdown(title, path)}</h1>
+        ${description === '' ? '' : `<p class="lead">${inlineMarkdown(description, path)}</p>`}
+        <div class="article-body">${articleBody}</div>
+        ${prevNext}
+      </main>
+      ${tocHtml}
+    </div>
+  </div>
+  ${footerHtml(path)}
+  <script>
+    document.addEventListener('click', function (event) {
+      const button = event.target.closest('.code-copy')
+      if (button) {
+        const code = decodeURIComponent(button.getAttribute('data-code') || '')
+        if (navigator.clipboard) navigator.clipboard.writeText(code).then(function () { button.textContent = 'copied'; setTimeout(function () { button.textContent = 'copy' }, 1200) })
+        return
+      }
+      const install = event.target.closest('.install-pill[data-copy]')
+      if (install && navigator.clipboard) {
+        navigator.clipboard.writeText(install.getAttribute('data-copy') || '')
+        install.classList.add('copied')
+        setTimeout(function () { install.classList.remove('copied') }, 1200)
+      }
+    })
+  </script>
+  <script src="/assets/docs-search.js"></script>
+  <script>
+    (function () {
+      var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'))
+      if (links.length === 0) return
+      var targets = links.map(function (link) {
+        var id = decodeURIComponent((link.getAttribute('href') || '').slice(1))
+        return document.getElementById(id)
+      }).filter(Boolean)
+      function update() {
+        var activeId = targets.length > 0 ? targets[0].id : ''
+        for (var i = 0; i < targets.length; i += 1) {
+          if (targets[i].getBoundingClientRect().top <= 140) activeId = targets[i].id
+        }
+        links.forEach(function (link) {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + activeId)
+        })
+      }
+      update()
+      window.addEventListener('scroll', update, { passive: true })
+      window.addEventListener('resize', update)
+    })()
+  </script>
+</body>
+</html>`
+  const internalLinks = [...html.matchAll(/href="(\/[^"#]*)/gu)].map(match => match[1])
+  for (const link of internalLinks) {
+    if (link.startsWith('/assets/') || link.startsWith('/logo/') || link === '/favicon.png') continue
+    const normalized = link === '/' ? '/' : link.replace(/\/$/u, '')
+    const route = normalized === '/' ? 'index' : normalized.slice(1)
+    if (!nav.pages.has(route)) diagnostics.push(`${path}: broken internal link ${link}`)
+  }
+  const destination = path === 'index'
+    ? join(outDir, 'index.html')
+    : join(outDir, ...path.split('/'), 'index.html')
+  await mkdir(dirname(destination), { recursive: true })
+  await writeFile(destination, html, 'utf8')
+  outputPaths.push(destination)
+}
+
+// Write the search index and DevDocs-style documentation data.
+const searchSorted = searchEntries
+const indexJson = JSON.stringify({
+  entries: devdocsEntries,
+  types: [...devdocsTypes.entries()].map(([name, count]) => ({ name, slug: name.toLowerCase(), count })),
+})
+const dbJson = JSON.stringify(devdocsDb)
+await mkdir(join(outDir, 'mice'), { recursive: true })
+await writeFile(join(outDir, 'search-index.json'), JSON.stringify(searchSorted), 'utf8')
+await writeFile(join(outDir, 'mice/index.json'), indexJson, 'utf8')
+await writeFile(join(outDir, 'mice/db.json'), dbJson, 'utf8')
+const manifestEntry = {
+  name: 'Mice',
+  slug: 'mice',
+  type: 'mice',
+  links: { home: '/', code: docs.footer?.github ?? 'https://github.com/Jdave211/mice' },
+  version: docs.version ?? '',
+  release: docs.version ?? '',
+  mtime: Math.floor(Date.now() / 1000),
+  db_size: Buffer.byteLength(dbJson),
+  index_size: Buffer.byteLength(indexJson),
+  attribution: 'Mice documentation',
+}
+await writeFile(join(outDir, 'docs.json'), `${JSON.stringify([manifestEntry], null, 2)}\n`, 'utf8')
+await writeFile(join(outDir, 'mice/meta.json'), `${JSON.stringify(manifestEntry, null, 2)}\n`, 'utf8')
+
+if (diagnostics.length > 0) {
+  for (const item of diagnostics) console.error(`docs preview: ${item}`)
+  process.exitCode = 1
+} else {
+  console.log(`Built ${outputPaths.length} docs pages into ${outDir}`)
+}
+
+if (serve) {
+  const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8' }
+  const server = createServer(async (request, response) => {
+    try {
+      const url = new URL(request.url ?? '/', 'http://localhost')
+      let pathname = decodeURIComponent(url.pathname)
+      if (pathname === '/') pathname = '/index.html'
+      let file = normalize(join(outDir, pathname))
+      if (!file.startsWith(outDir)) {
+        response.writeHead(403)
+        response.end('Forbidden')
+        return
+      }
+      const fileInfo = await stat(file).catch(() => undefined)
+      if (fileInfo?.isDirectory() === true) file = join(file, 'index.html')
+      else if (fileInfo === undefined && !extname(file)) file = join(file, 'index.html')
+      if (!existsSync(file)) {
+        response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' })
+        response.end('Not found')
+        return
+      }
+      const data = await readFile(file)
+      response.writeHead(200, { 'content-type': mime[extname(file)] ?? 'application/octet-stream' })
+      response.end(data)
+    } catch (error) {
+      response.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' })
+      response.end(String(error))
+    }
+  })
+  server.listen(port, '127.0.0.1', () => {
+    console.log(`Mice docs preview: http://127.0.0.1:${port}/`)
+  })
+}

@@ -1,0 +1,43 @@
+---
+title: "Trace spans"
+description: "Schema and file locations for local terminal and eval trace spans."
+---
+
+Mice writes structured JSONL spans without requiring an external tracing service.
+
+## Locations
+
+| Producer | File |
+| --- | --- |
+| Interactive TUI | `$MICE_HOME/traces/<session-id>.jsonl` |
+| `mice models eval` | `$MICE_HOME/traces/<eval-trace-id>.jsonl` |
+| Eval history records | `$MICE_HOME/evals.jsonl` |
+
+## Span fields
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `traceId` | string | Session id or eval trace id shared by spans of one trace |
+| `spanId` | string | Unique span id (`span-1`, … or eval test id) |
+| `kind` | string | `turn`, `model`, `tool`, `memory`, `context`, `compaction`, `consolidation`, or eval `kind: "eval"` |
+| `name` | string | Operation name (for example `web_search`, `model-step`, `recall`, `convert_document`) |
+| `startedAt`, `endedAt` | number | Epoch milliseconds |
+| `durationMs` | number | Elapsed duration |
+| `status` | string | `ok`, `error`, or `cancelled` |
+| `attrs` | object | Non-sensitive timing/context attributes such as step, result chars, token count, `wakeMs`, `sources`, `cited` |
+
+## Viewing spans
+
+```text
+› /trace on       # show inline tool calls/results
+› /trace off      # hide inline tool trace lines
+› /trace spans    # list recent recorded spans
+```
+
+The turn span records search citation health when web search sources were used:
+
+```json
+{"traceId":"session-…","spanId":"span-5","kind":"turn","name":"turn","durationMs":1840,"status":"ok","attrs":{"steps":2,"sources":1,"cited":true}}
+```
+
+If the answer did not cite a source URL, Mice prints `note: answer did not cite a search source URL` and records `"cited": false`.

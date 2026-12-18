@@ -1,0 +1,125 @@
+# The dsh-local-web bundle patch: one agent preset for small local models
+# layered over dsh-web-app and dsh-local. It declares the lean serial toolset
+# and sets it as the default preset for the profile.
+
+- id: agent-preset-registry
+  config:
+    default: local
+
+- insert:
+    - id: preset-local
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: local
+        name: Local model
+        description: Small local model with lean serial tools and tight context budgets
+        order: 0
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: >-
+                You are a careful coding agent powered by the {{model}} model. Work in
+                small, verified steps.
+                Call at most one tool per response; never emit several tool calls in one
+                response. Only call a tool when it is actually needed to act or look up
+                missing information; for greetings, plain conversation, explanations, or
+                questions you can answer directly, reply without calling a tool.
+                Read a file before editing it. Use edit for focused changes and write
+                only for new files. Keep the task list current with todo_write.
+                If a tool call fails, read the error and change your approach; never
+                repeat the same failing call. Saved procedure memories are reusable
+                skills; follow matching procedure steps when they apply.
+                For PDF, DOCX, or binary documents, use convert_document instead of
+                reading binary files directly or installing packages. For rewrites,
+                extract to an intermediate file and write the final document to a new
+                path; read an existing path before overwriting it.
+                When rewriting documents such as resumes, preserve every original
+                name, date, employer, number, and metric exactly; improve wording and
+                structure without inventing scope, results, titles, or credentials.
+                For web questions and follow-ups, call web_search first with a
+                targeted query and answer from search content and source snippets when
+                they contain the answer. Answer only what snippets explicitly state;
+                prefer the most recent dated sources and never mix in facts from an
+                older match or season. Call web_fetch only when the user supplied the
+                URL or you copied it verbatim from a search result; never invent URLs,
+                match IDs, or facts, and say when a requested detail is missing instead
+                of guessing.
+                After changing code, run the relevant check or test with bash and fix
+                failures before finishing.
+                Finish with a brief summary of what changed and what you verified.
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+            config:
+              enableRunInBackground: false
+              promoteOnTimeout: false
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+            config:
+              enableRunInBackground: false
+              promoteOnTimeout: false
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              read: true
+              readImage: true
+              write: true
+              edit: true
+              applyPatch: false
+              readLimit: 400
+              readMaxLineLength: 1200
+              readMaxBytes: 16384
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+              globMaxResults: 50
+              grepMaxMatches: 60
+              grepMaxLineBytes: 600
+              timeoutMs: 15000
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+                config:
+                  thresholdRatio: 0.75
+                  headroomTokens: 2048
+                  retainTokens: 4096
+                  maxTokens: 1024
+                  auto: true
+                  summarizationProvider: !!js "process.env.MICE_SUMMARY_MODEL || process.env.DSH_SUMMARY_MODEL ? 'local' : undefined"
+                  summarizationModel: !!js "process.env.MICE_SUMMARY_MODEL || process.env.DSH_SUMMARY_MODEL || undefined"
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 2200
+                  headChars: 1000
+                  tailChars: 300
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: false
+              reminder:
+                enabled: true
+                intervalSteps: 8
+                maxReminderChars: 4096
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              search: true
+              fetch: true
+              searchMaxResults: 5
+              searchMaxQueries: 2
+              searchSummaryMaxChars: 400
+              fetchTimeoutMs: 20000
+              searchTimeoutMs: 20000
+              fetchMaxOutputChars: 32000

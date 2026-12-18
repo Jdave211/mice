@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/llm/llm-ollama/README.md
+/:
+  en: 17eb86150c0d3a48
+  zh: 627a2fc0e25d75e1
+/deepseek-ai-dsh-llm-ollama:
+  en: afacd7fd306bb8cf
+  zh: c4707ed1f72caab9
+/deepseek-ai-dsh-llm-ollama/summary:
+  en: 9f9e303a302c5bc0
+  zh: 37cd66b9047c06bb
+/deepseek-ai-dsh-llm-ollama/table-of-contents:
+  en: 76368b6b1da79c80
+  zh: 52384aee991ac542
+/deepseek-ai-dsh-llm-ollama/use-this-package:
+  en: 1cce8e98b3b575ad
+  zh: ea38b126706eaec3
+/deepseek-ai-dsh-llm-ollama/understand-the-implementation:
+  en: 961c818ba86f88d8
+  zh: d77aeea5cf8f3a55
+/deepseek-ai-dsh-llm-ollama/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-llm-ollama/model-experience/ollama-request-and-response-projection:
+  en: d2ef547525e48220
+  zh: cd6c6a9ac03f8bdf
+/deepseek-ai-dsh-llm-ollama/model-experience/ollama-request-and-response-projection/what-the-model-sees:
+  en: b694c7c93fec9b5d
+  zh: a7dce8803587011c
+/deepseek-ai-dsh-llm-ollama/model-experience/ollama-request-and-response-projection/token-effect:
+  en: ab7d6fb1c0706520
+  zh: 4f4e48a95751412d
+/deepseek-ai-dsh-llm-ollama/model-experience/ollama-request-and-response-projection/kv-cache-effect:
+  en: a653b401edc23d39
+  zh: ff2213769800c82a
+/deepseek-ai-dsh-llm-ollama/known-limitations-and-deferred-work:
+  en: 9eeea2bf17484a8a
+  zh: 5e1abf9280a07d04
+/deepseek-ai-dsh-llm-ollama/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

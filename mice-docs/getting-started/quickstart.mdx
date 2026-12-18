@@ -1,0 +1,65 @@
+---
+title: "Quickstart"
+description: "Run the terminal agent, ask a question, and let it choose whether to call a tool."
+---
+
+Mice is a conversation first. You do not have to tell it which tool to call — the model decides whether to answer directly or use the workspace, web, memory, or document tools.
+
+## 1. Start Mice
+
+```sh
+mice
+```
+
+You get a banner with the selected model, mode, workspace directory, and session id. Type a request and press Enter.
+
+## 2. Chat or act
+
+```text
+› Hi! How are you doing today?
+Hello! I'm doing well, thanks for asking. How can I help?
+
+› what was the score of liverpool most recent game?
+⚙ web_search {"queries":["Liverpool latest game result","Liverpool FC most recent match score"]}
+✓ web_search ...
+Liverpool won 4-2 against Bournemouth on December 16, 2026 at Anfield.
+```
+
+Plain chat answers without a tool. Web questions trigger `web_search` automatically. Coding tasks use file, search, and shell tools as needed.
+
+## 3. Ask it to work with files
+
+```sh
+mkdir demo && cd demo
+cp ~/Desktop/resume.pdf .
+mice
+```
+
+```text
+› Convert resume.pdf to both resume.docx and resume.md. Keep the original PDF unchanged.
+```
+
+Mice calls `convert_document` to extract the PDF text and write Markdown and Word outputs.
+
+## 4. Inspect what happened
+
+```text
+› /context        # current working-memory slots
+› /memory status  # memory/embedding/summarizer state
+› /trace spans    # structured timing/token spans for this session
+› /export         # write the session trace as JSONL
+```
+
+## 5. One-shot mode
+
+For scripts and CI, use `mice run`:
+
+```sh
+mice run "summarize the files in this repository"
+```
+
+`mice run` uses the local profile with compact tool trace output on stderr and exits after the answer.
+
+## Next steps
+
+Learn the terminal surface in [The Mice terminal](/guides/terminal) or switch models in [Models and Ollama](/guides/models).

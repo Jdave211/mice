@@ -1,0 +1,61 @@
+---
+title: "Local setup"
+description: "Use Ollama models on your own machine with no API key or cloud route."
+---
+
+Mice talks to Ollama over HTTP. Everything model-related stays on the local endpoint you configure.
+
+## Start Ollama
+
+Install Ollama for your platform and keep the server running:
+
+```sh
+ollama serve
+```
+
+For reliable native tool calling on models that ship a tool template, keep the Go template path enabled:
+
+```sh
+OLLAMA_GO_TEMPLATE=0 ollama serve
+```
+
+## Pull a model
+
+Mice will not pull anything unless you ask it to. To get started with a small model:
+
+```sh
+ollama pull qwen3.5:4b
+mice models use qwen3.5:4b
+```
+
+Or run `mice models guide` to see the local catalog with RAM and disk fit estimates.
+
+## Inspect a model
+
+```sh
+mice models list
+mice models info qwen3.5:4b
+mice models profile qwen3.5:4b
+```
+
+`profile` shows the derived tier, category, usable context window, tool-call mode, thinking default, and denied tools. Mice adapts context budgets and tool policy from that profile instead of using one fixed config for every model.
+
+## Point at another endpoint
+
+```sh
+MICE_OLLAMA_URL=http://127.0.0.1:11434 mice
+```
+
+Legacy `DSH_OLLAMA_URL` and `DSH_LOCAL_BASE_URL` remain accepted for internal compatibility. `MICE_CONTEXT_WINDOW` sets a fallback when `/api/show` reports no context length.
+
+## Keep-alive
+
+Mice sends `keep_alive: 15m` by default so the model stays warm between turns. Override it per invocation:
+
+```sh
+MICE_OLLAMA_KEEP_ALIVE=0 mice   # unload after each reply
+```
+
+## Next steps
+
+Read [Models and Ollama](/guides/models) for model profiles, context budgets, and thinking toggles, or continue to [Configuration](/getting-started/configuration).
