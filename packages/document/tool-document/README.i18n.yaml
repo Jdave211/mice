@@ -5,42 +5,42 @@
 /:
   en: 2ec7e66cd18356df
   zh: 4862555b5a4c9f51
-/deepseek-ai-dsh-tool-document:
-  en: 12d5699f4b0698fa
-  zh: 0cc349aeecf450bc
-/deepseek-ai-dsh-tool-document/summary:
+/mice-ai-mice-tool-document:
+  en: 99bc994cc9349929
+  zh: a06abfd9b20e72e0
+/mice-ai-mice-tool-document/summary:
   en: 56c2057de58e9055
   zh: 6ca7b2e9e3b1c45d
-/deepseek-ai-dsh-tool-document/table-of-contents:
+/mice-ai-mice-tool-document/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-tool-document/use-this-package:
-  en: 8691bc7c5561d20a
-  zh: fc9a27d00d4cdcd6
-/deepseek-ai-dsh-tool-document/understand-the-implementation:
+/mice-ai-mice-tool-document/use-this-package:
+  en: 1e0f87870c27eb84
+  zh: 7e535a95ec65141e
+/mice-ai-mice-tool-document/understand-the-implementation:
   en: 00df3ea88917f549
   zh: b4d27575c05df671
-/deepseek-ai-dsh-tool-document/further-exploration:
-  en: 5d20d2318d1957cf
-  zh: 8b8111099ab8bb46
-/deepseek-ai-dsh-tool-document/model-experience:
+/mice-ai-mice-tool-document/further-exploration:
+  en: c83a55d2d16eb1fc
+  zh: dbeb4441ed831fce
+/mice-ai-mice-tool-document/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
-/deepseek-ai-dsh-tool-document/model-experience/document-render-document-convert-document-recalculate:
+/mice-ai-mice-tool-document/model-experience/document-render-document-convert-document-recalculate:
   en: 669fa1ec3c132775
   zh: 669fa1ec3c132775
-/deepseek-ai-dsh-tool-document/model-experience/document-render-document-convert-document-recalculate/what-the-model-sees:
-  en: 11c4f182e9fefe16
-  zh: bd297441cf62228d
-/deepseek-ai-dsh-tool-document/model-experience/document-render-document-convert-document-recalculate/token-effect:
+/mice-ai-mice-tool-document/model-experience/document-render-document-convert-document-recalculate/what-the-model-sees:
+  en: ca5cad5d535fb5cc
+  zh: d768c4d1c3b8f1fb
+/mice-ai-mice-tool-document/model-experience/document-render-document-convert-document-recalculate/token-effect:
   en: b8d5d8c33c7563d4
   zh: 5b6cb183b690bdba
-/deepseek-ai-dsh-tool-document/model-experience/document-render-document-convert-document-recalculate/kv-cache-effect:
+/mice-ai-mice-tool-document/model-experience/document-render-document-convert-document-recalculate/kv-cache-effect:
   en: 5b8fc6a904cf0bef
   zh: 4945b64dbf8c9e2f
-/deepseek-ai-dsh-tool-document/known-limitations-and-deferred-work:
-  en: 5c9fa6636a91f392
-  zh: 17c427b644e40f8e
-/deepseek-ai-dsh-tool-document/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-tool-document/known-limitations-and-deferred-work:
+  en: efb7592054a66978
+  zh: 453aad273ca76550
+/mice-ai-mice-tool-document/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: e88aeb617ffb74ea

@@ -2,9 +2,9 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { SandboxUnavailableError } from '@deepseek-ai/dsh-sandbox'
-import { setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
+import { SandboxUnavailableError } from '@mice-ai/mice-sandbox'
+import { setSandboxMode } from '@mice-ai/mice-sandbox-policy'
+import LocalSubprocessRuntime from '@mice-ai/mice-subprocess-local'
 import { GitFailed } from '../src/git.ts'
 import { localDiff } from '../src/local-diff.ts'
 import type { DiffConfig } from '../src/local-diff.ts'
@@ -29,7 +29,7 @@ afterEach(async () => {
 
 /** A repository whose one commit holds `tracked.txt`, with the context and Session that write it. */
 async function setup(prepare: (root: string) => Promise<string> = repository, real = false) {
-  const { path: root, remove } = await scratch('dsh-forge-write-')
+  const { path: root, remove } = await scratch('mice-forge-write-')
   cleanups.push(remove)
   const repo = await prepare(root)
   const record = sandboxRecord()

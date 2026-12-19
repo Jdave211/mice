@@ -3,18 +3,18 @@ import { realpath } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import type { Message } from '@deepseek-ai/dsh-llm'
-import { SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { MemorySessionDataService, createUnpublishedSession, mountAgentLoopTestDependencies, mountAgentLoopTestHarness, provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import CommandRuntime from '@deepseek-ai/dsh-commands'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
+import { Context } from '@mice-ai/cordis'
+import AgentRegistry, { type Agent } from '@mice-ai/mice-agent'
+import type { Message } from '@mice-ai/mice-llm'
+import { SESSION_FORMAT_VERSION, type SessionId } from '@mice-ai/mice-session'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import { MemorySessionDataService, createUnpublishedSession, mountAgentLoopTestDependencies, mountAgentLoopTestHarness, provideWorkingDirectoryFixture } from '@mice-ai/mice-agent-loop-testkit'
+import CommandRuntime from '@mice-ai/mice-commands'
+import LocalFileSystem from '@mice-ai/mice-fs-local'
+import LocalSubprocessRuntime from '@mice-ai/mice-subprocess-local'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import ToolRuntime from '@mice-ai/mice-tools'
 import { ModsEngine } from '../src/engine.ts'
 import type { OpContext } from '../src/engine.ts'
 import { createHostOps, FS_MAX_BYTES, STORE_MAX_BYTES, toolCallResultOf } from '../src/host-ops.ts'
@@ -22,7 +22,7 @@ import type { AgentBinding } from '../src/host-ops.ts'
 import type { LoadedMod } from '../src/chain.ts'
 import { createToolNameAliases } from '../src/tool-names.ts'
 import { messageOf, record, requireString, stringify } from '../src/values.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
 /**
  * The host op table against bare and partially composed contexts: the error a
@@ -126,17 +126,17 @@ describe('services a deployment did not compose', () => {
   it('names the missing service in each call', async () => {
     const { call, ctx } = await setup()
     const agent = await fakeAgent(ctx)
-    await expect(call('ui.ask', { question: 'q' }, agent)).rejects.toThrow(/dsh-user-questions/)
-    await expect(call('command.register', { name: 'x', description: 'd' }, agent)).rejects.toThrow(/dsh-commands/)
-    await expect(call('command.run', { command: 'x' }, agent)).rejects.toThrow(/dsh-commands/)
+    await expect(call('ui.ask', { question: 'q' }, agent)).rejects.toThrow(/mice-user-questions/)
+    await expect(call('command.register', { name: 'x', description: 'd' }, agent)).rejects.toThrow(/mice-commands/)
+    await expect(call('command.run', { command: 'x' }, agent)).rejects.toThrow(/mice-commands/)
     await expect(call('command.list', {}, agent)).resolves.toEqual([])
-    await expect(call('tool.register', { name: 'x', description: 'd' }, agent)).rejects.toThrow(/dsh-tools/)
-    await expect(call('tool.call', { tool: 'x' }, agent)).rejects.toThrow(/dsh-tools/)
+    await expect(call('tool.register', { name: 'x', description: 'd' }, agent)).rejects.toThrow(/mice-tools/)
+    await expect(call('tool.call', { tool: 'x' }, agent)).rejects.toThrow(/mice-tools/)
     await expect(call('tool.list', {}, agent)).resolves.toEqual([])
     await expect(call('tool.list', {})).resolves.toEqual([])
-    await expect(call('store.get', { key: 'k' })).rejects.toThrow(/dsh-storage-domain/)
-    await expect(call('fs.read', { path: 'x' })).rejects.toThrow(/dsh-fs/)
-    await expect(call('process.run', { argv: ['ls'] })).rejects.toThrow(/dsh-subprocess/)
+    await expect(call('store.get', { key: 'k' })).rejects.toThrow(/mice-storage-domain/)
+    await expect(call('fs.read', { path: 'x' })).rejects.toThrow(/mice-fs/)
+    await expect(call('process.run', { argv: ['ls'] })).rejects.toThrow(/mice-subprocess/)
     await expect(call('session.turns', {}, agent)).resolves.toBe(0)
     // Without a drawn surface the ui calls that would redraw the band are plain no-ops.
     await expect(call('ui.invalidate', {}, agent)).resolves.toBeUndefined()
@@ -177,7 +177,7 @@ describe('session facts from the agent', () => {
 
 describe('files through the filesystem seam', () => {
   it('resolves against the session cwd or the filesystem cwd, enforces the size limits, and reports links', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-cc-mods-fs-'))
+    const root = mkdtempSync(join(tmpdir(), 'mice-cc-mods-fs-'))
     dirs.push(root)
     const ctx = new Context()
     await ctx.plugin(LocalFileSystem, { cwd: root })
@@ -207,7 +207,7 @@ describe('processes through the subprocess seam', () => {
     const ctx = new Context()
     await ctx.plugin(LocalSubprocessRuntime)
     const { call } = await setup(ctx)
-    const cwd = mkdtempSync(join(tmpdir(), 'dsh-cc-mods-proc-'))
+    const cwd = mkdtempSync(join(tmpdir(), 'mice-cc-mods-proc-'))
     dirs.push(cwd)
     const run = await call('process.run', {
       argv: ['node', '-e', 'process.stdout.write(process.cwd() + "|" + process.env.CC_MODS_ENV)'],
@@ -307,7 +307,7 @@ describe('ui.log sinks', () => {
 
 describe('the committed directory owner', () => {
   it('moves session cwd, relative files and new processes while retaining the project root', async () => {
-    const allocated = mkdtempSync(join(tmpdir(), 'dsh-mods-directory-'))
+    const allocated = mkdtempSync(join(tmpdir(), 'mice-mods-directory-'))
     dirs.push(allocated)
     // Native realpath expands Windows short-name temp paths before exact cwd comparisons.
     const origin = await realpath(allocated)
@@ -355,7 +355,7 @@ describe('the committed directory owner', () => {
     await ctx.plugin(LocalSubprocessRuntime)
     const agent = await fakeAgent(ctx)
     for (const [op, input] of [['session.cwd', {}], ['fs.read', { path: 'x' }], ['fs.stat', { path: 'x' }], ['process.run', { argv: [process.execPath] }]] as const) {
-      await expect(call(op, input, agent)).rejects.toThrow(/dsh-working-directory/)
+      await expect(call(op, input, agent)).rejects.toThrow(/mice-working-directory/)
     }
   })
 })

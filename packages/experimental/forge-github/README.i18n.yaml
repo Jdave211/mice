@@ -5,33 +5,33 @@
 /:
   en: aa10564436254cf3
   zh: 879324735db16250
-/deepseek-ai-dsh-experimental-forge-github:
-  en: 1c2533aa62dd459c
-  zh: 3d26837df2bbf525
-/deepseek-ai-dsh-experimental-forge-github/summary:
+/mice-ai-mice-experimental-forge-github:
+  en: 3cba342b40c216e6
+  zh: 77de8560cb0fba68
+/mice-ai-mice-experimental-forge-github/summary:
   en: b57b4a4e780ea0a3
   zh: 6c3746c3fbdf2aee
-/deepseek-ai-dsh-experimental-forge-github/table-of-contents:
+/mice-ai-mice-experimental-forge-github/table-of-contents:
   en: d152484eb41ac6b4
   zh: 2f8a621b991260a1
-/deepseek-ai-dsh-experimental-forge-github/use-this-package:
-  en: 97ac1c449b48c2cd
-  zh: 4db7ec82246edfcb
-/deepseek-ai-dsh-experimental-forge-github/understand-the-implementation:
+/mice-ai-mice-experimental-forge-github/use-this-package:
+  en: dfc352d4ef0a1c99
+  zh: ea41d423dea77331
+/mice-ai-mice-experimental-forge-github/understand-the-implementation:
   en: d7aaa48b140ce680
   zh: b3a1ce07e514b9b0
-/deepseek-ai-dsh-experimental-forge-github/further-exploration:
-  en: d377d5fd9d9f190e
-  zh: 920bcbfdb8c993f2
-/deepseek-ai-dsh-experimental-forge-github/model-experience:
+/mice-ai-mice-experimental-forge-github/further-exploration:
+  en: 7a49a8d90a2fce28
+  zh: f2a9d02d4929b146
+/mice-ai-mice-experimental-forge-github/model-experience:
   en: 86d0ff768e7d9f5c
   zh: b11b849ac4559df3
-/deepseek-ai-dsh-experimental-forge-github/model-experience/kv-cache-effect:
+/mice-ai-mice-experimental-forge-github/model-experience/kv-cache-effect:
   en: 26b946af4b742e17
   zh: 00b34f0721ac72f6
-/deepseek-ai-dsh-experimental-forge-github/known-limitations-and-deferred-work:
+/mice-ai-mice-experimental-forge-github/known-limitations-and-deferred-work:
   en: 31d5924b08580218
   zh: 47793fc2edb668c8
-/deepseek-ai-dsh-experimental-forge-github/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-experimental-forge-github/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

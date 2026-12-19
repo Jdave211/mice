@@ -1,26 +1,26 @@
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { agentPresetProjectionDefinition } from '@deepseek-ai/dsh-agent-preset-registry'
-import { SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { SessionHeader } from '@deepseek-ai/dsh-session'
-import { SessionAlreadyOwnedError } from '@deepseek-ai/dsh-session-persistence'
-import type { SessionObservation } from '@deepseek-ai/dsh-session-query'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
+import { Context } from '@mice-ai/cordis'
+import AgentRegistry from '@mice-ai/mice-agent'
+import type { Agent } from '@mice-ai/mice-agent'
+import { createLiveSession } from '@mice-ai/mice-agent-loop-testkit'
+import { agentPresetProjectionDefinition } from '@mice-ai/mice-agent-preset-registry'
+import { SESSION_FORMAT_VERSION, type SessionId } from '@mice-ai/mice-session'
+import SessionStore from '@mice-ai/mice-session-store'
+import type { SessionHeader } from '@mice-ai/mice-session'
+import { SessionAlreadyOwnedError } from '@mice-ai/mice-session-persistence'
+import type { SessionObservation } from '@mice-ai/mice-session-query'
+import TypertRegistry from '@mice-ai/mice-typert-registry'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   ApiSessionAgentController,
   ApiSessionCwdConflict,
 } from '../src/agent.ts'
 import { attachStoredSession, installSessionReadTestServices, mountTestPersistence, storeSession } from './test-remote.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
 const roots: Context[] = []
 
@@ -235,7 +235,7 @@ describe('ApiSession creation', () => {
 
   it('surfaces directory creation failure', async () => {
     const { agents } = await harness()
-    const parent = mkdtempSync(join(tmpdir(), 'dsh-session-controller-file-'))
+    const parent = mkdtempSync(join(tmpdir(), 'mice-session-controller-file-'))
     tempDirs.push(parent)
     const file = join(parent, 'file')
     writeFileSync(file, 'not a directory')

@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-sdk-minimal",
-  "description": "The standalone minimal SDK profile bundle: JSON-RPC, one DeepSeek adapter, persistent shell, and JSONL sessions",
+  "name": "@mice-ai/mice-sdk-minimal",
+  "description": "The standalone minimal SDK profile bundle: JSON-RPC, one Mice adapter, persistent shell, and JSONL sessions",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/bundle/sdk-minimal"
   },
   "type": "module",
@@ -31,54 +31,54 @@
     "src"
   ],
   "license": "MIT",
-  "dsh": {
+  "mice": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
   },
   "dependencies": {
-    "@deepseek-ai/cordis-plugin-timer": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop": "workspace:*",
-    "@deepseek-ai/dsh-attachment-local": "workspace:*",
-    "@deepseek-ai/dsh-compaction-basic": "workspace:*",
-    "@deepseek-ai/dsh-compaction-image-offload": "workspace:*",
-    "@deepseek-ai/dsh-deepseek-llm-api-extensions": "workspace:*",
-    "@deepseek-ai/dsh-jobs-local": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-llm-deepseek-api-key": "workspace:*",
-    "@deepseek-ai/dsh-llm-retry": "workspace:*",
-    "@deepseek-ai/dsh-mcp-resources": "workspace:*",
-    "@deepseek-ai/dsh-plugin-package-inventory-deepseek": "workspace:*",
-    "@deepseek-ai/dsh-sandbox-local": "workspace:*",
-    "@deepseek-ai/dsh-sandbox-policy": "workspace:*",
-    "@deepseek-ai/dsh-sdk-app": "workspace:*",
-    "@deepseek-ai/dsh-sdk-jsonrpc-server": "workspace:*",
-    "@deepseek-ai/dsh-session-checkpoint-policy": "workspace:*",
-    "@deepseek-ai/dsh-session-data-persisted": "workspace:*",
-    "@deepseek-ai/dsh-session-log-deepseek": "workspace:*",
-    "@deepseek-ai/dsh-session-persistence-jsonl": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-session-store": "workspace:*",
-    "@deepseek-ai/dsh-session-title": "workspace:*",
-    "@deepseek-ai/dsh-subprocess-local": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-terminal": "workspace:*",
-    "@deepseek-ai/dsh-terminal-bash": "workspace:*",
-    "@deepseek-ai/dsh-token-meter": "workspace:*",
-    "@deepseek-ai/dsh-tool-bash-persistent": "workspace:*",
-    "@deepseek-ai/dsh-tool-registry-native": "workspace:*",
-    "@deepseek-ai/dsh-tool-fs": "workspace:*",
-    "@deepseek-ai/dsh-tool-pwsh-persistent": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-working-directory": "workspace:*",
-    "@deepseek-ai/dsh-fs-local": "workspace:*",
-    "@deepseek-ai/dsh-deepseek-auth": "workspace:*"
+    "@mice-ai/cordis-plugin-timer": "workspace:~",
+    "@mice-ai/mice-agent": "workspace:*",
+    "@mice-ai/mice-agent-loop": "workspace:*",
+    "@mice-ai/mice-attachment-local": "workspace:*",
+    "@mice-ai/mice-compaction-basic": "workspace:*",
+    "@mice-ai/mice-compaction-image-offload": "workspace:*",
+    "@mice-ai/mice-compat-llm-api-extensions": "workspace:*",
+    "@mice-ai/mice-jobs-local": "workspace:*",
+    "@mice-ai/mice-llm": "workspace:*",
+    "@mice-ai/mice-llm-compat-api-key": "workspace:*",
+    "@mice-ai/mice-llm-retry": "workspace:*",
+    "@mice-ai/mice-mcp-resources": "workspace:*",
+    "@mice-ai/mice-plugin-package-inventory-compat": "workspace:*",
+    "@mice-ai/mice-sandbox-local": "workspace:*",
+    "@mice-ai/mice-sandbox-policy": "workspace:*",
+    "@mice-ai/mice-sdk-app": "workspace:*",
+    "@mice-ai/mice-sdk-jsonrpc-server": "workspace:*",
+    "@mice-ai/mice-session-checkpoint-policy": "workspace:*",
+    "@mice-ai/mice-session-data-persisted": "workspace:*",
+    "@mice-ai/mice-session-log-compat": "workspace:*",
+    "@mice-ai/mice-session-persistence-jsonl": "workspace:*",
+    "@mice-ai/mice-session-projection": "workspace:*",
+    "@mice-ai/mice-session-store": "workspace:*",
+    "@mice-ai/mice-session-title": "workspace:*",
+    "@mice-ai/mice-subprocess-local": "workspace:*",
+    "@mice-ai/mice-system-prompt": "workspace:*",
+    "@mice-ai/mice-terminal": "workspace:*",
+    "@mice-ai/mice-terminal-bash": "workspace:*",
+    "@mice-ai/mice-token-meter": "workspace:*",
+    "@mice-ai/mice-tool-bash-persistent": "workspace:*",
+    "@mice-ai/mice-tool-registry-native": "workspace:*",
+    "@mice-ai/mice-tool-fs": "workspace:*",
+    "@mice-ai/mice-tool-pwsh-persistent": "workspace:*",
+    "@mice-ai/mice-tools": "workspace:*",
+    "@mice-ai/mice-working-directory": "workspace:*",
+    "@mice-ai/mice-fs-local": "workspace:*",
+    "@mice-ai/mice-compat-auth": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/cordis": "workspace:~"
   }
 }

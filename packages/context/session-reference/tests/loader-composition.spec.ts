@@ -1,32 +1,32 @@
 /** Real Loader composition preserves retrievable source text outside the bounded preview. */
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture } from '@mice-ai/mice-tool-testkit'
 
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import * as NativeToolRegistry from '@mice-ai/mice-tool-registry-native'
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import { agentEvents, type Agent } from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import * as systemPromptPlugin from '@deepseek-ai/dsh-system-prompt'
-import * as toolsPlugin from '@deepseek-ai/dsh-tools'
-import * as fsPlugin from '@deepseek-ai/dsh-fs-local'
-import * as toolFsPlugin from '@deepseek-ai/dsh-tool-fs'
-import * as sessionPlugin from '@deepseek-ai/dsh-session-store'
-import * as sessionDataPlugin from '@deepseek-ai/dsh-session-data-persisted'
-import * as sessionProjectionPlugin from '@deepseek-ai/dsh-session-projection'
-import * as workingDirectoryPlugin from '@deepseek-ai/dsh-working-directory'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import { createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import * as queryPlugin from '@deepseek-ai/dsh-session-query-sqlite'
-import * as referencePlugin from '@deepseek-ai/dsh-session-reference'
-import * as spillPlugin from '@deepseek-ai/dsh-spill-local'
-import { sessionDir } from '@deepseek-ai/dsh-spill-local'
+import { Context } from '@mice-ai/cordis'
+import Loader from '@mice-ai/cordis-plugin-loader'
+import Include from '@mice-ai/cordis-plugin-include'
+import { agentEvents, type Agent } from '@mice-ai/mice-agent'
+import { brandString } from '@mice-ai/mice-brand'
+import { createUserMessage, type ToolCallId } from '@mice-ai/mice-llm'
+import * as systemPromptPlugin from '@mice-ai/mice-system-prompt'
+import * as toolsPlugin from '@mice-ai/mice-tools'
+import * as fsPlugin from '@mice-ai/mice-fs-local'
+import * as toolFsPlugin from '@mice-ai/mice-tool-fs'
+import * as sessionPlugin from '@mice-ai/mice-session-store'
+import * as sessionDataPlugin from '@mice-ai/mice-session-data-persisted'
+import * as sessionProjectionPlugin from '@mice-ai/mice-session-projection'
+import * as workingDirectoryPlugin from '@mice-ai/mice-working-directory'
+import { type SessionId } from '@mice-ai/mice-session'
+import { createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@mice-ai/mice-agent-loop-testkit'
+import * as queryPlugin from '@mice-ai/mice-session-query-sqlite'
+import * as referencePlugin from '@mice-ai/mice-session-reference'
+import * as spillPlugin from '@mice-ai/mice-spill-local'
+import { sessionDir } from '@mice-ai/mice-spill-local'
 import * as sourcePlugin from './fixtures/source-session.ts'
 
 let context: Context | undefined
@@ -51,18 +51,18 @@ describe('session-reference real Loader composition', () => {
     await ctx.plugin(Loader)
     ctx.loader.builtins.include = Include
     const modules = new Map<string, unknown>([
-      ['@deepseek-ai/dsh-session-store', sessionPlugin],
-      ['@deepseek-ai/dsh-session-data-persisted', sessionDataPlugin],
-      ['@deepseek-ai/dsh-session-projection', sessionProjectionPlugin],
-      ['@deepseek-ai/dsh-working-directory', workingDirectoryPlugin],
-      ['@deepseek-ai/dsh-system-prompt', systemPromptPlugin],
-      ['@deepseek-ai/dsh-tools', toolsPlugin],
-      ['@deepseek-ai/dsh-tool-registry-native', NativeToolRegistry],
-      ['@deepseek-ai/dsh-fs-local', fsPlugin],
-      ['@deepseek-ai/dsh-tool-fs', toolFsPlugin],
-      ['@deepseek-ai/dsh-session-query-sqlite', queryPlugin],
-      ['@deepseek-ai/dsh-session-reference', referencePlugin],
-      ['@deepseek-ai/dsh-spill-local', spillPlugin],
+      ['@mice-ai/mice-session-store', sessionPlugin],
+      ['@mice-ai/mice-session-data-persisted', sessionDataPlugin],
+      ['@mice-ai/mice-session-projection', sessionProjectionPlugin],
+      ['@mice-ai/mice-working-directory', workingDirectoryPlugin],
+      ['@mice-ai/mice-system-prompt', systemPromptPlugin],
+      ['@mice-ai/mice-tools', toolsPlugin],
+      ['@mice-ai/mice-tool-registry-native', NativeToolRegistry],
+      ['@mice-ai/mice-fs-local', fsPlugin],
+      ['@mice-ai/mice-tool-fs', toolFsPlugin],
+      ['@mice-ai/mice-session-query-sqlite', queryPlugin],
+      ['@mice-ai/mice-session-reference', referencePlugin],
+      ['@mice-ai/mice-spill-local', spillPlugin],
       ['./source-session.ts', sourcePlugin],
     ])
     ctx.loader.internal = {

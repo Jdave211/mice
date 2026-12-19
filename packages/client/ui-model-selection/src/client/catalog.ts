@@ -1,9 +1,9 @@
 /** One Host-generation model catalog shared by every Session selector. */
 
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import type { ModelSelection } from '@deepseek-ai/dsh-api-remotes/client'
-import type { ModelCatalog, ModelProviderGroup } from '@deepseek-ai/dsh-api-settings-controller/types'
-import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
+import type { Context as ClientContext } from '@mice-ai/cordis'
+import type { ModelSelection } from '@mice-ai/mice-api-remotes/client'
+import type { ModelCatalog, ModelProviderGroup } from '@mice-ai/mice-api-settings-controller/types'
+import { createSnapshotStore, type SnapshotStore } from '@mice-ai/mice-client-store'
 
 /** Observable lifecycle of the shared model catalog. */
 export interface ModelCatalogState {

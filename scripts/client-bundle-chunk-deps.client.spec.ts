@@ -16,7 +16,7 @@ import {
   type ClientBundleRegistration, type ClientModuleLoader, type ClientModuleLoaderTarget,
 } from '../packages/client/modules/src/client/index.ts'
 
-const PACKAGE = '@deepseek-ai/dsh-client-chunk-fixture'
+const PACKAGE = '@mice-ai/mice-client-chunk-fixture'
 const BATCH_URL = `plugins/??${PACKAGE}/client.js&rev=app`
 const entryUrl = (rev = '0'): string => `plugins/??${PACKAGE}/client.js&rev=${rev}`
 const chunkUrl = (fileName: string, rev = '0'): string => `plugins/${PACKAGE}/${fileName}?rev=${rev}`
@@ -67,7 +67,7 @@ const artifacts = new Map<string, string>()
 let entryMappings: string | undefined
 
 beforeAll(async () => {
-  root = mkdtempSync(join(tmpdir(), 'dsh-client-chunk-deps-'))
+  root = mkdtempSync(join(tmpdir(), 'mice-client-chunk-deps-'))
   const sourceDir = join(root, 'lib/types/client')
   mkdirSync(sourceDir, { recursive: true })
   writeFileSync(join(root, 'package.json'), JSON.stringify({ name: PACKAGE, type: 'module' }))
@@ -78,7 +78,7 @@ beforeAll(async () => {
     writeFileSync(join(directory, 'package.json'), JSON.stringify({ name, main: 'index.js' }))
     writeFileSync(join(directory, 'index.js'), `exports.marker = ${JSON.stringify(name)}\n`)
   }
-  const config = clientBundle(root, ['lib/types/index.js'])({ env: { DSH_BUILD_FACE: 'client' } })
+  const config = clientBundle(root, ['lib/types/index.js'])({ env: { MICE_BUILD_FACE: 'client' } })
     .find(candidate => candidate.platform === 'browser')
   if (config === undefined) throw new Error('client config missing')
   const builds = await build({ ...config, cwd: root, config: false, tsconfig: false, clean: false, exports: false, report: false, logLevel: 'silent' })
@@ -143,7 +143,7 @@ function boot(options: {
   }
   const run = (code: string): void => { runInNewContext(code, { window: { __ModuleLoader__: target } }) }
   for (const code of options.pending ?? []) run(code)
-  const system = createClientModuleSystem(target, { id: '@deepseek-ai/dsh-client-modules', exports: {} }, {
+  const system = createClientModuleSystem(target, { id: '@mice-ai/mice-client-modules', exports: {} }, {
     boot: {
       rev: 'graph',
       entries: [{ id: PACKAGE, url: entryUrl(), rev: '0' }],
@@ -210,14 +210,14 @@ describe('package entry requests', () => {
     ['statically', 'import { value } from "./index.js"\nexport const late = value\n'],
     ['dynamically', 'export const late = () => import("./index.js")\n'],
   ])('rejects a chunk that imports the package entry %s', async (_form, late) => {
-    const entryRoot = mkdtempSync(join(tmpdir(), 'dsh-client-entry-import-'))
+    const entryRoot = mkdtempSync(join(tmpdir(), 'mice-client-entry-import-'))
     try {
       const sourceDir = join(entryRoot, 'lib/types/client')
       mkdirSync(sourceDir, { recursive: true })
       writeFileSync(join(entryRoot, 'package.json'), JSON.stringify({ name: PACKAGE, type: 'module' }))
       writeFileSync(join(sourceDir, 'index.js'), 'export const value = "entry"\nexport const load = () => import("./late.js")\n')
       writeFileSync(join(sourceDir, 'late.js'), late)
-      const config = clientBundle(entryRoot, ['lib/types/index.js'])({ env: { DSH_BUILD_FACE: 'client' } })
+      const config = clientBundle(entryRoot, ['lib/types/index.js'])({ env: { MICE_BUILD_FACE: 'client' } })
         .find(candidate => candidate.platform === 'browser')
       if (config === undefined) throw new Error('client config missing')
       await expect(build({
@@ -315,8 +315,8 @@ describe('package-local chunk dependency runtime', () => {
   })
 })
 
-const PROVIDER = '@deepseek-ai/dsh-client-provider-fixture'
-const CONSUMER = '@deepseek-ai/dsh-client-consumer-fixture'
+const PROVIDER = '@mice-ai/mice-client-provider-fixture'
+const CONSUMER = '@mice-ai/mice-client-consumer-fixture'
 /** Provided module ids of the provider fixture with the source file that re-exports each, as the option maps them. */
 const PROVIDED = {
   'cjs-lib': 'src/client/cjs-lib.ts',
@@ -377,7 +377,7 @@ function fixturePackage(
     writeFileSync(join(directory, file), wrapper)
     writeFileSync(join(directory, file.replace(/^src\//u, 'lib/types/').replace(/\.ts$/u, '.js')), wrapper)
   }
-  const config = clientBundle(directory, ['lib/types/index.js'], options)({ env: { DSH_BUILD_FACE: 'client' } })
+  const config = clientBundle(directory, ['lib/types/index.js'], options)({ env: { MICE_BUILD_FACE: 'client' } })
     .find(candidate => candidate.platform === 'browser')
   if (config === undefined) throw new Error('client config missing')
   return { directory, config }
@@ -389,17 +389,17 @@ describe('provided module build', () => {
   const written = new Map<string, Map<string, string>>()
 
   beforeAll(async () => {
-    fixtures = mkdtempSync(join(tmpdir(), 'dsh-client-provides-'))
+    fixtures = mkdtempSync(join(tmpdir(), 'mice-client-provides-'))
     const provider = join(fixtures, 'provider')
     for (const [file, source] of Object.entries(PROVIDED_PACKAGES)) {
       mkdirSync(join(provider, 'node_modules', file, '..'), { recursive: true })
       writeFileSync(join(provider, 'node_modules', file), source)
     }
     const configs = {
-      [PROVIDER]: fixturePackage(provider, { name: PROVIDER, dsh: { client: { platform: 'web', immediately: true } } },
+      [PROVIDER]: fixturePackage(provider, { name: PROVIDER, mice: { client: { platform: 'web', immediately: true } } },
         'export function apply() {}', { provides: PROVIDED }),
       [CONSUMER]: fixturePackage(join(fixtures, 'consumer'),
-        { name: CONSUMER, dsh: { client: { platform: 'web', external: Object.keys(PROVIDED) } } }, CONSUMER_SOURCE),
+        { name: CONSUMER, mice: { client: { platform: 'web', external: Object.keys(PROVIDED) } } }, CONSUMER_SOURCE),
     } as const
     for (const [name, { directory, config }] of Object.entries(configs)) {
       const builds = await build({ ...config, cwd: directory, config: false, tsconfig: false, clean: false, exports: false, report: false, logLevel: 'silent' })
@@ -432,7 +432,7 @@ describe('provided module build', () => {
       create() { throw new Error('the harness creates its module system directly') },
     }
     const context = { window: { __ModuleLoader__: target } }
-    const system = createClientModuleSystem(target, { id: '@deepseek-ai/dsh-client-modules', exports: {} }, {
+    const system = createClientModuleSystem(target, { id: '@mice-ai/mice-client-modules', exports: {} }, {
       boot: {
         rev: 'graph',
         entries: [PROVIDER, CONSUMER].map(id => ({ id, url: packageUrl(id), rev: '0', immediately: id === PROVIDER })),
@@ -496,7 +496,7 @@ describe('provided module build', () => {
   it('answers a consumer bundle with each module\'s exports, from one library instance', async () => {
     const { system, fetched } = page()
     await system.prefetch(PROVIDER)
-    expect([...system.loadCache.keys()]).toEqual(['@deepseek-ai/dsh-client-modules'])
+    expect([...system.loadCache.keys()]).toEqual(['@mice-ai/mice-client-modules'])
     const { seen } = await system.import(CONSUMER, '', {}) as { seen: Record<string, unknown> }
     // A provided id answers with the namespace the providing file exports; every importer sees that one instance.
     const lib = await system.import('cjs-lib', '', {}) as { marker: string; state: { evaluations: number } }
@@ -525,9 +525,9 @@ describe('provided module build', () => {
 describe('provides option', () => {
   /** Config of a fixture package with the option; nothing is built. */
   function configure(client: Record<string, unknown> | undefined, provides: Readonly<Record<string, string>>): () => Fixture {
-    const directory = mkdtempSync(join(tmpdir(), 'dsh-client-provides-option-'))
+    const directory = mkdtempSync(join(tmpdir(), 'mice-client-provides-option-'))
     onTestFinished(() => { rmSync(directory, { recursive: true, force: true }) })
-    return () => fixturePackage(directory, { name: PROVIDER, ...(client === undefined ? {} : { dsh: { client } }) }, 'export {}', { provides })
+    return () => fixturePackage(directory, { name: PROVIDER, ...(client === undefined ? {} : { mice: { client } }) }, 'export {}', { provides })
   }
 
 
@@ -537,7 +537,7 @@ describe('provides option', () => {
     ['declares immediately: false', { platform: 'web', immediately: false }],
   ])('fails the build of a package that %s', (_case, client) => {
     expect(configure(client, { 'cjs-lib': 'src/client/cjs-lib.ts' })).toThrow(
-      `tsdown: ${PROVIDER}: the provides option requires dsh.client.immediately: true — a consumer requires a provided id `
+      `tsdown: ${PROVIDER}: the provides option requires mice.client.immediately: true — a consumer requires a provided id `
       + 'synchronously and names no supplier, so only a package of the stage-one tier may provide',
     )
     // The same package builds without the option.
@@ -561,7 +561,7 @@ describe('provides option', () => {
     const { config } = configure({ platform: 'web', immediately: true }, { 'cjs-lib': 'src/client/cjs-lib.ts' })() as Fixture & {
       config: { plugins: { name?: string; generateBundle?: { handler: (options: object, bundle: Record<string, object>) => void } }[] }
     }
-    const generateBundle = config.plugins.find(plugin => plugin.name === 'dsh-client-async-chunk-require')?.generateBundle
+    const generateBundle = config.plugins.find(plugin => plugin.name === 'mice-client-async-chunk-require')?.generateBundle
     if (generateBundle === undefined) throw new Error('chunk plugin missing')
     const chunk = (fileName: string): object => ({ type: 'chunk', fileName, isEntry: true, code: '', imports: [], map: null })
     const emitted = (provided: string): Record<string, object> => ({ 'client.js': chunk('client.js'), [provided]: chunk(provided) })
@@ -578,16 +578,16 @@ describe('provides option', () => {
   })
 
   it('fails the build when the map names a source file the package does not have', () => {
-    const directory = mkdtempSync(join(tmpdir(), 'dsh-client-provides-missing-'))
+    const directory = mkdtempSync(join(tmpdir(), 'mice-client-provides-missing-'))
     onTestFinished(() => { rmSync(directory, { recursive: true, force: true }) })
     mkdirSync(join(directory, 'lib/types/client'), { recursive: true })
     writeFileSync(join(directory, 'package.json'), JSON.stringify({
       type: 'module',
       name: PROVIDER,
-      dsh: { client: { platform: 'web', immediately: true } },
+      mice: { client: { platform: 'web', immediately: true } },
     }))
     writeFileSync(join(directory, 'lib/types/client/index.js'), 'export {}\n')
-    expect(() => clientBundle(directory, ['lib/types/index.js'], { provides: { 'cjs-lib': 'src/client/missing.ts' } })({ env: { DSH_BUILD_FACE: 'client' } }))
+    expect(() => clientBundle(directory, ['lib/types/index.js'], { provides: { 'cjs-lib': 'src/client/missing.ts' } })({ env: { MICE_BUILD_FACE: 'client' } }))
       .toThrow(`tsdown: ${PROVIDER}: provided id "cjs-lib" names a source file the package does not have (src/client/missing.ts)`)
   })
 

@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/user/guide/providers.md
 /configure-models:
-  en: b1631dcf25e805a1
-  zh: 8ded02e2ae87f00b
-/configure-models/configure-deepseek:
-  en: 2dbcf2b118d86e56
-  zh: 5cdc728de0ff3e42
+  en: aaa06a52a29075e1
+  zh: c7a628ca551c4266
+/configure-models/configure-mice:
+  en: 922e41a44039e6ca
+  zh: 10c6ca87535f06fe
 /configure-models/add-a-third-party-provider:
-  en: 1043fe672fc51d1a
-  zh: fdf7974f32be6096
+  en: f62a3ee899ad20a7
+  zh: 6a53733a9f8ce2ab
 /configure-models/add-a-custom-model-api:
   en: 1f55d7d94cbfbd80
   zh: 94e5a8bc7625d760
@@ -21,23 +21,23 @@
   en: e92ca9bb46f87505
   zh: f392a3c5ad1fea89
 /configure-models/advanced-configuration:
-  en: 217be2655684ec9f
-  zh: 50bb9ce264c545f3
+  en: 0b45ae05f8536485
+  zh: dd19142ed0c9f3ff
 /configure-models/advanced-configuration/image-input:
-  en: ba16bcbc9cbeb53e
-  zh: 4d7e45b740d17a7b
-/configure-models/advanced-configuration/deepseek-account-models:
-  en: fc09d02a89b211a7
-  zh: e0f23a8912a24178
+  en: 84e0180b5f523e9b
+  zh: a2f08a4b5e83f59e
+/configure-models/advanced-configuration/mice-account-models:
+  en: f33623c992020363
+  zh: f4260082e27cd56f
 /configure-models/advanced-configuration/reasoning-effort:
-  en: 0d95e8fd4b9f0120
-  zh: 8ecbb81b4b91dca7
+  en: fe912bb789b1acd9
+  zh: f04e82ba577dfe2d
 /configure-models/advanced-configuration/request-compatibility:
-  en: cf531ba5fa83ecea
-  zh: 131cd734cfc06091
+  en: 7aefa2676617ac12
+  zh: bf66d8fbc2548378
 /configure-models/advanced-configuration/providers-supplied-by-a-deployment:
-  en: 0b73233f039e4818
-  zh: d377cca36fdc812f
+  en: 08812968958c9aad
+  zh: 6481035062bfa551
 /configure-models/troubleshooting:
-  en: 7a48216d612882de
-  zh: dd6175b9f066e93f
+  en: c4198e849fe7f7d3
+  zh: 8c3382aff0cc3675

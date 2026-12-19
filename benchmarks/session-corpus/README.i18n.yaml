@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write benchmarks/session-corpus/README.md
 /session-corpus-benchmarks:
-  en: 28ebbfcfa3ea913a
-  zh: 3ebad56e2c97c7c8
+  en: 6155e653be228bd8
+  zh: 74aa66888f9e23d2
 /session-corpus-benchmarks/summary:
-  en: b41341afc961cade
-  zh: 9e7cc5b1a393001f
+  en: 57c900e1cbf76783
+  zh: 474d9b1ffc87cc72
 /session-corpus-benchmarks/table-of-contents:
   en: 66a769ce60d49ff3
   zh: 7e0bfa7c598157fa
@@ -15,8 +15,8 @@
   en: aef567bd08499a75
   zh: e5fcbfb51fa730df
 /session-corpus-benchmarks/measurements:
-  en: abb0fea24ab99a99
-  zh: 35a4484c602f6218
+  en: 62cdc78e0e95ee61
+  zh: 35687d00f99a9841
 /session-corpus-benchmarks/dev-note:
   en: b75c8458928b72b9
   zh: 003ba4e17b4b5269

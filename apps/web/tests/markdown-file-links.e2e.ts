@@ -4,12 +4,12 @@ import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, type Browser, type Locator, type Page } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, createAssistantMessage, createToolResultMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import { SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
+import { brandString } from '@mice-ai/mice-brand'
+import { type ToolCallId, createAssistantMessage, createToolResultMessage, createUserMessage } from '@mice-ai/mice-llm'
+import { SESSION_FORMAT_VERSION, type SessionId } from '@mice-ai/mice-session'
 import { openSyntheticSession } from './synthetic-session.ts'
-import { sessionFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
-import type {} from '@deepseek-ai/dsh-session-title'
+import { sessionFileAddress } from '@mice-ai/mice-util-workspace-path'
+import type {} from '@mice-ai/mice-session-title'
 import {
   assertFixtureInventory, captureStableAria, compareOrRefreshGolden,
   launchWebScaffold, readPersistedEvents, seedSession, watchConsole, webSnapshotMode, type WebScaffold,
@@ -46,7 +46,7 @@ async function parentPathFixture(path: string): Promise<string> {
     turn: 1, step: 1, stream: [],
     message: createAssistantMessage({
       content: [{ type: 'tool-call', id: callId, name: 'read', arguments: args }],
-      source: { provider: 'deepseek-official', model: 'deepseek-v4-flash' },
+      source: { provider: 'compat-official', model: 'compat-v4-flash' },
     }),
   }, { surfaceOp: 'append' })
   const call = session.append('tool/call', { turn: 1, step: 1, callId, name: 'read', arguments: args })
@@ -60,7 +60,7 @@ async function parentPathFixture(path: string): Promise<string> {
     turn: 1, step: 2, stream: [],
     message: createAssistantMessage({
       content: [{ type: 'text', text: `[Parent file:24–30](<${path}#L24-L30>) · [Parent file:30](<${path}#L30>)` }],
-      source: { provider: 'deepseek-official', model: 'deepseek-v4-flash' },
+      source: { provider: 'compat-official', model: 'compat-v4-flash' },
     }),
   }, { surfaceOp: 'append' })
   session.append('step/end', { turn: 1, step: 2 })
@@ -95,7 +95,7 @@ async function movedDirectoryFixture(title: string, turns: readonly { readonly c
       turn, step: 1, stream: [],
       message: createAssistantMessage({
         content: [{ type: 'text', text: reply }],
-        source: { provider: 'deepseek-official', model: 'deepseek-v4-flash' },
+        source: { provider: 'compat-official', model: 'compat-v4-flash' },
       }),
     }, { surfaceOp: 'append' })
     session.append('step/end', { turn, step: 1 })
@@ -299,7 +299,7 @@ describe('web e2e: Markdown file links', () => {
     const source = page.getByRole('button', { name: 'Parent file:24–30', exact: true })
     await source.click()
     const column = page.locator('[data-rightbar-col]')
-    const stored = () => page.evaluate(key => localStorage.getItem(key), `dsh.sidebar-right.v1.${id}`)
+    const stored = () => page.evaluate(key => localStorage.getItem(key), `mice.sidebar-right.v1.${id}`)
     const address = sessionFileAddress(id, `${scaffold.workspaceCwd}/${path}`)
     await expect.poll(() => column.locator('[data-textpreview-target="24"]').textContent()).toBe('parent line 24\n')
     await expect.poll(() => column.locator('[data-textpreview-path]').textContent()).toBe(join(scaffold.workspaceCwd, 'parent.txt'))
@@ -425,7 +425,7 @@ describe('web e2e: Markdown file links', () => {
     await page.getByRole('button', { name: 'Relative file', exact: true }).click()
     await expect.poll(openedPath).toBe(join(scaffold.workspaceCwd, 'pinned.txt'))
     await expect.poll(firstLine).toBe('original checkout\n')
-    const stored = () => page.evaluate(key => localStorage.getItem(key), `dsh.sidebar-right.v1.${id}`)
+    const stored = () => page.evaluate(key => localStorage.getItem(key), `mice.sidebar-right.v1.${id}`)
     await expect.poll(stored).toContain(sessionFileAddress(id, join(scaffold.workspaceCwd, 'pinned.txt')))
 
     const agent = scaffold.ctx.agents.list().find(candidate => candidate.session.id === id)

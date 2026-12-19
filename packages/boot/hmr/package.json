@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-hmr",
+  "name": "@mice-ai/mice-hmr",
   "description": "Coordinated module and profile configuration hot reload",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/boot/hmr"
   },
   "type": "module",
@@ -33,30 +33,30 @@
   "author": "Shigma <shigma10826@gmail.com>",
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis-plugin-timer": "workspace:~",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/dsh-app-boot": "workspace:*",
-    "@deepseek-ai/dsh-cmdline": "workspace:*"
+    "@mice-ai/cordis-plugin-timer": "workspace:~",
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/cordis-plugin-loader": "workspace:~",
+    "@mice-ai/cordis-plugin-include": "workspace:~",
+    "@mice-ai/mice-app-boot": "workspace:*",
+    "@mice-ai/mice-cmdline": "workspace:*"
   },
   "dependencies": {
     "@babel/code-frame": "^7.29.0",
     "chokidar": "5.0.0",
     "node-addon-require-builtin": "^0.1.10",
     "picomatch": "^4.0.7",
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@mice-ai/schemastery": "workspace:~"
   },
   "devDependencies": {
     "@types/babel__code-frame": "^7.27.0",
     "@types/picomatch": "^4.0.3",
     "esbuild": "^0.28.2",
-    "@deepseek-ai/cordis-plugin-timer": "workspace:~",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/dsh-app-boot": "workspace:*",
-    "@deepseek-ai/dsh-cmdline": "workspace:*",
-    "@deepseek-ai/dsh-atomic-write": "workspace:*"
+    "@mice-ai/cordis-plugin-timer": "workspace:~",
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/cordis-plugin-loader": "workspace:~",
+    "@mice-ai/cordis-plugin-include": "workspace:~",
+    "@mice-ai/mice-app-boot": "workspace:*",
+    "@mice-ai/mice-cmdline": "workspace:*",
+    "@mice-ai/mice-atomic-write": "workspace:*"
   }
 }

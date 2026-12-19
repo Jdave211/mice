@@ -249,7 +249,7 @@ interface LlmFailure {
   /**
    * With code `IMAGE_OFFLOAD_REQUIRED`: how many more of the oldest retained
    * image occurrences the route needs offloaded before the same request fits
-   * its exact byte accounting. `dsh-compaction-image-offload` records the
+   * its exact byte accounting. `mice-compaction-image-offload` records the
    * selected occurrences in an `image/offload` event and retries the step.
    */
   readonly offloadImages?: number
@@ -258,7 +258,7 @@ interface LlmFailure {
 
 ## 请求图片定价
 
-提供方对请求图片收取视觉 token 的适配器通过覆写 `LlmAdapter.imageRequestPricing` 声明按路由的定价，消费方经 `ctx.llm.imageRequestPricing(provider, model)` 同步解析。token 计量服务在每次计量时解析路由模型的定价，使 compaction 的压力、保留与选段都按路由请求实际发送的形式为图片历史计价；DeepSeek 适配器按模型的请求目标用官方公布的视觉计量为每个保留的出现位置定价，并把日志中的图片省略决策选中的出现位置按其占位文本定价，已完成请求仍以 provider usage 为权威锚点。
+提供方对请求图片收取视觉 token 的适配器通过覆写 `LlmAdapter.imageRequestPricing` 声明按路由的定价，消费方经 `ctx.llm.imageRequestPricing(provider, model)` 同步解析。token 计量服务在每次计量时解析路由模型的定价，使 compaction 的压力、保留与选段都按路由请求实际发送的形式为图片历史计价；Mice 适配器按模型的请求目标用官方公布的视觉计量为每个保留的出现位置定价，并把日志中的图片省略决策选中的出现位置按其占位文本定价，已完成请求仍以 provider usage 为权威锚点。
 
 ```ts type-equiv
 /**
@@ -304,8 +304,8 @@ interface LlmImageRequestPricing {
 - **两条受支持的错误路径，共用一个 `LlmFailure` 类型。** 失败可以从 `stream()` 抛出（传输／协议错误），**或者**以 `finish {kind:'error'|'aborted', failure}` 结束流（无法在流中途抛异常的适配器用它表示提供方带内错误）。`LlmError.failure` 携带同一个 `LlmFailure`。调用选定适配器后，流会保留被抛出的确切 `Error` 对象，并将不可变事实以及实际服务注册所对应的不可变重试策略关联到该调用；agent loop（智能体循环）先把 attempt stream 提交为 `assistant/attempt`，再关闭失败步骤，并把错误、事实、不可变的先前已重试失败事实、实际服务策略和轮次信号提供给 `agent/request-error`。处理该错误的 listener 在其 await 的修复完成后返回 `{ kind: 'retry' }`；若未恢复，结构化失败会成为轮次错误，并且该次 attempt 不会提交 surface Assistant message 或工具副作用。
 - **一次适配器调用就是一次提供方尝试。** 适配器禁用库重试。agent 层恢复会打开另一个持久、带编号的轮次；直接调用 `ctx.llm.stream()` 的调用方仍然只尝试一次。
 - **提供方停顿在传输层受到时限约束。** 两个已交付的远程适配器都暴露正数且有限的 `streamIdleTimeoutMs`，默认五分钟。watchdog 只在 iterator `next()` 尚未完成时启动，整个请求使用同一个稳定 signal，把自身到期映射为 `TIMEOUT`，并把更早发生的调用方中止保留为 `ABORTED`。
-- **上下文溢出只有一个规范 code。** 两个 DeepSeek 适配器都通过 `isContextWindowExceededError()` 对提供方的显式细节分类并暴露 `CONTEXT_WINDOW_EXCEEDED`，无论失败以抛出的 HTTP `LlmError` 还是带内 finish error 到达。消费方按 code 路由，绝不依赖提供方文本。
-- **空 completion 是可重试错误，而不是静默的成功结果。** 两个适配器都把没有携带任何内容块的终止性 `stop` 结束映射为携带规范 `EMPTY_RESPONSE` code 的 `finish {kind:'error'}`，`dsh-llm-retry` 默认会重试它。
+- **上下文溢出只有一个规范 code。** 两个 Mice 适配器都通过 `isContextWindowExceededError()` 对提供方的显式细节分类并暴露 `CONTEXT_WINDOW_EXCEEDED`，无论失败以抛出的 HTTP `LlmError` 还是带内 finish error 到达。消费方按 code 路由，绝不依赖提供方文本。
+- **空 completion 是可重试错误，而不是静默的成功结果。** 两个适配器都把没有携带任何内容块的终止性 `stop` 结束映射为携带规范 `EMPTY_RESPONSE` code 的 `finish {kind:'error'}`，`mice-llm-retry` 默认会重试它。
 - **每个提供方 HTTP 请求都携带应用归属头。** 适配器发送 `attributionHeaders()`（见下文）作为 `User-Agent` 基线，并通过协议级测试加以证明。
 - **回放状态归适配器所有；其切分是共享词汇。** 成功的 `finish` 可以携带一个 `ReplayEnvelope`：不透明的响应级元数据，加上与发射块序列对齐的可选逐块条目。对齐关系是 harness 的词汇——组装丢弃某个块时，同一位置的条目一并丢弃，因此存储的元数据始终描述存储的内容。循环把裁剪后的数据与组装后的 assistant 消息一起存储。后续请求中，仅当历史提供方与目标提供方当前注册到完全相同的适配器实例时，`LlmRuntime` 才会传递该状态。该适配器负责校验状态并拥有所有跨模型或跨提供方转换；其他适配器只会收到提供方无关的内容以及提供方／模型字段，不会收到私有状态。持久化内容保持权威：读取适配器无法使用的已存状态只会把这一条消息降级为提供方无关转换并带出诊断，而不是让请求失败。
 
@@ -315,7 +315,7 @@ interface LlmImageRequestPricing {
 
 ## `AppIdentity`：应用归属
 
-每个适配器都会向提供方发送的静态公开应用标识（[`packages/llm/llm/src/attribution.ts`](../../packages/llm/llm/src/attribution.ts)）。`attributionHeaders(identity?)` 只把它映射到标准 `User-Agent` header；该约定有意不支持 OpenRouter 特有的应用归属 header。默认 `APP_IDENTITY` 从包 manifest（元数据清单）获取版本；每个字段都是公开产品事实——不含 secret、路径、会话 id 或逐用户标识，且任何逐请求信息都不得影响这些值。`APP_IDENTITY.suffix` 在每次使用时读取 `DSH_USER_AGENT_SUFFIX`，`userAgent()` 将其追加在注释之后；不是 RFC 9110 product token 的值使请求失败。`dsh` 启动器在任何插件加载前将其设为 `dsh-profile/<profile>`，并对 profile 名中 `tchar` 以外的字节及 `%` 本身做百分号编码，因此 Desktop 发送 `deepseek-harness/<version> (+<url>) dsh-profile/desktop`，名为 `my web` 的 profile 发送 `dsh-profile/my%20web`。dsh 子代理子进程报告自己的 profile，因为子进程不继承 `DSH_*` 变量。
+每个适配器都会向提供方发送的静态公开应用标识（[`packages/llm/llm/src/attribution.ts`](../../packages/llm/llm/src/attribution.ts)）。`attributionHeaders(identity?)` 只把它映射到标准 `User-Agent` header；该约定有意不支持 OpenRouter 特有的应用归属 header。默认 `APP_IDENTITY` 从包 manifest（元数据清单）获取版本；每个字段都是公开产品事实——不含 secret、路径、会话 id 或逐用户标识，且任何逐请求信息都不得影响这些值。`APP_IDENTITY.suffix` 在每次使用时读取 `MICE_USER_AGENT_SUFFIX`，`userAgent()` 将其追加在注释之后；不是 RFC 9110 product token 的值使请求失败。`mice` 启动器在任何插件加载前将其设为 `mice-profile/<profile>`，并对 profile 名中 `tchar` 以外的字节及 `%` 本身做百分号编码，因此 Desktop 发送 `mice/<version> (+<url>) mice-profile/desktop`，名为 `my web` 的 profile 发送 `mice-profile/my%20web`。mice 子代理子进程报告自己的 profile，因为子进程不继承 `MICE_*` 变量。
 
 ```ts type-equiv
 /**
@@ -332,7 +332,7 @@ interface AppIdentity {
   version: string
   /** Repository home URL of the app, used as the `User-Agent` comment. */
   url: string
-  /** RFC 9110 product token appended after the comment, such as `dsh-profile/web`. */
+  /** RFC 9110 product token appended after the comment, such as `mice-profile/web`. */
   suffix?: string | undefined
 }
 ```
@@ -341,7 +341,7 @@ interface AppIdentity {
 
 ## `TokenUsage`
 
-逐调用 token 记账。各计数**互不重叠**：`inputTokens` 只包含未缓存输入；缓存输入单独报告，计费输入是三者之和。若提供方把缓存命中折入单一提示词总数（如 DeepSeek 的 `prompt_tokens`），适配器会再将其扣除。可选的 `totalTokens` 是精确的提示词与输出聚合计数，由适配器保留提供方原值或从权威聚合计数重建；不可用或不一致时省略。`reasoningTokens` 存在时只是信息性细节，已经包含在 `outputTokens` 中；汇总时不得重复相加。
+逐调用 token 记账。各计数**互不重叠**：`inputTokens` 只包含未缓存输入；缓存输入单独报告，计费输入是三者之和。若提供方把缓存命中折入单一提示词总数（如 Mice 的 `prompt_tokens`），适配器会再将其扣除。可选的 `totalTokens` 是精确的提示词与输出聚合计数，由适配器保留提供方原值或从权威聚合计数重建；不可用或不一致时省略。`reasoningTokens` 存在时只是信息性细节，已经包含在 `outputTokens` 中；汇总时不得重复相加。
 
 ```ts type-equiv
 /**
@@ -350,7 +350,7 @@ interface AppIdentity {
  * Counts are DISJOINT: `inputTokens` is uncached input only; cached input is
  * reported separately as `cacheReadTokens`/`cacheWriteTokens` (billed input =
  * sum of the three). Adapters whose providers fold cache hits into a total
- * prompt count (DeepSeek's `prompt_tokens`) subtract them out.
+ * prompt count (Mice's `prompt_tokens`) subtract them out.
  */
 interface TokenUsage {
   inputTokens: number
@@ -674,7 +674,7 @@ interface GenerateOptions<Purpose extends string = LlmRequestPurpose> {
   reasoningEffort?: ReasoningEffortId
   /**
    * Ordered conversation messages, exactly as the provider sees them. A
-   * loop-built request passes the derived history (dsh-agent-loop), whose
+   * loop-built request passes the derived history (mice-agent-loop), whose
    * leading system-role message carries the system prompt; a hand-built
    * one-shot may include identity-free user inputs.
    */
@@ -729,14 +729,14 @@ interface FinishReasonMap {
 
 `FinishReason = FinishReasonMap[keyof FinishReasonMap]`。`TokenUsage`（逐调用计量，含不相交的缓存字段）详见[下文](#tokenusage)。
 
-`GenerateOptions.tools` 携带 `ToolSchema`——工具的 JSON Schema 描述，发送给模型。它声明在 dsh-llm（而非 dsh-tools）中，正是因为它是循环每一步组装请求的一部分：
+`GenerateOptions.tools` 携带 `ToolSchema`——工具的 JSON Schema 描述，发送给模型。它声明在 mice-llm（而非 mice-tools）中，正是因为它是循环每一步组装请求的一部分：
 
 ```ts type-equiv
 /**
  * JSON-schema description of a tool, as sent to the model.
  *
- * Declared here (not in dsh-tools) because it is part of {@link GenerateOptions};
- * dsh-tools' ToolDefinition and dsh-system-prompt's PromptAssembly both import
+ * Declared here (not in mice-tools) because it is part of {@link GenerateOptions};
+ * mice-tools' ToolDefinition and mice-system-prompt's PromptAssembly both import
  * it from this package.
  */
 interface ToolSchema {
@@ -812,7 +812,7 @@ interface LlmDiscoveredModel {
 
 在适配器边界，循环构建的请求通过 `messages` 携带派生历史，不设置 `system` 字段。`GenerateOptions.system` 服务于标题提供方等直接单次调用方。章节变化与退出通知追加系统消息，不删除历史中的较早指令；其文本向模型说明哪些指令仍然适用。初始空系统节点保留在日志中，但不产生模型消息。
 
-适配器负责提供方请求中的分隔符。DeepSeek 与 pi-ai 适配器会裁剪每个系统文本块，丢弃空块，并以空行连接其余块。DeepSeek 会将开头的系统消息合并到顶层 `system` 字段，并在支持时原生传输后续更新；不支持时，则将所有系统文本按历史顺序合并。pi-ai 会将开头的系统消息合并到 `systemPrompt`，并将后续更新表示为原生系统消息或 user 角色的系统提醒。详见 [DeepSeek 序列化](../../packages/llm/llm-deepseek/README.zh.md)与 [pi-ai 历史转换](../../packages/llm/llm-pi-ai/README.zh.md)。
+适配器负责提供方请求中的分隔符。Mice 与 pi-ai 适配器会裁剪每个系统文本块，丢弃空块，并以空行连接其余块。Mice 会将开头的系统消息合并到顶层 `system` 字段，并在支持时原生传输后续更新；不支持时，则将所有系统文本按历史顺序合并。pi-ai 会将开头的系统消息合并到 `systemPrompt`，并将后续更新表示为原生系统消息或 user 角色的系统提醒。详见 [Mice 序列化](../../packages/llm/llm-compat/README.zh.md)与 [pi-ai 历史转换](../../packages/llm/llm-pi-ai/README.zh.md)。
 
 FIXME(call-config-shape)：重新审视其余哪些字段出于缓存目的确实属于 epoch 层级（`model` 和模型持有的推理强度已明确属于；采样标量目前出于谨慎保留在此）。
 
@@ -866,13 +866,13 @@ interface LlmCallConfigAdapterDefaults {
 }
 ```
 
-## DeepSeek 官方请求扩展
+## Mice 官方请求扩展
 
-`ctx.deepseekLlmApiExtensions` 是用于向 `deepseek-official` 请求添加顶层字段的提供方特定注册表。贡献插件通过 `register(field, provider)` 认领一个字段；适配器在序列化基础正文后调用 `prepare(request)`，并在 HTTP 前合并返回字段。已准备的 `accept()` 事务会在 2xx 后运行，因此贡献方可以提交交付状态，而不会把传输失败或提供方拒绝当作接受。贡献方准备时抛错会被记录并在该次请求中省略，接受失败只记录告警而不使请求失败；与基础字段冲突时使用 `REQUEST_EXTENSION` 并使模型请求失败。合并后的正文无法序列化时，请求不带扩展字段发出，跳过接受，并由提供方插件记录被省略的字段名。
+`ctx.compatLlmApiExtensions` 是用于向 `compat-official` 请求添加顶层字段的提供方特定注册表。贡献插件通过 `register(field, provider)` 认领一个字段；适配器在序列化基础正文后调用 `prepare(request)`，并在 HTTP 前合并返回字段。已准备的 `accept()` 事务会在 2xx 后运行，因此贡献方可以提交交付状态，而不会把传输失败或提供方拒绝当作接受。贡献方准备时抛错会被记录并在该次请求中省略，接受失败只记录告警而不使请求失败；与基础字段冲突时使用 `REQUEST_EXTENSION` 并使模型请求失败。合并后的正文无法序列化时，请求不带扩展字段发出，跳过接受，并由提供方插件记录被省略的字段名。
 
-贡献插件还通过 `registerHeader(name, provider)` 认领一个 `x-deepseek-harness-` 请求标头；适配器会为每条模型请求加入 `headers(request)` 返回的值。随附组合通过 [`session-log-deepseek`](../../packages/session/session-log-deepseek/README.zh.md#subagent-headers) 注册 subagent 归因标头。
+贡献插件还通过 `registerHeader(name, provider)` 认领一个 `x-mice-` 请求标头；适配器会为每条模型请求加入 `headers(request)` 返回的值。随附组合通过 [`session-log-compat`](../../packages/session/session-log-compat/README.zh.md#subagent-headers) 注册 subagent 归因标头。
 
-[协议参考](../deepseek-llm-api-wire-extensions.zh.md)定义确切的请求标头、扩展事务、字段版本和接收方义务。随附组合会将 [`dsh_session_log`](../../packages/session/session-log-deepseek/README.zh.md) 注册为无损增量权威日志后缀，并将 [`dsh_plugin_packages`](../../packages/llm/plugin-package-inventory-deepseek/README.zh.md) 注册为完整存活 Loader 包集合。这些字段仍位于模型消息之外，也不会进入 pi-ai 适配器路径。
+[协议参考](../compat-llm-api-wire-extensions.zh.md)定义确切的请求标头、扩展事务、字段版本和接收方义务。随附组合会将 [`mice_session_log`](../../packages/session/session-log-compat/README.zh.md) 注册为无损增量权威日志后缀，并将 [`mice_plugin_packages`](../../packages/llm/plugin-package-inventory-compat/README.zh.md) 注册为完整存活 Loader 包集合。这些字段仍位于模型消息之外，也不会进入 pi-ai 适配器路径。
 
 ## Pi-ai 请求头
 
@@ -880,7 +880,7 @@ interface LlmCallConfigAdapterDefaults {
 
 ## Pi-ai 提供方条目
 
-`llm-pi-ai` 适配器条目在自己的 `providers` 字典中配置路由。需要添加路由而又不重写该字典的配置层，改为写一个 `@deepseek-ai/dsh-llm-pi-ai/provider` 的 Loader 条目。该条目通过 `ctx.piAiProviders.register` 向适配器条目注册自己的路由键和 `PiAiProviderProfile`，并得到一个 `PiAiProviderRegistration`：调用它会撤回路由，`replace` 则就地应用变更后的 profile。多处声明同一条路由时，组合后条目列表中位置最靠后的那处生效，字典按适配器条目所在的位置计。[适配器 README](../../packages/llm/llm-pi-ai/README.zh.md#add-a-route-from-another-composition-layer) 说明条目的配置及其对部署方 home patch 的意义。
+`llm-pi-ai` 适配器条目在自己的 `providers` 字典中配置路由。需要添加路由而又不重写该字典的配置层，改为写一个 `@mice-ai/mice-llm-pi-ai/provider` 的 Loader 条目。该条目通过 `ctx.piAiProviders.register` 向适配器条目注册自己的路由键和 `PiAiProviderProfile`，并得到一个 `PiAiProviderRegistration`：调用它会撤回路由，`replace` 则就地应用变更后的 profile。多处声明同一条路由时，组合后条目列表中位置最靠后的那处生效，字典按适配器条目所在的位置计。[适配器 README](../../packages/llm/llm-pi-ai/README.zh.md#add-a-route-from-another-composition-layer) 说明条目的配置及其对部署方 home patch 的意义。
 
 ## 服务与提供方约定
 
@@ -919,7 +919,7 @@ interface PreparedLlmCall {
  * Provider-wire adapter for the harness message and stream vocabulary. Register implementations
  * with `ctx.llm.registerAdapter(providers, adapter)`. Every provider HTTP request must include
  * `attributionHeaders()`; prove the headers are added in the wire request or library header hook. The direct-fetch
- * DeepSeek and library-backed pi-ai adapters meet this contract through different internals.
+ * Mice and library-backed pi-ai adapters meet this contract through different internals.
  */
 declare abstract class LlmAdapter {
   /**
@@ -1005,11 +1005,11 @@ declare abstract class LlmAdapter {
 
 Generated from source by `scripts/gen-cordis-catalog.ts` (verified fresh by `pnpm run verify-cordis-catalog` in doc-sync; regenerate with `pnpm run gen-cordis-catalog`) — the language sides differ only in locale-specific paired document paths. Signature blocks use a `ts cordis-catalog` fence and keep the original source JSDoc; dispatch modes are defined in the [primer](../cordis-primer.zh.md#dispatch-modes), and the framework-inherited `ctx` API lives in [cordis-api/inherited.md](../cordis-api/inherited.md).
 
-<a id="ctxdeepseekllmapiextensions--deepseekllmapiextensionregistry"></a>
+<a id="ctxcompatllmapiextensions--micellmapiextensionregistry"></a>
 
-### `ctx.deepseekLlmApiExtensions` — `DeepSeekLlmApiExtensionRegistry`
+### `ctx.compatLlmApiExtensions` — `MiceLlmApiExtensionRegistry`
 
-Registry of independently owned top-level fields and request headers for official DeepSeek requests.
+Registry of independently owned top-level fields and request headers for official Mice requests.
 
 ```ts cordis-catalog
 /**
@@ -1018,7 +1018,7 @@ Registry of independently owned top-level fields and request headers for officia
  * @param provider - request-time field preparation and optional acceptance behavior.
  * @returns disposer that releases the field.
  */
-register<K extends keyof DeepSeekLlmApiExtensionMap>( field: K, provider: DeepSeekLlmApiExtensionProvider<DeepSeekLlmApiExtensionMap[K]>, ): () => Promise<void>
+register<K extends keyof MiceLlmApiExtensionMap>( field: K, provider: MiceLlmApiExtensionProvider<MiceLlmApiExtensionMap[K]>, ): () => Promise<void>
 
 /**
  * Prepare every currently registered field from one immutable base request.
@@ -1028,16 +1028,16 @@ register<K extends keyof DeepSeekLlmApiExtensionMap>( field: K, provider: DeepSe
  * @param request - exact serialized request facts before extension fields.
  * @returns detached fields and their idempotent joint acceptance transaction.
  */
-async prepare(request: DeepSeekLlmApiExtensionRequest): Promise<PreparedDeepSeekLlmApiExtensions>
+async prepare(request: MiceLlmApiExtensionRequest): Promise<PreparedMiceLlmApiExtensions>
 
 /**
  * Register the sole provider of one request header for the calling fiber.
  * The adapter reserves its user-id, session-id, and compact headers.
- * @param name - declaration-merged lowercase `x-deepseek-harness-` header of hyphen-separated ASCII letters and digits.
+ * @param name - declaration-merged lowercase `x-mice-` header of hyphen-separated ASCII letters and digits.
  * @param provider - synchronous request-time value computation.
  * @returns disposer that releases the header.
  */
-registerHeader<K extends keyof DeepSeekLlmApiHeaderMap>( name: K, provider: DeepSeekLlmApiHeaderProvider<DeepSeekLlmApiHeaderMap[K]>, ): () => Promise<void>
+registerHeader<K extends keyof MiceLlmApiHeaderMap>( name: K, provider: MiceLlmApiHeaderProvider<MiceLlmApiHeaderMap[K]>, ): () => Promise<void>
 
 /**
  * Compute every currently registered header for one model request. A provider that
@@ -1047,10 +1047,10 @@ registerHeader<K extends keyof DeepSeekLlmApiHeaderMap>( name: K, provider: Deep
  * @param request - request identity and auxiliary purpose.
  * @returns frozen header names and values to add to the HTTP request.
  */
-headers(request: DeepSeekLlmApiHeaderRequest): Readonly<Record<string, string>>
+headers(request: MiceLlmApiHeaderRequest): Readonly<Record<string, string>>
 ```
 
-Source: [`packages/llm/deepseek-llm-api-extensions/src/index.ts`](../../packages/llm/deepseek-llm-api-extensions/src/index.ts)
+Source: [`packages/llm/compat-llm-api-extensions/src/index.ts`](../../packages/llm/compat-llm-api-extensions/src/index.ts)
 
 <a id="ctxllm--llmruntime"></a>
 

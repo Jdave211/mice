@@ -7,23 +7,23 @@
  * the domain owner's confirmation for it.
  */
 export const EXISTING_PLUGIN_ENTRY_EXPORTS = {
-  '@deepseek-ai/dsh-acp-app': ['ACP_APP_STARTUP_SERVICE'],
-  '@deepseek-ai/dsh-action-cards': ['isPluginStopping'],
-  '@deepseek-ai/dsh-agent': [
+  '@mice-ai/mice-acp-app': ['ACP_APP_STARTUP_SERVICE'],
+  '@mice-ai/mice-action-cards': ['isPluginStopping'],
+  '@mice-ai/mice-agent': [
     'AgentModel', 'agentCarrier', 'agentEvents', 'assembleContextFor', 'emitAgentEvent', 'foldConsumedWork',
     'foldConsumedWorkForEvent', 'installModelSelection', 'modelSelectionProjectionDefinition',
   ],
-  '@deepseek-ai/dsh-agent-instructions': [
+  '@mice-ai/mice-agent-instructions': [
     'discoverBaselineInstructionFiles', 'loadBaselineInstructions', 'renderAgentInstructions',
   ],
-  '@deepseek-ai/dsh-agent-loop': ['CONFIGURED_AGENT_IDENTITIES_KEY', 'DEFAULT_MAX_PARALLEL_TOOL_CALLS'],
-  '@deepseek-ai/dsh-agent-preset-registry': [
+  '@mice-ai/mice-agent-loop': ['CONFIGURED_AGENT_IDENTITIES_KEY', 'DEFAULT_MAX_PARALLEL_TOOL_CALLS'],
+  '@mice-ai/mice-agent-preset-registry': [
     'agentPresetProjectionDefinition', 'auditRows', 'entryListProblem', 'leakedServices',
   ],
-  '@deepseek-ai/dsh-agent-team': ['TeamId', 'TeamMessageId', 'TeamTaskId'],
-  '@deepseek-ai/dsh-api-remote-access': ['REMOTE_ACCESS_SNAPSHOT_KEY'],
-  '@deepseek-ai/dsh-api-remotes': ['API_REMOTE_FORWARDED_EVENTS'],
-  '@deepseek-ai/dsh-attachment-local': [
+  '@mice-ai/mice-agent-team': ['TeamId', 'TeamMessageId', 'TeamTaskId'],
+  '@mice-ai/mice-api-remote-access': ['REMOTE_ACCESS_SNAPSHOT_KEY'],
+  '@mice-ai/mice-api-remotes': ['API_REMOTE_FORWARDED_EVENTS'],
+  '@mice-ai/mice-attachment-local': [
     'DEFAULT_IMAGE_COMPRESSION_CONCURRENCY', 'DEFAULT_MAX_IMAGES_PER_MESSAGE', 'DEFAULT_MAX_IMAGE_BYTES',
     'DEFAULT_MAX_IMAGE_DIMENSION', 'DEFAULT_MAX_IMAGE_PIXELS', 'DEFAULT_MAX_MESSAGE_IMAGE_BYTES',
     'DEFAULT_NORMALIZED_IMAGE_MAX_BYTES', 'DEFAULT_NORMALIZED_IMAGE_MAX_DIMENSION',
@@ -31,63 +31,63 @@ export const EXISTING_PLUGIN_ENTRY_EXPORTS = {
     'commitPreparedImageFile', 'normalizeImage', 'prepareImageFile', 'readImageFile', 'readRequestImageFile',
     'requestImageVariantId', 'saveImageFile', 'validateImageFile',
   ],
-  '@deepseek-ai/dsh-bash-local': ['ENV_OVERRIDES', 'assertServiceableBashConfig'],
-  '@deepseek-ai/dsh-client-connection': [
+  '@mice-ai/mice-bash-local': ['ENV_OVERRIDES', 'assertServiceableBashConfig'],
+  '@mice-ai/mice-client-connection': [
     'API_PATH', 'CONNECT_PATH', 'Peer', 'RpcId', 'clientRequestSchema', 'rpcErrorSchema', 'rpcIdSchema',
     'rpcMessageSchema', 'rpcResultSchema', 'serverResponseSchema', 'transportError',
   ],
-  '@deepseek-ai/dsh-client-locale': ['LOCALE_IDS', 'LOCALE_PREFERENCE_FIELD', 'LOCALE_SETTINGS_NAMESPACE'],
-  '@deepseek-ai/dsh-client-modules': ['bootInjections', 'orderByModuleGraph', 'stripClientSuffix'],
-  '@deepseek-ai/dsh-client-ui-chat': [
+  '@mice-ai/mice-client-locale': ['LOCALE_IDS', 'LOCALE_PREFERENCE_FIELD', 'LOCALE_SETTINGS_NAMESPACE'],
+  '@mice-ai/mice-client-modules': ['bootInjections', 'orderByModuleGraph', 'stripClientSuffix'],
+  '@mice-ai/mice-client-ui-chat': [
     'CHAT_SETTINGS_NAMESPACE', 'DEFAULT_TRANSCRIPT_VIEW_MODE', 'LEGACY_EXPANDED_TRANSCRIPT_VIEW_MODE',
     'LEGACY_TRANSCRIPT_VIEW_MODE', 'TRANSCRIPT_VIEW_FIELD', 'TRANSCRIPT_VIEW_MODES',
   ],
-  '@deepseek-ai/dsh-client-ui-conversation': [
+  '@mice-ai/mice-client-ui-conversation': [
     'BUSY_ENTER_BEHAVIORS', 'BUSY_ENTER_FIELD', 'CONVERSATION_SETTINGS_NAMESPACE', 'DEFAULT_BUSY_ENTER_BEHAVIOR',
   ],
-  '@deepseek-ai/dsh-client-ui-theme': [
+  '@mice-ai/mice-client-ui-theme': [
     'DEFAULT_FONT_SIZE', 'DEFAULT_PREFERENCE', 'FONT_SIZE_FIELD', 'FONT_SIZE_MAX', 'FONT_SIZE_MIN', 'THEME_PREFERENCES',
     'THEME_PREFERENCE_FIELD', 'THEME_SETTINGS_NAMESPACE',
   ],
-  '@deepseek-ai/dsh-command-feedback': ['FEEDBACK_CATEGORIES', 'recordFeedback'],
-  '@deepseek-ai/dsh-commands': ['CommandDefinitionId', 'CommandId', 'name', 'parseCommand'],
-  '@deepseek-ai/dsh-compaction-tool-result-pruner': ['DEFAULTS', 'PRUNE_MARKER', 'codePointLength', 'resolveConfig'],
-  '@deepseek-ai/dsh-cordis-host-runner': [
+  '@mice-ai/mice-command-feedback': ['FEEDBACK_CATEGORIES', 'recordFeedback'],
+  '@mice-ai/mice-commands': ['CommandDefinitionId', 'CommandId', 'name', 'parseCommand'],
+  '@mice-ai/mice-compaction-tool-result-pruner': ['DEFAULTS', 'PRUNE_MARKER', 'codePointLength', 'resolveConfig'],
+  '@mice-ai/mice-cordis-host-runner': [
     'ApprovalRequestId', 'CordisDynamicPackageId', 'CordisDynamicPluginId', 'CordisDynamicPluginRunId',
   ],
-  '@deepseek-ai/dsh-credentials-local': [
+  '@mice-ai/mice-credentials-local': [
     'CREDENTIALS_FILENAME', 'DOCUMENT_VERSION', 'parseCredentialsDocument', 'renderFlatLayoutMigration', 'resolveSpec',
   ],
-  '@deepseek-ai/dsh-cua': ['CuaConfig', 'installCua'],
-  '@deepseek-ai/dsh-cua-macos': ['GUIDANCE'],
-  '@deepseek-ai/dsh-environment': [
+  '@mice-ai/mice-cua': ['CuaConfig', 'installCua'],
+  '@mice-ai/mice-cua-macos': ['GUIDANCE'],
+  '@mice-ai/mice-environment': [
     'ENVIRONMENT_DAEMON_UPGRADE_REQUIRED', 'SANDBOX_DENIED', 'SANDBOX_UNAVAILABLE',
   ],
-  '@deepseek-ai/dsh-experimental-claude-code-mods': [
+  '@mice-ai/mice-experimental-claude-code-mods': [
     'DEFAULT_TOOL_ALIASES', 'KNOWN_EVENTS', 'MODS_API_VERSION', 'SERVED_EVENTS', 'defineMod',
   ],
-  '@deepseek-ai/dsh-experimental-forge': ['changeRequestKey'],
-  '@deepseek-ai/dsh-experimental-inspector': ['resolveInspectorOptions', 'startInspector'],
-  '@deepseek-ai/dsh-experimental-worktree': [
+  '@mice-ai/mice-experimental-forge': ['changeRequestKey'],
+  '@mice-ai/mice-experimental-inspector': ['resolveInspectorOptions', 'startInspector'],
+  '@mice-ai/mice-experimental-worktree': [
     'CREATED_RECORD', 'createdWorktreeSchema', 'generatedWorktreeName', 'worktreeProjection',
   ],
-  '@deepseek-ai/dsh-goal': [
+  '@mice-ai/mice-goal': [
     'GOAL_CHANGE_VERSION', 'GoalId', 'applyGoalProjection', 'decodeGoalChange', 'foldGoal', 'goalChangeRef',
     'goalProjectionDefinition',
   ],
-  '@deepseek-ai/dsh-goal-round-driver': ['renderGoalRoundPrompt'],
-  '@deepseek-ai/dsh-host-directory-picker-auto': [
+  '@mice-ai/mice-goal-round-driver': ['renderGoalRoundPrompt'],
+  '@mice-ai/mice-host-directory-picker-auto': [
     'BACKEND_PACKAGES', 'canExecute', 'hasLinuxChooserBinary', 'resolveDirectoryPickerBackend',
   ],
-  '@deepseek-ai/dsh-host-directory-picker-browse': ['boundedInsert', 'fullyQualified', 'raceAbort'],
-  '@deepseek-ai/dsh-host-directory-picker-native': ['pickNativeDirectory'],
-  '@deepseek-ai/dsh-host-plugin-inventory': ['pluginEntryId', 'readPluginInventory'],
-  '@deepseek-ai/dsh-host-product-telemetry-otel': ['Config'],
-  '@deepseek-ai/dsh-host-webserver': [
+  '@mice-ai/mice-host-directory-picker-browse': ['boundedInsert', 'fullyQualified', 'raceAbort'],
+  '@mice-ai/mice-host-directory-picker-native': ['pickNativeDirectory'],
+  '@mice-ai/mice-host-plugin-inventory': ['pluginEntryId', 'readPluginInventory'],
+  '@mice-ai/mice-host-product-telemetry-otel': ['Config'],
+  '@mice-ai/mice-host-webserver': [
     'bindUrlHost', 'isLoopbackHost', 'isWildcardHost', 'normalizeBindAddress', 'renderIndexInjections',
   ],
-  '@deepseek-ai/dsh-jobs-local': ['TASK_WAIT_TIMEOUT'],
-  '@deepseek-ai/dsh-llm': [
+  '@mice-ai/mice-jobs-local': ['TASK_WAIT_TIMEOUT'],
+  '@mice-ai/mice-llm': [
     'ACCOUNT_QUOTA_EXCEEDED_CODE', 'APP_IDENTITY', 'AssistantStreamAccumulator', 'BlockAssembler',
     'CONTEXT_SUMMARY_MAX_CHARS', 'CONTEXT_WINDOW_EXCEEDED_CODE', 'EMPTY_RESPONSE_CODE', 'IMAGE_OFFLOAD_REQUIRED_CODE',
     'INVALID_CREDENTIAL_CODE', 'LLM_FAILURE_CODES', 'LlmAdapter', 'LlmAttemptId', 'MessageId', 'ProviderRequestId',
@@ -103,24 +103,24 @@ export const EXISTING_PLUGIN_ENTRY_EXPORTS = {
     'projectToolUpdates', 'requestImageHandleText', 'requiredImageOffload', 'resolveImageAttachmentAccess',
     'resolveRetryPolicy', 'runFirstTokenTime', 'runFirstVisibleTime', 'textOnlyImageText', 'userAgent',
   ],
-  '@deepseek-ai/dsh-llm-pi-ai': ['PiAiAdapter', 'supportedProtocols'],
-  '@deepseek-ai/dsh-llm-replay': [
+  '@mice-ai/mice-llm-pi-ai': ['PiAiAdapter', 'supportedProtocols'],
+  '@mice-ai/mice-llm-replay': [
     'deriveReplayScript', 'installLlmReplay', 'loadReplayScript', 'loadSessionScripts', 'parseSessionHeader',
     'parseSessionLog', 'prepareSessionSnapshotFixtureForComparison', 'resolveScriptedEntry',
   ],
-  '@deepseek-ai/dsh-llm-retry': ['RetryId'],
-  '@deepseek-ai/dsh-lsp': ['LspProviderId', 'finalExtension'],
-  '@deepseek-ai/dsh-mcp-client': ['createMcpToolDefinition'],
-  '@deepseek-ai/dsh-office-kit': ['Config', 'OfficeKitGeneration', 'OfficeKitKey', 'OfficeSourceKey'],
-  '@deepseek-ai/dsh-permission-presets': ['AUTO_PRESET', 'CUSTOM_PRESET'],
-  '@deepseek-ai/dsh-persona': ['PERSONA_PREFIX_SECTION', 'PERSONA_SUFFIX_SECTION'],
-  '@deepseek-ai/dsh-plan-mode': ['EXIT_PLAN_MODE', 'planProjectionDefinition', 'resolveConfig'],
-  '@deepseek-ai/dsh-plugin-manager': ['classifyInstallFailure', 'parseInstallSpec', 'pinnedGitOrigin'],
-  '@deepseek-ai/dsh-pwsh-local': [
+  '@mice-ai/mice-llm-retry': ['RetryId'],
+  '@mice-ai/mice-lsp': ['LspProviderId', 'finalExtension'],
+  '@mice-ai/mice-mcp-client': ['createMcpToolDefinition'],
+  '@mice-ai/mice-office-kit': ['Config', 'OfficeKitGeneration', 'OfficeKitKey', 'OfficeSourceKey'],
+  '@mice-ai/mice-permission-presets': ['AUTO_PRESET', 'CUSTOM_PRESET'],
+  '@mice-ai/mice-persona': ['PERSONA_PREFIX_SECTION', 'PERSONA_SUFFIX_SECTION'],
+  '@mice-ai/mice-plan-mode': ['EXIT_PLAN_MODE', 'planProjectionDefinition', 'resolveConfig'],
+  '@mice-ai/mice-plugin-manager': ['classifyInstallFailure', 'parseInstallSpec', 'pinnedGitOrigin'],
+  '@mice-ai/mice-pwsh-local': [
     'ENCODING_PREAMBLE', 'ENV_OVERRIDES', 'assertServiceablePwshConfig', 'candidatePwshPaths', 'resolvePwshPath',
   ],
-  '@deepseek-ai/dsh-sandbox-policy': ['SANDBOX_MODES', 'setSandboxMode'],
-  '@deepseek-ai/dsh-schedule': [
+  '@mice-ai/mice-sandbox-policy': ['SANDBOX_MODES', 'setSandboxMode'],
+  '@mice-ai/mice-schedule': [
     'DEFAULT_LIST_LIMIT', 'MAX_LIST_LIMIT', 'MAX_TITLE_LENGTH', 'MIN_EVERY_INTERVAL_SECONDS', 'REQUIRED_TITLE_MESSAGE',
     'ScheduleId', 'canonicalizeCronExpression', 'createAfterScheduleRecord', 'createAtScheduleRecord',
     'createCronScheduleRecord', 'createDailyScheduleRecord', 'createEveryScheduleRecord', 'createWeeklyScheduleRecord',
@@ -129,53 +129,53 @@ export const EXISTING_PLUGIN_ENTRY_EXPORTS = {
     'resolveCronOccurrence', 'resolveDailyOccurrence', 'resolveEveryOccurrence', 'resolveRecurringOccurrence',
     'resolveWeeklyOccurrence', 'scheduleDomain', 'scheduleTitle', 'weeklyTime',
   ],
-  '@deepseek-ai/dsh-sdk-app': ['SDK_APP_STARTUP_SERVICE'],
-  '@deepseek-ai/dsh-sdk-jsonrpc-server': ['HarnessSdkJsonRpcServer'],
-  '@deepseek-ai/dsh-session-log-deepseek': ['acceptedThrough'],
-  '@deepseek-ai/dsh-session-log-export': [
+  '@mice-ai/mice-sdk-app': ['SDK_APP_STARTUP_SERVICE'],
+  '@mice-ai/mice-sdk-jsonrpc-server': ['HarnessSdkJsonRpcServer'],
+  '@mice-ai/mice-session-log-compat': ['acceptedThrough'],
+  '@mice-ai/mice-session-log-export': [
     'DEFAULT_SESSION_LOG_COMPRESSION_LEVEL', 'SESSION_LOG_EXPORT_PATH', 'SESSION_LOG_FILENAME', 'flushLiveSessionLog',
     'formatSessionMarkdown', 'readSessionLogText', 'serializeSessionLog', 'sessionLogExportDeps',
     'sessionLogZipEntries', 'sessionLogZipFilename', 'streamSessionLogZip',
   ],
-  '@deepseek-ai/dsh-session-persistence-jsonl': ['JsonlCompressionSchema'],
-  '@deepseek-ai/dsh-session-projection-cache': [
+  '@mice-ai/mice-session-persistence-jsonl': ['JsonlCompressionSchema'],
+  '@mice-ai/mice-session-projection-cache': [
     'Config', 'checkpointIdentity', 'checkpointRecord', 'checkpointRow', 'projectionCacheDomainSpec',
   ],
-  '@deepseek-ai/dsh-session-query-sqlite': [
+  '@mice-ai/mice-session-query-sqlite': [
     'SESSION_QUERY_SQLITE_APPLICATION_ID', 'SESSION_QUERY_SQLITE_DEFAULT_LIMIT', 'SESSION_QUERY_SQLITE_MAX_LIMIT',
     'SESSION_QUERY_SQLITE_PATH_KEY', 'SESSION_QUERY_SQLITE_SCHEMA_VERSION', 'SESSION_QUERY_SQLITE_SNIPPET_CHARS',
   ],
-  '@deepseek-ai/dsh-session-reference': [
+  '@mice-ai/mice-session-reference': [
     'DEFAULT_CANDIDATE_LIMIT', 'DEFAULT_MAX_REFERENCE_BYTES', 'MAX_REFERENCES', 'SESSION_REFERENCE_SCHEME',
     'decodeSessionReferenceUri', 'encodeSessionReferenceUri', 'formatSessionReferenceMention',
     'parseSessionReferenceText',
   ],
-  // Moved with the plugin entry from @deepseek-ai/dsh-session; the same exports the entry had before the split.
-  '@deepseek-ai/dsh-session-store': [
+  // Moved with the plugin entry from @mice-ai/mice-session; the same exports the entry had before the split.
+  '@mice-ai/mice-session-store': [
     'Session', 'SessionPreparation', 'appendPluginRecord', 'canonicalHeader', 'foldSurface', 'headerEquals', 'pluginRecordOf',
     'validateSessionLog',
   ],
-  '@deepseek-ai/dsh-session-telemetry-otel': [
+  '@mice-ai/mice-session-telemetry-otel': [
     'Config', 'DEFAULT_SHUTDOWN_TIMEOUT_MILLIS', 'DEFAULT_TELEMETRY_MODE', 'SessionTelemetryMode',
   ],
-  '@deepseek-ai/dsh-session-title': [
+  '@mice-ai/mice-session-title': [
     'SessionTitleProviderId', 'fallbackSessionTitle', 'foldSessionTitle', 'normalizeSessionTitle',
     'titleProjectionDefinition', 'truncateTitleUtf8',
   ],
-  '@deepseek-ai/dsh-settings': ['redactSecrets'],
-  '@deepseek-ai/dsh-skill': [
+  '@mice-ai/mice-settings': ['redactSecrets'],
+  '@mice-ai/mice-skill': [
     'BUNDLED_SKILL_RANK', 'escapeText', 'isModelInvocable', 'isSkillName', 'isUserInvocable', 'renderSkillContent',
   ],
-  '@deepseek-ai/dsh-skill-filesystem': ['FileSystemSkillProvider'],
-  '@deepseek-ai/dsh-spill-local': [
+  '@mice-ai/mice-skill-filesystem': ['FileSystemSkillProvider'],
+  '@mice-ai/mice-spill-local': [
     'DEFAULT_ROOT_PREFIX', 'discoverDefaultRoots', 'encodeSegment', 'isErrno', 'privateRoot', 'saveTextFile',
     'sessionDir', 'sweepSpillRoots',
   ],
-  '@deepseek-ai/dsh-storage': ['BackendRegistry', 'UNIT_NAME_RE', 'storageBackendServiceKey'],
-  '@deepseek-ai/dsh-storage-domain': ['DomainFacility', 'defineDomain', 'descriptorOf', 'domainTable'],
-  '@deepseek-ai/dsh-storage-json': ['JsonStorageBackend'],
-  '@deepseek-ai/dsh-storage-sqlite': ['STORAGE_SQLITE_SCHEMA_VERSION', 'SqliteStorageBackend'],
-  '@deepseek-ai/dsh-subagent': [
+  '@mice-ai/mice-storage': ['BackendRegistry', 'UNIT_NAME_RE', 'storageBackendServiceKey'],
+  '@mice-ai/mice-storage-domain': ['DomainFacility', 'defineDomain', 'descriptorOf', 'domainTable'],
+  '@mice-ai/mice-storage-json': ['JsonStorageBackend'],
+  '@mice-ai/mice-storage-sqlite': ['STORAGE_SQLITE_SCHEMA_VERSION', 'SqliteStorageBackend'],
+  '@mice-ai/mice-subagent': [
     'AssistantOutputFold', 'NO_START_CAPABILITIES', 'ROOT_AGENT_NAME', 'STRUCTURED_OUTPUT_TOOL',
     'SUBAGENT_DESCRIPTOR_VERSION', 'SubagentRunId', 'appendDelegatedPolicyOverrides', 'applyChildComposition',
     'assertPositiveFinite', 'assertSubagentMaxDepth', 'assertUsableCwd', 'captureDelegatedPolicyOverrides',
@@ -183,17 +183,17 @@ export const EXISTING_PLUGIN_ENTRY_EXPORTS = {
     'parentAgentOptionsForDelegation', 'resolveChildAgentOptions', 'resolveChildDepth', 'settleRunResult',
     'snapshotSubagentDescriptor', 'subprocessRunHandle',
   ],
-  '@deepseek-ai/dsh-system-prompt': [
+  '@mice-ai/mice-system-prompt': [
     'PERSONA_PREFIX_SECTION', 'PERSONA_SUFFIX_SECTION', 'TOOL_ORDER_REST', 'joinContextSections',
     'renderContextSections', 'renderContextSnapshot', 'renderPrompt',
   ],
-  '@deepseek-ai/dsh-terminal': ['TerminalSessionId'],
-  '@deepseek-ai/dsh-terminal-bash': ['BashTerminalBackend', 'PWSH_PROMPT_SETUP'],
-  '@deepseek-ai/dsh-terminal-panel': ['GUIDANCE'],
-  '@deepseek-ai/dsh-tool-call-timeout-policy': ['TOOL_TIMEOUT'],
-  '@deepseek-ai/dsh-tool-registry-native': ['NativeToolRegistry'],
-  '@deepseek-ai/dsh-tool-registry-ptc': ['PtcToolRegistry', 'jsonSchemaToTs', 'renderToolsSdk'],
-  '@deepseek-ai/dsh-tool-fs-search': [
+  '@mice-ai/mice-terminal': ['TerminalSessionId'],
+  '@mice-ai/mice-terminal-bash': ['BashTerminalBackend', 'PWSH_PROMPT_SETUP'],
+  '@mice-ai/mice-terminal-panel': ['GUIDANCE'],
+  '@mice-ai/mice-tool-call-timeout-policy': ['TOOL_TIMEOUT'],
+  '@mice-ai/mice-tool-registry-native': ['NativeToolRegistry'],
+  '@mice-ai/mice-tool-registry-ptc': ['PtcToolRegistry', 'jsonSchemaToTs', 'renderToolsSdk'],
+  '@mice-ai/mice-tool-fs-search': [
     'GLOB_MAX_RESULTS', 'GLOB_VCS_EXCLUDES', 'GREP_MAX_LINE_BYTES', 'GREP_MAX_MATCHES', 'RAW_OUTPUT_MAX_BYTES',
     'SEARCH_GRACE_MS', 'SEARCH_META_MAX_BYTES', 'SEARCH_STDERR_MAX_BYTES', 'SEARCH_TIMEOUT_MS', 'applyGlobTool',
     'applyGrepTool', 'buildGlobCommand', 'buildGrepCommand', 'formatGlobOutput', 'formatGrepMatches',
@@ -201,47 +201,47 @@ export const EXISTING_PLUGIN_ENTRY_EXPORTS = {
     'presentGrepCall', 'presentGrepResult', 'previewLine', 'resolveRgPath', 'runRipgrep', 'sampleAcrossTopLevel',
     'toWorkdirRelative', 'trySaveFormattedResult',
   ],
-  '@deepseek-ai/dsh-tool-lsp': [
+  '@mice-ai/mice-tool-lsp': [
     'DEFAULT_LSP_TOOL_TIMEOUT_MS', 'DEFAULT_MAX_LOCATIONS', 'DEFAULT_MAX_RESULT_CHARS', 'LSP_OPERATIONS',
     'LSP_PROMPT_TEXT', 'formatHover', 'formatLocations', 'parseLspArgs', 'presentLspCall', 'renderUri',
   ],
-  '@deepseek-ai/dsh-tool-session-query': ['DEFAULT_MAX_SEARCH_RESULTS', 'DEFAULT_SEARCH_TIMEOUT_MS'],
-  '@deepseek-ai/dsh-tool-terminal': ['DEFAULT_MAX_RESULT_BYTES', 'MIN_MAX_RESULT_BYTES'],
-  '@deepseek-ai/dsh-tool-web': [
+  '@mice-ai/mice-tool-session-query': ['DEFAULT_MAX_SEARCH_RESULTS', 'DEFAULT_SEARCH_TIMEOUT_MS'],
+  '@mice-ai/mice-tool-terminal': ['DEFAULT_MAX_RESULT_BYTES', 'MIN_MAX_RESULT_BYTES'],
+  '@mice-ai/mice-tool-web': [
     'DEFAULT_FETCH_MAX_OUTPUT_CHARS', 'DEFAULT_WEB_TOOL_TIMEOUT_MS', 'WEB_SEARCH_MAX_QUERIES', 'WEB_SEARCH_MAX_RESULTS',
     'applyWebFetchTool', 'applyWebSearchTool', 'fetchMetaFromResult', 'fetchMetaFromValue', 'formatFetchOutput',
     'formatSearchOutput', 'parseFetchArgs', 'presentFetchCall', 'presentFetchResult', 'presentSearchCall',
     'presentSearchResult', 'searchMetaFromResult', 'searchMetaFromValue',
   ],
-  '@deepseek-ai/dsh-tool-workspace-dependencies': [
+  '@mice-ai/mice-tool-workspace-dependencies': [
     'copyPrimaryRuntime', 'installPrimaryRuntime', 'parsePrimaryRuntime', 'primaryRuntimePythonAliases',
     'readPrimaryRuntime', 'resolvePrimaryRuntime', 'workspaceDependencyPaths',
   ],
-  '@deepseek-ai/dsh-tools': [
+  '@mice-ai/mice-tools': [
     'RUN_CODE_NAME', 'TOOL_ABORTED', 'TOOL_ABORTED_BEFORE_DISPATCH', 'assertObjectJsonSchema',
     'assertSupportedJsonSchema', 'defineTool', 'isJsonSchemaRecord', 'isPlainJsonArray', 'isPlainJsonRecord',
     'parameterSchemaSpecToJsonSchema', 'projectToolSchema', 'validateArgs', 'validateJsonSchemaValue',
     'valueSchemaSpecToJsonSchema',
   ],
-  '@deepseek-ai/dsh-typert-loader': ['TYPERT_HOST_EXPORT', 'validateTypertManifest'],
-  '@deepseek-ai/dsh-typert-registry': ['typertEndpoint', 'typertKey', 'typertPackageKey'],
-  '@deepseek-ai/dsh-user-approval': ['APPROVAL_POLICIES', 'ApprovalRequestId', 'setApprovalPolicy'],
-  '@deepseek-ai/dsh-user-questions': ['TIMED_WAIT_PARAMETER', 'isTimedAskUserQuestionSchema'],
-  '@deepseek-ai/dsh-web-app': ['internals'],
-  '@deepseek-ai/dsh-web-deepseek-api': [
-    'DEEPSEEK_DEFAULT_COUNT', 'DEEPSEEK_FETCH_API_PROVIDER_ID', 'DEEPSEEK_SEARCH_API_PROVIDER_ID',
-    'DEEPSEEK_SEARCH_REQUESTS_PER_SECOND', 'DEEPSEEK_WEB_API_BASE_URL', 'DeepSeekFetchApiProvider',
-    'DeepSeekSearchApiProvider', 'mapSearchResponse',
+  '@mice-ai/mice-typert-loader': ['TYPERT_HOST_EXPORT', 'validateTypertManifest'],
+  '@mice-ai/mice-typert-registry': ['typertEndpoint', 'typertKey', 'typertPackageKey'],
+  '@mice-ai/mice-user-approval': ['APPROVAL_POLICIES', 'ApprovalRequestId', 'setApprovalPolicy'],
+  '@mice-ai/mice-user-questions': ['TIMED_WAIT_PARAMETER', 'isTimedAskUserQuestionSchema'],
+  '@mice-ai/mice-web-app': ['internals'],
+  '@mice-ai/mice-web-compat-api': [
+    'MICE_DEFAULT_COUNT', 'MICE_FETCH_API_PROVIDER_ID', 'MICE_SEARCH_API_PROVIDER_ID',
+    'MICE_SEARCH_REQUESTS_PER_SECOND', 'MICE_WEB_API_BASE_URL', 'MiceFetchApiProvider',
+    'MiceSearchApiProvider', 'mapSearchResponse',
   ],
-  '@deepseek-ai/dsh-web-fetch-http': ['DEFAULT_USER_AGENT', 'HttpFetchProvider', 'LOCAL_FETCH_PROVIDER_ID'],
-  '@deepseek-ai/dsh-web-search-deepseek': [
-    'DEEPSEEK_DEFAULT_API_VERSION', 'DEEPSEEK_DEFAULT_BASE_URL', 'DEEPSEEK_DEFAULT_MAX_TOKENS',
-    'DEEPSEEK_DEFAULT_MAX_USES', 'DEEPSEEK_DEFAULT_MODEL', 'DEEPSEEK_PROVIDER_ID', 'DeepSeekSearchProvider',
-    'WEB_SEARCH_DEEPSEEK_SETTINGS_NAMESPACE',
+  '@mice-ai/mice-web-fetch-http': ['DEFAULT_USER_AGENT', 'HttpFetchProvider', 'LOCAL_FETCH_PROVIDER_ID'],
+  '@mice-ai/mice-web-search-compat': [
+    'MICE_DEFAULT_API_VERSION', 'MICE_DEFAULT_BASE_URL', 'MICE_DEFAULT_MAX_TOKENS',
+    'MICE_DEFAULT_MAX_USES', 'MICE_DEFAULT_MODEL', 'MICE_PROVIDER_ID', 'MiceSearchProvider',
+    'WEB_SEARCH_MICE_SETTINGS_NAMESPACE',
   ],
-  '@deepseek-ai/dsh-webhook': ['WebhookDeliveryId', 'WebhookRuleId', 'WebhookSourceId'],
-  '@deepseek-ai/dsh-workflow-ptc': ['materializeFromRealm', 'validateMeta'],
-  '@deepseek-ai/dsh-workspace': [
+  '@mice-ai/mice-webhook': ['WebhookDeliveryId', 'WebhookRuleId', 'WebhookSourceId'],
+  '@mice-ai/mice-workflow-ptc': ['materializeFromRealm', 'validateMeta'],
+  '@mice-ai/mice-workspace': [
     'WorkspaceId', 'realpathNormalize', 'workspaceDomainSpec', 'workspaceDomainState', 'workspaceRecord',
   ],
 } as const satisfies Readonly<Record<string, readonly string[]>>

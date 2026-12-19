@@ -1,22 +1,22 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent, PreStepDecision } from '@deepseek-ai/dsh-agent'
-import { agentEvents } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { createLiveSession, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { GoalId } from '@deepseek-ai/dsh-goal/types'
-import GoalService from '@deepseek-ai/dsh-goal'
-import type { GoalView } from '@deepseek-ai/dsh-goal'
-import { createUserMessage, LlmAdapter, LlmError  } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { UserMessage } from '@deepseek-ai/dsh-session'
-import type { SubagentRuntime } from '@deepseek-ai/dsh-subagent'
+import { Context } from '@mice-ai/cordis'
+import type { Agent, PreStepDecision } from '@mice-ai/mice-agent'
+import { agentEvents } from '@mice-ai/mice-agent'
+import AgentLoop from '@mice-ai/mice-agent-loop'
+import { createLiveSession, mountAgentLoopTestDependencies } from '@mice-ai/mice-agent-loop-testkit'
+import { brandString } from '@mice-ai/mice-brand'
+import type { GoalId } from '@mice-ai/mice-goal/types'
+import GoalService from '@mice-ai/mice-goal'
+import type { GoalView } from '@mice-ai/mice-goal'
+import { createUserMessage, LlmAdapter, LlmError  } from '@mice-ai/mice-llm'
+import type { GenerateOptions, StreamChunk } from '@mice-ai/mice-llm'
+import type { ContextFormed } from '@mice-ai/mice-llm'
+import type { SessionId } from '@mice-ai/mice-session'
+import type { UserMessage } from '@mice-ai/mice-session'
+import type { SubagentRuntime } from '@mice-ai/mice-subagent'
 import * as goalSession from '../src/index.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@mice-ai/mice-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }

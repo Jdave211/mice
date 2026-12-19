@@ -1,13 +1,13 @@
 /** Reviewed synthetic tool history shared by continuation and child-catalog measurements. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { createUnpublishedSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { AssistantStreamAccumulator } from '@deepseek-ai/dsh-llm/assistant-stream'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { MessageId, ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { ContentBlock, StreamChunk } from '@deepseek-ai/dsh-llm'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
+import type { Context } from '@mice-ai/cordis'
+import { createUnpublishedSession } from '@mice-ai/mice-agent-loop-testkit'
+import { AssistantStreamAccumulator } from '@mice-ai/mice-llm/assistant-stream'
+import { brandString } from '@mice-ai/mice-brand'
+import type { MessageId, ToolCallId } from '@mice-ai/mice-llm'
+import type { ContentBlock, StreamChunk } from '@mice-ai/mice-llm'
+import { type SessionId } from '@mice-ai/mice-session'
+import type { SessionEvent } from '@mice-ai/mice-session'
 
 /** Workload dimensions, independent of environment and recorded user material. */
 export const WORKLOAD = {

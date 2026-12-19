@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/ui-design-review-cases.md
 /:
-  en: 1da13fa1c536aa24
-  zh: 52ef6218c8cea359
+  en: b9fffd81336c56bb
+  zh: 0a49fa271b5f257e
 /ui-design-principles-and-review-cases:
-  en: 4be954bceeeb7940
-  zh: d91f6595cd3e85f0
+  en: 81e9386ca748266c
+  zh: efa4f24a1af1d492
 /ui-design-principles-and-review-cases/summary:
-  en: 75120a3fd02294c9
-  zh: 498343d7b9b30e46
+  en: 60147dd9df1f7aa8
+  zh: 18817c8c136e4d70
 /ui-design-principles-and-review-cases/table-of-contents:
-  en: c5680dfc600a7495
-  zh: c76ec05c69f1e93c
+  en: eb6bbf9f405b329f
+  zh: 30f9adeff527918f
 /ui-design-principles-and-review-cases/what-a-review-must-judge:
-  en: eeff4a5f5e487908
-  zh: 51eab38ccd10190b
+  en: 9fdac241c1e1cbd4
+  zh: 9c295b74a2f24bbc
 /ui-design-principles-and-review-cases/review-the-entire-page-or-modal-as-one-unit:
   en: 324c8d9a0ff36ebb
   zh: 3a4c64e15b59f98f
@@ -30,17 +30,17 @@
   en: 138392750105bf23
   zh: 2cf34065251d93df
 /ui-design-principles-and-review-cases/combine-the-applicable-standards-first:
-  en: fd2d0f3433eb7e20
-  zh: 2034723f45360e79
+  en: 8555938ba7b7534c
+  zh: 3492cae1288a5b36
 /ui-design-principles-and-review-cases/choose-cases-that-expose-a-design-decision:
-  en: f8b0f72251aa044f
-  zh: a8b05ce5f3da4221
+  en: 2b7174d3f0f1ede4
+  zh: eb0a47c03a8d8b9f
 /ui-design-principles-and-review-cases/principle-examples:
   en: 7b8a8bdc5acc11d6
   zh: 96820c11d2e61787
 /ui-design-principles-and-review-cases/1-alignment:
-  en: 0cc9d24851a11497
-  zh: f05bda4fcdf5deac
+  en: 5fa2390eeb3a0813
+  zh: 5da68f2094d52441
 /ui-design-principles-and-review-cases/1-alignment/text-metrics-and-unequal-content:
   en: 14558eb00e9b4902
   zh: 333b28dabfccbd6c
@@ -57,8 +57,8 @@
   en: 478771b47daf2cba
   zh: 0eee64751cff6c94
 /ui-design-principles-and-review-cases/1-alignment/example-a5-visible-size-and-center-of-peer-controls:
-  en: 376359e2a1de44e9
-  zh: 2a0b0e4472efefb7
+  en: 799b2478c0b4a753
+  zh: 6ea7e414af257938
 /ui-design-principles-and-review-cases/1-alignment/example-a6-text-starts-across-triggers-and-menus:
   en: 1afbbce3f4908bf2
   zh: aaf54b32b90a2c82
@@ -66,8 +66,8 @@
   en: c5e9a409c13637bc
   zh: 37c915f187d6e9f7
 /ui-design-principles-and-review-cases/2-spatial-grouping:
-  en: 5a2aebab7e8ab498
-  zh: 46a18d4ddde7fccc
+  en: 482d45ee0a6c82f6
+  zh: 85cfb7e54b768ac4
 /ui-design-principles-and-review-cases/2-spatial-grouping/example-g1-separating-content-from-its-action-group:
   en: a4c0b1f1ad441155
   zh: 360ed71994a101a8
@@ -78,11 +78,11 @@
   en: 4d24915951f86d97
   zh: 4d6c348fdb7b78de
 /ui-design-principles-and-review-cases/2-spatial-grouping/example-g3-nested-groups-along-the-reading-order/primer-equal-control-widths-do-not-fix-a-broken-reading-order:
-  en: 65f62d6b2d933d6e
-  zh: 3332fa1c82053c71
+  en: bfda622c267ad14a
+  zh: 49b5c51042fd0c60
 /ui-design-principles-and-review-cases/2-spatial-grouping/example-g3-nested-groups-along-the-reading-order/carbon-different-distances-carry-different-meanings:
-  en: 9d7e04a0314ac527
-  zh: fc654332df43d0c1
+  en: 908fd04599e9015d
+  zh: 478c2a00d0f2fb17
 /ui-design-principles-and-review-cases/2-spatial-grouping/example-g4-separating-groups-with-different-purposes:
   en: 77bc7ec83d75ff29
   zh: caab9079ae3e416a
@@ -93,8 +93,8 @@
   en: 10fb29eddaac1951
   zh: e05636b47e860966
 /ui-design-principles-and-review-cases/4-information-hierarchy:
-  en: 7e86e6ff5cd55742
-  zh: 852a1bb0361134a6
+  en: f0c1c60454959ffb
+  zh: ce2374716cadf02c
 /ui-design-principles-and-review-cases/4-information-hierarchy/example-c1-color-emphasis-within-one-information-unit:
   en: f64d746a9106c340
   zh: ce3fa91dad4d9ae2
@@ -108,8 +108,8 @@
   en: 7a49fdd5a601aa48
   zh: e2f9de0d5628a878
 /ui-design-principles-and-review-cases/7-icon-optics:
-  en: ff60eb03e9724e71
-  zh: 8df625c33f3fc3aa
+  en: 2e673198032d1270
+  zh: 14591b73640b9529
 /ui-design-principles-and-review-cases/7-icon-optics/example-o1-optical-alignment-of-different-icon-types:
   en: 3858a85bdf6ee111
   zh: 9c8242a594df069f
@@ -117,14 +117,14 @@
   en: 6f29eb80bfe3baf4
   zh: eb3161af01dd752e
 /ui-design-principles-and-review-cases/8-control-geometry-and-corner-relationships:
-  en: 262cfa8e7dfb969f
-  zh: 4987ad06db795885
+  en: 28114bca0e244a60
+  zh: 95141e9336aedd60
 /ui-design-principles-and-review-cases/8-control-geometry-and-corner-relationships/decide-geometry-in-this-order:
-  en: 26419c2cbae93712
-  zh: 0f72032f89169b75
+  en: 2f607d395f075b03
+  zh: 853b5d5aaf25ffce
 /ui-design-principles-and-review-cases/8-control-geometry-and-corner-relationships/decide-geometry-in-this-order/fluent-the-split-button-notch-is-a-relationship-error:
-  en: ac1410636b2683ae
-  zh: c39f006a594cbc36
+  en: e4b23663e94d99a7
+  zh: 69a9597a4fadad56
 /ui-design-principles-and-review-cases/8-control-geometry-and-corner-relationships/example-r1-radii-across-container-and-control-roles:
   en: d7833e6828c48bec
   zh: 66728e53ef3221dc
@@ -135,12 +135,12 @@
   en: 5137089b3644cfb5
   zh: e8b0da147f77a63e
 /ui-design-principles-and-review-cases/reproduce-and-compare:
-  en: ec1ff65e6e15cea6
-  zh: 9dc2344aadbbeea7
-/ui-design-principles-and-review-cases/external-references-and-what-dsh-adopts:
-  en: 274dcca699c277ed
-  zh: ecf31d4082bbd309
-/ui-design-principles-and-review-cases/external-references-and-what-dsh-adopts/codex-a-limited-reference-for-composition:
+  en: 21116240cc4e5af1
+  zh: 632c9a8e891e76d7
+/ui-design-principles-and-review-cases/external-references-and-what-mice-adopts:
+  en: 719de20f89d00578
+  zh: a42c69a2f221e72b
+/ui-design-principles-and-review-cases/external-references-and-what-mice-adopts/codex-a-limited-reference-for-composition:
   en: 38e0bfd3e40da01d
   zh: 87aa406f9138be3e
 /ui-design-principles-and-review-cases/dev-note:

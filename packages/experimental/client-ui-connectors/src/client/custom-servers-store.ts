@@ -1,8 +1,8 @@
 /** The custom servers section's state: the server rows the `connectors` Remote streams, its changes' outcomes, and the probes. */
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import type { RemoteStream } from '@deepseek-ai/dsh-api-gateway/client'
-import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
+import type { Context as ClientContext } from '@mice-ai/cordis'
+import type { RemoteStream } from '@mice-ai/mice-api-gateway/client'
+import { createSnapshotStore, type SnapshotStore } from '@mice-ai/mice-client-store'
+import type { RemoteResult } from '@mice-ai/mice-typert-protocol'
 import type { CustomServersList, CustomServerView } from '../types.ts'
 import type { ServerDraft } from '../server-form.ts'
 

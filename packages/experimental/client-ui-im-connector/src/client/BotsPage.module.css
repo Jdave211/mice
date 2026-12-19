@@ -23,8 +23,8 @@
   overflow: auto;
   scrollbar-gutter: stable;
   /* A 9px rail carries the 5px thumb inset 2px from the pane edge (ui-theme styles/scrollbar.css). */
-  --dsh-scrollbar-width: 9px;
-  --dsh-scrollbar-thumb-border: 2px;
+  --mice-scrollbar-width: 9px;
+  --mice-scrollbar-thumb-border: 2px;
 }
 
 /* The Plugins page's 960px column and responsive inline insets; the top inset belongs to the heading row. */
@@ -53,7 +53,7 @@
 
 /* macOS hiddenInset titlebar: 28px plus the frame's top clearance, the same total as the Plugins and Automation tasks heads. */
 :global([data-platform='darwin']) .pageHeading {
-  padding-top: calc(28px + var(--dsh-frame-top-clearance, 0px));
+  padding-top: calc(28px + var(--mice-frame-top-clearance, 0px));
 }
 
 .headingText {
@@ -277,7 +277,7 @@
 /* First-read placeholders keep the row's layout; the pulse matches the Plugins page's. */
 .skeletonFill {
   background: var(--dsw-alias-bg-skeleton);
-  animation: dsh-im-bots-skeleton 2s cubic-bezier(0.36, 0, 0.64, 1) infinite;
+  animation: mice-im-bots-skeleton 2s cubic-bezier(0.36, 0, 0.64, 1) infinite;
 }
 
 .skeletonText {
@@ -297,7 +297,7 @@
 .skeletonIcon { border-color: transparent; }
 .skeletonActions { width: 76px; height: 20px; }
 
-@keyframes dsh-im-bots-skeleton {
+@keyframes mice-im-bots-skeleton {
   0% { opacity: 1; }
   40% { opacity: 0.6; }
   80%, 100% { opacity: 1; }
@@ -389,5 +389,5 @@
 }
 
 .summaryAction {
-  --dsh-button-outline-color: var(--dsw-alias-border-l2);
+  --mice-button-outline-color: var(--dsw-alias-border-l2);
 }

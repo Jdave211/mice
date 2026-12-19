@@ -56,7 +56,7 @@ describe('registerApp', () => {
     const page = new URL(pages[0]!.url)
     expect(page.origin + page.pathname).toBe('https://open.feishu.cn/page/launcher')
     expect(Object.fromEntries(page.searchParams)).toMatchObject({
-      user_code: 'ABCD', lang: 'zh', from: 'sdk', tp: 'sdk', source: 'deepseek-harness', name: 'Team bot', createOnly: 'true',
+      user_code: 'ABCD', lang: 'zh', from: 'sdk', tp: 'sdk', source: 'mice', name: 'Team bot', createOnly: 'true',
     })
     expect(page.searchParams.get('addons')).toMatch(/^[\w-]+$/)
     expect(pages[0]).toMatchObject({ userCode: 'ABCD', expiresAt: 61_000 })

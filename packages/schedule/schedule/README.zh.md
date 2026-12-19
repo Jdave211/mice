@@ -3,7 +3,7 @@ description: "创建和管理定时指令，将其投递到已有或新建对话
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-schedule
+# @mice-ai/mice-schedule
 
 [English](README.md) | 中文
 
@@ -58,7 +58,7 @@ Schedule 拥有任务存储与投递。Agent 工具和 Web UI 使用同一管理
 | `deliveryHistoryRecords` | `200` | 每个任务保留最新的 1–10,000 条回执。 |
 | `newSessionIntervalSeconds` | `60` | `new` 目标的最小投递间隔，范围 60–604,800 秒。 |
 
-[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-schedule)定义全部字段。Remote `deliveryLimits()` 向 UI 提示提供实际的新 Session 投递间隔。
+[配置目录](../../../docs/config-catalog.zh.md#mice-aimice-schedule)定义全部字段。Remote `deliveryLimits()` 向 UI 提示提供实际的新 Session 投递间隔。
 
 通过 `create({ title, prompt, timing, target? }, actorSessionId?, signal?)` 创建任务。`timing.kind` 选择 `after`、`at`、`every`、`daily`、`weekly`、`cron` 或 `rrule`；只接受该类型对应的选择器。[Schedule 参考](../../../docs/subsystems/schedule.zh.md#recurrence-rules)定义各选择器及其边界。例如：
 
@@ -72,14 +72,14 @@ RRULE 时间规则使用 `{ kind: "rrule", rrule: "DTSTART:…\nRRULE:…" }`。
 
 `edit({ id, action: "update", patch, expectedUpdatedAt? }, actorSessionId?, signal?)` 修改 `title`、`prompt`、`timing`、`target` 或 `active`；`action: "delete"` 删除任务。版本不匹配返回 `schedule_conflict`；`null` 比较存储版本字段缺失的情况。等价编辑保留已提交发生时点，并写入当前行格式。暂停保留任务；恢复计算下一个未来发生时点。
 
-`list({ active?, limit?, offset? })`、`catalog()`、`view({ id })`、`history({ id, limit, before? })` 和 `run({ id })` 服务宿主全部任务。Remote `create` 和 `edit` 委托同一原生方法。包根入口与 `/client` 暴露同名无前缀类型。`ScheduleId` 仅为类型；`dsh-brand` 的 `brandString<ScheduleId>(value)` 为已准入的字符串添加品牌，不校验或生成 id。Remote 输入错误使用 `schedule/input-invalid` 和 `details.code`。
+`list({ active?, limit?, offset? })`、`catalog()`、`view({ id })`、`history({ id, limit, before? })` 和 `run({ id })` 服务宿主全部任务。Remote `create` 和 `edit` 委托同一原生方法。包根入口与 `/client` 暴露同名无前缀类型。`ScheduleId` 仅为类型；`mice-brand` 的 `brandString<ScheduleId>(value)` 为已准入的字符串添加品牌，不校验或生成 id。Remote 输入错误使用 `schedule/input-invalid` 和 `details.code`。
 
 `deleteInactive()` 通过一次领域批量写入移除全部已结束任务，保留活动和已暂停任务。它返回删除数量；没有已结束任务时不执行写入。非空批量写入成功后发出 `schedule/changed`，不通知 Agent。批量写入被拒绝时也发出该事件，且不返回数量；正常失败保留全部行，`unknown-state` 失败则可能已移除行，并隔离领域直到重新打开。
 
 <a id="storage-format"></a>
 ### 存储格式与升级
 
-`schedule` 领域声明 `version: 2, compatibleVersions: [1]`，使用配置的后端和整单元布局。JSON 使用 `<DSH_HOME>/storages/schedule.json`。SQLite 将下述完整任务以 JSON 文本存入 `u_schedule_tasks.value`，并将其 id 存入主键列 `key`。物理 schema 版本 **1**（`PRAGMA user_version`）与原有表保持不变；只有 `units.version` 中的 `schedule` 行在首次成功写入时改为 **2**。无需 SQL DDL 迁移。
+`schedule` 领域声明 `version: 2, compatibleVersions: [1]`，使用配置的后端和整单元布局。JSON 使用 `<MICE_HOME>/storages/schedule.json`。SQLite 将下述完整任务以 JSON 文本存入 `u_schedule_tasks.value`，并将其 id 存入主键列 `key`。物理 schema 版本 **1**（`PRAGMA user_version`）与原有表保持不变；只有 `units.version` 中的 `schedule` 行在首次成功写入时改为 **2**。无需 SQL DDL 迁移。
 
 Schedule 在 Host 打开时将全部任务载入内存并校验。任务查找、按活动状态/到期时间/目标筛选、排序、分页与历史查询均使用该内存。SQLite 不查询 JSON 内部，也不维护独立的时间、状态或目标列；其任务操作只有首次全表读取及按键写入/删除。分页限制响应，不限制载入的已存行数。任务解码器约束下述 JSON 字段；SQLite 将 `value` 视为不透明文本。
 
@@ -192,9 +192,9 @@ v2 写入后，v1 程序会拒绝该存储。无效或有歧义的回执会被�
 在拥有生产者的 `ctx.effect` 内构造实例。本例中，集成方的 `start` 开始观测，返回的 disposer 停止生产并排空尚未结束的 `publish` 调用。集成方报告被拒绝的后台调用。每个实例捕获当前 Schedule 服务，而不是在每次投递时查找替代服务。
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import type { AutomationCandidate } from '@deepseek-ai/dsh-schedule'
-import type { ScheduleId } from '@deepseek-ai/dsh-schedule/client'
+import type { Context } from '@mice-ai/cordis'
+import type { AutomationCandidate } from '@mice-ai/mice-schedule'
+import type { ScheduleId } from '@mice-ai/mice-schedule/client'
 
 class ObservationSource {
   constructor(private readonly submit: (candidate: AutomationCandidate) => Promise<void>) {}
@@ -245,7 +245,7 @@ source、手动与定时投递共用单任务准入：复用目标共用执行�
 
 #### 模型看到什么
 
-[生成的工具目录](../../../docs/tool-catalog.zh.md#deepseek-aidsh-tool-schedule) 包含 `schedule_create`、`schedule_list`、`schedule_view` 和 `schedule_edit` 的描述与 schema；这些工具由 [`@deepseek-ai/dsh-tool-schedule`](../tool-schedule/README.zh.md) 贡献给挂载它的 preset。
+[生成的工具目录](../../../docs/tool-catalog.zh.md#mice-aimice-tool-schedule) 包含 `schedule_create`、`schedule_list`、`schedule_view` 和 `schedule_edit` 的描述与 schema；这些工具由 [`@mice-ai/mice-tool-schedule`](../tool-schedule/README.zh.md) 贡献给挂载它的 preset。
 
 #### Token 影响
 

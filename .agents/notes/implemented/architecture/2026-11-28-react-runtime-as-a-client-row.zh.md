@@ -16,23 +16,23 @@ Web 外壳打包 React、React DOM 和 TanStack Virtual，并预置它们的模�
 
 ### `ui-react` 提供五个模块 id
 
-[`@deepseek-ai/dsh-client-ui-react`](../../../../packages/client/ui-react/README.zh.md) 是带 `platform: 'web'` 和 `immediately: true` 的动态插件包，Host `apply` 为空，`/client` 入口只导出一个空的 `apply`。它的 row 向模块表提供 `react`、`react/jsx-runtime`、`react-dom`、`react-dom/client` 和 `@tanstack/react-virtual`，[`packages/bundle/web-app/cordis.patch.yml`](../../../../packages/bundle/web-app/cordis.patch.yml) 列出了这一 row。组合把这一 row 替换为提供相同 id 的包，即可更换 React 运行时。
+[`@mice-ai/mice-client-ui-react`](../../../../packages/client/ui-react/README.zh.md) 是带 `platform: 'web'` 和 `immediately: true` 的动态插件包，Host `apply` 为空，`/client` 入口只导出一个空的 `apply`。它的 row 向模块表提供 `react`、`react/jsx-runtime`、`react-dom`、`react-dom/client` 和 `@tanstack/react-virtual`，[`packages/bundle/web-app/cordis.patch.yml`](../../../../packages/bundle/web-app/cordis.patch.yml) 列出了这一 row。组合把这一 row 替换为提供相同 id 的包，即可更换 React 运行时。
 
 [`PLATFORM_MODULES`](../../../../packages/client/web/src/platform.ts) 不变：它仍是每个动态 bundle 留给模块表的说明符列表，变化的只是这五项的提供方。
 
 ### 外壳预置 Cordis、Zod 和 `client-store`，并拒绝 React
 
-[`seed.ts`](../../../../packages/client/web/src/seed.ts) 登记内核自身运行所依赖的 `@deepseek-ai/cordis`、`zod`，以及 `staticLinked` 的 `client-store`。`client-store` 只 import Zustand 的 vanilla 与 middleware 入口和 Immer，所以外壳不含 React。页面或 Worker bundle 的模块图直接或经由依赖 import `react` 或 `react-dom` 时，[`rejectShellReact`](../../../../apps/web/reject-react.ts) 让 `apps/web` 的构建失败，并指出是哪个模块引入的。
+[`seed.ts`](../../../../packages/client/web/src/seed.ts) 登记内核自身运行所依赖的 `@mice-ai/cordis`、`zod`，以及 `staticLinked` 的 `client-store`。`client-store` 只 import Zustand 的 vanilla 与 middleware 入口和 Immer，所以外壳不含 React。页面或 Worker bundle 的模块图直接或经由依赖 import `react` 或 `react-dom` 时，[`rejectShellReact`](../../../../apps/web/reject-react.ts) 让 `apps/web` 的构建失败，并指出是哪个模块引入的。
 
 ### 声明写在 bundle 入口登记的 `provides` 字段上
 
-bundle 传给 `window.__ModuleLoader__.load()` 的对象可以带 `provides`：一组模块 id，每个 id 对应一个与 `factory` 同签名的函数（[`DshClientModuleManifest`](../../../../packages/util/package-manifest/src/client-module.ts)）。模块系统把每个 id 记为由登记的包提供。`require` 或 `import` 找不到某个 id 的 record 和 factory 时，模块系统用提供方包的 `require` 调用该 id 的函数一次，并把结果缓存为归该包所有的 record。被提供的 id 按完整文本精确匹配：`react-dom/client` 不会被当作名为 `react-dom` 的包的入口，`<被提供的 id>/client` 也不会被改写成该 id。提供方包被失效、替换或逐出时，它提供的 id 及其 record 一并丢弃，其脚本下次执行时重新提供；只要还有保留下来的 entry 请求过它提供的模块，清理就会保留提供方包。
+bundle 传给 `window.__ModuleLoader__.load()` 的对象可以带 `provides`：一组模块 id，每个 id 对应一个与 `factory` 同签名的函数（[`MiceClientModuleManifest`](../../../../packages/util/package-manifest/src/client-module.ts)）。模块系统把每个 id 记为由登记的包提供。`require` 或 `import` 找不到某个 id 的 record 和 factory 时，模块系统用提供方包的 `require` 调用该 id 的函数一次，并把结果缓存为归该包所有的 record。被提供的 id 按完整文本精确匹配：`react-dom/client` 不会被当作名为 `react-dom` 的包的入口，`<被提供的 id>/client` 也不会被改写成该 id。提供方包被失效、替换或逐出时，它提供的 id 及其 record 一并丢弃，其脚本下次执行时重新提供；只要还有保留下来的 entry 请求过它提供的模块，清理就会保留提供方包。
 
 声明写在登记上，是因为模块系统本来就从登记获知 bundle 的模块 id、分片和元数据。这条声明随使它成立的脚本到达，在该脚本执行时生效，并随作出声明的包离开。manifest 字段、Host service 和 boot graph 字段都不持有可能与 bundle 不一致的第二份副本，也不需要排序规则：启动内核在创建任何 Loader entry 之前就执行 `immediately` 层的脚本。
 
 ### 只有 `immediately` row 可以提供模块 id
 
-消费者同步 require 被提供的 id，且不指明提供方：`react` 是基座请求，不是 `dsh.client.external` 边，图中没有任何东西把提供方排在消费者之前。只有第一阶段这一层的脚本一定在任何 bundle 被导入之前执行。因此这条限制由两层强制。构建预设拒绝未声明 `dsh.client.immediately: true` 的包使用 `provides` 选项。模块系统在脚本登记时拒绝以下情形的 `provides` 字段：分片登记、其包不是 boot graph row 的登记，以及非 `immediately` row 的登记；它还拒绝已经是已登记模块、boot graph row 或另一个包所提供 id 的 id。被拒绝的登记不留下任何登记。
+消费者同步 require 被提供的 id，且不指明提供方：`react` 是基座请求，不是 `mice.client.external` 边，图中没有任何东西把提供方排在消费者之前。只有第一阶段这一层的脚本一定在任何 bundle 被导入之前执行。因此这条限制由两层强制。构建预设拒绝未声明 `mice.client.immediately: true` 的包使用 `provides` 选项。模块系统在脚本登记时拒绝以下情形的 `provides` 字段：分片登记、其包不是 boot graph row 的登记，以及非 `immediately` row 的登记；它还拒绝已经是已登记模块、boot graph row 或另一个包所提供 id 的 id。被拒绝的登记不留下任何登记。
 
 `provides` 是 `client-modules` 的一个受限机制，目前只有 `ui-react` 使用。它不是给功能插件用的别名或替换能力：被提供的 id 不能接管已有模块，功能插件仍通过 Cordis service 共享行为、通过 slot 共享 UI。
 
@@ -51,7 +51,7 @@ load({ id: '<package>', deps, factory, provides: { 'react': require => require('
 
 ## Alternatives considered
 
-**`package.json` 中的 `dsh.client.provide` 字段。** Host 会就 bundle 的内容另发一份声明，它可能与 bundle 不一致；[外壳分层 Agent Note](2026-08-15-client-shells-and-dynamic-packages.zh.md) 出于同一理由否决了声明式别名。
+**`package.json` 中的 `mice.client.provide` 字段。** Host 会就 bundle 的内容另发一份声明，它可能与 bundle 不一致；[外壳分层 Agent Note](2026-08-15-client-shells-and-dynamic-packages.zh.md) 出于同一理由否决了声明式别名。
 
 **Host `clientModules` service 的 API。** 浏览器 bundle 携带哪些模块是该 bundle 的属性，不是 Host 组合的属性，而且 boot graph 需要新增字段才能传递它。
 

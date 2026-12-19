@@ -3,22 +3,22 @@ import { mountWorkingDirectoryFixture } from './working-directory-fixture.ts'
 import { mkdtemp, mkdir, realpath, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@mice-ai/cordis'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import * as Spawn from '@deepseek-ai/dsh-subagent-spawn-in-process'
-import * as Fork from '@deepseek-ai/dsh-subagent-fork-in-process'
+import AgentLoop from '@mice-ai/mice-agent-loop'
+import { mountAgentLoopTestDependencies } from '@mice-ai/mice-agent-loop-testkit'
+import { createUserMessage } from '@mice-ai/mice-llm'
+import type { SessionId } from '@mice-ai/mice-session'
+import * as JsonlSessionPersistence from '@mice-ai/mice-session-persistence-jsonl'
+import * as Spawn from '@mice-ai/mice-subagent-spawn-in-process'
+import * as Fork from '@mice-ai/mice-subagent-fork-in-process'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import SubagentRuntime from '../src/index.ts'
 import { TestSessionQuery } from './test-session-query.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-child-directory-'))
+  const root = await mkdtemp(join(tmpdir(), 'mice-child-directory-'))
   const origin = join(root, 'origin')
   const first = join(origin, 'first')
   const second = join(origin, 'second')

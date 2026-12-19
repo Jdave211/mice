@@ -1,16 +1,16 @@
 /** Recovery facts survive JSON checkpoints while positional prices are rebuilt independently. */
-import { Context } from '@deepseek-ai/cordis'
-import { createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import { type Session, type SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import type { ProjectionCheckpoint } from '@deepseek-ai/dsh-session-projection'
-import TokenMeter from '@deepseek-ai/dsh-token-meter'
+import { Context } from '@mice-ai/cordis'
+import { createAssistantMessage, createUserMessage } from '@mice-ai/mice-llm'
+import { type Session, type SessionId, SessionLogOffset } from '@mice-ai/mice-session'
+import SessionStore from '@mice-ai/mice-session-store'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import type { SessionEvent } from '@mice-ai/mice-session'
+import type { ProjectionCheckpoint } from '@mice-ai/mice-session-projection'
+import TokenMeter from '@mice-ai/mice-token-meter'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { measurementProjectionDefinition } from '../src/measurement-projection.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { MemorySessionDataService, createLiveSession, createUnpublishedSession, replaySessionFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { brandString } from '@mice-ai/mice-brand'
+import { MemorySessionDataService, createLiveSession, createUnpublishedSession, replaySessionFixture } from '@mice-ai/mice-agent-loop-testkit'
 
 async function harness() {
   const ctx = new Context()

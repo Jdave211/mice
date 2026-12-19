@@ -1,5 +1,5 @@
 /** Operator configuration of the session-commands plugin. */
-import z from '@deepseek-ai/schemastery'
+import z from '@mice-ai/schemastery'
 import type { SessionCommandsLocale } from './locale.ts'
 
 const DAY_MS = 86_400_000
@@ -16,7 +16,7 @@ export interface SessionCommandsConfig {
    * (`ou_xxx`), or `botId|userId` to pin one platform.
    */
   admins: string[]
-  /** Command names forwarded to the dsh command registry (`/compact` by default). */
+  /** Command names forwarded to the mice command registry (`/compact` by default). */
   passthrough: string[]
   /** Session owners `/clear` and `/new` may reset (the default dispatch session is owned by `dispatcher`). */
   resettable: string[]

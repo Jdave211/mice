@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-tool-call-timeout-policy",
+  "name": "@mice-ai/mice-tool-call-timeout-policy",
   "description": "Tool-call timeout policy: a tools/execute wrapper that arms a per-tool deadline on exec.signal and returns TOOL_TIMEOUT when it wins",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/guard/timeout-policy"
   },
   "type": "module",
@@ -32,20 +32,20 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/mice-llm": "workspace:*",
+    "@mice-ai/mice-timeout": "workspace:*",
+    "@mice-ai/mice-tools": "workspace:*",
+    "@mice-ai/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/dsh-tool-registry-native": "workspace:*",
-    "@deepseek-ai/dsh-tool-testkit": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-session-data-persisted": "workspace:*"
+    "@mice-ai/mice-brand": "workspace:*",
+    "@mice-ai/mice-llm": "workspace:*",
+    "@mice-ai/mice-timeout": "workspace:*",
+    "@mice-ai/mice-tool-registry-native": "workspace:*",
+    "@mice-ai/mice-tool-testkit": "workspace:*",
+    "@mice-ai/mice-tools": "workspace:*",
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-session-projection": "workspace:*",
+    "@mice-ai/mice-session-data-persisted": "workspace:*"
   }
 }

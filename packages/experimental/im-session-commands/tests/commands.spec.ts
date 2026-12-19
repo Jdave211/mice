@@ -1,13 +1,13 @@
 /**
  * Behaviour of the session-commands plugin: the addressed gate, `/stop` thread selection, `/clear`+`/new` resets,
- * `/status`, `/help`, dsh command passthrough, permissions, locale and the redelivery contract of the core waterfall.
+ * `/status`, `/help`, mice command passthrough, permissions, locale and the redelivery contract of the core waterfall.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { h, normalize } from '@deepseek-ai/cordis-plugin-im-core'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { ImMessageEvent, ImSessionRecord, ImSessionSpec } from '@deepseek-ai/dsh-im/src/api.ts'
-import { ImChatKey, ImMessageKey, ImSourceId } from '@deepseek-ai/dsh-im/src/api.ts'
+import { Context } from '@mice-ai/cordis'
+import { h, normalize } from '@mice-ai/cordis-plugin-im-core'
+import type { Agent } from '@mice-ai/mice-agent'
+import type { ImMessageEvent, ImSessionRecord, ImSessionSpec } from '@mice-ai/mice-im/src/api.ts'
+import { ImChatKey, ImMessageKey, ImSourceId } from '@mice-ai/mice-im/src/api.ts'
 import { BY } from '../src/commands.ts'
 import { Config } from '../src/config.ts'
 import * as sessionCommandsPlugin from '../src/index.ts'

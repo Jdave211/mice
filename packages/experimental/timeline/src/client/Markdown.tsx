@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import type { ReactNode } from 'react'
-import { MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { MarkdownText } from '@mice-ai/mice-client-ui-primitives/client'
+import type { PropsLocale } from '@mice-ai/mice-client-ui-slots/client'
 
 /** Render saved detail text with Harness's shared, compact Markdown component. */
 export function Markdown({ text, t }: { text: string } & PropsLocale<'timeline'>): ReactNode {

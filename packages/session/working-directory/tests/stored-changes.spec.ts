@@ -2,17 +2,17 @@
 import { mkdtemp, mkdir, realpath, rm, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@mice-ai/cordis'
 import { describe, expect, it } from 'vitest'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
-import { createLiveSession, mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { Session, SessionId } from '@deepseek-ai/dsh-session'
-import { renderContextSnapshot } from '@deepseek-ai/dsh-system-prompt'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import LocalFileSystem from '@mice-ai/mice-fs-local'
+import WorkingDirectory from '@mice-ai/mice-working-directory'
+import { createLiveSession, mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@mice-ai/mice-agent-loop-testkit'
+import type { Session, SessionId } from '@mice-ai/mice-session'
+import { renderContextSnapshot } from '@mice-ai/mice-system-prompt'
+import { brandString } from '@mice-ai/mice-brand'
 
 async function fixture() {
-  const scratch = await realpath(await mkdtemp(join(tmpdir(), 'dsh-stored-changes-')))
+  const scratch = await realpath(await mkdtemp(join(tmpdir(), 'mice-stored-changes-')))
   const project = join(scratch, 'repo')
   const inside = join(project, 'packages', 'foo')
   const worktree = join(project, '.agents', 'worktrees', 'topic')

@@ -4,4 +4,4 @@
 {"type":"permission/preset","data":{"preset":"danger-full-access"}}
 {"type":"sandbox/mode","data":{"mode":"danger-full-access"}}
 {"type":"approval/policy","data":{"policy":"never"}}
-{"type":"model/selection","data":{"provider":"deepseek-official","model":"deepseek-v4-flash"}}
+{"type":"model/selection","data":{"provider":"compat-official","model":"compat-v4-flash"}}

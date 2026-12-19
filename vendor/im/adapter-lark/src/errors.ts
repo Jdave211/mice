@@ -4,7 +4,7 @@
  * Every request the REST client makes either succeeds, or raises a {@link LarkApiError} carrying the platform's
  * numeric `code` (from a non-2xx answer, or from a `code` in an otherwise successful body). {@link classify} turns
  * that, a transport failure or an abort into the `PlatformError` the core retries by, together with `published`,
- * which tells dsh-im whether the platform definitively did not publish anything.
+ * which tells mice-im whether the platform definitively did not publish anything.
  *
  * Platform error rules:
  * - `230020` / `11232` / HTTP `429` are the frequency limits of the platform;
@@ -22,10 +22,10 @@
  * Every refusal is a plain error: what a chat allows is the platform's answer at the moment of the call, never a
  * prediction the adapter caches about the chat.
  *
- * @module @deepseek-ai/cordis-plugin-im-adapter-lark/errors
+ * @module @mice-ai/cordis-plugin-im-adapter-lark/errors
  */
 
-import { PlatformError, type PlatformErrorKind } from '@deepseek-ai/cordis-plugin-im-core'
+import { PlatformError, type PlatformErrorKind } from '@mice-ai/cordis-plugin-im-core'
 
 const SECOND = 1000
 

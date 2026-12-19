@@ -2,7 +2,7 @@ name: plugin-compat
 # The publisher reads the pull request number from the run title.
 run-name: plugin-compat:${{ github.event.pull_request.number }}
 
-# Advisory. Each job is one call of the deepseek-harness-check plugin-compat action at master
+# Advisory. Each job is one call of the mice-check plugin-compat action at master
 # (packages/plugin-compat/README.md there); only the `types` jobs run pull request code.
 
 on:
@@ -19,9 +19,9 @@ permissions:
 
 env:
   PRIMARY_NODE_VERSION: '^24.22.3'
-  DSH_TELEMETRY_DISABLED: '1'
+  MICE_TELEMETRY_DISABLED: '1'
   # Experimental TypeScript compiler switch (docs/development.md#typescript-project-layout).
-  DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
+  MICE_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.MICE_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
 
 jobs:
   types:
@@ -33,15 +33,15 @@ jobs:
       && (github.event.action != 'edited' || github.event.changes.base.ref.from != null)
     # The repository typecheck is too slow for the 2-vCPU hosted runner.
     runs-on: >-
-      ${{ vars.DSH_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-8vcpu-ubuntu-2404'
-          || 'dsh-ubuntu-24-04-16core' }}
+      ${{ vars.MICE_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-8vcpu-ubuntu-2404'
+          || 'mice-ubuntu-24-04-16core' }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         side: [before, after]
     steps:
-      - uses: deepseek-harness/deepseek-harness-check/plugin-compat@master
+      - uses: Jdave211/mice-check/plugin-compat@master
         with:
           command: declarations
           side: ${{ matrix.side }}
@@ -54,11 +54,11 @@ jobs:
     if: ${{ !cancelled() && needs.types.result != 'skipped' }}
     # An analysis worker needs more heap than V8's default on the 8 GB hosted runner.
     runs-on: >-
-      ${{ vars.DSH_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-4vcpu-ubuntu-2404'
-          || 'dsh-ubuntu-24-04-16core' }}
+      ${{ vars.MICE_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-4vcpu-ubuntu-2404'
+          || 'mice-ubuntu-24-04-16core' }}
     timeout-minutes: 45
     steps:
-      - uses: deepseek-harness/deepseek-harness-check/plugin-compat@master
+      - uses: Jdave211/mice-check/plugin-compat@master
         with:
           command: community
           node-version: ${{ env.PRIMARY_NODE_VERSION }}

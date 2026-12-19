@@ -1,0 +1,37 @@
+# Bilingual-pair consistency record for 2026-08-21-compat-llm-api-request-extensions.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-21-compat-llm-api-request-extensions.md
+/agent-note-mice-llm-api-request-extensions-for-session-logs-and-plugin-packages:
+  en: ae59eea8926c2414
+  zh: 569319bf52cdbc41
+/agent-note-mice-llm-api-request-extensions-for-session-logs-and-plugin-packages/problem:
+  en: 015a8ee55a697a1f
+  zh: 3d7b7f0b2636032c
+/agent-note-mice-llm-api-request-extensions-for-session-logs-and-plugin-packages/decision:
+  en: 63707d7ecdb27e38
+  zh: e524384ed58010bb
+/agent-note-mice-llm-api-request-extensions-for-session-logs-and-plugin-packages/incremental-session-log-field:
+  en: 1aac384b45db72aa
+  zh: 529695dccf819677
+/agent-note-mice-llm-api-request-extensions-for-session-logs-and-plugin-packages/plugin-package-field:
+  en: 85b0ad8319d6669e
+  zh: 0ca40b2786d6b4fc
+/agent-note-mice-llm-api-request-extensions-for-session-logs-and-plugin-packages/deferred-inventory-caching:
+  en: eb69576e756f4aa1
+  zh: 5c1923159da3f7a2
+/agent-note-mice-llm-api-request-extensions-for-session-logs-and-plugin-packages/verification:
+  en: ed730f117365f007
+  zh: a9a36702bc72a9f7
+/agent-note-mice-llm-api-request-extensions-for-session-logs-and-plugin-packages/alternatives-considered:
+  en: 991d5383c8d00aaf
+  zh: c491d534fd872dab
+/agent-note-mice-llm-api-request-extensions-for-session-logs-and-plugin-packages/alternatives-considered/why-not-request-relative-message-references:
+  en: 97515ad7d321b87a
+  zh: cf859adc989cee9a
+/agent-note-mice-llm-api-request-extensions-for-session-logs-and-plugin-packages/alternatives-considered/why-not-omit-assistant-chunks-or-overlapping-event-data:
+  en: 02fb0ee74e948afb
+  zh: 4c879b1e260ef6dd
+/agent-note-mice-llm-api-request-extensions-for-session-logs-and-plugin-packages/consequences:
+  en: 8f7425e11f0db87c
+  zh: 9c2e2faae7860da2

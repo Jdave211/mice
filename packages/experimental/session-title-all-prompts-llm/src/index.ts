@@ -1,17 +1,17 @@
 /** All-human-messages model provider for `ctx.sessionTitle`. */
 
 /* jscpd:ignore-start -- both shipped providers import the same shared packages. */
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { extractTextContent } from '@deepseek-ai/dsh-llm/message'
-import { type LlmResolvedModelInfo, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionTitleProviderId } from '@deepseek-ai/dsh-session-title/types'
+import type { Context } from '@mice-ai/cordis'
+import z from '@mice-ai/schemastery'
+import { extractTextContent } from '@mice-ai/mice-llm/message'
+import { type LlmResolvedModelInfo, type ReasoningEffortId } from '@mice-ai/mice-llm'
+import { assertNever } from '@mice-ai/mice-util-values'
+import { brandString } from '@mice-ai/mice-brand'
+import type { SessionTitleProviderId } from '@mice-ai/mice-session-title/types'
 import {
   normalizeSessionTitle,
   type SessionTitleUserMessage,
-} from '@deepseek-ai/dsh-session-title'
+} from '@mice-ai/mice-session-title'
 import {
   executeSessionTitleLlm,
   resolveSessionTitleLlmConfig,
@@ -19,7 +19,7 @@ import {
   type ResolvedSessionTitleLlmConfig,
   type SessionTitleLlmConfig,
   type SessionTitleLlmResponse,
-} from '@deepseek-ai/dsh-session-title-llm'
+} from '@mice-ai/mice-session-title-llm'
 /* jscpd:ignore-end */
 
 export const name = 'session-title-all-prompts-llm'

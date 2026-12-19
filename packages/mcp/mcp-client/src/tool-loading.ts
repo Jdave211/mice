@@ -6,11 +6,11 @@
  * @module
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { truncateWithoutSplittingSurrogatePair } from '@deepseek-ai/dsh-output-retention'
-import { createScope, type Scope } from '@deepseek-ai/dsh-scope'
-import { defineTool, type ToolDefinition } from '@deepseek-ai/dsh-tools'
+import type { Context } from '@mice-ai/cordis'
+import type { Agent } from '@mice-ai/mice-agent'
+import { truncateWithoutSplittingSurrogatePair } from '@mice-ai/mice-output-retention'
+import { createScope, type Scope } from '@mice-ai/mice-scope'
+import { defineTool, type ToolDefinition } from '@mice-ai/mice-tools'
 import type { McpToolRegistrar } from './status.ts'
 import { publicToolName } from './tools.ts'
 

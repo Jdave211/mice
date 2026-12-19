@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-25-session-observations-and-projection-owned-client-state.md
 /agent-note-session-observations-and-projection-owned-client-state:
-  en: 00b84161c373744e
-  zh: 7243e7f32ae1fa3f
+  en: 3af6aa810a65f643
+  zh: 51f5af4c5682f343
 /agent-note-session-observations-and-projection-owned-client-state/problem:
   en: af1f72affe6ae77e
   zh: 3d76b6310bc572b1
@@ -15,26 +15,26 @@
   en: 480284ae1a6ce210
   zh: d42c72ada9f019f8
 /agent-note-session-observations-and-projection-owned-client-state/decision/observation-is-the-point-read-unit:
-  en: 5912940fff7276cd
-  zh: 036879ef74cad609
+  en: 4723be23fc3efe75
+  zh: e01ca61c30a2cb37
 /agent-note-session-observations-and-projection-owned-client-state/decision/source-resolution-and-lifetime:
   en: 7b5cac4872040d3c
   zh: 93f1850bd19ca07c
 /agent-note-session-observations-and-projection-owned-client-state/decision/projection-execution-boundary:
-  en: b3b235fa0250868a
-  zh: 0bb5eedf14cdafee
+  en: 83f33723986e56c0
+  zh: d820136f3c5a6688
 /agent-note-session-observations-and-projection-owned-client-state/decision/read-audiences:
-  en: e394e9480340f69c
-  zh: 7eea994ee9fa380d
+  en: 8817ef8ff77febff
+  zh: 4d9d418114b9f81b
 /agent-note-session-observations-and-projection-owned-client-state/decision/replayable-client-facts-are-projection-owned:
   en: efded09f0cd30a8e
   zh: 5e16580a39ff3359
 /agent-note-session-observations-and-projection-owned-client-state/decision/client-merge-rules:
-  en: 5a2b1f7b164f1925
-  zh: 8c07f2417acb1869
+  en: 7a0fc5e3d5dca7c9
+  zh: b2f878dfa2a424f8
 /agent-note-session-observations-and-projection-owned-client-state/decision/domain-applications:
-  en: 4dcae9e00148b11e
-  zh: acfd1b6831cf50fe
+  en: 683cf91c411ade4a
+  zh: a0eb82ce468db059
 /agent-note-session-observations-and-projection-owned-client-state/decision/failure-and-readiness-boundaries:
   en: 0f90a8bccedf9e71
   zh: 8452dfdf0af00fb3
@@ -45,8 +45,8 @@
   en: 110ca8005f618ad1
   zh: 8f3e83d59334b278
 /agent-note-session-observations-and-projection-owned-client-state/decision/relationship-to-existing-decisions:
-  en: f82bbf66c5909e27
-  zh: d682223e065869fa
+  en: 02f128ec99c1f7be
+  zh: dc31a04afd795b88
 /agent-note-session-observations-and-projection-owned-client-state/verification:
   en: 29f364d1031b7d85
   zh: 2b193ceb52fb0406

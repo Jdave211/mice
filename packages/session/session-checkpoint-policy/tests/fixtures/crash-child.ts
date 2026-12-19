@@ -1,11 +1,11 @@
 import { writeFile } from 'node:fs/promises'
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { createUserMessage, type ToolCallId, type GenerateOptions, LlmAdapter, type StreamChunk  } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
+import { Context } from '@mice-ai/cordis'
+import AgentLoop from '@mice-ai/mice-agent-loop'
+import { mountAgentLoopTestDependencies } from '@mice-ai/mice-agent-loop-testkit'
+import { createUserMessage, type ToolCallId, type GenerateOptions, LlmAdapter, type StreamChunk  } from '@mice-ai/mice-llm'
+import { brandString } from '@mice-ai/mice-brand'
+import type { SessionId } from '@mice-ai/mice-session'
+import * as JsonlSessionPersistence from '@mice-ai/mice-session-persistence-jsonl'
 import * as checkpointPolicy from '../../src/index.ts'
 
 function waitForCrash(): Promise<never> {

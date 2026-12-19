@@ -1,0 +1,53 @@
+{
+  "name": "@mice-ai/mice-speech-to-text-compat",
+  "description": "Mice speech recognition through the /v1/tools/asr API, authenticated by the Mice account or API key",
+  "version": "0.2.3-alpha.4",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jdave211/mice.git",
+    "directory": "packages/experimental/speech-to-text-compat"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@mice-ai/schemastery": "workspace:~",
+    "@mice-ai/mice-timeout": "workspace:*",
+    "@mice-ai/mice-util-values": "workspace:*",
+    "zod": "4.6.6"
+  },
+  "peerDependencies": {
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-credentials": "workspace:*",
+    "@mice-ai/mice-compat-auth": "workspace:*",
+    "@mice-ai/mice-experimental-speech-to-text": "workspace:*"
+  },
+  "devDependencies": {
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-credentials": "workspace:*",
+    "@mice-ai/mice-compat-account": "workspace:*",
+    "@mice-ai/mice-compat-auth": "workspace:*",
+    "@mice-ai/mice-experimental-speech-to-text": "workspace:*"
+  }
+}

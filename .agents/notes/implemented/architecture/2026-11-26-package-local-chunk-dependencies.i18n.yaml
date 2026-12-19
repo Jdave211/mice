@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-26-package-local-chunk-dependencies.md
 /agent-note-package-local-chunk-dependencies:
-  en: be8e63e6d765fd9b
-  zh: 2301e5754a32f288
+  en: feb958ff18226472
+  zh: 7ce98e3ac4cd2731
 /agent-note-package-local-chunk-dependencies/problem:
-  en: 3a5fb76c845f5938
-  zh: 8da1557121ec5503
+  en: 9f7bace6e19500b5
+  zh: fef207f9c7fbaba5
 /agent-note-package-local-chunk-dependencies/decision:
-  en: dd2c654e49bbc659
-  zh: 2a461be554571a86
+  en: 991641b94a327d90
+  zh: d92c4625c7ec43d2
 /agent-note-package-local-chunk-dependencies/alternatives-considered:
   en: fa1b734a16a83dad
   zh: c0f51477e123a8f9

@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-08-08-native-windows-pull-request-ci.md
 /agent-note-wine-and-native-windows-ci:
-  en: 9c96424c10b83c6b
-  zh: b2adf0c650fbf529
+  en: 9c5b5597840e2869
+  zh: d19c30e6b38eddaf
 /agent-note-wine-and-native-windows-ci/problem:
   en: 3e229ecf646af866
   zh: d358507b1e1d381f
 /agent-note-wine-and-native-windows-ci/decision:
-  en: c09f53197016e94b
-  zh: 0e1577d69ffa18de
+  en: ad6f72b2878b4624
+  zh: 089883dd7679c717
 /agent-note-wine-and-native-windows-ci/alternatives-considered:
   en: 87d6a06202ab1984
   zh: e6b7c78d94394fdf

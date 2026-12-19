@@ -13,7 +13,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--helper', type=Path, help='Existing native helper executable')
     args = parser.parse_args()
-    with tempfile.TemporaryDirectory(prefix='dsh-action-inventory-') as directory, ExitStack() as cleanup:
+    with tempfile.TemporaryDirectory(prefix='mice-action-inventory-') as directory, ExitStack() as cleanup:
         binary = Path(directory) / 'fixture'
         state = Path(directory) / 'callback.txt'
         subprocess.run(['swiftc', str(ROOT / 'tests/ActionInventoryFixture.swift'), '-o', str(binary)], check=True)

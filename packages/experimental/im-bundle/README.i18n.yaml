@@ -5,39 +5,39 @@
 /:
   en: bdab3f314118e417
   zh: 4bfcad1634b4e2d4
-/deepseek-ai-dsh-im-bundle:
-  en: 8b1fa56ee67171ce
-  zh: 78596fff9d53aa62
-/deepseek-ai-dsh-im-bundle/summary:
-  en: 1fe199a3ea8b2da4
-  zh: d3b429518cfe8b7a
-/deepseek-ai-dsh-im-bundle/table-of-contents:
+/mice-ai-mice-im-bundle:
+  en: cf287fc3f1aac582
+  zh: 85d6c0c14fffc28c
+/mice-ai-mice-im-bundle/summary:
+  en: a83065752e3d3ba4
+  zh: a0bb5b9774c61dd3
+/mice-ai-mice-im-bundle/table-of-contents:
   en: d152484eb41ac6b4
   zh: 4ebceb2533647b32
-/deepseek-ai-dsh-im-bundle/use-this-package:
-  en: 2af83f47dc6e454e
-  zh: 47fa374a4aed8e4e
-/deepseek-ai-dsh-im-bundle/use-this-package/create-bots:
-  en: 648d4fcf8f5bc2d1
-  zh: c7e34c440b4fb13f
-/deepseek-ai-dsh-im-bundle/use-this-package/converse-in-a-chat:
-  en: f562d56347e5ea28
-  zh: 8dda26fc8f3bbffa
-/deepseek-ai-dsh-im-bundle/understand-the-implementation:
-  en: bdb5dc21d476078c
-  zh: 6861190ec658f512
-/deepseek-ai-dsh-im-bundle/further-exploration:
-  en: 0eca8b79b9c16bbe
-  zh: cd9ea06c55d320c4
-/deepseek-ai-dsh-im-bundle/model-experience:
-  en: 7d1509cc520b7f9d
-  zh: 913616cf19905fb7
-/deepseek-ai-dsh-im-bundle/model-experience/kv-cache-effect:
+/mice-ai-mice-im-bundle/use-this-package:
+  en: 436328511eb19000
+  zh: 24901c7023428f7e
+/mice-ai-mice-im-bundle/use-this-package/create-bots:
+  en: 725c4bce65e34989
+  zh: b6a55d57ed96def6
+/mice-ai-mice-im-bundle/use-this-package/converse-in-a-chat:
+  en: a5df1ee96fde568f
+  zh: 5811a39d91fcecc6
+/mice-ai-mice-im-bundle/understand-the-implementation:
+  en: 45ef49613096d1c6
+  zh: 3f4f7575e5b74e55
+/mice-ai-mice-im-bundle/further-exploration:
+  en: 0fe0a58f0c8bf372
+  zh: c017553c78ef4fc3
+/mice-ai-mice-im-bundle/model-experience:
+  en: ca3145266116d972
+  zh: 9d25387390c1d16b
+/mice-ai-mice-im-bundle/model-experience/kv-cache-effect:
   en: 95ebd504850fc5db
   zh: 71de65d4fd5ce8f9
-/deepseek-ai-dsh-im-bundle/known-limitations-and-deferred-work:
-  en: 817c1868f2d27d31
-  zh: b1e092e3396f868b
-/deepseek-ai-dsh-im-bundle/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-im-bundle/known-limitations-and-deferred-work:
+  en: 40a9ac35363b1903
+  zh: f11a4999d746e4c7
+/mice-ai-mice-im-bundle/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 4f9f026b33f03db6

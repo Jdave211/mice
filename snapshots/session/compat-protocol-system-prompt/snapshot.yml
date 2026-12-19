@@ -1,0 +1,13 @@
+version: 1
+scenario: compat-protocol-system-prompt
+profile: headless
+composition: compat-protocol-system-prompt
+recording: authored
+header:
+  class: compat-protocol-system-prompt
+  pin: true
+  systemPromptSource: compat-messages-system-prompt
+  toolSchemasSource: text-turn
+  promptChanges: 1
+replay:
+  override: true

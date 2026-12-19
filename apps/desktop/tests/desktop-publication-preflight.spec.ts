@@ -19,12 +19,12 @@ it.each(['mac-arm64', 'win-x64'] as const)('preflights a complete retained %s bu
     await mkdir(join(configRoot, 'publishing'))
     await writeFile(join(app, 'package.json'), JSON.stringify({ version: '1.0.0' }))
     const releaseId = 'a'.repeat(32)
-    await writeFile(join(configRoot, 'presets/test.env'), `DSH_DESKTOP_AUTO_UPDATE_ENV=test\nDOWNLOAD_TEST_RELEASE_ID=${releaseId}\n`)
+    await writeFile(join(configRoot, 'presets/test.env'), `MICE_DESKTOP_AUTO_UPDATE_ENV=test\nDOWNLOAD_TEST_RELEASE_ID=${releaseId}\n`)
     await writeFile(join(configRoot, 'publishing/test.json'), JSON.stringify({
       bucket: 'fixture-1250000000', origin: 'https://EXAMPLE.com:443/', credentialsFile: join(root, 'absent-credentials.json'),
     }))
     const commit = 'b'.repeat(40)
-    const base = `deepseek-harness-1.0.0-${target}`
+    const base = `mice-1.0.0-${target}`
     const extension = target === 'win-x64' ? 'exe' : 'zip'
     const bytes = 'fixture installer bytes'
     await writeFile(join(artifacts, `${base}.${extension}`), bytes)
@@ -32,17 +32,17 @@ it.each(['mac-arm64', 'win-x64'] as const)('preflights a complete retained %s bu
     if (target !== 'win-x64') await writeFile(join(artifacts, `${base}.dmg`), 'fixture DMG')
     await writeFile(join(artifacts, `${target}-release.json`), JSON.stringify({
       schemaVersion: 1, target, environment: 'test', version: '1.0.0', commit, dirty: false,
-      publicUrl: `https://example.com/dsh-desk/${releaseId}/feeds/${target}/`,
+      publicUrl: `https://example.com/mice-desk/${releaseId}/feeds/${target}/`,
     }))
     await writeFile(join(artifacts, target === 'win-x64' ? 'nightly.yml' : 'nightly-mac.yml'), JSON.stringify({
       version: '1.0.0', files: [{ url: `${base}.${extension}`, size: Buffer.byteLength(bytes),
         sha512: createHash('sha512').update(bytes).digest('base64') }],
     }))
     const env = {
-      DSH_PACKAGING_CONFIG_DIR: configRoot, DSH_PACKAGING_PRESET: 'test', DSH_DESKTOP_UPDATE_CHANNEL: 'nightly',
+      MICE_PACKAGING_CONFIG_DIR: configRoot, MICE_PACKAGING_PRESET: 'test', MICE_DESKTOP_UPDATE_CHANNEL: 'nightly',
       DESKTOP_PUBLISH_NIGHTLY: 'true',
-      DESKTOP_PUBLISH_RUNNERS: JSON.stringify({ 'fixture-runner': { label: 'dsh-fixture', target: [target] } }),
-      DSH_DESKTOP_TARGET_PLATFORM: target === 'win-x64' ? 'win32' : 'darwin', DSH_DESKTOP_TARGET_ARCH: target === 'win-x64' ? 'x64' : 'arm64',
+      DESKTOP_PUBLISH_RUNNERS: JSON.stringify({ 'fixture-runner': { label: 'mice-fixture', target: [target] } }),
+      MICE_DESKTOP_TARGET_PLATFORM: target === 'win-x64' ? 'win32' : 'darwin', MICE_DESKTOP_TARGET_ARCH: target === 'win-x64' ? 'x64' : 'arm64',
       PACKAGE_SOURCE_REF: 'master', PACKAGE_SOURCE_SHA: 'b'.repeat(40), PACKAGE_VERSION: '1.0.0', PACKAGE_SIGNING: 'signed', PACKAGE_SKIP_NOTARIZATION: 'false',
       GITHUB_RUN_ID: '10', GITHUB_RUN_ATTEMPT: '2', GITHUB_REPOSITORY: 'owner/repo', GITHUB_SHA: commit, RUNNER_NAME: 'fixture-runner',
       DESKTOP_PUBLISH_ROUTE: JSON.stringify({ sourceRef: 'master', channel: 'nightly', runId: '10', attempt: '2', commit, runnerName: 'fixture-runner', target, preset: 'test', deploymentEnvironment: 'desktop-test' }),
@@ -103,30 +103,30 @@ it('verifies signatures once when publishing a stable-marked build to all three 
     await mkdir(join(configRoot, 'presets'), { recursive: true })
     await mkdir(join(configRoot, 'publishing'))
     await writeFile(join(app, 'package.json'), JSON.stringify({ version: '1.0.0' }))
-    await writeFile(join(configRoot, 'presets/production.env'), 'DSH_DESKTOP_AUTO_UPDATE_ENV=production\n')
+    await writeFile(join(configRoot, 'presets/production.env'), 'MICE_DESKTOP_AUTO_UPDATE_ENV=production\n')
     await writeFile(join(configRoot, 'publishing/production.json'), JSON.stringify({
-      edgeOneZoneId: 'zone-fixture', bucket: 'prod-1250000000', origin: 'https://download.deepseek.com',
+      edgeOneZoneId: 'zone-fixture', bucket: 'prod-1250000000', origin: 'https://download.mice.ai',
       credentialsFile: join(root, 'absent-credentials.json'),
       githubApp: { clientId: 'app', privateKeyFile: join(root, 'absent-app.pem') },
     }))
     const commit = 'b'.repeat(40)
-    const base = 'deepseek-harness-1.0.0-mac-arm64'
+    const base = 'mice-1.0.0-mac-arm64'
     const bytes = 'fixture zip bytes'
     await writeFile(join(artifacts, `${base}.zip`), bytes)
     await writeFile(join(artifacts, `${base}.zip.blockmap`), 'fixture blockmap')
     await writeFile(join(artifacts, `${base}.dmg`), 'fixture DMG')
     await writeFile(join(artifacts, 'mac-arm64-release.json'), JSON.stringify({
       schemaVersion: 1, channel: 'stable', target: 'mac-arm64', environment: 'production', version: '1.0.0', commit, dirty: false,
-      publicUrl: 'https://download.deepseek.com/dsh-desk/feeds/mac-arm64/',
+      publicUrl: 'https://download.mice.ai/mice-desk/feeds/mac-arm64/',
     }))
     await writeFile(join(artifacts, 'stable-mac.yml'), JSON.stringify({
       version: '1.0.0', files: [{ url: `${base}.zip`, size: Buffer.byteLength(bytes),
         sha512: createHash('sha512').update(bytes).digest('base64') }],
     }))
     const env = {
-      DSH_PACKAGING_CONFIG_DIR: configRoot, DSH_PACKAGING_PRESET: 'production',
-      DESKTOP_PUBLISH_RUNNERS: JSON.stringify({ 'fixture-runner': { label: 'dsh-fixture', target: ['mac-arm64'] } }),
-      DSH_DESKTOP_TARGET_PLATFORM: 'darwin', DSH_DESKTOP_TARGET_ARCH: 'arm64',
+      MICE_PACKAGING_CONFIG_DIR: configRoot, MICE_PACKAGING_PRESET: 'production',
+      DESKTOP_PUBLISH_RUNNERS: JSON.stringify({ 'fixture-runner': { label: 'mice-fixture', target: ['mac-arm64'] } }),
+      MICE_DESKTOP_TARGET_PLATFORM: 'darwin', MICE_DESKTOP_TARGET_ARCH: 'arm64',
       PACKAGE_SOURCE_REF: 'master', PACKAGE_SOURCE_SHA: commit, PACKAGE_VERSION: '1.0.0', PACKAGE_SKIP_NOTARIZATION: 'false',
       GITHUB_RUN_ID: '11', GITHUB_RUN_ATTEMPT: '1', GITHUB_REPOSITORY: 'owner/repo', GITHUB_SHA: commit, RUNNER_NAME: 'fixture-runner',
       DESKTOP_PUBLISH_ROUTE: JSON.stringify({ sourceRef: 'master', channel: 'stable', runId: '11', attempt: '1', commit, runnerName: 'fixture-runner', target: 'mac-arm64', preset: 'production', deploymentEnvironment: 'desktop-production' }),
@@ -163,7 +163,7 @@ it('verifies signatures once when publishing a stable-marked build to all three 
 
     // Multi-channel publish creates desktop-v<version> as soon as stable finishes even if nightly is superseded.
     const objects = new Map<string, { contents: string; size: number; sha512: string }>([
-      ['dsh-desk/feeds/mac-arm64/nightly-mac.yml', {
+      ['mice-desk/feeds/mac-arm64/nightly-mac.yml', {
         contents: 'version: 2.0.0\n',
         size: Buffer.byteLength('version: 2.0.0\n'),
         sha512: createHash('sha512').update('version: 2.0.0\n').digest('base64'),
@@ -193,8 +193,8 @@ it('verifies signatures once when publishing a stable-marked build to all three 
     expect(outputDuringUpload).toContain('record=')
     expect((await readFile(publishOutput, 'utf8')).match(/^record=/gmu)).toHaveLength(3)
     expect(tagCalls).toEqual(Array(2).fill(`owner/repo@1.0.0#${commit}:fixture-app-token`))
-    expect(objects.get('dsh-desk/feeds/mac-arm64/stable-mac.yml')?.contents).toContain('version: 1.0.0')
-    expect(objects.get('dsh-desk/feeds/mac-arm64/develop-mac.yml')?.contents)
-      .toContain('https://download.deepseek.com/dsh-desk/bin/mac-arm64/develop/')
+    expect(objects.get('mice-desk/feeds/mac-arm64/stable-mac.yml')?.contents).toContain('version: 1.0.0')
+    expect(objects.get('mice-desk/feeds/mac-arm64/develop-mac.yml')?.contents)
+      .toContain('https://download.mice.ai/mice-desk/bin/mac-arm64/develop/')
   } finally { await rm(root, { recursive: true, force: true }) }
 })

@@ -1,8 +1,8 @@
 // Per-connection limits from the Windows helper handshake.
 using System.Text.Json;
-using DeepSeek.Cua.Protocol;
+using Mice.Cua.Protocol;
 
-namespace DeepSeek.Cua.Windows;
+namespace Mice.Cua.Windows;
 
 internal sealed record NativeConfig(int MaxRequestBytes, int MaxResponseBytes, int AxTimeoutMs,
     double TextEventIntervalMs, int ScreenshotTimeoutMs, int TimeoutMs, int GraceMs, int PollIntervalMs, int LaunchWaitMs,

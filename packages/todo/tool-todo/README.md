@@ -1,15 +1,15 @@
 ---
-description: "The model-facing todo_write tool over the DeepSeek Harness session log: whole-list replacement, per-session ownership, the todos projection, and opt-in stale-list update reminders, for users and maintainers choosing, configuring, or debugging the tool."
+description: "The model-facing todo_write tool over the Mice session log: whole-list replacement, per-session ownership, the todos projection, and opt-in stale-list update reminders, for users and maintainers choosing, configuring, or debugging the tool."
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-tool-todo
+# @mice-ai/mice-tool-todo
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-tool-todo` gives the agent a structured task list to plan with: break multi-step work into concrete tasks, mark active work, and check items off as they finish. The list survives across turns and reopened sessions, so the agent and UI always see the latest plan. One flag controls parallel `in_progress` items, and an opt-in `reminder` policy (disabled by default) injects a bounded excerpt of the current list centered on the first unfinished item after unchanged assistant steps. Each update replaces the whole list, and only the owning agent session can change it.
+`mice-tool-todo` gives the agent a structured task list to plan with: break multi-step work into concrete tasks, mark active work, and check items off as they finish. The list survives across turns and reopened sessions, so the agent and UI always see the latest plan. One flag controls parallel `in_progress` items, and an opt-in `reminder` policy (disabled by default) injects a bounded excerpt of the current list centered on the first unfinished item after unchanged assistant steps. Each update replaces the whole list, and only the owning agent session can change it.
 
 ## Table of Contents
 
@@ -35,10 +35,10 @@ Choose it when one agent session should own the task list and whole-list updates
 
 `allowParallelInProgress` is required with no default: a composition that omits it fails at load, and a non-boolean value is rejected. Set `true` for agents that may run work concurrently (subagents, background commands, workflow fan-out) and `false` for the single-active discipline.
 
-`reminder` is optional and defaults to disabled (`enabled: false`), so compositions such as `dsh-base` keep reminders off until opted in. When `reminder.enabled` is `true`, `intervalSteps` sets how many completed `assistant/message` records must follow the latest Todo write or delivered reminder before injecting a nudge (default `64`), and `maxReminderChars` caps the complete model-visible reminder by JavaScript string length (default `16384`). The Loader rejects non-integer intervals, intervals below one, and character caps too small to preserve the fixed guidance and truncation notice.
+`reminder` is optional and defaults to disabled (`enabled: false`), so compositions such as `mice-base` keep reminders off until opted in. When `reminder.enabled` is `true`, `intervalSteps` sets how many completed `assistant/message` records must follow the latest Todo write or delivered reminder before injecting a nudge (default `64`), and `maxReminderChars` caps the complete model-visible reminder by JavaScript string length (default `16384`). The Loader rejects non-integer intervals, intervals below one, and character caps too small to preserve the fixed guidance and truncation notice.
 
 ```yaml
-- name: '@deepseek-ai/dsh-tool-todo'
+- name: '@mice-ai/mice-tool-todo'
   config:
     allowParallelInProgress: true
     reminder:
@@ -54,7 +54,7 @@ Choose it when one agent session should own the task list and whole-list updates
 | `reminder.intervalSteps` | `64` | Assistant messages between a Todo write or delivered reminder and the next reminder |
 | `reminder.maxReminderChars` | `16384` | Character cap for one complete model-visible reminder |
 
-The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-tool-todo) is the exhaustive source for the accepted field.
+The generated [configuration catalog](../../../docs/config-catalog.md#mice-aimice-tool-todo) is the exhaustive source for the accepted field.
 
 ### What each call does
 
@@ -108,7 +108,7 @@ The plugin is a function/namespace plugin: it exports `name` / `inject` / `Confi
 
 ### Session projection
 
-When the composition mounts `ctx.sessionProjections` ([`@deepseek-ai/dsh-session-projection`](../../session/session-projection/README.md)), this package registers the `todos` unit on an injected child: the projection is the standing plan — the latest whole `todo/write` list, `null` before the first write, cleared when the next turn starts while `turn/end` keeps the finished checklist visible. The key merges into `SessionProjectionMap` here; carriers serve the value on the history tail page and the `session/projection` push frame. When `reminder.enabled` is `true`, [src/reminder.ts](src/reminder.ts) additionally registers the host-only `todoReminder` unit (without a wire view) to track unfinished Todo items and assistant messages since the last write or reminder.
+When the composition mounts `ctx.sessionProjections` ([`@mice-ai/mice-session-projection`](../../session/session-projection/README.md)), this package registers the `todos` unit on an injected child: the projection is the standing plan — the latest whole `todo/write` list, `null` before the first write, cleared when the next turn starts while `turn/end` keeps the finished checklist visible. The key merges into `SessionProjectionMap` here; carriers serve the value on the history tail page and the `session/projection` push frame. When `reminder.enabled` is `true`, [src/reminder.ts](src/reminder.ts) additionally registers the host-only `todoReminder` unit (without a wire view) to track unfinished Todo items and assistant messages since the last write or reminder.
 
 ### Call mechanics
 
@@ -125,8 +125,8 @@ Read these pages when the package-level contract is not enough. They move from t
 
 - [Todo subsystem](../../../docs/subsystems/todo.md) — the `todo/write` event payload, ownership rules, and `TodoItem`.
 - [todo group map](../README.md) — the sibling group page and its package table.
-- [Generated tool catalog](../../../docs/tool-catalog.md#deepseek-aidsh-tool-todo) — the `todo_write` schema the model receives.
-- [Generated configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-tool-todo) — every accepted config field and its source declaration.
+- [Generated tool catalog](../../../docs/tool-catalog.md#mice-aimice-tool-todo) — the `todo_write` schema the model receives.
+- [Generated configuration catalog](../../../docs/config-catalog.md#mice-aimice-tool-todo) — every accepted config field and its source declaration.
 - [todo_write tool Agent Note](../../../.agents/notes/archived/feature/2026-06-29-todo-write-tool.md) — the original design, alternatives, and dropped fields.
 - [parallel in-progress Agent Note](../../../.agents/notes/archived/feature/2026-07-26-todo-parallel-in-progress.md) — why the active-count cap is a deployment policy.
 - [Todo update reminder Agent Note](../../../.agents/notes/implemented/feature/2026-08-27-todo-update-reminder.md) — reminder scheduling, opt-in default, and package ownership rationale.
@@ -140,7 +140,7 @@ Read these pages when the package-level contract is not enough. They move from t
 
 #### What the model sees
 
-The model sees the generated [`todo_write` schema](../../../docs/tool-catalog.md#deepseek-aidsh-tool-todo): an object with one required `todos` array of `{ content, status }` items, where `status` is `pending`, `in_progress`, or `completed`. The `todos` description states that each call replaces the whole list; the tool description's active-status clause follows `allowParallelInProgress`.
+The model sees the generated [`todo_write` schema](../../../docs/tool-catalog.md#mice-aimice-tool-todo): an object with one required `todos` array of `{ content, status }` items, where `status` is `pending`, `in_progress`, or `completed`. The `todos` description states that each call replaces the whole list; the tool description's active-status clause follows `allowParallelInProgress`.
 
 #### Token effect
 

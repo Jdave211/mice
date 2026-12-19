@@ -6,16 +6,16 @@
  * holes, and the actual dialog or chooser driver runs through the owner
  * conversation the hole passes in.
  */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@mice-ai/cordis'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { SlotTestRuntime, StaticRemoteAccess, usePinnedBrowserLanguages } from '@deepseek-ai/dsh-client-test-runtime'
-import type { DirectoryListing } from '@deepseek-ai/dsh-api-remotes/client'
-import type { DirectoryFlowOwnerProps } from '@deepseek-ai/dsh-client-ui-workspace/client'
-import { apply as applyBrowse, inject as injectBrowse } from '@deepseek-ai/dsh-client-ui-directory-picker-browse/client'
-import { apply as applyNative, inject as injectNative } from '@deepseek-ai/dsh-client-ui-directory-picker-native/client'
+import { SlotRegistry } from '@mice-ai/mice-client-ui-renderer/client'
+import { LocaleRuntime } from '@mice-ai/mice-client-locale/client'
+import { SlotTestRuntime, StaticRemoteAccess, usePinnedBrowserLanguages } from '@mice-ai/mice-client-test-runtime'
+import type { DirectoryListing } from '@mice-ai/mice-api-remotes/client'
+import type { DirectoryFlowOwnerProps } from '@mice-ai/mice-client-ui-workspace/client'
+import { apply as applyBrowse, inject as injectBrowse } from '@mice-ai/mice-client-ui-directory-picker-browse/client'
+import { apply as applyNative, inject as injectNative } from '@mice-ai/mice-client-ui-directory-picker-native/client'
 import { DIRECTORY_PICKER_BACKEND_KEY } from '../src/advertisement.ts'
 import { apply, inject } from '../src/client/index.ts'
 
@@ -108,7 +108,7 @@ describe('adaptive directory picker client half', () => {
 
   it('prefers the local desktop bridge over the Host chooser on a native advertisement', async () => {
     const pick = vi.fn(async () => '/desktop/workspace')
-    vi.stubGlobal('__DSH_DIRECTORY_PICKER__', { pick })
+    vi.stubGlobal('__MICE_DIRECTORY_PICKER__', { pick })
     const { runtime, pickDirectory } = await bench({ kind: 'native' })
     await declareHoles(runtime)
     const props = owner()

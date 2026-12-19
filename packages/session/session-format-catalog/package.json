@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-session-format-catalog",
+  "name": "@mice-ai/mice-session-format-catalog",
   "description": "Build-static first-party Session format codec and migration catalog",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/session/session-format-catalog"
   },
   "type": "module",
@@ -35,23 +35,23 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-session-format": "workspace:*",
-    "@deepseek-ai/dsh-session-format-v0-to-v1": "workspace:*",
-    "@deepseek-ai/dsh-session-format-v1-to-v2": "workspace:*",
-    "@deepseek-ai/dsh-session-format-v2-to-v3": "workspace:*",
-    "@deepseek-ai/dsh-session-format-v3-to-v4": "workspace:*",
-    "@deepseek-ai/dsh-compaction-image-offload": "workspace:*"
+    "@mice-ai/mice-brand": "workspace:*",
+    "@mice-ai/mice-session-format": "workspace:*",
+    "@mice-ai/mice-session-format-v0-to-v1": "workspace:*",
+    "@mice-ai/mice-session-format-v1-to-v2": "workspace:*",
+    "@mice-ai/mice-session-format-v2-to-v3": "workspace:*",
+    "@mice-ai/mice-session-format-v3-to-v4": "workspace:*",
+    "@mice-ai/mice-compaction-image-offload": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-store": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-session": "workspace:*",
+    "@mice-ai/mice-session-store": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-store": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-session": "workspace:*",
+    "@mice-ai/mice-session-store": "workspace:*",
+    "@mice-ai/mice-agent-loop-testkit": "workspace:*"
   }
 }

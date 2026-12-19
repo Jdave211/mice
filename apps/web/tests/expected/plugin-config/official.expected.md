@@ -24,12 +24,12 @@
 - list:
   - listitem:
     - button "查看 语音输入": 语音输入
-    - text: 实验性 登录 DeepSeek 账号或配置 API Key 后使用云端识别转写录音，也可以下载本地 SenseVoice 模型。
+    - text: 实验性 登录 Mice 账号或配置 API Key 后使用云端识别转写录音，也可以下载本地 SenseVoice 模型。
     - status
     - switch "启用 语音输入"
   - listitem:
     - button "查看 语音朗读": 语音朗读
-    - text: 实验性 登录 DeepSeek 账号或配置 API Key 后，朗读助手回复。使用 DeepSeek 云端语音合成，按字符计费。
+    - text: 实验性 登录 Mice 账号或配置 API Key 后，朗读助手回复。使用 Mice 云端语音合成，按字符计费。
     - status
     - switch "启用 语音朗读"
   - listitem:
@@ -59,6 +59,6 @@
     - status
     - switch "启用 @fixture/live-client"
   - listitem:
-    - button "查看 dsh-web-scaffold-defaults": dsh-web-scaffold-defaults
+    - button "查看 mice-web-scaffold-defaults": mice-web-scaffold-defaults
     - status
-    - switch "启用 dsh-web-scaffold-defaults" [checked]
+    - switch "启用 mice-web-scaffold-defaults" [checked]

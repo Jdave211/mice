@@ -5,69 +5,69 @@
 /:
   en: 939da448d3c75854
   zh: 18d990b86d0a14fe
-/deepseek-ai-dsh-linear:
-  en: 4030a35e9e9eba0c
-  zh: e38262e0e0943994
-/deepseek-ai-dsh-linear/summary:
-  en: f25efa86e65d612e
-  zh: 34d941e6108776fc
-/deepseek-ai-dsh-linear/table-of-contents:
+/mice-ai-mice-linear:
+  en: b04c8f3ff1971bb7
+  zh: 28731ce0ec40a2cd
+/mice-ai-mice-linear/summary:
+  en: fe9d24cf75c3d896
+  zh: 597dee4a4a81962c
+/mice-ai-mice-linear/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-linear/use-this-package:
+/mice-ai-mice-linear/use-this-package:
   en: bbff250eba0f1b89
   zh: 0a618f05cc88ee2b
-/deepseek-ai-dsh-linear/use-this-package/install-into-a-profile:
-  en: 94724890eb42aed2
-  zh: 49aef9822a7149c5
-/deepseek-ai-dsh-linear/use-this-package/authorize-and-sign-out:
-  en: 28da3a802b35be1d
-  zh: b925860d660b8e97
-/deepseek-ai-dsh-linear/use-this-package/turn-off-and-uninstall:
-  en: 408e2b369ddb5254
-  zh: 2efc008fa32d09a9
-/deepseek-ai-dsh-linear/use-this-package/configure:
-  en: db9b1515054d7b0d
-  zh: 27bd7ddb4fd0ff24
-/deepseek-ai-dsh-linear/understand-the-implementation:
-  en: 9f8f1f804db227ad
-  zh: 495a69874f52bc81
-/deepseek-ai-dsh-linear/further-exploration:
-  en: ed7d1edadf2feef5
-  zh: 6746823e51e4f4f3
-/deepseek-ai-dsh-linear/model-experience:
+/mice-ai-mice-linear/use-this-package/install-into-a-profile:
+  en: 9a26469c1a5463dc
+  zh: dfa2249cd34d58f0
+/mice-ai-mice-linear/use-this-package/authorize-and-sign-out:
+  en: 7b4d3ebeb132f007
+  zh: e47124dd78b7e0e3
+/mice-ai-mice-linear/use-this-package/turn-off-and-uninstall:
+  en: 22f8effafe8e1a82
+  zh: 62203a375445d7ab
+/mice-ai-mice-linear/use-this-package/configure:
+  en: 75b4b2422f183fb1
+  zh: 930e5ab2f38e473a
+/mice-ai-mice-linear/understand-the-implementation:
+  en: 6c6324f8f56888bb
+  zh: b42dd2e8c3735e2d
+/mice-ai-mice-linear/further-exploration:
+  en: 79b8cc826a25916e
+  zh: d8718ed71ff957f7
+/mice-ai-mice-linear/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
-/deepseek-ai-dsh-linear/model-experience/naming-and-connection-guidance:
+/mice-ai-mice-linear/model-experience/naming-and-connection-guidance:
   en: 01b6ec6d681e457b
   zh: 7fe0d1c9d1037bd4
-/deepseek-ai-dsh-linear/model-experience/naming-and-connection-guidance/what-the-model-sees:
+/mice-ai-mice-linear/model-experience/naming-and-connection-guidance/what-the-model-sees:
   en: 49e8c3a79ec569f7
   zh: 9db165a86fa1ade2
-/deepseek-ai-dsh-linear/model-experience/naming-and-connection-guidance/what-the-model-sees/guidance-text:
+/mice-ai-mice-linear/model-experience/naming-and-connection-guidance/what-the-model-sees/guidance-text:
   en: 8f57292f6821da96
   zh: b2d3bc7e5c9cbc05
-/deepseek-ai-dsh-linear/model-experience/naming-and-connection-guidance/token-effect:
+/mice-ai-mice-linear/model-experience/naming-and-connection-guidance/token-effect:
   en: 871fd5b39ce9299a
   zh: f73294aa75132999
-/deepseek-ai-dsh-linear/model-experience/naming-and-connection-guidance/kv-cache-effect:
+/mice-ai-mice-linear/model-experience/naming-and-connection-guidance/kv-cache-effect:
   en: 9c7a599f4647412c
   zh: 673c0dff65e62cd8
-/deepseek-ai-dsh-linear/model-experience/linear-server-tools-and-instructions:
+/mice-ai-mice-linear/model-experience/linear-server-tools-and-instructions:
   en: b7d3a70c835efa15
   zh: cfea216bf67f9d43
-/deepseek-ai-dsh-linear/model-experience/linear-server-tools-and-instructions/what-the-model-sees:
-  en: 6258c3e0a743b59e
-  zh: 1aa9fabe7040246c
-/deepseek-ai-dsh-linear/model-experience/linear-server-tools-and-instructions/token-effect:
-  en: 738480c7888daeaa
-  zh: c06ff095165990f6
-/deepseek-ai-dsh-linear/model-experience/linear-server-tools-and-instructions/kv-cache-effect:
-  en: e7ac075c511418ef
-  zh: 50ff737d29e63782
-/deepseek-ai-dsh-linear/known-limitations-and-deferred-work:
+/mice-ai-mice-linear/model-experience/linear-server-tools-and-instructions/what-the-model-sees:
+  en: c7212d85922b9883
+  zh: a9c004ce00f317c5
+/mice-ai-mice-linear/model-experience/linear-server-tools-and-instructions/token-effect:
+  en: 87ee948fa954e302
+  zh: a062f382dab20cbc
+/mice-ai-mice-linear/model-experience/linear-server-tools-and-instructions/kv-cache-effect:
+  en: e9568cba3b213085
+  zh: e8500656e19bf94c
+/mice-ai-mice-linear/known-limitations-and-deferred-work:
   en: a743c3bd328a39cc
   zh: d897eb426678f207
-/deepseek-ai-dsh-linear/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-linear/known-limitations-and-deferred-work/dev-note:
   en: 34edaa192d4de759
   zh: 276357d32049ebcf

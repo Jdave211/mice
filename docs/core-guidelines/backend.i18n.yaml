@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/core-guidelines/backend.md
 /b-backend:
-  en: 9f6ad8f600bca18c
-  zh: 953c9e0930a54b3b
+  en: 622c871991978690
+  zh: 087041c82a1aca37
 /b-backend/b-1-drive-plugin-work-from-lifecycle-events-not-loops-that-poll-agent-state:
   en: e99d2e16dfa34e7f
   zh: c18dedd30726edbd
@@ -21,8 +21,8 @@
   en: 55ac38e999e4ca9d
   zh: d35524c91f44a29d
 /b-backend/b-1-drive-plugin-work-from-lifecycle-events-not-loops-that-poll-agent-state/exception:
-  en: 198683b0bb8c85ab
-  zh: f0c2a77499422c15
+  en: 5cfd3a3064056250
+  zh: 00dfe8733583f4db
 /b-backend/b-1-drive-plugin-work-from-lifecycle-events-not-loops-that-poll-agent-state/note:
   en: 7f393573202d4fea
   zh: e2a0d17845f54639
@@ -33,8 +33,8 @@
   en: a58d9d0c58340388
   zh: ff0c9f99ee5f5dbf
 /b-backend/b-2-register-independent-entries-through-a-registry-instead-of-listing-them-in-one-plugin-s-config/reason:
-  en: 50e92965b823817b
-  zh: bfbca3dc030b3d77
+  en: 456cb4032a16af22
+  zh: 9ae1693afae6c215
 /b-backend/b-2-register-independent-entries-through-a-registry-instead-of-listing-them-in-one-plugin-s-config/example-bad:
   en: f13fd6532a2c4af8
   zh: 1652bd0441c21c76

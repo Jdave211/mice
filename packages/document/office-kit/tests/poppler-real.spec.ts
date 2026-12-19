@@ -5,10 +5,10 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@mice-ai/cordis'
 import { afterEach, beforeEach, expect, it, onTestFinished } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
+import { brandString } from '@mice-ai/mice-brand'
+import LocalSubprocessRuntime from '@mice-ai/mice-subprocess-local'
 import OfficeKit, { type OfficeImagesRequest, type OfficeSourceKey } from '../src/index.ts'
 
 /** Whether the local subprocess provider resolves both Poppler executables on this Host. */
@@ -57,7 +57,7 @@ afterEach(async () => { await ctx.fiber.dispose() })
 
 async function mount(): Promise<OfficeKit> {
   await ctx.plugin(LocalSubprocessRuntime)
-  const outputDirectory = await mkdtemp(join(tmpdir(), 'dsh-office-kit-outputs-'))
+  const outputDirectory = await mkdtemp(join(tmpdir(), 'mice-office-kit-outputs-'))
   onTestFinished(() => rm(outputDirectory, { recursive: true, force: true }))
   await ctx.plugin(OfficeKit, { outputDirectory })
   return ctx.officeKit

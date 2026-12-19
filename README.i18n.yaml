@@ -3,20 +3,23 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write README.md
 /mice:
-  en: e0f054b6946f1f10
-  zh: 0b22314bf0558314
+  en: 660c14a8be06a6f3
+  zh: 57144d74784b3996
+/mice/install:
+  en: 02cf42d59fae6b2d
+  zh: 3822e7cdc7fc36f0
 /mice/quick-start:
-  en: f5208b7b5974ab85
-  zh: b33ce27723773b29
+  en: c55f68d8583fbf7e
+  zh: bbb80432446e1a30
 /mice/what-is-built-in:
-  en: f04c58efd2f4c0a5
-  zh: caea164718ee6aef
+  en: 69d62b5e1d94e91f
+  zh: a1566decaff0f31c
 /mice/environment:
-  en: 5f84c69093898fa6
-  zh: 976d958142a03b7f
+  en: 51e63f9084342e41
+  zh: fb8fe124ca3e5ca4
 /mice/terminal-commands:
-  en: bfce2a6787baba66
-  zh: 38d4108b2214b604
+  en: cad6eb5f8a418fca
+  zh: 64c535a55fec8bcd
 /mice/repository-map:
   en: 8b5df0ec5c4d645e
   zh: e89a3c61f2919d71
@@ -24,5 +27,5 @@
   en: caa7f4ebc7e83d3f
   zh: 046086a092bd31e9
 /mice/safety:
-  en: e5a6e5e6b4f67251
-  zh: 23432024e4a86e18
+  en: bbd7ccfe22baf4bb
+  zh: 98e33760afad1639

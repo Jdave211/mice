@@ -1,12 +1,12 @@
 import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { ForgeFailure, ForgeProvider, ForgeReadiness, ForgeReviewData, ForgeViewedFiles } from '@deepseek-ai/dsh-experimental-forge'
-import { setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import { appendPluginRecord } from '@deepseek-ai/dsh-session-store'
-import type { Session } from '@deepseek-ai/dsh-session'
-import WorktreeService from '@deepseek-ai/dsh-experimental-worktree'
+import type { ForgeFailure, ForgeProvider, ForgeReadiness, ForgeReviewData, ForgeViewedFiles } from '@mice-ai/mice-experimental-forge'
+import { setSandboxMode } from '@mice-ai/mice-sandbox-policy'
+import { type SessionId } from '@mice-ai/mice-session'
+import { appendPluginRecord } from '@mice-ai/mice-session-store'
+import type { Session } from '@mice-ai/mice-session'
+import WorktreeService from '@mice-ai/mice-experimental-worktree'
 import ForgePanelController from '../src/index.ts'
 import type { Config, ForgeLocalDiff, ForgeLocalWriteFile, ForgePanelState, ForgeSessionWorktree, ForgeWorktreeState } from '../src/index.ts'
 import { GitOutputTooLarge } from '../src/git.ts'
@@ -17,8 +17,8 @@ import {
   rejectionOf, repository, scratch, sendPrompt, shellTurn, snapshot, startStep, startTurn,
 } from './harness.ts'
 import type { Bench, BenchOptions, Follower } from './harness.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { brandString } from '@mice-ai/mice-brand'
+import { createLiveSession } from '@mice-ai/mice-agent-loop-testkit'
 
 const cleanups: (() => Promise<void>)[] = []
 
@@ -29,7 +29,7 @@ afterEach(async () => {
 const signal = new AbortController().signal
 
 async function project(): Promise<{ root: string; repo: string }> {
-  const { path, remove } = await scratch('dsh-forge-panel-')
+  const { path, remove } = await scratch('mice-forge-panel-')
   cleanups.push(remove)
   const repo = await repository(path)
   await git(repo, 'remote', 'add', 'origin', 'https://fake.test/octo/demo.git')
@@ -43,7 +43,7 @@ async function withDefaultBranch(repo: string): Promise<void> {
 }
 
 async function plain(): Promise<string> {
-  const { path, remove } = await scratch('dsh-forge-plain-')
+  const { path, remove } = await scratch('mice-forge-plain-')
   cleanups.push(remove)
   return path
 }
@@ -67,7 +67,7 @@ const POLICY_NOTICE = 'The user changed the approval policy from "ask the user f
 
 /** Worktree facts of a Session without a worktree service, request, or creation, whose checkout can host a worktree. */
 const UNAVAILABLE = {
-  editable: false, blocker: null, namePrefix: 'dsh-', request: null, created: null, creation: null, failure: null, missing: null,
+  editable: false, blocker: null, namePrefix: 'mice-', request: null, created: null, creation: null, failure: null, missing: null,
   restoration: null, waiting: null,
 }
 
@@ -79,7 +79,7 @@ const UNAVAILABLE = {
 const IN_WORKTREE = { ...UNAVAILABLE, blocker: process.platform === 'win32' ? 'outside-writable-root' as const : null }
 
 /** Matches a generated branch name with the default prefix. */
-const GENERATED_BRANCH: unknown = expect.stringMatching(/^dsh-[0-9a-f]{8}$/)
+const GENERATED_BRANCH: unknown = expect.stringMatching(/^mice-[0-9a-f]{8}$/)
 /** Abbreviated commit object name Git prints for HEAD. */
 const COMMIT: unknown = expect.stringMatching(/^[0-9a-f]{7,}$/)
 
@@ -1198,7 +1198,7 @@ describe('forgePanel worktree requests', () => {
     expect(opened.agent.wakes).toBe(1)
 
     const worktree: ForgeSessionWorktree = {
-      path: join(repo, '.agents', 'worktrees', 'dsh', '0a1b2c3d'), branch: 'dsh/0a1b2c3d', from: null, baseCommit: 'c'.repeat(40), repositoryRoot: repo,
+      path: join(repo, '.agents', 'worktrees', 'mice', '0a1b2c3d'), branch: 'mice/0a1b2c3d', from: null, baseCommit: 'c'.repeat(40), repositoryRoot: repo,
     }
     recordWorktree(opened.session, worktree)
     await expect(opened.ctx.forgePanel.restoreWorktree(opened.session, signal)).rejects.toMatchObject({ code: 'forgePanel/worktrees-unavailable' })
@@ -1256,7 +1256,7 @@ describe('forgePanel worktree requests', () => {
     await settle()
     expect(published).toBe(false)
 
-    const worktree: ForgeSessionWorktree = { path: join(repo, 'elsewhere'), branch: 'dsh/0a1b2c3d', from: null, baseCommit: 'c'.repeat(40), repositoryRoot: repo }
+    const worktree: ForgeSessionWorktree = { path: join(repo, 'elsewhere'), branch: 'mice/0a1b2c3d', from: null, baseCommit: 'c'.repeat(40), repositoryRoot: repo }
     appendPluginRecord(opened.session, WORKTREE_RECORD, { action: 'created', worktree })
     await expect(pending).resolves.toMatchObject({ worktree: { ...UNAVAILABLE, request: { from: null, name: null }, created: worktree } })
 
@@ -1264,7 +1264,7 @@ describe('forgePanel worktree requests', () => {
     let republished = false
     void later.then(() => { republished = true }, () => undefined)
     startStep(opened.session, 1)
-    appendPluginRecord(opened.session, WORKTREE_RECORD, { action: 'created', worktree: { ...worktree, branch: 'dsh/ffffffff' } })
+    appendPluginRecord(opened.session, WORKTREE_RECORD, { action: 'created', worktree: { ...worktree, branch: 'mice/ffffffff' } })
     await settle()
     expect(republished).toBe(false)
   })
@@ -1276,7 +1276,7 @@ describe('forgePanel named and remote-based worktrees', () => {
 
   /** A clone of a fresh repository, which then gains a commit the clone has not fetched. */
   async function behind(): Promise<{ repo: string; fetched: string }> {
-    const { path, remove } = await scratch('dsh-forge-remote-')
+    const { path, remove } = await scratch('mice-forge-remote-')
     cleanups.push(remove)
     const upstream = await repository(path, 'upstream')
     const repo = join(path, 'clone')
@@ -2024,7 +2024,7 @@ describe('forgePanel worktree service changes', () => {
   })
 
   it('accepts a prefix that Git accepts', async () => {
-    const opened = await open(await plain(), { worktreePrefix: 'team/dsh-' })
+    const opened = await open(await plain(), { worktreePrefix: 'team/mice-' })
     expect(opened.ctx.forgePanel).toBeDefined()
   })
 })
@@ -2477,14 +2477,14 @@ describe('forgePanel configuration', () => {
     [{ maxAnnotationsPerFile: 1.5 }, 'forge-panel: maxAnnotationsPerFile must be a positive integer'],
     [{ testPaths: ['**/*.spec.*', ' '] }, 'forge-panel: testPaths entries must not be empty'],
     [{ interfacePaths: [''] }, 'forge-panel: interfacePaths entries must not be empty'],
-    [{ worktreePrefix: '-dsh/' }, prefix],
-    [{ worktreePrefix: 'dsh /' }, prefix],
-    [{ worktreePrefix: 'dsh:' }, prefix],
-    [{ worktreePrefix: 'dsh\\' }, prefix],
-    [{ worktreePrefix: '/dsh/' }, prefix],
-    [{ worktreePrefix: 'dsh//' }, prefix],
+    [{ worktreePrefix: '-mice/' }, prefix],
+    [{ worktreePrefix: 'mice /' }, prefix],
+    [{ worktreePrefix: 'mice:' }, prefix],
+    [{ worktreePrefix: 'mice\\' }, prefix],
+    [{ worktreePrefix: '/mice/' }, prefix],
+    [{ worktreePrefix: 'mice//' }, prefix],
     [{ worktreePrefix: './' }, prefix],
-    [{ worktreePrefix: 'dsh/../' }, prefix],
+    [{ worktreePrefix: 'mice/../' }, prefix],
     [{ worktreePrefix: '.x/' }, prefix],
     [{ worktreePrefix: 'a..b/' }, prefix],
     [{ worktreePrefix: 'x.lock/' }, prefix],

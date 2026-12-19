@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-10-08-mcp-on-demand-tool-loading.md
 /agent-note-on-demand-mcp-tool-loading:
-  en: f3ae8820249277c7
-  zh: e93dfdb03fbf1788
+  en: bec54e93c3e7f17c
+  zh: 1d00cae50c356430
 /agent-note-on-demand-mcp-tool-loading/problem:
-  en: 8b6051ee3006e42d
-  zh: b54399f1a65c6751
+  en: 329b6b5795364656
+  zh: 62b62f5972d7b5a3
 /agent-note-on-demand-mcp-tool-loading/decision:
   en: d6ad94daf6a36798
   zh: c243547d88d752be

@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-experimental-forge-bundle",
+  "name": "@mice-ai/mice-experimental-forge-bundle",
   "description": "Experimental change request panel and worktree option for Sessions in Git repositories",
   "version": "0.2.3-alpha.4",
   "icon": "./icon.svg",
@@ -8,7 +8,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/experimental/forge-bundle"
   },
   "type": "module",
@@ -37,21 +37,21 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-experimental-client-ui-forge": "workspace:*",
-    "@deepseek-ai/dsh-experimental-forge": "workspace:*",
-    "@deepseek-ai/dsh-experimental-forge-github": "workspace:*",
-    "@deepseek-ai/dsh-experimental-forge-session": "workspace:*",
-    "@deepseek-ai/dsh-experimental-tool-worktree": "workspace:*",
-    "@deepseek-ai/dsh-experimental-worktree": "workspace:*",
-    "@deepseek-ai/dsh-forge-gitlab": "workspace:*"
+    "@mice-ai/mice-experimental-client-ui-forge": "workspace:*",
+    "@mice-ai/mice-experimental-forge": "workspace:*",
+    "@mice-ai/mice-experimental-forge-github": "workspace:*",
+    "@mice-ai/mice-experimental-forge-session": "workspace:*",
+    "@mice-ai/mice-experimental-tool-worktree": "workspace:*",
+    "@mice-ai/mice-experimental-worktree": "workspace:*",
+    "@mice-ai/mice-forge-gitlab": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/cordis": "workspace:~"
   },
-  "dsh": {
+  "mice": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }

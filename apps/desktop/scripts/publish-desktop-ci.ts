@@ -3,19 +3,19 @@ import { createHash } from 'node:crypto'
 import { appendFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { z } from 'zod'
-import { readDesktopPublishConfig, readDesktopUploadCredentials, requireDesktopEdgeOneZoneId } from '@deepseek-ai/dsh-desktop-publisher/desktop-publish-config.ts'
+import { readDesktopPublishConfig, readDesktopUploadCredentials, requireDesktopEdgeOneZoneId } from '@mice-ai/mice-desktop-publisher/desktop-publish-config.ts'
 import { desktopReleasesRoot } from './retain-desktop-ci.ts'
-import { retainedDesktopPath, verifyRetainedDesktopRelease } from '@deepseek-ai/dsh-desktop-publisher/desktop-release-store.ts'
+import { retainedDesktopPath, verifyRetainedDesktopRelease } from '@mice-ai/mice-desktop-publisher/desktop-release-store.ts'
 import { verifyRetainedDesktopSignatures } from './verify-retained-desktop.ts'
 import { createDesktopUploadPlan } from './desktop-upload-plan.ts'
-import { desktopPublishCos } from '@deepseek-ai/dsh-desktop-publisher/desktop-publish-cos.ts'
-import { createDesktopPublicationRecord, wasDesktopAttemptPublished, withDesktopChannelLock } from '@deepseek-ai/dsh-desktop-publisher/desktop-publish-record.ts'
-import { publishDesktopRelease, type DesktopPublishTransport } from '@deepseek-ai/dsh-desktop-publisher/desktop-publish.ts'
-import { desktopPublicationFailure } from '@deepseek-ai/dsh-desktop-publisher/desktop-publication-failure.ts'
+import { desktopPublishCos } from '@mice-ai/mice-desktop-publisher/desktop-publish-cos.ts'
+import { createDesktopPublicationRecord, wasDesktopAttemptPublished, withDesktopChannelLock } from '@mice-ai/mice-desktop-publisher/desktop-publish-record.ts'
+import { publishDesktopRelease, type DesktopPublishTransport } from '@mice-ai/mice-desktop-publisher/desktop-publish.ts'
+import { desktopPublicationFailure } from '@mice-ai/mice-desktop-publisher/desktop-publication-failure.ts'
 import { desktopPublicationSummary } from './desktop-publication-summary.ts'
 import { publishDesktopTag } from './desktop-publish-tag.ts'
-import { websiteApproval } from '@deepseek-ai/dsh-desktop-publisher/publish-website-ci.ts'
-import { desktopPublishQualificationError } from '@deepseek-ai/dsh-desktop-publisher/desktop-publish-qualification.mjs'
+import { websiteApproval } from '@mice-ai/mice-desktop-publisher/publish-website-ci.ts'
+import { desktopPublishQualificationError } from '@mice-ai/mice-desktop-publisher/desktop-publish-qualification.mjs'
 
 const deploymentEnvironmentSchema = z.enum(['desktop-test', 'desktop-production', 'desktop-production-nightly'])
 const routeSchema = z.object({ runId: z.string(), attempt: z.string(), commit: z.string(), runnerName: z.string(),
@@ -83,12 +83,12 @@ export async function prepareDesktopPublication(
   const diagnostic = desktopPublishQualificationError(source.qualification)
   if (diagnostic) throw new Error(diagnostic)
   if (source.qualification !== (source.target === 'win-x64' ? 'signed' : 'notarized')) throw new Error('desktop publish: package qualification does not match its platform')
-  const config = await readDesktopPublishConfig(env.DSH_PACKAGING_CONFIG_DIR!, source.preset)
+  const config = await readDesktopPublishConfig(env.MICE_PACKAGING_CONFIG_DIR!, source.preset)
   const directory = retainedDesktopPath(root, route.runId, route.attempt)
   const environment = source.preset === 'test'
-    ? { DSH_DESKTOP_AUTO_UPDATE_ENV: 'test', DOWNLOAD_TEST_ORIGIN: config.origin,
+    ? { MICE_DESKTOP_AUTO_UPDATE_ENV: 'test', DOWNLOAD_TEST_ORIGIN: config.origin,
       DOWNLOAD_TEST_RELEASE_ID: source.testReleaseId ?? '', DOWNLOAD_TEST_COS_BUCKET: config.bucket }
-    : { DSH_DESKTOP_AUTO_UPDATE_ENV: 'production', DOWNLOAD_PROD_COS_BUCKET: config.bucket }
+    : { MICE_DESKTOP_AUTO_UPDATE_ENV: 'production', DOWNLOAD_PROD_COS_BUCKET: config.bucket }
   const plans = []
   for (const channel of channels) {
     const plan = await createDesktopUploadPlan(source.target, {
@@ -96,7 +96,7 @@ export async function prepareDesktopPublication(
       stagingPercentage,
       packagedProductVersion: source.productVersion,
       packagedChannel: source.channel,
-      environment: { ...environment, DSH_DESKTOP_UPDATE_CHANNEL: channel },
+      environment: { ...environment, MICE_DESKTOP_UPDATE_CHANNEL: channel },
     })
     if (plan.version !== source.version || plan.commit !== source.commit || plan.dirty !== false) {
       throw new Error('desktop publish: completion record differs from retained source or has uncommitted changes')

@@ -1,15 +1,15 @@
 ---
-description: "面向 DeepSeek Harness 会话日志的模型侧 todo_write 工具：整表替换、单一会话归属、todos 投影以及默认关闭的过时列表更新提醒，供选择、配置或排查该工具的用户与维护者阅读。"
+description: "面向 Mice 会话日志的模型侧 todo_write 工具：整表替换、单一会话归属、todos 投影以及默认关闭的过时列表更新提醒，供选择、配置或排查该工具的用户与维护者阅读。"
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-tool-todo
+# @mice-ai/mice-tool-todo
 
 [English](README.md) | 中文
 
 ## 概述
 
-`dsh-tool-todo` 为 agent（智能体）提供一份可用于规划的结构化任务列表：把多步工作拆成具体任务、标记正在进行的工作、完成后逐项勾掉。列表跨轮次、跨重新打开的会话持续存在，agent 与 UI 始终看到最新计划。一个开关控制是否允许多个任务同时 `in_progress`，可选的 `reminder` 策略（默认关闭）则在列表未更新且经历指定条数 assistant 步骤后，注入围绕第一个未完成条目截取的有界列表片段。每次更新整体替换列表，只有拥有该列表的 agent 会话才能修改。
+`mice-tool-todo` 为 agent（智能体）提供一份可用于规划的结构化任务列表：把多步工作拆成具体任务、标记正在进行的工作、完成后逐项勾掉。列表跨轮次、跨重新打开的会话持续存在，agent 与 UI 始终看到最新计划。一个开关控制是否允许多个任务同时 `in_progress`，可选的 `reminder` 策略（默认关闭）则在列表未更新且经历指定条数 assistant 步骤后，注入围绕第一个未完成条目截取的有界列表片段。每次更新整体替换列表，只有拥有该列表的 agent 会话才能修改。
 
 ## 目录
 
@@ -35,10 +35,10 @@ kind: "package-reference"
 
 `allowParallelInProgress` 是必填项、没有默认值：省略它的组合会在加载时失败，非布尔值也会被拒绝。可能并发运行工作的 agent（subagent、后台命令、工作流扇出）设为 `true`，需要单活跃项纪律的设为 `false`。
 
-`reminder` 为可选配置且默认关闭（`enabled: false`），因此 `dsh-base` 等组合在未显式启用前均保持关闭。当 `reminder.enabled` 为 `true` 时，`intervalSteps` 表示最新 Todo 写入或已交付提醒之后需要完成多少条 `assistant/message` 记录再注入提示（默认 `64`），`maxReminderChars` 按 JavaScript 字符串长度限制完整模型可见提醒（默认 `16384`）。Loader 会拒绝非整数或小于一的间隔，也会拒绝无法保留固定指引与截断提示的过小字符上限。
+`reminder` 为可选配置且默认关闭（`enabled: false`），因此 `mice-base` 等组合在未显式启用前均保持关闭。当 `reminder.enabled` 为 `true` 时，`intervalSteps` 表示最新 Todo 写入或已交付提醒之后需要完成多少条 `assistant/message` 记录再注入提示（默认 `64`），`maxReminderChars` 按 JavaScript 字符串长度限制完整模型可见提醒（默认 `16384`）。Loader 会拒绝非整数或小于一的间隔，也会拒绝无法保留固定指引与截断提示的过小字符上限。
 
 ```yaml
-- name: '@deepseek-ai/dsh-tool-todo'
+- name: '@mice-ai/mice-tool-todo'
   config:
     allowParallelInProgress: true
     reminder:
@@ -54,7 +54,7 @@ kind: "package-reference"
 | `reminder.intervalSteps` | `64` | Todo 写入或已交付提醒与下一次提醒之间的 assistant 消息数 |
 | `reminder.maxReminderChars` | `16384` | 一条完整模型可见提醒的字符上限 |
 
-生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-tool-todo)是每个受支持字段的穷尽式真源。
+生成的[配置目录](../../../docs/config-catalog.zh.md#mice-aimice-tool-todo)是每个受支持字段的穷尽式真源。
 
 ### 每次调用做什么
 
@@ -108,7 +108,7 @@ agent 每次更新都发送完整列表；新列表替换旧列表，因此没�
 
 ### 会话投影
 
-当组合挂载 `ctx.sessionProjections`（[`@deepseek-ai/dsh-session-projection`](../../session/session-projection/README.zh.md)）时，本包在注入的子插件中注册 `todos` 单元：投影即有效计划——最新的整份 `todo/write` 列表，首次写入前为 `null`，下一轮次开始时清空，而 `turn/end` 保留刚完成的清单。该键在此处合并进 `SessionProjectionMap`；载体通过历史尾页与 `session/projection` 推送帧提供该值。当 `reminder.enabled` 为 `true` 时，[src/reminder.ts](src/reminder.ts) 还会注册仅限宿主的 `todoReminder` 单元（无 wire 视图），用于追踪自上次写入或提醒以来的未完成 Todo 条目与 assistant 消息。
+当组合挂载 `ctx.sessionProjections`（[`@mice-ai/mice-session-projection`](../../session/session-projection/README.zh.md)）时，本包在注入的子插件中注册 `todos` 单元：投影即有效计划——最新的整份 `todo/write` 列表，首次写入前为 `null`，下一轮次开始时清空，而 `turn/end` 保留刚完成的清单。该键在此处合并进 `SessionProjectionMap`；载体通过历史尾页与 `session/projection` 推送帧提供该值。当 `reminder.enabled` 为 `true` 时，[src/reminder.ts](src/reminder.ts) 还会注册仅限宿主的 `todoReminder` 单元（无 wire 视图），用于追踪自上次写入或提醒以来的未完成 Todo 条目与 assistant 消息。
 
 ### 调用机制
 
@@ -125,8 +125,8 @@ agent 每次更新都发送完整列表；新列表替换旧列表，因此没�
 
 - [Todo 子系统](../../../docs/subsystems/todo.zh.md)——`todo/write` 事件载荷、归属规则与 `TodoItem`。
 - [todo 组映射](../README.zh.md)——同级组页面及其包表格。
-- [生成的工具目录](../../../docs/tool-catalog.zh.md#deepseek-aidsh-tool-todo)——模型接收的 `todo_write` schema。
-- [生成的配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-tool-todo)——每个受支持配置字段及其源声明。
+- [生成的工具目录](../../../docs/tool-catalog.zh.md#mice-aimice-tool-todo)——模型接收的 `todo_write` schema。
+- [生成的配置目录](../../../docs/config-catalog.zh.md#mice-aimice-tool-todo)——每个受支持配置字段及其源声明。
 - [todo_write 工具 Agent Note](../../../.agents/notes/archived/feature/2026-06-29-todo-write-tool.md)——原始设计、备选方案与未采纳的字段。
 - [并行 in-progress Agent Note](../../../.agents/notes/archived/feature/2026-07-26-todo-parallel-in-progress.md)——为何活跃计数上限成为部署策略。
 - [Todo 更新提醒 Agent Note](../../../.agents/notes/implemented/feature/2026-08-27-todo-update-reminder.zh.md)——提醒调度、默认关闭策略与包所有权依据。
@@ -140,7 +140,7 @@ agent 每次更新都发送完整列表；新列表替换旧列表，因此没�
 
 #### 模型看到什么
 
-模型会看到生成的 [`todo_write` schema](../../../docs/tool-catalog.zh.md#deepseek-aidsh-tool-todo)：一个对象，含一个必填的 `todos` 数组，元素为 `{ content, status }`，其中 `status` 为 `pending`、`in_progress` 或 `completed`。`todos` 描述说明每次调用都会替换整个列表；工具描述中的活跃状态条款跟随 `allowParallelInProgress`。
+模型会看到生成的 [`todo_write` schema](../../../docs/tool-catalog.zh.md#mice-aimice-tool-todo)：一个对象，含一个必填的 `todos` 数组，元素为 `{ content, status }`，其中 `status` 为 `pending`、`in_progress` 或 `completed`。`todos` 描述说明每次调用都会替换整个列表；工具描述中的活跃状态条款跟随 `allowParallelInProgress`。
 
 #### Token 影响
 

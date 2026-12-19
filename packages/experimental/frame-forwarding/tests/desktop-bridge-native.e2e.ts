@@ -36,7 +36,7 @@ const supported = (process.platform === 'darwin' || process.platform === 'win32'
 type Event = FrameForwardingReceiverEvent
 const connection = (value: number) => value as FrameConnectionId
 
-// Run `pnpm --filter @deepseek-ai/dsh-desktop run build:native` first; Windows needs the Visual Studio C++ tools.
+// Run `pnpm --filter @mice-ai/mice-desktop run build:native` first; Windows needs the Visual Studio C++ tools.
 describe.skipIf(!supported)('Desktop sink bridge of the built frame-forwarding receiver', () => {
   let scratch = ''
   let producer = ''
@@ -46,7 +46,7 @@ describe.skipIf(!supported)('Desktop sink bridge of the built frame-forwarding r
   const children: ChildProcess[] = []
 
   beforeAll(async () => {
-    scratch = await mkdtemp(join(tmpdir(), 'dsh-frame-forwarding-bridge-'))
+    scratch = await mkdtemp(join(tmpdir(), 'mice-frame-forwarding-bridge-'))
     const built = buildFakeSink(scratch)
     fakes = built.fakes
     producer = buildFixtureProducer(scratch, 'producer', built.run)

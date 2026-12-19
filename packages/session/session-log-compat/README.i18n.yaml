@@ -1,0 +1,64 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/session/session-log-compat/README.md
+/:
+  en: ff79d0b3bfceafa1
+  zh: 1d5682242b6fc9a2
+/mice-ai-mice-session-log-compat:
+  en: 6eeb604c3b92397b
+  zh: 63f59c227df60785
+/mice-ai-mice-session-log-compat/summary:
+  en: 7c4917fabbcec5ee
+  zh: 73d17fc096787124
+/mice-ai-mice-session-log-compat/table-of-contents:
+  en: 56e52c8092ac5e04
+  zh: 1365221a3cdca854
+/mice-ai-mice-session-log-compat/configuration:
+  en: 887078781a257851
+  zh: 33c32850929b4a60
+/mice-ai-mice-session-log-compat/request-field:
+  en: aa1170c697d3e687
+  zh: 5033c825e07f52f5
+/mice-ai-mice-session-log-compat/upload-exclusions:
+  en: 19f5a168aff5f0fd
+  zh: 3729b69dccccb85e
+/mice-ai-mice-session-log-compat/acceptance-and-retry:
+  en: 62dac31c7ac2e0d5
+  zh: b188a3d64a5ec5ae
+/mice-ai-mice-session-log-compat/subagent-headers:
+  en: fb4bdbdbd6369291
+  zh: 7e342619ebd89a9c
+/mice-ai-mice-session-log-compat/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/mice-ai-mice-session-log-compat/model-experience/session-log-metadata:
+  en: 468b9eaee350f6e2
+  zh: c192ad6228e7044d
+/mice-ai-mice-session-log-compat/model-experience/session-log-metadata/what-the-model-sees:
+  en: c38071ab0b2c206b
+  zh: 7ab6b91920d7c411
+/mice-ai-mice-session-log-compat/model-experience/session-log-metadata/token-effect:
+  en: 6a1bb7bbc7db7f06
+  zh: 94ddaa773b7538f7
+/mice-ai-mice-session-log-compat/model-experience/session-log-metadata/kv-cache-effect:
+  en: dcf00aa1af688f09
+  zh: df5851d66c3a6b4f
+/mice-ai-mice-session-log-compat/model-experience/subagent-headers:
+  en: 9df89ba472a65f17
+  zh: 374a61c978934ad4
+/mice-ai-mice-session-log-compat/model-experience/subagent-headers/what-the-model-sees:
+  en: 99a4542bb791b927
+  zh: c1ffcdb323979320
+/mice-ai-mice-session-log-compat/model-experience/subagent-headers/token-effect:
+  en: a013bd1af16624a1
+  zh: fceb63797c7e7063
+/mice-ai-mice-session-log-compat/model-experience/subagent-headers/kv-cache-effect:
+  en: dcf00aa1af688f09
+  zh: df5851d66c3a6b4f
+/mice-ai-mice-session-log-compat/known-limitations-and-deferred-work:
+  en: a81fab2bbaf1047c
+  zh: ae059bec42cde0b9
+/mice-ai-mice-session-log-compat/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: e88aeb617ffb74ea

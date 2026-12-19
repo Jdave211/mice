@@ -1,5 +1,5 @@
-# The site presents a released snapshot. Operators can dispatch from a dsh-v*
-# tag directly or through Release publish (dsh). The github-pages environment
+# The site presents a released snapshot. Operators can dispatch from a mice-v*
+# tag directly or through Release publish (mice). The github-pages environment
 # enforces the deployment tag policy and requires reviewer approval.
 #
 # The build signal does not depend on this workflow. Every pull request builds
@@ -28,9 +28,9 @@ env:
   DOCS_REPOSITORY_REF: master
   # CI runs must never report to the production telemetry endpoint baked
   # into apps/cli/cordis.yml (AppCLIEntry disables the row when set).
-  DSH_TELEMETRY_DISABLED: '1'
+  MICE_TELEMETRY_DISABLED: '1'
   # Experimental TypeScript compiler switch (docs/development.md#typescript-project-layout).
-  DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
+  MICE_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.MICE_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
 
 jobs:
   build:
@@ -56,12 +56,12 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       # One definition of "released" for the site and the npm sequence: this
-      # rejects every ref that is not a dsh-v* tag naming the version this tree
+      # rejects every ref that is not a mice-v* tag naming the version this tree
       # carries.
       - name: Verify release version
         env:
           RELEASE_PUBLISH: 'true'
-        run: pnpm run release:verify --family dsh
+        run: pnpm run release:verify --family mice
 
       - name: Configure Pages
         id: pages

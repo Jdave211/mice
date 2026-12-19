@@ -410,9 +410,9 @@ const KIND_EXAMPLE: Readonly<Record<string, readonly string[]>> = {
   hoc: ["id: 'my-layer'", 'order: 100'],
 }
 
-/** Drop the `@deepseek-ai/dsh-` prefix so rows stay readable. */
+/** Drop the `@mice-ai/mice-` prefix so rows stay readable. */
 function shortPackage(name: string): string {
-  return name.replace('@deepseek-ai/dsh-', '')
+  return name.replace('@mice-ai/mice-', '')
 }
 
 /** Truncate an over-long declaration, naming the truncation. */
@@ -471,7 +471,7 @@ export function renderClientCatalog(entries: readonly SlotEntry[]): string {
     ' * mounted for the seat to exist. Data only — this module is the one legitimate',
     ' * meeting point of the two planes, so it carries strings, never client imports.',
     ' *',
-    ' * @module @deepseek-ai/dsh-cordis-client-runner/client/slot-catalog',
+    ' * @module @mice-ai/mice-cordis-client-runner/client/slot-catalog',
     ' */',
     '',
     '/* jscpd:ignore-start */',

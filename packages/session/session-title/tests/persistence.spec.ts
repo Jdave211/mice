@@ -1,18 +1,18 @@
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
+import { createUserMessage } from '@mice-ai/mice-llm'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@mice-ai/cordis'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SessionTitleService, { foldSessionTitle } from '@deepseek-ai/dsh-session-title'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { type SessionId } from '@mice-ai/mice-session'
+import SessionStore from '@mice-ai/mice-session-store'
+import AgentRegistry from '@mice-ai/mice-agent'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import * as JsonlSessionPersistence from '@mice-ai/mice-session-persistence-jsonl'
+import SessionTitleService, { foldSessionTitle } from '@mice-ai/mice-session-title'
+import { brandString } from '@mice-ai/mice-brand'
+import { createLiveSession } from '@mice-ai/mice-agent-loop-testkit'
 
 const CONFIG = {
   fallbackMaxWords: 5,
@@ -62,7 +62,7 @@ async function expectPersistedTitle(ctx: Context, id: SessionId): Promise<void> 
 
 describe('session title persistence round trips', () => {
   it('round-trips through a remounted JSONL backend', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-title-jsonl-'))
+    const root = await mkdtemp(join(tmpdir(), 'mice-title-jsonl-'))
     roots.push(root)
     const id = brandString<SessionId>('title-jsonl')
     const writer = new Context()

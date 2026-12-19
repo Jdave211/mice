@@ -2,20 +2,20 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { MessageId } from '@deepseek-ai/dsh-llm/types'
+import { Context } from '@mice-ai/cordis'
+import { createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@mice-ai/mice-agent-loop-testkit'
+import { brandString } from '@mice-ai/mice-brand'
+import { createAssistantMessage, createUserMessage } from '@mice-ai/mice-llm'
+import type { MessageId } from '@mice-ai/mice-llm/types'
 import { SessionLogOffset,
   SESSION_FORMAT_VERSION,
   type SessionId,
   type SessionEvent,
   type SessionHeader,
-} from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface, SessionHeaderMeta } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+} from '@mice-ai/mice-session'
+import type { Session as SessionInterface, SessionHeaderMeta } from '@mice-ai/mice-session'
+import SessionStore from '@mice-ai/mice-session-store'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
 import SessionPersistence, {
   SessionAlreadyExistsError,
   SessionHandleClosedError,
@@ -25,7 +25,7 @@ import SessionPersistence, {
   type SessionAccess,
   type SessionHandle,
   type SessionPersistenceSnapshot,
-} from '@deepseek-ai/dsh-session-persistence'
+} from '@mice-ai/mice-session-persistence'
 import MessageFeedbackService, {
   type MessageFeedbackDeleteRequest,
   type MessageFeedbackDeleteResult,
@@ -264,7 +264,7 @@ class TestPersistence extends SessionPersistence {
  */
 export class SessionLookupError extends Error {
   /** Structural RemoteError marker read by `remoteErrorOf`. */
-  readonly isDSHRemoteError: true = true
+  readonly isMiceRemoteError: true = true
 
   constructor(
     readonly code: 'session/not-found' | 'session/agent-busy' | 'gateway/internal',
@@ -354,7 +354,7 @@ export async function setupHarness(
   maxNoteBytes = 64,
   options: { readonly durabilityListener?: boolean; readonly sessionController?: boolean } = {},
 ): Promise<TestHarness> {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-message-feedback-test-'))
+  const root = await mkdtemp(join(tmpdir(), 'mice-message-feedback-test-'))
   const ctx = new Context()
   try {
     await ctx.plugin(SessionStore)

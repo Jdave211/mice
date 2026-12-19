@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-23-pi-ai-deployment-provider-rows.md
 /agent-note-deployment-supplied-pi-ai-providers-as-provider-rows:
-  en: d664c0d5a3233ae9
-  zh: 7a86fc0179873bb9
+  en: 9c8682d212c8be0e
+  zh: a0cde90cbfdb415c
 /agent-note-deployment-supplied-pi-ai-providers-as-provider-rows/problem:
   en: 1d2accc1f8dfaa41
   zh: ca5a8568059f4c19
 /agent-note-deployment-supplied-pi-ai-providers-as-provider-rows/decision:
-  en: 191fc85294a1a2d8
-  zh: 02ffe24f56501a16
+  en: ebeadcd310b958fe
+  zh: f12534f3d9f33f4d
 /agent-note-deployment-supplied-pi-ai-providers-as-provider-rows/alternatives-considered:
-  en: b4a1bee5a101db4c
-  zh: 27c1e570d1128363
+  en: 60fffb922a6a9a60
+  zh: c7305f80681ed631
 /agent-note-deployment-supplied-pi-ai-providers-as-provider-rows/consequences:
   en: ac721c9f54736c25
   zh: 453ab36dc55720cc

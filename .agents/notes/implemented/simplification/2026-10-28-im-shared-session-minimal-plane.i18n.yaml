@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/simplification/2026-10-28-im-shared-session-minimal-plane.md
 /agent-note-im-runs-one-shared-session-as-an-experimental-bundle:
-  en: e7224c05a619bf41
-  zh: 06f0976b4b5562cf
+  en: 3f979efe7550e6cb
+  zh: c80ecfd25b4ef14e
 /agent-note-im-runs-one-shared-session-as-an-experimental-bundle/problem:
-  en: 890180cafe099bdf
-  zh: 699b305ff26576fe
+  en: e2387842e2b3261d
+  zh: c60f0ab54ef074a5
 /agent-note-im-runs-one-shared-session-as-an-experimental-bundle/decision:
-  en: b15b8a0fdc201020
-  zh: e3f38a2aa78b84c8
+  en: 611f3e767c057768
+  zh: 264ba486f5f057cb
 /agent-note-im-runs-one-shared-session-as-an-experimental-bundle/alternatives-considered:
-  en: 851ffc4cff3868ba
-  zh: 2b57cacdfb6a20ab
+  en: 9a225a36b7d017e0
+  zh: 78a7f3f9639d22d1
 /agent-note-im-runs-one-shared-session-as-an-experimental-bundle/consequences:
   en: 0becd98ab7b0162c
   zh: 4c68b977891c07a6

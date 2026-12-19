@@ -3,35 +3,35 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/ui-settings-web-search/README.md
 /:
-  en: c998138f550b2c5c
-  zh: 7b7998c9801e1bdd
-/deepseek-ai-dsh-client-ui-settings-web-search:
-  en: 968c0f6ba2415331
-  zh: aaf9e2aa22eafc98
-/deepseek-ai-dsh-client-ui-settings-web-search/summary:
-  en: 23c442a512078061
-  zh: f10ddb1d6afe7a82
-/deepseek-ai-dsh-client-ui-settings-web-search/table-of-contents:
+  en: b90468f700cd1d1a
+  zh: c869306a0337348b
+/mice-ai-mice-client-ui-settings-web-search:
+  en: 7b2a8615a91928a3
+  zh: 3236838401f5abd3
+/mice-ai-mice-client-ui-settings-web-search/summary:
+  en: f1f134799a4e64f9
+  zh: d7c6ff50c66b4de8
+/mice-ai-mice-client-ui-settings-web-search/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-client-ui-settings-web-search/use-this-package:
-  en: 51188b15f7c1549a
-  zh: 4504aa62dd90cd9e
-/deepseek-ai-dsh-client-ui-settings-web-search/understand-the-implementation:
-  en: 836d3f3032033148
-  zh: f5b5c1ee14450ab5
-/deepseek-ai-dsh-client-ui-settings-web-search/further-exploration:
-  en: 892dc41e9012f3c4
-  zh: dc7cf90868141c0d
-/deepseek-ai-dsh-client-ui-settings-web-search/model-experience:
+/mice-ai-mice-client-ui-settings-web-search/use-this-package:
+  en: 3b304ea6cbc4b97c
+  zh: af43388b4e34247f
+/mice-ai-mice-client-ui-settings-web-search/understand-the-implementation:
+  en: be3487910dd3ca97
+  zh: 64d253456939807b
+/mice-ai-mice-client-ui-settings-web-search/further-exploration:
+  en: 98fdf74e7da38bf0
+  zh: 268f3376496c73bb
+/mice-ai-mice-client-ui-settings-web-search/model-experience:
   en: 6b7c6f82ab6c8435
   zh: 4517689c899abcbe
-/deepseek-ai-dsh-client-ui-settings-web-search/model-experience/kv-cache-effect:
+/mice-ai-mice-client-ui-settings-web-search/model-experience/kv-cache-effect:
   en: ca75c51c89c2c9b0
   zh: 6e1c9a8fdde89577
-/deepseek-ai-dsh-client-ui-settings-web-search/known-limitations-and-deferred-work:
-  en: 2e6d123d575e854b
-  zh: cbcbc049d1f4a03b
-/deepseek-ai-dsh-client-ui-settings-web-search/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-client-ui-settings-web-search/known-limitations-and-deferred-work:
+  en: 6840b3dfc0f0e899
+  zh: ed98339e2626d0ec
+/mice-ai-mice-client-ui-settings-web-search/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: e88aeb617ffb74ea

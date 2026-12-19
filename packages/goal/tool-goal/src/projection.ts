@@ -1,9 +1,9 @@
 /** Host-only projection of the authority inputs committed in a Session's open turn. */
 
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { GoalId } from '@deepseek-ai/dsh-goal/types'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import type { ProjectionDefinition } from '@deepseek-ai/dsh-session-projection'
+import { brandString } from '@mice-ai/mice-brand'
+import type { GoalId } from '@mice-ai/mice-goal/types'
+import type { SessionEvent } from '@mice-ai/mice-session'
+import type { ProjectionDefinition } from '@mice-ai/mice-session-projection'
 import { z as zod } from 'zod'
 
 /** Goal identity carried by one goal-sourced `user/message`. */

@@ -21,12 +21,12 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import type { LlmDiscoveredModel } from '@deepseek-ai/dsh-api-remotes/client'
-import { AnimatedRows, Button, IconPlusOutlineRegular, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { TextSearchIndex } from '@deepseek-ai/dsh-util-text-search'
-import { formatCapacity, modelRowFailures, parseCapacity } from './DeepSeekModelsEditor.tsx'
+import type { LlmDiscoveredModel } from '@mice-ai/mice-api-remotes/client'
+import { AnimatedRows, Button, IconPlusOutlineRegular, Modal } from '@mice-ai/mice-client-ui-primitives/client'
+import { TextSearchIndex } from '@mice-ai/mice-util-text-search'
+import { formatCapacity, modelRowFailures, parseCapacity } from './MiceModelsEditor.tsx'
 import type { ModelsOperations } from './operations.ts'
-import type { DeepSeekModelDraft, ModelRowFailures } from './DeepSeekModelsEditor.tsx'
+import type { MiceModelDraft, ModelRowFailures } from './MiceModelsEditor.tsx'
 import { FoldSection } from './FoldSection.tsx'
 import type { en } from './locales.ts'
 import { ModelRow } from './ModelRow.tsx'
@@ -39,7 +39,7 @@ import styles from './ModelsSection.module.css'
  * One configured model row. Fields this card does not edit must survive an
  * edit rather than being dropped by a rebuild.
  */
-export type ModelDraft = DeepSeekModelDraft
+export type ModelDraft = MiceModelDraft
 
 /** A row's text field, or the empty string when unset or not a string. */
 function textOf(model: ModelDraft, key: string): string {
@@ -137,7 +137,7 @@ const CAPACITY_HINT: Readonly<Record<CapacityField, string>> = {
 
 /**
  * Spell a stored count for a field that may be unset. The spelling itself is
- * {@link formatCapacity}, shared with the DeepSeek catalog editor so both
+ * {@link formatCapacity}, shared with the Mice catalog editor so both
  * surfaces read and write one K/M vocabulary.
  * @param value - stored capacity, or `undefined` for an unset field.
  * @returns the field text, empty when unset.

@@ -5,33 +5,33 @@
 /:
   en: c8e3f38d9f1a4e2f
   zh: 0ece950cf48261a1
-/deepseek-ai-dsh-experimental-session-search:
-  en: f4f9c83d1dd36580
-  zh: f34e5a1c0df5e469
-/deepseek-ai-dsh-experimental-session-search/summary:
+/mice-ai-mice-experimental-session-search:
+  en: 5944ab48c86dac1c
+  zh: 92241120b3e07d20
+/mice-ai-mice-experimental-session-search/summary:
   en: b97bf7f544470659
   zh: ca0cc17a5806963f
-/deepseek-ai-dsh-experimental-session-search/table-of-contents:
+/mice-ai-mice-experimental-session-search/table-of-contents:
   en: d152484eb41ac6b4
   zh: 988e839059414d27
-/deepseek-ai-dsh-experimental-session-search/use-this-package:
-  en: 5ab81c3861e28980
-  zh: da1a615153b4ea4b
-/deepseek-ai-dsh-experimental-session-search/understand-the-implementation:
-  en: 7c40cb34ffc89ed4
-  zh: ce6ff516434ba582
-/deepseek-ai-dsh-experimental-session-search/further-exploration:
-  en: 3016959b8c0546d0
-  zh: a356ef50b3ce9f77
-/deepseek-ai-dsh-experimental-session-search/model-experience:
-  en: 00d8bdccc42b1f10
-  zh: 3264a962cff8127e
-/deepseek-ai-dsh-experimental-session-search/model-experience/kv-cache-effect:
+/mice-ai-mice-experimental-session-search/use-this-package:
+  en: 4709b0c28892a72f
+  zh: f3a008942087131e
+/mice-ai-mice-experimental-session-search/understand-the-implementation:
+  en: 7472005649f231ee
+  zh: 09e91e9f30ef91fa
+/mice-ai-mice-experimental-session-search/further-exploration:
+  en: 02af7e3d2a83d5c9
+  zh: 210f101462e0c968
+/mice-ai-mice-experimental-session-search/model-experience:
+  en: b812ccd82aa4dc59
+  zh: 105fb281e51bea31
+/mice-ai-mice-experimental-session-search/model-experience/kv-cache-effect:
   en: 25f20eda0e696067
   zh: 378c4a15a5704ba0
-/deepseek-ai-dsh-experimental-session-search/known-limitations-and-deferred-work:
+/mice-ai-mice-experimental-session-search/known-limitations-and-deferred-work:
   en: 5ba4aae8ef1f62d2
   zh: a7599243880f7482
-/deepseek-ai-dsh-experimental-session-search/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-experimental-session-search/known-limitations-and-deferred-work/dev-note:
   en: 279d01435256cd2a
   zh: 83780964e5de2f54

@@ -9,10 +9,10 @@ import { join } from 'node:path'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, expandAssistantStream, type StreamChunk } from '@deepseek-ai/dsh-llm'
-import type { ReplayEntry, ReplayOverrideDoc } from '@deepseek-ai/dsh-llm-replay'
-import type { SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
+import { brandString } from '@mice-ai/mice-brand'
+import { type ToolCallId, expandAssistantStream, type StreamChunk } from '@mice-ai/mice-llm'
+import type { ReplayEntry, ReplayOverrideDoc } from '@mice-ai/mice-llm-replay'
+import type { SessionEvent, SessionId } from '@mice-ai/mice-session'
 import {
   launchWebScaffold,
   watchConsole,
@@ -183,7 +183,7 @@ describe('web e2e: continuous conversation grown through the composer', () => {
   const specs = Array.from({ length: TURN_COUNT }, (_, offset) => turnSpec(offset + 1))
 
   beforeAll(async () => {
-    replayDir = await mkdtemp(join(tmpdir(), 'dsh-continuous-chat-replay-'))
+    replayDir = await mkdtemp(join(tmpdir(), 'mice-continuous-chat-replay-'))
     const replayOverride = join(replayDir, 'replay.override.json')
     await writeFile(replayOverride, JSON.stringify(replayScript(specs)))
     scaffold = await launchWebScaffold({

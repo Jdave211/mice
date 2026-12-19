@@ -7,7 +7,7 @@ import type {
   FrameForwardingAdapterId, FrameForwardingBindings, FrameForwardingDeliveryId, FrameForwardingReceiver,
   FrameForwardingReceiverEvent,
 } from '../src/host/native.ts'
-import type { SharedTextureCapabilities, SharedTextureNativeSink, SharedTextureService } from '@deepseek-ai/dsh-shared-texture'
+import type { SharedTextureCapabilities, SharedTextureNativeSink, SharedTextureService } from '@mice-ai/mice-shared-texture'
 import { FrameForwarder } from '../src/host/forwarder.ts'
 import type { FrameChannelState, FrameConnectionId, FrameForwardingEvent, FrameRxId } from '../src/types.ts'
 
@@ -29,7 +29,7 @@ function mockReceiver(tx: string) {
     close: vi.fn(async () => {}),
   } satisfies FrameForwardingReceiver
 }
-const receiver = mockReceiver('1|1|secret|ai.deepseek.render.name')
+const receiver = mockReceiver('1|1|secret|ai.compat.render.name')
 let onEvent: ((event: FrameForwardingReceiverEvent) => void) | undefined
 const createBudget = vi.fn(() => ({}) as ReturnType<FrameForwardingBindings['createBudget']>)
 const createReceiver = vi.fn((_options: object, callback: (event: FrameForwardingReceiverEvent) => void): FrameForwardingReceiver => {
@@ -461,7 +461,7 @@ describe('frames delivered to JavaScript', () => {
   it('returns the frame\'s credit at once and attaches a new Desktop sink to every open channel', async () => {
     const first = await ready()
     const onFirst = onEvent!
-    const other = mockReceiver('1|1|other|ai.deepseek.render.other')
+    const other = mockReceiver('1|1|other|ai.compat.render.other')
     createReceiver.mockImplementationOnce(() => other)
     const second = (await forwarder.channel()).rx
     // A closing channel receives no sink.
@@ -605,7 +605,7 @@ describe('teardown', () => {
 describe('concurrent channels', () => {
   it('keeps each channel\'s producer, viewports, gate, and closure to itself', async () => {
     const first = await ready()
-    const second = mockReceiver('1|1|other|ai.deepseek.render.other')
+    const second = mockReceiver('1|1|other|ai.compat.render.other')
     let onSecond: ((event: FrameForwardingReceiverEvent) => void) | undefined
     createReceiver.mockImplementationOnce((_options, callback) => { onSecond = callback; return second })
     const other = (await forwarder.channel()).rx

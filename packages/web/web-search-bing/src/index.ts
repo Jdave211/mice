@@ -1,12 +1,12 @@
 /**
  * Register the keyless Bing HTML search provider in `ctx.web`. It is the
  * default small-model local search path when no SearXNG instance is configured.
- * @module @deepseek-ai/dsh-web-search-bing
+ * @module @mice-ai/mice-web-search-bing
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type {} from '@deepseek-ai/dsh-web'
+import type { Context } from '@mice-ai/cordis'
+import z from '@mice-ai/schemastery'
+import type {} from '@mice-ai/mice-web'
 import {
   BING_DEFAULT_ENDPOINT,
   BING_DEFAULT_TIMEOUT_MS,
@@ -49,7 +49,7 @@ export const Config: z<Config> = z.object({
 
 /** Register the Bing HTML search provider with `ctx.web`. */
 export function apply(ctx: Context, config: Config): void {
-  const endpoint = config.endpoint ?? process.env.DSH_BING_URL ?? BING_DEFAULT_ENDPOINT
+  const endpoint = config.endpoint ?? process.env.MICE_BING_URL ?? BING_DEFAULT_ENDPOINT
   parseBingEndpoint(endpoint)
   const timeoutMs = config.timeoutMs ?? BING_DEFAULT_TIMEOUT_MS
   if (!Number.isInteger(timeoutMs) || timeoutMs <= 0) {

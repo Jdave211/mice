@@ -1,21 +1,21 @@
-// Real AgentLoop fixture adapted from kermanx/dsh-progress-check (MIT).
+// Real AgentLoop fixture adapted from kermanx/mice-progress-check (MIT).
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import { createUserMessage, isAgentLoopRequest, LlmAdapter, ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { LlmModelReasoningInfo } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import { pluginRecordOf } from '@deepseek-ai/dsh-session-store'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import { defineTool } from '@deepseek-ai/dsh-tools'
+import { Context } from '@mice-ai/cordis'
+import { createUserMessage, isAgentLoopRequest, LlmAdapter, ToolCallId } from '@mice-ai/mice-llm'
+import type { LlmModelReasoningInfo } from '@mice-ai/mice-llm'
+import type { GenerateOptions, StreamChunk } from '@mice-ai/mice-llm'
+import { SessionId } from '@mice-ai/mice-session'
+import { pluginRecordOf } from '@mice-ai/mice-session-store'
+import type { SessionEvent } from '@mice-ai/mice-session'
+import { defineTool } from '@mice-ai/mice-tools'
 import {
   mountAgentLoopTestDependencies,
   mountAgentLoopTestHarness,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import * as Jsonl from '@deepseek-ai/dsh-session-persistence-jsonl'
-import type {} from '@deepseek-ai/dsh-session-persistence'
+} from '@mice-ai/mice-agent-loop-testkit'
+import * as Jsonl from '@mice-ai/mice-session-persistence-jsonl'
+import type {} from '@mice-ai/mice-session-persistence'
 import * as Timeline from '../src/index.ts'
 
 export const textOutput = {
@@ -127,7 +127,7 @@ export async function setup(
   adapter = new Adapter(),
   restore?: { root: string; sessionId: SessionId },
 ) {
-  const root = restore?.root ?? (await mkdtemp(join(tmpdir(), 'dsh-timeline-test-')))
+  const root = restore?.root ?? (await mkdtemp(join(tmpdir(), 'mice-timeline-test-')))
   const ctx = new Context()
   await mountAgentLoopTestDependencies(ctx)
   await ctx.plugin(Jsonl, { root, compression: 'none' })

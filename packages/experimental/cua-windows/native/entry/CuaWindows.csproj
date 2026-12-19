@@ -9,11 +9,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <AssemblyName>dsh-cua-windows</AssemblyName>
+    <AssemblyName>mice-cua-windows</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
-	<RootNamespace>DeepSeek.Cua.Windows</RootNamespace>
+	<RootNamespace>Mice.Cua.Windows</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>

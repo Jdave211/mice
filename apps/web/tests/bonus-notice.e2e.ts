@@ -20,7 +20,7 @@ const SNAPSHOT_DIR = fileURLToPath(new URL('./expected/bonus-notice', import.met
 const OVERLAY_TEMPLATE = fileURLToPath(new URL('./fixtures/bonus-notice/cordis.patch.yml', import.meta.url))
 const MODE = webSnapshotMode()
 
-const TOKEN = 'dsh_bonus_notice_test'
+const TOKEN = 'mice_bonus_notice_test'
 const ACCOUNT_ID = 'bonus-user'
 const ORDER_FIRST = 'notice-first'
 const ORDER_LATER = 'notice-later'
@@ -91,8 +91,8 @@ async function mockPlatform() {
   const grant = (orderId: string, amount: string, extraCopy = ''): void => {
     const value = {
       orderId, amount,
-      zh_CN: `已赠送您 ${amount} 元 DSH 体验赠金。${extraCopy}`,
-      en_US: `You received a CNY ${amount} DSH trial credit.${extraCopy}`,
+      zh_CN: `已赠送您 ${amount} 元 MICE 体验赠金。${extraCopy}`,
+      en_US: `You received a CNY ${amount} MICE trial credit.${extraCopy}`,
     }
     unnotified.unshift(value)
     contents.set(orderId, value)
@@ -117,7 +117,7 @@ async function mockPlatform() {
       res.writeHead(200, { 'content-type': 'application/json' })
       res.end(JSON.stringify(payload))
     }
-    if (req.headers['x-dsh-auth-token'] !== TOKEN) { res.writeHead(401).end(); return }
+    if (req.headers['x-mice-auth-token'] !== TOKEN) { res.writeHead(401).end(); return }
     if (url.pathname === '/auth-api/v0/users/current') {
       const answer = (): void => {
         // `email` is required by the provider's profile schema even when the account has none.
@@ -277,7 +277,7 @@ describe.skipIf(MODE === 'record')('web e2e: bonus notice', () => {
       Object.defineProperty(globalThis, '__bonusPublishUpdate', {
         value: (state: typeof update) => { update = state; for (const listener of updateListeners) listener(state) },
       })
-      Object.defineProperty(globalThis, 'dshDesktop', { value: { protocolVersion: 1, updates: {
+      Object.defineProperty(globalThis, 'miceDesktop', { value: { protocolVersion: 1, updates: {
         status: () => Promise.resolve(update),
         open: () => Promise.resolve(),
         subscribe: (listener: (state: typeof update) => void) => {
@@ -290,7 +290,7 @@ describe.skipIf(MODE === 'record')('web e2e: bonus notice', () => {
       // which page was opened and that returning destroyed the view.
       const calls: string[] = []
       Object.defineProperty(globalThis, '__bonusPlatformCalls', { value: calls })
-      Object.defineProperty(globalThis, 'dshPlatform', {
+      Object.defineProperty(globalThis, 'micePlatform', {
         value: {
           open: (page: string) => { calls.push(`open:${page}`); return Promise.resolve() },
           setBounds: () => Promise.resolve(),
@@ -304,20 +304,20 @@ describe.skipIf(MODE === 'record')('web e2e: bonus notice', () => {
   beforeAll(async () => {
     platform = await mockPlatform()
     platform.grant(ORDER_FIRST, '5.00')
-    root = await mkdtemp(join(tmpdir(), 'dsh-bonus-notice-'))
+    root = await mkdtemp(join(tmpdir(), 'mice-bonus-notice-'))
     const home = join(root, 'home')
     await mkdir(home, { recursive: true })
     // A stored grant bound to the double's origin starts the account credential-stored
     // without driving the browser sign-in flow.
     await writeFile(join(home, '.credentials.yaml'),
-      `version: 1\nrefs: {}\nrecords:\n  deepseek-account-platform/default:\n    kind: grant\n    payload:\n      version: 1\n      token: ${TOKEN}\n      issuer: ${platform.origin}\n`,
+      `version: 1\nrefs: {}\nrecords:\n  compat-account-platform/default:\n    kind: grant\n    payload:\n      version: 1\n      token: ${TOKEN}\n      issuer: ${platform.origin}\n`,
       { mode: 0o600 })
     const overlay = join(root, 'bonus-notice.overlay.yml')
     await writeFile(overlay, (await readFile(OVERLAY_TEMPLATE, 'utf8')).replaceAll('{{origin}}', platform.origin))
     scaffold = await launchWebScaffold({ harnessHome: home, extraOverlayPath: overlay })
     // Resolve the signed-in identity before opening the renderer. First profile discovery
     // emits another account frame, which would supersede the held startup bonus read.
-    expect(await scaffold.ctx.deepseekAccount.getProfile({
+    expect(await scaffold.ctx.compatAccount.getProfile({
       version: 'test', locale: 'zh-CN', timezoneOffsetSeconds: 28_800,
     })).toMatchObject({ status: 'ready', value: { id: ACCOUNT_ID } })
     browser = await chromium.launch()
@@ -331,9 +331,9 @@ describe.skipIf(MODE === 'record')('web e2e: bonus notice', () => {
   })
 
   it('acknowledges a notice shown under settings, refreshes once per entry, and localizes the request', async () => {
-    const zhFirst = '已赠送您 5.00 元 DSH 体验赠金。'
-    const zhLater = '已赠送您 8.00 元 DSH 体验赠金。'
-    const enBonus = 'You received a CNY 9.00 DSH trial credit.'
+    const zhFirst = '已赠送您 5.00 元 MICE 体验赠金。'
+    const zhLater = '已赠送您 8.00 元 MICE 体验赠金。'
+    const enBonus = 'You received a CNY 9.00 MICE trial credit.'
     const observations: string[] = []
     const page = await openDesktopPage('zh-CN')
     onTestFailed(() => saveFailureShot(page, 'web-e2e-bonus-notice'))
@@ -486,7 +486,7 @@ describe.skipIf(MODE === 'record')('web e2e: bonus notice', () => {
 
     // Returning from the native top-up view refreshes balance and notice once each, without
     // holding the panel open.
-    const zhTopUp = '已赠送您 11.00 元 DSH 体验赠金。'
+    const zhTopUp = '已赠送您 11.00 元 MICE 体验赠金。'
     const topUpGetsBefore = platform.gets.length
     const topUpSummariesBefore = platform.summaries.length
     await openSettings(page, 'zh')
@@ -497,7 +497,7 @@ describe.skipIf(MODE === 'record')('web e2e: bonus notice', () => {
     observations.push(`topup.open gets=${String(platform.gets.length - topUpGetsBefore)} summaries=${String(platform.summaries.length - topUpSummariesBefore)}`)
     const callsBefore = (await platformCalls(page)).length
     await topUpSettings.getByRole('link', { name: '充值', exact: true }).click()
-    const topUpOverlay = page.getByRole('dialog', { name: '返回 DeepSeek Harness', exact: true })
+    const topUpOverlay = page.getByRole('dialog', { name: '返回 Mice', exact: true })
     await topUpOverlay.waitFor()
     // Opening the native view reads nothing by itself.
     expect(platform.gets.length).toBe(topUpGetsBefore + 1)
@@ -509,7 +509,7 @@ describe.skipIf(MODE === 'record')('web e2e: bonus notice', () => {
     platform.grant(ORDER_TOPUP, '11.00')
     // Holding the notice read proves the return does not wait for the refresh it starts.
     platform.holdNextGet()
-    await topUpOverlay.getByRole('button', { name: '返回 DeepSeek Harness', exact: true }).click()
+    await topUpOverlay.getByRole('button', { name: '返回 Mice', exact: true }).click()
     await topUpOverlay.waitFor({ state: 'detached', timeout: 30_000 })
     const topUpCalls = (await platformCalls(page)).slice(callsBefore).join(',')
     observations.push(`topup.returned bridge=${topUpCalls} cards=${String(await noticeCards(page).count())}`)
@@ -536,7 +536,7 @@ describe.skipIf(MODE === 'record')('web e2e: bonus notice', () => {
     expect(await noticeCards(page).count()).toBe(0)
 
     // A failed event leaves the card intact and is not retried in the background.
-    const zhFailedEvent = '已赠送您 6.00 元 DSH 体验赠金。'
+    const zhFailedEvent = '已赠送您 6.00 元 MICE 体验赠金。'
     platform.grant(ORDER_FAILED_EVENT, '6.00')
     platform.failNextAcks(ORDER_FAILED_EVENT, 1)
     await openSettings(page, 'zh')
@@ -560,7 +560,7 @@ describe.skipIf(MODE === 'record')('web e2e: bonus notice', () => {
 
     // Display follows each response: the double keeps serving an acknowledged order, which
     // is what makes a second display of the same order observable.
-    const zhRepeat = '已赠送您 7.00 元 DSH 体验赠金。'
+    const zhRepeat = '已赠送您 7.00 元 MICE 体验赠金。'
     const storedBeforeShown = await storageKeys()
     platform.setKeepUnnotified(true)
     platform.grant(ORDER_REPEAT, '7.00')
@@ -608,9 +608,9 @@ describe.skipIf(MODE === 'record')('web e2e: bonus notice', () => {
     // Returning from usage refreshes nothing, because only a payment changes the account.
     for (const index of [0, 1]) {
       await failedLinks.nth(index).click()
-      const usageOverlay = page.getByRole('dialog', { name: '返回 DeepSeek Harness', exact: true })
+      const usageOverlay = page.getByRole('dialog', { name: '返回 Mice', exact: true })
       await usageOverlay.waitFor()
-      await usageOverlay.getByRole('button', { name: '返回 DeepSeek Harness', exact: true }).click()
+      await usageOverlay.getByRole('button', { name: '返回 Mice', exact: true }).click()
       await usageOverlay.waitFor({ state: 'detached', timeout: 30_000 })
     }
     const failedUsages = (await platformCalls(page)).filter(call => call === 'open:usage').length - failedUsagesBefore
@@ -642,7 +642,7 @@ describe.skipIf(MODE === 'record')('web e2e: bonus notice', () => {
     const webPage = await browser.newPage({ viewport: { width: 1440, height: 960 }, locale: 'zh-CN' })
     tripwires.push(watchConsole(webPage))
     await webPage.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
-    const webNotice = await shownNotice(webPage, '已赠送您 4.00 元 DSH 体验赠金。')
+    const webNotice = await shownNotice(webPage, '已赠送您 4.00 元 MICE 体验赠金。')
     await expect.poll(() => platform.acks.filter(item => item.orderId === ORDER_WEB).length).toBe(1)
     observations.push(`web.notice=${webNotice} acks=1`)
     await webPage.close()
@@ -798,7 +798,7 @@ describe.skipIf(MODE === 'record')('web e2e: bonus notice', () => {
     const refreshPage = await openDesktopPage('zh-CN')
     await refreshPage.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
     const refreshCards = noticeCards(refreshPage)
-    await shownNotice(refreshPage, '已赠送您 31.00 元 DSH 体验赠金。')
+    await shownNotice(refreshPage, '已赠送您 31.00 元 MICE 体验赠金。')
     await expect.poll(() => platform.acks.length).toBe(refreshAckStart + 1)
     const firstNode = await refreshCards.first().elementHandle()
     platform.grant('b3333333-3333-4333-8333-333333333333', '33.00')
@@ -883,7 +883,7 @@ describe.skipIf(MODE === 'record')('web e2e: bonus notice', () => {
     const pollPage = await openDesktopPage('en-US')
     await pollPage.clock.install()
     await pollPage.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
-    await shownNotice(pollPage, 'You received a CNY 41.00 DSH trial credit.')
+    await shownNotice(pollPage, 'You received a CNY 41.00 MICE trial credit.')
     await expect.poll(() => platform.acks.at(-1)?.orderId).toBe(pollFirst)
     const pollCards = noticeCards(pollPage)
     const retainedNode = await pollCards.first().elementHandle()

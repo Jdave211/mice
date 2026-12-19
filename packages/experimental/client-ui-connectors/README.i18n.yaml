@@ -5,33 +5,33 @@
 /:
   en: 53fcef4106f14e35
   zh: 0018d05f662cdb2d
-/deepseek-ai-dsh-client-ui-connectors:
-  en: 37b6ad3cf4366d1e
-  zh: a979b08feb6b25ba
-/deepseek-ai-dsh-client-ui-connectors/summary:
-  en: e29486da12c1c31e
-  zh: 0365cb4dfdb3bc63
-/deepseek-ai-dsh-client-ui-connectors/table-of-contents:
+/mice-ai-mice-client-ui-connectors:
+  en: f1e10f0e9f260bdb
+  zh: 9562f315f6ade38a
+/mice-ai-mice-client-ui-connectors/summary:
+  en: bfbd826de3c8cc54
+  zh: 599cfec621b1afb6
+/mice-ai-mice-client-ui-connectors/table-of-contents:
   en: d152484eb41ac6b4
   zh: b00dddf4c88f0a45
-/deepseek-ai-dsh-client-ui-connectors/use-this-package:
-  en: 3300390e0cd50556
-  zh: 466f6e6e185df1cc
-/deepseek-ai-dsh-client-ui-connectors/understand-the-implementation:
-  en: b7643d62da28a2bc
-  zh: 537f04447e96df42
-/deepseek-ai-dsh-client-ui-connectors/further-exploration:
-  en: 1f3f4e418f936c67
-  zh: e91e9fda9ca13e9f
-/deepseek-ai-dsh-client-ui-connectors/model-experience:
+/mice-ai-mice-client-ui-connectors/use-this-package:
+  en: 4b2059c1e094c9e3
+  zh: ee055b8807744790
+/mice-ai-mice-client-ui-connectors/understand-the-implementation:
+  en: b5fe18d26afdf557
+  zh: 5787f8b01baa7d6c
+/mice-ai-mice-client-ui-connectors/further-exploration:
+  en: d8df5d5b63a657c6
+  zh: 0f3a18fbedce175b
+/mice-ai-mice-client-ui-connectors/model-experience:
   en: 2c82681f5770a65e
   zh: 1d607646f8015514
-/deepseek-ai-dsh-client-ui-connectors/model-experience/kv-cache-effect:
+/mice-ai-mice-client-ui-connectors/model-experience/kv-cache-effect:
   en: f1a8f4f10de41f38
   zh: 548902beba6075c6
-/deepseek-ai-dsh-client-ui-connectors/known-limitations-and-deferred-work:
-  en: 6c5db381873ef902
-  zh: 5046d3b42849fbae
-/deepseek-ai-dsh-client-ui-connectors/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-client-ui-connectors/known-limitations-and-deferred-work:
+  en: 6ecd4900a78c76ca
+  zh: b6a1e456bec5d926
+/mice-ai-mice-client-ui-connectors/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 8ec3e73528ddb1a6

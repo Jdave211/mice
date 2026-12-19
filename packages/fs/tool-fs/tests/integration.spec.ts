@@ -4,30 +4,30 @@
  * policy-service dependency. Assertions read files back byte-for-byte rather than trusting tool
  * messages.
  */
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { executeToolFixture, executeModelToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import { executeToolFixture, executeModelToolFixture } from '@mice-ai/mice-tool-testkit'
 
-import * as PtcToolRegistry from '@deepseek-ai/dsh-tool-registry-ptc'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import { mountAgentLoopTestDependencies, provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
+import * as PtcToolRegistry from '@mice-ai/mice-tool-registry-ptc'
+import * as NativeToolRegistry from '@mice-ai/mice-tool-registry-native'
+import { mountAgentLoopTestDependencies, provideWorkingDirectoryFixture } from '@mice-ai/mice-agent-loop-testkit'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { chmod, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { PtcInspectableValue, PtcRuntime, type PtcRunRequest, type PtcRunResult, type PtcRunSpec } from '@deepseek-ai/dsh-ptc-runtime'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { FsVersion } from '@deepseek-ai/dsh-fs'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { TOOL_ABORTED_BEFORE_DISPATCH } from '@deepseek-ai/dsh-tools'
-import { LocalFileSystem } from '@deepseek-ai/dsh-fs-local'
-import * as FsPolicy from '@deepseek-ai/dsh-fs-observation-policy'
-import * as ToolFs from '@deepseek-ai/dsh-tool-fs'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@mice-ai/cordis'
+import type { SessionId } from '@mice-ai/mice-session'
+import AgentLoop from '@mice-ai/mice-agent-loop'
+import { PtcInspectableValue, PtcRuntime, type PtcRunRequest, type PtcRunResult, type PtcRunSpec } from '@mice-ai/mice-ptc-runtime'
+import SandboxPolicyService from '@mice-ai/mice-sandbox-policy'
+import type { ToolCallId } from '@mice-ai/mice-llm'
+import type { FsVersion } from '@mice-ai/mice-fs'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import ToolRuntime, { TOOL_ABORTED_BEFORE_DISPATCH } from '@mice-ai/mice-tools'
+import { LocalFileSystem } from '@mice-ai/mice-fs-local'
+import * as FsPolicy from '@mice-ai/mice-fs-observation-policy'
+import * as ToolFs from '@mice-ai/mice-tool-fs'
+import { brandString } from '@mice-ai/mice-brand'
 
 const testToolSignal = new AbortController().signal
 
@@ -64,9 +64,9 @@ afterEach(async () => {
 // --------------------------------------------------------------------------
 // GUARDED deployment: the policy gate plugin is loaded (shipped compositions leave it disabled).
 // --------------------------------------------------------------------------
-describe('guarded deployment (with dsh-fs-observation-policy)', () => {
+describe('guarded deployment (with mice-fs-observation-policy)', () => {
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'dsh-tool-fs-'))
+    dir = await mkdtemp(join(tmpdir(), 'mice-tool-fs-'))
     ctx = new Context()
     provideWorkingDirectoryFixture(ctx)
     await ctx.plugin(PersistedSessionDataService)
@@ -341,9 +341,9 @@ describe('guarded deployment (with dsh-fs-observation-policy)', () => {
 // --------------------------------------------------------------------------
 // BARE deployment: the tool suite WITHOUT the policy gate, as the shipped compositions run.
 // --------------------------------------------------------------------------
-describe('bare provider (no dsh-fs-observation-policy)', () => {
+describe('bare provider (no mice-fs-observation-policy)', () => {
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'dsh-tool-fs-bare-'))
+    dir = await mkdtemp(join(tmpdir(), 'mice-tool-fs-bare-'))
     ctx = new Context()
     provideWorkingDirectoryFixture(ctx)
     await ctx.plugin(PersistedSessionDataService)
@@ -431,12 +431,12 @@ describe('bare provider (no dsh-fs-observation-policy)', () => {
 
 // Per-session cwd: a relative file_path resolves against the calling session's workspace
 // (`exec.agent.session.header.cwd`), not the backend's config.cwd, so the
-// caller-selected session workspace wins, matching dsh-tool-bash.
+// caller-selected session workspace wins, matching mice-tool-bash.
 describe('per-session cwd', () => {
   let sessionDir: string
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'dsh-tool-fs-cfg-'))
-    sessionDir = await mkdtemp(join(tmpdir(), 'dsh-tool-fs-session-'))
+    dir = await mkdtemp(join(tmpdir(), 'mice-tool-fs-cfg-'))
+    sessionDir = await mkdtemp(join(tmpdir(), 'mice-tool-fs-session-'))
     ctx = new Context()
     provideWorkingDirectoryFixture(ctx)
     await ctx.plugin(PersistedSessionDataService)
@@ -485,7 +485,7 @@ describe('per-session cwd', () => {
 // --------------------------------------------------------------------------
 describe('signal, concurrency, and the fs/observed contract', () => {
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'dsh-tool-fs-'))
+    dir = await mkdtemp(join(tmpdir(), 'mice-tool-fs-'))
     ctx = new Context()
     provideWorkingDirectoryFixture(ctx)
     await ctx.plugin(PersistedSessionDataService)
@@ -600,7 +600,7 @@ describe('signal, concurrency, and the fs/observed contract', () => {
 
 describe('current working directory', () => {
   it('routes subsequent files to the new directory, and the permission root follows the directory there and back', async () => {
-    dir = await mkdtemp(join(tmpdir(), 'dsh-tool-fs-current-'))
+    dir = await mkdtemp(join(tmpdir(), 'mice-tool-fs-current-'))
     const next = join(dir, 'next')
     await mkdir(next)
     await writeFile(join(dir, 'note.txt'), 'original')

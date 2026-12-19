@@ -1,23 +1,23 @@
 import { mountWorkingDirectoryFixture } from '../../../subagent/subagent/tests/working-directory-fixture.ts'
 /** A liveness failure states whether the runtime or only the agent loop went away, and what the server observed. */
-import { Context, FiberState } from '@deepseek-ai/cordis'
+import { Context, FiberState } from '@mice-ai/cordis'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SubagentRuntime, { NO_START_CAPABILITIES } from '@deepseek-ai/dsh-subagent'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
+import AgentRegistry from '@mice-ai/mice-agent'
+import AgentLoop from '@mice-ai/mice-agent-loop'
+import { brandString } from '@mice-ai/mice-brand'
+import LlmRuntime from '@mice-ai/mice-llm'
+import { type SessionId } from '@mice-ai/mice-session'
+import SessionStore from '@mice-ai/mice-session-store'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import * as JsonlSessionPersistence from '@mice-ai/mice-session-persistence-jsonl'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import SubagentRuntime, { NO_START_CAPABILITIES } from '@mice-ai/mice-subagent'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import * as NativeToolRegistry from '@mice-ai/mice-tool-registry-native'
+import ToolRuntime from '@mice-ai/mice-tools'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { HarnessSdkJsonRpcServer, type RuntimeProcessEvent } from '../src/server.ts'
 
@@ -28,7 +28,7 @@ const TIME = String.raw`\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z`
  * The server observes the test's own root context as its runtime.
  */
 async function setup(lastProcessEvent: () => RuntimeProcessEvent | undefined = () => undefined) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-sdk-disposal-'))
+  const root = await mkdtemp(join(tmpdir(), 'mice-sdk-disposal-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   const ctx = new Context()
   await ctx.plugin(LlmRuntime)

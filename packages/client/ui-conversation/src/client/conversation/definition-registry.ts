@@ -1,5 +1,5 @@
-import { Service, type Context } from '@deepseek-ai/cordis'
-import { notifySubscribers } from '@deepseek-ai/dsh-client-store'
+import { Service, type Context } from '@mice-ai/cordis'
+import { notifySubscribers } from '@mice-ai/mice-client-store'
 
 /** Shared lifecycle and stable-entry storage for one Conversation Definition registry. */
 export abstract class ConversationDefinitionRegistry<Definition> {

@@ -6,8 +6,8 @@
   en: 9bc7767fc1bced33
   zh: 4f6198337a573cf4
 /desktop-packaging:
-  en: b35e10c88ade04fe
-  zh: a2d09add03407b91
+  en: 3e40b684d05ea90f
+  zh: ac50113de6c78d99
 /desktop-packaging/summary:
   en: e98e516b9e1bd0f4
   zh: 1a2abd7d89ef78a1
@@ -15,44 +15,44 @@
   en: a6203dc2e690c7e1
   zh: 07b516549b8e3328
 /desktop-packaging/choose-a-build-path:
-  en: 0b35c7471c09b27a
-  zh: cc4a382b99fc3210
+  en: aa772e4b79ac2a5b
+  zh: c264784674508c01
 /desktop-packaging/release-versions:
-  en: bd8a3a8dbb8dc607
-  zh: 8ab206905804ee93
+  en: 84ad56a5557ef9af
+  zh: 1739a0690b270943
 /desktop-packaging/configuration-and-local-builds:
-  en: 5b4f0f80a117f202
-  zh: ff05be196c181087
+  en: 66ce066a3a0154cc
+  zh: 721805e2a3a304c9
 /desktop-packaging/windows-actions-packaging:
-  en: b39449c2f945cab9
-  zh: a742ba9efa282be8
+  en: 4dbcd18e85064843
+  zh: 8e179752c2c088d5
 /desktop-packaging/macos-self-hosted-packaging:
-  en: b7c6668f451d2e16
-  zh: d3125c2bb6cf8e7b
+  en: fa7066ec2fc882fe
+  zh: 2b958f08161386fb
 /desktop-packaging/unsigned-windows-test-installer:
-  en: de2a5d3e81f96a7b
-  zh: 88b350d34d4e5220
+  en: ee1f0f1ce3d21457
+  zh: ab5c53a2a224711a
 /desktop-packaging/local-macos-dmg-without-release-signing:
-  en: 1146bbc11be43960
-  zh: 7c13543a0513c059
+  en: 83d7dff4b2b50df4
+  zh: 00d354461e1da31b
 /desktop-packaging/macos-release-signing-and-diagnostics:
-  en: a0b4aa1080ecf6fb
-  zh: 37d4b8934f89bee8
+  en: cab3bfdf35755d71
+  zh: 3183891a6e9e6482
 /desktop-packaging/directory-builds-and-preparation:
-  en: 5860c306375ddd63
-  zh: a76e3cdbbe25c79e
+  en: 9a07565a4615d90b
+  zh: 0eb672297db8d638
 /desktop-packaging/local-official-bundles-from-a-loopback-registry:
-  en: b42f103358d0dfd7
-  zh: a534164ad9eb00da
+  en: a095dfa2f67a62b5
+  zh: 6eb7b5ac795401e3
 /desktop-packaging/runtime-file-selection-and-installation-checks:
-  en: 268cb7868641cf6e
-  zh: ff9a2abcd0370628
+  en: 7b20fc70fdfc225a
+  zh: 56dcfd52c526052e
 /desktop-packaging/desktop-runtime-preparation:
-  en: 84be38ab3136fff7
-  zh: bb4ed12ee0e1dfa0
+  en: e58a678b7c27bd5f
+  zh: 4db3d68bc4eec2f4
 /desktop-packaging/installation-and-release-verification:
-  en: 641d23eb85707224
-  zh: 361c3732a0421c74
+  en: 145a356023ae7859
+  zh: 0ea5ddb2471da8c1
 /desktop-packaging/dev-note:
   en: 691194744993dfaa
   zh: e5798faf99546ff8

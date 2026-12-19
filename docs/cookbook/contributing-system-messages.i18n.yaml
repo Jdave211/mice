@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/cookbook/contributing-system-messages.md
 /cookbook-contributing-system-messages:
-  en: e24e1c78f974ceb4
-  zh: 82e8af97798040b9
+  en: a3059d596db674a3
+  zh: ab2ca336af130989
 /cookbook-contributing-system-messages/summary:
-  en: deb81565ddddb5b8
-  zh: 156d072e5b093dca
+  en: cd56165098d1b6c5
+  zh: bf5717cea11cff02
 /cookbook-contributing-system-messages/table-of-contents:
   en: 27d98da04e0f22eb
   zh: e709b895f5d17e7e
@@ -21,14 +21,14 @@
   en: 2e75740fa920af8b
   zh: ca8d2590fad57cf7
 /cookbook-contributing-system-messages/4-choose-scope-and-message-kind:
-  en: 9d9725254c118241
-  zh: 8fc8f6deba30fac5
+  en: a93854baeeda190b
+  zh: b2caad88bf0cb328
 /cookbook-contributing-system-messages/5-verify-admission:
-  en: 0279908df24b4305
-  zh: 81015df1bd33ae93
+  en: b031a26048e4b3e4
+  zh: 327fe313dca3877f
 /cookbook-contributing-system-messages/further-exploration:
-  en: 30019bb44ef63557
-  zh: 27e1356291c26e54
+  en: 426285ee837290da
+  zh: bbe48387d7ada1de
 /cookbook-contributing-system-messages/dev-note:
   en: b75c8458928b72b9
   zh: 003ba4e17b4b5269

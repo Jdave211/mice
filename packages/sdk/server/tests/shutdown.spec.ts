@@ -1,16 +1,16 @@
 import { mountWorkingDirectoryFixture } from '../../../subagent/subagent/tests/working-directory-fixture.ts'
 /** SDK shutdown releases managed descendants before their root Agents leave the registry. */
 
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import SubagentRuntime, { NO_START_CAPABILITIES, type SubagentActivation } from '@deepseek-ai/dsh-subagent'
+import { Context } from '@mice-ai/cordis'
+import type { Agent } from '@mice-ai/mice-agent'
+import AgentLoop from '@mice-ai/mice-agent-loop'
+import { mountAgentLoopTestDependencies } from '@mice-ai/mice-agent-loop-testkit'
+import type { SessionId } from '@mice-ai/mice-session'
+import SubagentRuntime, { NO_START_CAPABILITIES, type SubagentActivation } from '@mice-ai/mice-subagent'
 import { describe, expect, it, vi } from 'vitest'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { HarnessSdkJsonRpcServer } from '../src/server.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
 async function setup() {
   const ctx = new Context()

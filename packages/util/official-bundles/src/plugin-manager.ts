@@ -6,15 +6,15 @@
  * entry, installation-carried bundles, and unaddressable rows stay protected by their own rules.
  */
 export const PROTECTED_PLUGINS: ReadonlySet<string> = new Set([
-  '@deepseek-ai/dsh-plugin-manager', '@deepseek-ai/cordis-plugin-loader',
-  '@deepseek-ai/cordis-plugin-include', '@deepseek-ai/dsh-api-gateway',
-  '@deepseek-ai/dsh-host-webserver', '@deepseek-ai/dsh-client-modules',
-  '@deepseek-ai/dsh-client-ui-plugin-manager',
-  '@deepseek-ai/dsh-host-plugin-inventory', '@deepseek-ai/dsh-typert-registry',
-  '@deepseek-ai/dsh-api-remotes', '@deepseek-ai/dsh-api-remote-access',
-  '@deepseek-ai/cordis-plugin-timer', '@deepseek-ai/dsh-client-connection',
-  '@deepseek-ai/dsh-host-frontend-static', '@deepseek-ai/dsh-tools',
-  '@deepseek-ai/dsh-hmr',
+  '@mice-ai/mice-plugin-manager', '@mice-ai/cordis-plugin-loader',
+  '@mice-ai/cordis-plugin-include', '@mice-ai/mice-api-gateway',
+  '@mice-ai/mice-host-webserver', '@mice-ai/mice-client-modules',
+  '@mice-ai/mice-client-ui-plugin-manager',
+  '@mice-ai/mice-host-plugin-inventory', '@mice-ai/mice-typert-registry',
+  '@mice-ai/mice-api-remotes', '@mice-ai/mice-api-remote-access',
+  '@mice-ai/cordis-plugin-timer', '@mice-ai/mice-client-connection',
+  '@mice-ai/mice-host-frontend-static', '@mice-ai/mice-tools',
+  '@mice-ai/mice-hmr',
 ])
 
 /**
@@ -24,25 +24,25 @@ export const PROTECTED_PLUGINS: ReadonlySet<string> = new Set([
  * configuration still enables them.
  */
 export const HIDDEN_BUNDLES: ReadonlySet<string> = new Set([
-  '@deepseek-ai/dsh-base',
-  '@deepseek-ai/dsh-web-app',
-  '@deepseek-ai/dsh-desktop-host',
-  '@deepseek-ai/dsh-headless',
-  '@deepseek-ai/dsh-local',
-  '@deepseek-ai/dsh-local-models',
-  '@deepseek-ai/dsh-local-tui',
-  '@deepseek-ai/dsh-local-web',
-  '@deepseek-ai/dsh-sdk-app',
-  '@deepseek-ai/dsh-acp-app',
-  '@deepseek-ai/dsh-sdk-minimal',
-  '@deepseek-ai/dsh-experimental-tool-worktree',
-  '@deepseek-ai/dsh-cua-mcp',
-  '@deepseek-ai/dsh-client-ui-environment',
+  '@mice-ai/mice-base',
+  '@mice-ai/mice-web-app',
+  '@mice-ai/mice-desktop-host',
+  '@mice-ai/mice-headless',
+  '@mice-ai/mice-local',
+  '@mice-ai/mice-local-models',
+  '@mice-ai/mice-local-tui',
+  '@mice-ai/mice-local-web',
+  '@mice-ai/mice-sdk-app',
+  '@mice-ai/mice-acp-app',
+  '@mice-ai/mice-sdk-minimal',
+  '@mice-ai/mice-experimental-tool-worktree',
+  '@mice-ai/mice-cua-mcp',
+  '@mice-ai/mice-client-ui-environment',
 ])
 
 /** Bundles whose plugin manager cards and details require the Desktop renderer. */
 export const DESKTOP_ONLY_BUNDLES: ReadonlySet<string> = new Set([
-  '@deepseek-ai/dsh-office-frame-forwarding-bundle',
+  '@mice-ai/mice-office-frame-forwarding-bundle',
 ])
 
 /**
@@ -50,10 +50,10 @@ export const DESKTOP_ONLY_BUNDLES: ReadonlySet<string> = new Set([
  * this list, decides whether a bundle appears on the main list.
  */
 export const EXTENSION_BUNDLES: readonly string[] = [
-  '@deepseek-ai/dsh-experimental-voice-input-bundle',
-  '@deepseek-ai/dsh-read-aloud-bundle',
-  '@deepseek-ai/dsh-experimental-plugin-market-bundle',
-  '@deepseek-ai/dsh-experimental-auto-review',
+  '@mice-ai/mice-experimental-voice-input-bundle',
+  '@mice-ai/mice-read-aloud-bundle',
+  '@mice-ai/mice-experimental-plugin-market-bundle',
+  '@mice-ai/mice-experimental-auto-review',
 ]
 
 /**
@@ -61,44 +61,44 @@ export const EXTENSION_BUNDLES: readonly string[] = [
  * which includes every eligible bundle, ranks them last in this order.
  */
 export const MORE_BUNDLES: readonly string[] = [
-  '@deepseek-ai/dsh-experimental-inspector-profile',
-  '@deepseek-ai/dsh-cua-bundle',
-  '@deepseek-ai/dsh-timeline',
-  '@deepseek-ai/dsh-experimental-terminal-bundle',
-  '@deepseek-ai/dsh-experimental-cot-translation-bundle',
-  '@deepseek-ai/dsh-experimental-session-search',
-  '@deepseek-ai/dsh-experimental-session-titles-bundle',
-  '@deepseek-ai/dsh-experimental-badge-skill-bundle',
-  '@deepseek-ai/dsh-experimental-ralph-bundle',
-  '@deepseek-ai/dsh-deepseek-chat-import',
-  '@deepseek-ai/dsh-office-frame-forwarding-bundle',
-  '@deepseek-ai/dsh-session-auto-resume',
-  '@deepseek-ai/dsh-subagent-codex',
-  '@deepseek-ai/dsh-subagent-claude-code',
+  '@mice-ai/mice-experimental-inspector-profile',
+  '@mice-ai/mice-cua-bundle',
+  '@mice-ai/mice-timeline',
+  '@mice-ai/mice-experimental-terminal-bundle',
+  '@mice-ai/mice-experimental-cot-translation-bundle',
+  '@mice-ai/mice-experimental-session-search',
+  '@mice-ai/mice-experimental-session-titles-bundle',
+  '@mice-ai/mice-experimental-badge-skill-bundle',
+  '@mice-ai/mice-experimental-ralph-bundle',
+  '@mice-ai/mice-compat-chat-import',
+  '@mice-ai/mice-office-frame-forwarding-bundle',
+  '@mice-ai/mice-session-auto-resume',
+  '@mice-ai/mice-subagent-codex',
+  '@mice-ai/mice-subagent-claude-code',
 ]
 
 /** Official bundles the plugin manager marks with the Experimental badge. */
 export const EXPERIMENTAL_BUNDLES: ReadonlySet<string> = new Set([
-  '@deepseek-ai/dsh-cua-bundle',
-  '@deepseek-ai/dsh-cua-mcp',
-  '@deepseek-ai/dsh-timeline',
-  '@deepseek-ai/dsh-experimental-terminal-bundle',
-  '@deepseek-ai/dsh-experimental-voice-input-bundle',
-  '@deepseek-ai/dsh-read-aloud-bundle',
-  '@deepseek-ai/dsh-experimental-auto-review',
-  '@deepseek-ai/dsh-experimental-inspector-profile',
-  '@deepseek-ai/dsh-experimental-forge-bundle',
-  '@deepseek-ai/dsh-experimental-tool-worktree',
-  '@deepseek-ai/dsh-experimental-cot-translation-bundle',
-  '@deepseek-ai/dsh-experimental-session-search',
-  '@deepseek-ai/dsh-experimental-session-titles-bundle',
-  '@deepseek-ai/dsh-experimental-badge-skill-bundle',
-  '@deepseek-ai/dsh-experimental-ralph-bundle',
-  '@deepseek-ai/dsh-experimental-plugin-market-bundle',
-  '@deepseek-ai/dsh-experimental-liveshare',
-  '@deepseek-ai/dsh-deepseek-chat-import',
-  '@deepseek-ai/dsh-session-auto-resume',
-  '@deepseek-ai/dsh-client-ui-connectors',
-  '@deepseek-ai/dsh-client-ui-environment',
-  '@deepseek-ai/dsh-office-frame-forwarding-bundle',
+  '@mice-ai/mice-cua-bundle',
+  '@mice-ai/mice-cua-mcp',
+  '@mice-ai/mice-timeline',
+  '@mice-ai/mice-experimental-terminal-bundle',
+  '@mice-ai/mice-experimental-voice-input-bundle',
+  '@mice-ai/mice-read-aloud-bundle',
+  '@mice-ai/mice-experimental-auto-review',
+  '@mice-ai/mice-experimental-inspector-profile',
+  '@mice-ai/mice-experimental-forge-bundle',
+  '@mice-ai/mice-experimental-tool-worktree',
+  '@mice-ai/mice-experimental-cot-translation-bundle',
+  '@mice-ai/mice-experimental-session-search',
+  '@mice-ai/mice-experimental-session-titles-bundle',
+  '@mice-ai/mice-experimental-badge-skill-bundle',
+  '@mice-ai/mice-experimental-ralph-bundle',
+  '@mice-ai/mice-experimental-plugin-market-bundle',
+  '@mice-ai/mice-experimental-liveshare',
+  '@mice-ai/mice-compat-chat-import',
+  '@mice-ai/mice-session-auto-resume',
+  '@mice-ai/mice-client-ui-connectors',
+  '@mice-ai/mice-client-ui-environment',
+  '@mice-ai/mice-office-frame-forwarding-bundle',
 ])

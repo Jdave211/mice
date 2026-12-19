@@ -5,25 +5,25 @@
  * happened to register in. Registration order is a concurrent loading artifact
  * and must not leak downstream.
  */
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
+import * as NativeToolRegistry from '@mice-ai/mice-tool-registry-native'
+import { createUserMessage } from '@mice-ai/mice-llm'
 
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import type { EpochHeader, SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionStore, { canonicalHeader } from '@deepseek-ai/dsh-session-store'
-import SystemPrompt, { TOOL_ORDER_REST } from '@deepseek-ai/dsh-system-prompt'
-import type { Config as SystemPromptConfig } from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
+import { Context } from '@mice-ai/cordis'
+import LlmRuntime from '@mice-ai/mice-llm'
+import type { EpochHeader, SessionEvent, SessionId } from '@mice-ai/mice-session'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import SessionStore, { canonicalHeader } from '@mice-ai/mice-session-store'
+import SystemPrompt, { TOOL_ORDER_REST } from '@mice-ai/mice-system-prompt'
+import type { Config as SystemPromptConfig } from '@mice-ai/mice-system-prompt'
+import ToolRuntime from '@mice-ai/mice-tools'
+import { defineContentToolFixture } from '@mice-ai/mice-tool-testkit'
+import AgentRegistry, { type Agent } from '@mice-ai/mice-agent'
 
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import AgentLoop from '@mice-ai/mice-agent-loop'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
 import { MockAdapter, textResponse } from './mock-adapter.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
 async function harness(adapter: MockAdapter, toolOrder?: SystemPromptConfig['toolOrder']) {
   const ctx = new Context()

@@ -5,30 +5,24 @@ description: "Use Ollama models on your own machine with no API key or cloud rou
 
 Mice talks to Ollama over HTTP. Everything model-related stays on the local endpoint you configure.
 
-## Start Ollama
+## Ollama starts with Mice
 
-Install Ollama for your platform and keep the server running:
+Install Ollama once for your platform. When the configured local endpoint is not running, Mice starts `ollama serve` in the background, waits for its API, and retries the request — no need to open the Ollama app or run a separate server. It launches with `OLLAMA_GO_TEMPLATE=0` for reliable native tool calls.
 
-```sh
-ollama serve
-```
-
-For reliable native tool calling on models that ship a tool template, keep the Go template path enabled:
-
-```sh
-OLLAMA_GO_TEMPLATE=0 ollama serve
-```
+- `MICE_OLLAMA_AUTOSTART=0` disables auto-start.
+- `MICE_OLLAMA_BIN=/path/to/ollama` points at a non-standard executable.
+- `MICE_OLLAMA_START_TIMEOUT_MS=30000` bounds readiness waiting.
+- Auto-start applies to local HTTP loopback endpoints (`localhost`, `127.0.0.1`, `::1`); a remote URL needs a server you manage.
 
 ## Pull a model
 
-Mice will not pull anything unless you ask it to. To get started with a small model:
+Mice never downloads a model unless you ask it to. If you already have a local model installed, Mice automatically uses it when no explicit selection exists. To download and select one through Mice:
 
 ```sh
-ollama pull qwen3.5:4b
 mice models use qwen3.5:4b
 ```
 
-Or run `mice models guide` to see the local catalog with RAM and disk fit estimates.
+To download without selecting, use `mice models pull qwen3.5:4b`. Run `mice models guide` to see the local catalog with RAM and disk fit estimates.
 
 ## Inspect a model
 
@@ -46,7 +40,7 @@ mice models profile qwen3.5:4b
 MICE_OLLAMA_URL=http://127.0.0.1:11434 mice
 ```
 
-Legacy `DSH_OLLAMA_URL` and `DSH_LOCAL_BASE_URL` remain accepted for internal compatibility. `MICE_CONTEXT_WINDOW` sets a fallback when `/api/show` reports no context length.
+Compatibility aliases from earlier environment names remain accepted. `MICE_CONTEXT_WINDOW` sets a fallback when `/api/show` reports no context length.
 
 ## Keep-alive
 

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Adaptateur Ollama",
+    "description": "Adaptateur natif du fournisseur local Ollama pour Mice avec découverte dynamique des modèles installés et fonctions de gestion des modèles."
+  }
+}

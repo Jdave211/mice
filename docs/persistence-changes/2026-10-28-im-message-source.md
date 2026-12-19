@@ -9,7 +9,7 @@ English | [中文](2026-10-28-im-message-source.zh.md)
 
 ## Summary
 
-Adds the attribution-only `im` message source that `@deepseek-ai/dsh-im` writes on the user messages it delivers into a hosted session, so readers can tell external IM input apart from owner input.
+Adds the attribution-only `im` message source that `@mice-ai/mice-im` writes on the user messages it delivers into a hosted session, so readers can tell external IM input apart from owner input.
 
 ## Table of Contents
 
@@ -28,19 +28,19 @@ baseline: false
 changes:
   - root: "event:agent/inbox/spliced"
     previous: "2026-11-19-cua-input-notices"
-    after: "7b3076b2edd39cbc65d59ccdbdbdf586cd543e9aa894b70fb6cfdbc172aed01d"
+    after: "ad335ceb70baf24e4e8bd5aaa408cc4dd5c79644e5ecfd4a6601ab1e81274f9c"
     decision: same-version
   - root: "event:developer/message"
     previous: "2026-11-19-cua-input-notices"
-    after: "02cfeb91a193ce6642c8dfbf892b2bfce40999842fc8c8d1a8c34852f95dd833"
+    after: "b063659ccc34af52a258890143e01c34d2c09e857ebfe41cbfa24c93de97e593"
     decision: same-version
   - root: "event:session/title-llm-request"
     previous: "2026-11-19-cua-input-notices"
-    after: "5c7929f7efc45376cf32cfdb8414f89bd5db63003cafb901c54271cca8eb6dc1"
+    after: "1457c68f4f70bd646073af70447dc5d44af4bd749cf521c37be9bc2716d24fff"
     decision: same-version
   - root: "event:user/message"
     previous: "2026-11-19-cua-input-notices"
-    after: "7995e48c2ead64c21ad85aee5dc56a248529229b33a7b4b29649b9c68c2cba36"
+    after: "b969e296f6e2161c7551830c1af5bcbe2449ce41805154fc10bc57d9f9b8aa77"
     decision: same-version
 ```
 

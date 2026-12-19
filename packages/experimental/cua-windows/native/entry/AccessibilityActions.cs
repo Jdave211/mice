@@ -3,9 +3,9 @@ using System.Globalization;
 using System.Text.Json;
 using System.Windows.Automation;
 using System.Windows.Automation.Text;
-using DeepSeek.Cua.Protocol;
+using Mice.Cua.Protocol;
 
-namespace DeepSeek.Cua.Windows;
+namespace Mice.Cua.Windows;
 
 internal static class AccessibilityActions
 {

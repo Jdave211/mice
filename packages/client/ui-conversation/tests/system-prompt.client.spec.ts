@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { SessionSeq, type SessionEvent } from '@deepseek-ai/dsh-session/types'
-import type { MessageId } from '@deepseek-ai/dsh-llm/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { SessionSeq, type SessionEvent } from '@mice-ai/mice-session/types'
+import type { MessageId } from '@mice-ai/mice-llm/types'
+import { brandString } from '@mice-ai/mice-brand'
 import { inspectSystemPrompt, type SystemPromptState } from '../src/client/contract/system-prompt.ts'
 
 function system(seq: number, text: string, replaces?: number): SessionEvent<'system/message'> {

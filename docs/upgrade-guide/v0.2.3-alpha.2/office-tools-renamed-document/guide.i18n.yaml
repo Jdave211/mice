@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.2/office-tools-renamed-document/guide.md
 /:
-  en: e4dc42b8eaeb8ba4
-  zh: 7754a24fde73bb24
-/dsh-tool-office-becomes-dsh-tool-document-with-document-tools:
-  en: 2f035ba61a470c44
-  zh: cc9d078574f1ee60
-/dsh-tool-office-becomes-dsh-tool-document-with-document-tools/change:
-  en: 0ffd06a2084ac7a0
-  zh: b6c33cdb732e0af2
-/dsh-tool-office-becomes-dsh-tool-document-with-document-tools/migration:
-  en: 325f3cf957017d20
-  zh: 871e8ab52b6fdb0c
+  en: 6d6d5036f7b0a363
+  zh: f7f2f7acbe1070f5
+/mice-tool-office-becomes-mice-tool-document-with-document-tools:
+  en: 01b9bb6a1827b335
+  zh: fc6fa6808f729e4c
+/mice-tool-office-becomes-mice-tool-document-with-document-tools/change:
+  en: b0e7c7b73d7c1fb3
+  zh: aeeb532b93b4ecc4
+/mice-tool-office-becomes-mice-tool-document-with-document-tools/migration:
+  en: 35602c124bf71af9
+  zh: 9204d495d01bf8d8

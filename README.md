@@ -6,18 +6,32 @@ English | [中文](README.zh.md)
 
 Mice is a local-first terminal coding agent built for Ollama-served and quantized local models. It runs a complete agent loop — tools, approvals, memory, browser automation, MCP servers, plugins, background jobs, and persisted sessions — with small context budgets and lean serial tool schemas designed for 2B–12B local models.
 
+## Install
+
+Mice requires Node.js `^24.22.3 || >=26.13.1` and a local Ollama installation.
+
+Install the CLI globally from npm (prerelease builds publish under the `alpha` tag):
+
+```sh
+npm install -g @mice-ai/mice@alpha
+mice --version
+mice
+```
+
+To run from a checkout instead, see [Quick start](#run-from-source).
+
 <a id="run"></a>
 
 <a id="run-from-source"></a>
 
 ## Quick start
 
-Install Ollama and a model, then run Mice from a built checkout:
+Install Ollama once, then run Mice from a built checkout. Mice starts a local Ollama server automatically and uses an already-installed local model; to download and select a model through Mice, run `mice models use`:
 
 ```sh
-ollama pull qwen3.5:4b
 pnpm install
 pnpm run build
+pnpm mice models use qwen3.5:4b   # optional when a local model is already installed
 pnpm mice
 ```
 
@@ -25,25 +39,31 @@ pnpm mice
 
 ## What is built in
 
-- **Interactive terminal agent** — live working spinner with elapsed time and current step, separate cold-model `Waking <model>…` phase and `awake in` duration before `Thinking…`, separate streamed `thinking:` output when enabled, live tool arguments and status, Markdown rendered into terminal styling without raw `**`/`#`/backtick markers, approvals, `Ctrl-C` cancellation, `/help`, `/model`, `/models`, `/profile`, `/tools`, `/task`, `/permission`, `/think`, `/context`, `/skills`, `/search`, `/new`, `/clear`, `/trace [spans]`, `/export`, and `/exit`.
-- **Local model optimization** — native Ollama adapter, installed-model discovery, hardware-aware `ModelProfile`, compact context budgets, compaction/pruning, serial tool calls, tool-call budget guard, prompted-JSON/grammar-constrained fallback for models without native tool templates, keep-alive tuning, and model `guide`/`recommend`/`profile`/`eval` commands.
+- **Interactive terminal agent** — one-command `/connect` setup for curated remote tools (GitHub, Linear, Sentry, Vercel, Supabase, Figma, Notion, Dropbox, Slack, Gmail, Google Calendar, Google Drive) plus the local `office` skill and Word/Excel/PowerPoint/PDF tools; branded `mice ›` prompt and `▸ mice` output headers, live `✻ mice · …` working spinner with elapsed time and current step, separate cold-model `Waking <model>…` phase and `awake in` duration before `Thinking…`, separate `▸ mice · thinking` output when enabled, `⚙`/`✓ mice · <tool>` calls and results, in-session `/models use <tag>` downloads with progress and `Ctrl-C` cancellation, Markdown rendered into terminal styling without raw `**`/`#`/backtick markers, approvals, `Ctrl-C` cancellation, `/help`, `/model`, `/models`, `/profile`, `/tools`, `/task`, `/permission`, `/think`, `/context`, `/skills`, `/search`, `/new`, `/clear`, `/trace [spans]`, `/export`, and `/exit`.
+- **Just run `mice`** — starts a locally installed Ollama server automatically, discovers already-installed models, and downloads models only through explicit `mice models use`/`pull` commands; no need to open the Ollama app or configure an endpoint.
+- **Local model optimization** — native Ollama adapter, installed-model discovery, hardware-aware `ModelProfile`, compact context budgets, compaction/pruning, serial tool calls, tool-call budget guard, prompted-JSON/grammar-constrained fallback for models without native tool templates, keep-alive tuning, and model `guide`/`recommend`/`profile`/`eval` commands, including fit-grouped recommendation cards with install commands and `/model available` grouped download cards.
 - **Coding and document tools** — `read`, `write`, `edit`, `glob`, `grep`, `bash`, `todo_write`, `read_image`, and `convert_document` for local PDF/Markdown/HTML/DOCX conversion; serialized execution with read-before-edit and bounded output.
+- **Small-model harness tuning** — a token-budgeted `repo_map` (TypeScript/JavaScript compiler AST plus lightweight Python, Go, Rust, C-family, shell, and Markdown symbol extraction with relative import links) injects a compact task-focused map with detected project languages and check commands from root manifests (`package.json`, `go.mod`, `Cargo.toml`, Python/pytest manifests, `Makefile`) on the first step of coding turns; successful writes/edits get immediate syntax (including Go `gofmt -e` and Rust `rustfmt`) and local-linter diagnostics (`edit feedback`); failed test/build/lint commands and finished failed background `job_output` reads return a structured failure summary for the next fix step; the same coding kit runs in one-shot `local` (`mice run`) and interactive `local-tui`; subagent playbooks add reproduce-first debugging, TDD, repo-map navigation, verification, and evidence-before-claims workflows; built-in harness guidance seeds a small-model coding playbook and the bundled `swe-coding` skill expands the SWE feature/bug/test workflow when the skill tool is available.
 - **Web and browser** — keyless headless Playwright browser search by default (renders Startpage web results and snippets, with Yahoo available for live score widgets; `MICE_SEARCH_ENGINE` selects `yahoo`, `google`, `brave`, or `bing`, with automatic fallback; SearXNG when `MICE_SEARXNG_URL` is configured), `web_fetch` markdown conversion, and opt-in direct Playwright Chromium tools (`/browser on [headless|headed]`, `browser_navigate`, `browser_snapshot`, `browser_click`, `browser_type`, `browser_screenshot`).
-- **Hybrid local memory and skills** — SQLite FTS5 plus optional Ollama embeddings (`MICE_EMBED_MODEL`; no auto-download, FTS fallback), `/remember`, `/learn` reusable skills, `/skills`, `/context` structured working-memory slots, `/memory status|consolidate`, automatic bounded recall, session episode summaries, background fact/procedure distillation with a configurable summarizer (`MICE_SUMMARY_MODEL`, heuristic fallback), provenance and stale-entry pruning.
+- **Hybrid local memory and skills** — SQLite FTS5 plus optional Ollama embeddings (`MICE_EMBED_MODEL`; no auto-download, FTS fallback), `/remember`, `/learn` reusable skills, `/skills`, `/context` structured working-memory slots, `/memory status|consolidate`, automatic bounded recall, session episode summaries, background fact/procedure distillation with a configurable summarizer (`MICE_SUMMARY_MODEL`, heuristic fallback), source tracking and stale-entry pruning.
 - **Background work and serving** — managed background bash jobs, `serve_http` for persistent detached localhost static servers, and process-local job output/kill tools.
-- **MCP and plugins** — paste MCP server JSON in regular chat to auto-register a `dsh-mcp-client` plugin; `/plugin` lists, installs, removes, and toggles bundles and individual plugin rows.
+- **Subagents and automations** — `subagents` starts parallel role-based child agents (`investigate`, `research`, `implement`, `review`, `general`) with automatic completion notices; `schedule_create`/`schedule_list`/`schedule_view`/`schedule_edit` set up durable recurring or future tasks through chat with local time context (for example a conditional weekly cold-weather email check).
+- **MCP and plugins** — paste MCP server JSON in regular chat to auto-register the Mice MCP client plugin; `/plugin` lists, installs, removes, and toggles bundles and individual plugin rows.
 - **Persisted sessions** — every turn is saved under `$MICE_HOME/sessions`, resumable with `mice --resume <session-id>`, and exportable as JSONL traces.
-- **Evals and traces** — `mice models eval --suite core|agent|all` covers core and agent suites plus 100 strict use cases across 12 categories (chat, conversation, autonomous tool choice, typed tool args, scripted tool loops, strict JSON, memory/MCP, instructions, reasoning, coding, docs/web); records are trace-linked in `$MICE_HOME/evals.jsonl` with per-test spans, baseline latency/token/pass-rate comparison, and `--min-pass-rate`, `--max-avg-ms`, `--max-latency-regression`, `--max-token-regression` gates. Terminal turns record structured model/tool/memory/context/compaction spans under `$MICE_HOME/traces` visible with `/trace spans`.
+- **Evals and traces** — `mice models eval --suite core|agent|all` covers core and agent suites plus 100 strict use cases across 12 categories (chat, conversation, autonomous tool choice, typed tool args, scripted tool loops, strict JSON, memory/MCP, instructions, reasoning, coding, docs/web); records are trace-linked in `$MICE_HOME/evals.jsonl` with per-test spans, baseline latency/token/pass-rate comparison, and `--min-pass-rate`, `--max-avg-ms`, `--max-latency-regression`, `--max-token-regression` gates. Terminal turns record structured model/tool/memory/context/compaction spans under `$MICE_HOME/traces` visible with `/trace spans`. For external benchmarks, run the official harnesses (SWE-bench via its Docker harness, Terminal-Bench via Harbor) against the built `mice` entry after local tuning and smoke checks; without Docker or datasets, use the local eval suites and coding smoke tests first.
 
 ## Environment
 
 | Variable | Meaning |
 |---|---|
 | `MICE_HOME` | Mice data home; defaults to `~/.mice` |
-| `MICE_MODEL` | Local model override for one run (also `MICE_LOCAL_MODEL` / legacy `DSH_LOCAL_MODEL`) |
+| `MICE_MODEL` | Local model override for one run (also `MICE_LOCAL_MODEL`) |
 | `MICE_OLLAMA_URL` / `MICE_LOCAL_BASE_URL` | Ollama endpoint, default `http://127.0.0.1:11434` |
 | `MICE_CONTEXT_WINDOW` | Fallback context window when Ollama metadata is unavailable |
 | `MICE_OLLAMA_KEEP_ALIVE` | Ollama model keep-alive duration, default `15m`; `0` unloads after each reply |
+| `MICE_OLLAMA_BIN` | Optional path to the `ollama` executable when auto-start cannot find it |
+| `MICE_OLLAMA_AUTOSTART` | Auto-start a local loopback Ollama server; `0` disables |
+| `MICE_OLLAMA_START_TIMEOUT_MS` | Maximum wait for an auto-started server, default `30000` |
 | `MICE_SEARCH_ENGINE` | Primary rendered search engine: `startpage` (default), `yahoo`, `google`, `brave`, or `bing` |
 | `MICE_SEARXNG_URL` / `MICE_BING_URL` | Web search provider and legacy Bing HTML overrides |
 | `MICE_MEMORY_DB` | Override the SQLite memory database path |
@@ -53,9 +73,13 @@ pnpm mice
 | `MICE_MEMORY_STALE_DAYS` | Age in days before automatically distilled memory is pruned (default `90`) |
 | `MICE_BROWSER_EXECUTABLE` | Chromium/Chrome executable for Playwright browser mode |
 | `MICE_PERMISSION_MODE` | Permission preset override |
-| `MICE_MAX_TOOL_CALLS_PER_TURN` | Tool-call cap per turn in the local profile (default `32`; `0` = unlimited) |
+| `MICE_MAX_TOOL_CALLS_PER_TURN` | Tool-call cap per turn in the local profile (default `64`; `0` = unlimited) |
+| `MICE_REPO_MAP_TOKENS` | Default `repo_map` token budget (default `1200`) |
+| `MICE_INITIAL_REPO_MAP_TOKENS` | Step-one proactive repository map budget (default `380`; `0` not supported, set tiny value to reduce) |
+| `MICE_EDIT_LINT` | Set to `0` to disable local linter discovery in edit feedback |
+| `MICE_TEST_FEEDBACK` | Set to `0` to disable structured failure feedback after failed checks and failed background `job_output` reads |
 
-`mice` maps `MICE_*` variables to the underlying launcher configuration; legacy `DSH_*` names remain accepted for internal compatibility.
+`mice` maps `MICE_*` variables to its launcher configuration; legacy environment aliases remain accepted for compatibility, with `MICE_*` taking precedence.
 
 ## Terminal commands
 
@@ -68,7 +92,9 @@ pnpm mice
 | `/skills [query]` | List or search saved reusable procedural skills. |
 | `/context` | Show structured working-memory slots for the session. |
 | `/search [status\|json]` | Show search provider status or print the SearXNG profile patch. |
-| `/models` | List installed local models. |
+| `/connect [id\|id off]` | List and connect curated remote tools (GitHub, Slack, Notion, Google Workspace, and more) with stored tokens or browser OAuth; `/connect <id> off` disconnects. |
+| `/model [tag\|use <tag>\|available [filter]]` | Show current model limits, switch installed models, download and switch with `/models use`, or list downloadable models. |
+| `/models [use\|pull\|delete <tag>\|recommend [task]\|guide]` | List installed local models, download/select, delete, or show hardware-fit recommendations and the model guide. |
 | `/task [mode]` | Switch deterministic tool modes (`coding`, `extract`, `search`, `docs`, `vision`). |
 | `/think [on\|off]` | Show or hide streamed model thinking output for this session when the model supports it. |
 | `/export [path]` | Export the current session trace as JSONL. |

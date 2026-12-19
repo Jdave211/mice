@@ -1,0 +1,8 @@
+version: 1
+scenario: compat-chat-import
+profile: web
+composition: web-compat-chat-import
+recording: live
+header:
+  class: web-compat-chat-import
+  pin: true

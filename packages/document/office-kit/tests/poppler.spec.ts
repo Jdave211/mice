@@ -3,14 +3,14 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PassThrough, Writable } from 'node:stream'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@mice-ai/cordis'
 import type { Converter, RenderImagesRequest } from '@deepseek-ai/libreoffice-kit'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 import {
   SubprocessError, SubprocessExecutableNotFoundError, SubprocessRuntime, type SubprocessCollectedOutputs,
   type SubprocessHandle, type SubprocessOutcome, type SubprocessSpawnSpec,
-} from '@deepseek-ai/dsh-subprocess'
+} from '@mice-ai/mice-subprocess'
 import OfficeKit, { Config, type OfficeImagesRequest, type OfficeKitSource, type OfficeSourceKey } from '../src/index.ts'
 import { resolveKitModule } from '../src/locate.ts'
 
@@ -224,7 +224,7 @@ afterEach(async () => {
 
 async function mount(options: { config?: Partial<Config>; subprocess?: boolean } = {}): Promise<OfficeKit> {
   if (options.subprocess !== false) await ctx.plugin(FakeSubprocess)
-  const outputDirectory = await mkdtemp(join(tmpdir(), 'dsh-office-kit-outputs-'))
+  const outputDirectory = await mkdtemp(join(tmpdir(), 'mice-office-kit-outputs-'))
   onTestFinished(() => rm(outputDirectory, { recursive: true, force: true }))
   await ctx.plugin(OfficeKit, { outputDirectory, ...options.config })
   return ctx.officeKit

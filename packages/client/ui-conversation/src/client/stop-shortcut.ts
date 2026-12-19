@@ -1,9 +1,9 @@
 /** Fixed Escape routing into the current Conversation turn's scoped cancellation. */
-import type { ISessions, SessionBinding } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { Shortcuts } from '@deepseek-ai/dsh-client-shortcuts/client'
-import type { UiSession } from '@deepseek-ai/dsh-client-ui-session/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
+import type { ISessions, SessionBinding } from '@mice-ai/mice-api-session-controller/client'
+import type { Shortcuts } from '@mice-ai/mice-client-shortcuts/client'
+import type { UiSession } from '@mice-ai/mice-client-ui-session/client'
+import type { SessionId } from '@mice-ai/mice-session/types'
+import type { ObservableSnapshot } from '@mice-ai/mice-client-store'
 import { StopSequence } from './stop-sequence.ts'
 
 /**

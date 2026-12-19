@@ -3,20 +3,20 @@
  * the derived LLM message history. Persistence is a plugin concern (subscribe
  * to `session/event`, drain on `session/flush`).
  *
- * @module @deepseek-ai/dsh-session-store
+ * @module @mice-ai/mice-session-store
  */
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import { deepFreeze, snapshotJsonValue } from '@deepseek-ai/dsh-util-values'
-import { scopeOf, scopeTarget } from '@deepseek-ai/dsh-scope'
-import type { Scoped } from '@deepseek-ai/dsh-scope'
-import type { Message, ToolHistory } from '@deepseek-ai/dsh-llm'
+import { Context, Service } from '@mice-ai/cordis'
+import { deepFreeze, snapshotJsonValue } from '@mice-ai/mice-util-values'
+import { scopeOf, scopeTarget } from '@mice-ai/mice-scope'
+import type { Scoped } from '@mice-ai/mice-scope'
+import type { Message, ToolHistory } from '@mice-ai/mice-llm'
 import {
   needsInheritedSeedMarker,
   SessionLogOffset,
   SessionSeq,
   validateSessionEventData,
-} from '@deepseek-ai/dsh-session'
+} from '@mice-ai/mice-session'
 import type {
   EpochHeader,
   PluginRecord,
@@ -34,9 +34,9 @@ import type {
   SessionSurface,
   SurfaceEventType,
   SurfaceIntent,
-} from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface, SessionStore as SessionStoreInterface } from '@deepseek-ai/dsh-session'
-import type { ReadonlySessionData, SessionData } from '@deepseek-ai/dsh-session-data'
+} from '@mice-ai/mice-session'
+import type { Session as SessionInterface, SessionStore as SessionStoreInterface } from '@mice-ai/mice-session'
+import type { ReadonlySessionData, SessionData } from '@mice-ai/mice-session-data'
 import { SurfaceManager } from './surface.ts'
 import { requestContextStateDefinition, requestHeaderStateDefinition } from './request-header.ts'
 import { snapshotToolHistory, toolHistoryStateDefinition } from './tool-history.ts'
@@ -615,8 +615,8 @@ export class SessionStore extends Service implements SessionStoreInterface {
         parameter: 'session',
         wire: 'sessionId',
         resource: 'session',
-        hostTypeSymbol: '@deepseek-ai/dsh-session#Session',
-        wireTypeSymbol: '@deepseek-ai/dsh-session/types#SessionId',
+        hostTypeSymbol: '@mice-ai/mice-session#Session',
+        wireTypeSymbol: '@mice-ai/mice-session/types#SessionId',
         resolve: sessionId => this.get(sessionId),
       })
     })

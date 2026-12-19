@@ -1,9 +1,9 @@
 /** Signed GitHub HTTP adapter for the provider-neutral webhook runtime. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { credentialRef } from '@deepseek-ai/dsh-credentials'
-import type {} from '@deepseek-ai/dsh-host-webserver'
-import z from '@deepseek-ai/schemastery'
+import type { Context } from '@mice-ai/cordis'
+import { credentialRef } from '@mice-ai/mice-credentials'
+import type {} from '@mice-ai/mice-host-webserver'
+import z from '@mice-ai/schemastery'
 import { createGitHubWebhookHandler } from './handler.ts'
 
 export type * from './types.ts'

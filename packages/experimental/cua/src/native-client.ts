@@ -1,10 +1,10 @@
 /** Agent-scoped JSONL requests over a connection to the shared native helper. */
 import { randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import type { SubprocessRuntime } from '@deepseek-ai/dsh-subprocess'
-import type { ToolExecution } from '@deepseek-ai/dsh-tools'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import { HarnessError } from '@mice-ai/mice-error'
+import type { SubprocessRuntime } from '@mice-ai/mice-subprocess'
+import type { ToolExecution } from '@mice-ai/mice-tools'
+import type { JsonValue } from '@mice-ai/mice-util-values'
 import { z } from 'zod'
 import type { Readable, Writable } from 'node:stream'
 

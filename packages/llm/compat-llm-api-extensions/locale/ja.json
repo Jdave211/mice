@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Mice API 拡張",
+    "description": "他のプラグインが Mice モデルのリクエストに拡張フィールドを追加できます。"
+  }
+}

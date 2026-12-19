@@ -1,15 +1,15 @@
 /** Agent-scoped raw CUA and persistent program tool registrations. */
 import { extname } from 'node:path'
-import type { Context, Fiber } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createScope, type Scope } from '@deepseek-ai/dsh-scope'
-import NodePtcRuntime from '@deepseek-ai/dsh-ptc-runtime-node'
-import { PtcToolRegistry } from '@deepseek-ai/dsh-tool-registry-ptc'
-import type { ToolDefinition } from '@deepseek-ai/dsh-tools'
-import { longEdgeDimensions, type ImageAttachmentRef, type ImageRequestTarget } from '@deepseek-ai/dsh-attachment'
-import type { PromptSection } from '@deepseek-ai/dsh-system-prompt'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
-import type {} from '@deepseek-ai/dsh-working-directory'
+import type { Context, Fiber } from '@mice-ai/cordis'
+import type { Agent } from '@mice-ai/mice-agent'
+import { createScope, type Scope } from '@mice-ai/mice-scope'
+import NodePtcRuntime from '@mice-ai/mice-ptc-runtime-node'
+import { PtcToolRegistry } from '@mice-ai/mice-tool-registry-ptc'
+import type { ToolDefinition } from '@mice-ai/mice-tools'
+import { longEdgeDimensions, type ImageAttachmentRef, type ImageRequestTarget } from '@mice-ai/mice-attachment'
+import type { PromptSection } from '@mice-ai/mice-system-prompt'
+import type {} from '@mice-ai/mice-agent-preset-registry'
+import type {} from '@mice-ai/mice-working-directory'
 import type { CuaConfig } from './index.ts'
 import type { CuaScreenshotTargetConfig } from './config.ts'
 import { CUA_PROMPT_SECTION_NAME } from './guidance.ts'
@@ -50,7 +50,7 @@ export interface CuaPrograms {
   screenshotRequestTarget(image: ImageAttachmentRef): ImageRequestTarget | undefined
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@mice-ai/cordis' {
   interface Context {
     /** Present while the CUA provider owns a dedicated program runtime. */
     cuaPrograms: CuaPrograms

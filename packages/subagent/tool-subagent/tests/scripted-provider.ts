@@ -1,8 +1,8 @@
 /** Package-local scripted child boundary for deterministic tool-subagent tests. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { ContentBlock } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import type { Context } from '@mice-ai/cordis'
+import type { ContentBlock } from '@mice-ai/mice-llm'
+import type { SessionId } from '@mice-ai/mice-session'
 import type {
   SubagentCapabilities,
   SubagentProvider,
@@ -10,8 +10,8 @@ import type {
   SubagentRun,
   SubagentStartRequest,
   SubagentStopReason,
-} from '@deepseek-ai/dsh-subagent'
-import { brandString } from '@deepseek-ai/dsh-brand'
+} from '@mice-ai/mice-subagent'
+import { brandString } from '@mice-ai/mice-brand'
 
 const DEFAULT_CAPABILITIES: SubagentCapabilities = {
   agentOptions: true,

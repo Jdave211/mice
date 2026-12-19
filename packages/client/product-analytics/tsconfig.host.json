@@ -28,7 +28,7 @@
       "path": "../../credentials/credentials"
     },
     {
-      "path": "../../account/deepseek-account"
+      "path": "../../account/compat-account"
     },
     {
       "path": "../../host/webserver"

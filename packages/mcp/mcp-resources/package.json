@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-mcp-resources",
+  "name": "@mice-ai/mice-mcp-resources",
   "description": "Scoped MCP resource discovery and reading through shared model tools",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/mcp/mcp-resources"
   },
   "type": "module",
@@ -32,32 +32,32 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-scope": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-llm": "workspace:*",
+    "@mice-ai/mice-scope": "workspace:*",
+    "@mice-ai/mice-system-prompt": "workspace:*",
+    "@mice-ai/mice-tools": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-ptc-runtime": "workspace:*",
-    "@deepseek-ai/dsh-scope": "workspace:*",
-    "@deepseek-ai/dsh-tool-registry-native": "workspace:*",
-    "@deepseek-ai/dsh-tool-registry-ptc": "workspace:*",
-    "@deepseek-ai/dsh-tool-testkit": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-session-data-persisted": "workspace:*"
+    "@mice-ai/mice-brand": "workspace:*",
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-llm": "workspace:*",
+    "@mice-ai/mice-ptc-runtime": "workspace:*",
+    "@mice-ai/mice-scope": "workspace:*",
+    "@mice-ai/mice-tool-registry-native": "workspace:*",
+    "@mice-ai/mice-tool-registry-ptc": "workspace:*",
+    "@mice-ai/mice-tool-testkit": "workspace:*",
+    "@mice-ai/mice-tools": "workspace:*",
+    "@mice-ai/mice-system-prompt": "workspace:*",
+    "@mice-ai/mice-agent": "workspace:*",
+    "@mice-ai/mice-session-projection": "workspace:*",
+    "@mice-ai/mice-session-data-persisted": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-util-values": "workspace:*"
+    "@mice-ai/mice-util-values": "workspace:*"
   },
   "peerDependenciesMeta": {
-    "@deepseek-ai/dsh-system-prompt": {
+    "@mice-ai/mice-system-prompt": {
       "optional": true
     }
   }

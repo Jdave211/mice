@@ -1,20 +1,20 @@
 /**
  * Default model selection for an Agent without a session-specific selection.
  *
- * @module @deepseek-ai/dsh-agent-default-model
+ * @module @mice-ai/mice-agent-default-model
  */
-import type {} from '@deepseek-ai/dsh-settings'
+import type {} from '@mice-ai/mice-settings'
 
-import type { Volatile } from '@deepseek-ai/cordis'
+import type { Volatile } from '@mice-ai/cordis'
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type { ModelSelection } from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import type {} from '@deepseek-ai/dsh-config-editor'
+import { Context, Service } from '@mice-ai/cordis'
+import z from '@mice-ai/schemastery'
+import type { ModelSelection } from '@mice-ai/mice-agent'
+import { brandString } from '@mice-ai/mice-brand'
+import type { ReasoningEffortId } from '@mice-ai/mice-llm'
+import type {} from '@mice-ai/mice-config-editor'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@mice-ai/cordis' {
   interface Context {
     /** Default model selection for Agents created without an explicit model. */
     agentDefaultModel: AgentDefaultModelConfig

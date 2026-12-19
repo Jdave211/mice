@@ -5,51 +5,51 @@
 /:
   en: 0433807042677957
   zh: 1a39a34feb029a26
-/deepseek-ai-dsh-agent-loop-testkit:
-  en: 52b308fffde03f7e
-  zh: e7b7ae2c1fdc2ed4
-/deepseek-ai-dsh-agent-loop-testkit/summary:
-  en: 0201cbc42ff485bf
-  zh: 5707aaa89c5f60a8
-/deepseek-ai-dsh-agent-loop-testkit/table-of-contents:
+/mice-ai-mice-agent-loop-testkit:
+  en: a76cae7e6f2fdc33
+  zh: 8ed8ec00ee65bbc5
+/mice-ai-mice-agent-loop-testkit/summary:
+  en: 9c78a50e7533d403
+  zh: b3db81f3b28b2a74
+/mice-ai-mice-agent-loop-testkit/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-agent-loop-testkit/use-this-package:
+/mice-ai-mice-agent-loop-testkit/use-this-package:
   en: 6286160c69aaf1d2
   zh: 79571cbf96335b02
-/deepseek-ai-dsh-agent-loop-testkit/use-this-package/drive-a-production-agent:
+/mice-ai-mice-agent-loop-testkit/use-this-package/drive-a-production-agent:
   en: f3210a9a3d80ad42
   zh: 2a0de41d46adbc22
-/deepseek-ai-dsh-agent-loop-testkit/use-this-package/prepare-session-fixtures:
+/mice-ai-mice-agent-loop-testkit/use-this-package/prepare-session-fixtures:
   en: 25a9616e6fea46cf
   zh: e154c3ec2a1de233
-/deepseek-ai-dsh-agent-loop-testkit/use-this-package/build-a-structural-agent-stub:
+/mice-ai-mice-agent-loop-testkit/use-this-package/build-a-structural-agent-stub:
   en: 84a12ebbcfe2ea7d
   zh: 9ef2bc1e2389cde1
-/deepseek-ai-dsh-agent-loop-testkit/use-this-package/when-to-use-it:
+/mice-ai-mice-agent-loop-testkit/use-this-package/when-to-use-it:
   en: 7afa2a3c8ff17664
   zh: 6c8cad1daf3a5df3
-/deepseek-ai-dsh-agent-loop-testkit/use-this-package/what-can-go-wrong:
+/mice-ai-mice-agent-loop-testkit/use-this-package/what-can-go-wrong:
   en: 41914c28f6796ea8
   zh: 52d8f4bf3e4f447a
-/deepseek-ai-dsh-agent-loop-testkit/understand-the-implementation:
+/mice-ai-mice-agent-loop-testkit/understand-the-implementation:
   en: b2297e57abf5258a
   zh: 4595256c059896ce
-/deepseek-ai-dsh-agent-loop-testkit/understand-the-implementation/design:
+/mice-ai-mice-agent-loop-testkit/understand-the-implementation/design:
   en: 194ed13bd5419724
   zh: 8d7b0032ad2cfac4
-/deepseek-ai-dsh-agent-loop-testkit/further-exploration:
-  en: 60f39b14b0ccbcf6
-  zh: f193710189d3cc10
-/deepseek-ai-dsh-agent-loop-testkit/model-experience:
+/mice-ai-mice-agent-loop-testkit/further-exploration:
+  en: 050d3ebded748a2d
+  zh: 8f6da3cfda25c0a0
+/mice-ai-mice-agent-loop-testkit/model-experience:
   en: c21ad81372e78a7c
   zh: 09aff9564389400b
-/deepseek-ai-dsh-agent-loop-testkit/model-experience/kv-cache-effect:
+/mice-ai-mice-agent-loop-testkit/model-experience/kv-cache-effect:
   en: be3fa044c8f27bf0
   zh: bf187c9c93627193
-/deepseek-ai-dsh-agent-loop-testkit/known-limitations-and-deferred-work:
+/mice-ai-mice-agent-loop-testkit/known-limitations-and-deferred-work:
   en: 9abdd375f3078459
   zh: f28f477946081584
-/deepseek-ai-dsh-agent-loop-testkit/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-agent-loop-testkit/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

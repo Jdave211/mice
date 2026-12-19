@@ -3,8 +3,8 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
-import { Context } from '@deepseek-ai/cordis'
-import { MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@mice-ai/cordis'
+import { MemorySessionDataService } from '@mice-ai/mice-agent-loop-testkit'
 import { chromium, type Page, type CDPSession, type Locator } from 'playwright'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { launchWebScaffold, seedSession, watchConsole, webSnapshotMode } from '../../apps/web/tests/scaffold.ts'
@@ -351,7 +351,7 @@ it('opens, pages, navigates and streams into a 240-turn browser history', async 
   const samples: { open: number; page: number; trajectory: number; first: number; streamTask: number; streamWall: number; input: number; inputOverlapped: boolean; heapMb: number; nodes: number }[] = []
   for (let sample = 0; sample < SAMPLES; sample++) {
     const failures: unknown[] = []
-    const root = await mkdtemp(join(tmpdir(), 'dsh-browser-benchmark-'))
+    const root = await mkdtemp(join(tmpdir(), 'mice-browser-benchmark-'))
     try {
       const replayOverride = join(root, 'reply.json')
       await writeFile(replayOverride, JSON.stringify([{ kind: 'chunks', chunks: syntheticReply() }]))

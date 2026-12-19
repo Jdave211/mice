@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { deriveModelProfile } from '@deepseek-ai/dsh-llm-ollama'
+import { deriveModelProfile } from '@mice-ai/mice-llm-ollama'
 
 describe('deriveModelProfile', () => {
   it('classifies 9B coding models as small coder/agentic with one tool call and no thinking', () => {

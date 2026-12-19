@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-session-persistence",
-  "description": "Abstract durable session persistence seam (ctx.sessionPersistence) for the DeepSeek Harness",
+  "name": "@mice-ai/mice-session-persistence",
+  "description": "Abstract durable session persistence seam (ctx.sessionPersistence) for the Mice",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/session/session-persistence"
   },
   "type": "module",
@@ -30,20 +30,20 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-timeout": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-session": "workspace:*",
+    "@mice-ai/mice-timeout": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-scope": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-store": "workspace:*",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-brand": "workspace:*",
+    "@mice-ai/mice-scope": "workspace:*",
+    "@mice-ai/mice-session": "workspace:*",
+    "@mice-ai/mice-session-store": "workspace:*",
+    "@mice-ai/mice-timeout": "workspace:*",
+    "@mice-ai/mice-agent-loop-testkit": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-util-values": "workspace:*"
+    "@mice-ai/mice-util-values": "workspace:*"
   }
 }

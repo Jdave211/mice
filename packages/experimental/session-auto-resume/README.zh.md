@@ -3,7 +3,7 @@ description: "继续被 Host 重启中断的会话：正常重启后继续，反
 kind: "package-bundle"
 ---
 
-# @deepseek-ai/dsh-session-auto-resume
+# @mice-ai/mice-session-auto-resume
 
 [English](README.md) | 中文
 
@@ -29,7 +29,7 @@ kind: "package-bundle"
 
 ```yaml
 - id: session-auto-resume
-  name: '@deepseek-ai/dsh-session-auto-resume'
+  name: '@mice-ai/mice-session-auto-resume'
 ```
 
 Host 半包注入 `agents`、`sessions`、`storageDomain`、`sessionController`、`sessionProjections` 和 `typert`。浏览器半包注入 `remote`、`remoteAccess`、`slots`、`locale` 和 `uiWorkspace`，只在 Peer 可以调用 `sessionAutoResume/watch` 时把卡片注册到整个窗口的 `shell.overlay` 列表插槽；除非 Remote 访问策略授权，只有 owner 可以调用。
@@ -120,7 +120,7 @@ The Harness was restarted while you were working in this session. The user wants
 - **停止不会结束工作**——在 `policy: resume` 下，停止 Host 并不会结束被中断的工作：下次启动时会继续。如需每次重启都确认，请使用 `policy: ask`。
 - **运行期间的释放**——Host 继续运行时，因 Agent 被释放（例如配置重新加载）而取消的回合，会在下一次服务启动时继续：Host 启动或本插件重新加载。
 - **稳定后崩溃视为稳定**——进程在启动和最近一次恢复后运行超过 `settleMs` 再崩溃，会被视为已稳定。
-- **每个主目录一个 Host**——共享同一 DSH 主目录的进程共享标记和稳定标志。恢复另一进程正在运行的会话会以 `session/writer-held` 失败，标记保留。
+- **每个主目录一个 Host**——共享同一 MICE 主目录的进程共享标记和稳定标志。恢复另一进程正在运行的会话会以 `session/writer-held` 失败，标记保留。
 - **过期标记进入卡片**——回合完成时未被删除的标记（例如因为 Host 先停止），在 `ask` 下会像被中断的会话一样列出；用户选择继续或不继续它时，或在 `resume` 下恢复时，它都会被忘记，且不发送任何消息。已不存在的会话的标记在恢复时被忘记。
 - **最后时刻未标记**——崩溃前一刻才开始的回合可能还没有持久化的标记，不会被继续。恢复失败后不会重试。
 - **英文诊断**——没有本地化代码的失败会在“无法继续：”后显示 Host 的英文消息。

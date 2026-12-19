@@ -1,7 +1,7 @@
 import { defineConfig } from 'tsdown'
 
 /** Build the provider and its path-loaded SQLite compactor separately. */
-export default defineConfig(({ env }) => env?.DSH_BUILD_FACE === 'client' ? [] : [
+export default defineConfig(({ env }) => env?.MICE_BUILD_FACE === 'client' ? [] : [
   {
     entry: ['lib/types/index.js'],
     outDir: 'lib',
@@ -14,7 +14,7 @@ export default defineConfig(({ env }) => env?.DSH_BUILD_FACE === 'client' ? [] :
   },
   {
     entry: ['lib/types/worker.js'],
-    deps: { alwaysBundle: [/^@deepseek-ai\/(?!node-addon-system)/] },
+    deps: { alwaysBundle: [/^@mice-ai\/(?!node-addon-system)/] },
     outDir: 'lib',
     format: ['cjs'],
     platform: 'node',

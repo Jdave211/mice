@@ -1,0 +1,37 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/experimental/text-to-speech-compat/README.md
+/:
+  en: 243ced3b62a846ae
+  zh: 8c3e1c6ebadbb4dd
+/mice-ai-mice-text-to-speech-compat:
+  en: dd0c92783daa7f07
+  zh: 053c7d3ac082184a
+/mice-ai-mice-text-to-speech-compat/summary:
+  en: 5dcaf4f913b1ad1e
+  zh: ea10f1b19be763a1
+/mice-ai-mice-text-to-speech-compat/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 364c80ee00a374ff
+/mice-ai-mice-text-to-speech-compat/use-this-package:
+  en: f5e580d69828aee4
+  zh: 86a6c8d74ee913a5
+/mice-ai-mice-text-to-speech-compat/understand-the-implementation:
+  en: 57eeee4a96809048
+  zh: 1b841d5b8eccc2bb
+/mice-ai-mice-text-to-speech-compat/further-exploration:
+  en: e6566836ef10bb7f
+  zh: d337a20008105d9f
+/mice-ai-mice-text-to-speech-compat/model-experience:
+  en: 885bbc89a0176fc7
+  zh: 144376a706bffdfc
+/mice-ai-mice-text-to-speech-compat/model-experience/kv-cache-effect:
+  en: 66be37e1b3abcae7
+  zh: a4b8524ebbb39ca9
+/mice-ai-mice-text-to-speech-compat/known-limitations-and-deferred-work:
+  en: da115f1ba6f41605
+  zh: 1276986e76cf6d83
+/mice-ai-mice-text-to-speech-compat/known-limitations-and-deferred-work/dev-note:
+  en: 72e2cef7ef676493
+  zh: 3d6f7f9f1f8fd548

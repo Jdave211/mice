@@ -24,7 +24,7 @@
       "path": "../../llm/llm"
     },
     {
-      "path": "../../llm/deepseek-llm-api-extensions"
+      "path": "../../llm/compat-llm-api-extensions"
     },
     {
       "path": "../../core/session"

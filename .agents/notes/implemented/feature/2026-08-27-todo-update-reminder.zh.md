@@ -12,13 +12,13 @@ Status: implemented
 
 ## 决策
 
-过时列表更新提醒合入 `@deepseek-ai/dsh-tool-todo`（`packages/todo/tool-todo/src/reminder.ts`）的可选 `reminder` 配置块中，默认关闭（`enabled: false`，`intervalSteps: 64`，`maxReminderChars: 16384`），因此 `dsh-base` 与桌面端 preset 在没有配置覆盖（`reminder.enabled: true`）时均不开启提醒。部署与用户可在默认开启前通过配置覆盖选择启用。
+过时列表更新提醒合入 `@mice-ai/mice-tool-todo`（`packages/todo/tool-todo/src/reminder.ts`）的可选 `reminder` 配置块中，默认关闭（`enabled: false`，`intervalSteps: 64`，`maxReminderChars: 16384`），因此 `mice-base` 与桌面端 preset 在没有配置覆盖（`reminder.enabled: true`）时均不开启提醒。部署与用户可在默认开启前通过配置覆盖选择启用。
 
 启用后，只要 agent 能在当前工具视图中看到 `todo_write`，插件就会向它提供建议。插件不会创建列表、改变 Todo 状态、阻止模型步骤、拒绝最终回答或推断任务完成情况。
 
 ## 调度权威
 
-原始 Session 事件日志是唯一调度权威。当 `reminder.enabled` 为 `true` 时，`dsh-tool-todo` 在 `ctx.sessionProjections` 上注册一个私有的仅限宿主的 `todoReminder` 单元，折叠三类记录：未完成的 `todo/write` 保存该事件的不可变列表并重置计数；已完成或空的 `todo/write` 清除列表并重置计数；只要存在未完成工作，后续每条 `assistant/message` 都会增加计数。`todo-reminder` 消息会重置同一个计数。
+原始 Session 事件日志是唯一调度权威。当 `reminder.enabled` 为 `true` 时，`mice-tool-todo` 在 `ctx.sessionProjections` 上注册一个私有的仅限宿主的 `todoReminder` 单元，折叠三类记录：未完成的 `todo/write` 保存该事件的不可变列表并重置计数；已完成或空的 `todo/write` 清除列表并重置计数；只要存在未完成工作，后续每条 `assistant/message` 都会增加计数。`todo-reminder` 消息会重置同一个计数。
 
 当计数达到 `intervalSteps` 且 `todo_write` 对调用 agent 仍可见时，获准的 `agent/pre-step` 会发出提醒。它先委托下游，因此被拒绝的决策或已中止的 signal 不会发出任何内容。只有 loop 追加返回的消息时，提醒才会成为下一个节奏锚点；追加失败会让旧持久历史继续作为权威。
 
@@ -34,7 +34,7 @@ Status: implemented
 
 ## 包所有权
 
-`dsh-tool-todo` 拥有 `todo_write` 工具 schema、写入校验、`todo/write` 持久事件、当前轮次客户端投影（`todos`）以及可选提醒策略（仅限宿主的 `todoReminder` 投影单元与提示词渲染）。将提醒策略合入 `dsh-tool-todo` 可避免围绕同一领域拆分过多的单功能包，同时在 `reminder.enabled` 设为 `true` 之前保持零运行时开销。
+`mice-tool-todo` 拥有 `todo_write` 工具 schema、写入校验、`todo/write` 持久事件、当前轮次客户端投影（`todos`）以及可选提醒策略（仅限宿主的 `todoReminder` 投影单元与提示词渲染）。将提醒策略合入 `mice-tool-todo` 可避免围绕同一领域拆分过多的单功能包，同时在 `reminder.enabled` 设为 `true` 之前保持零运行时开销。
 
 插件使用现有 `agent/pre-step` 与 `sessionProjections` 扩展点。它没有增加 `agent-loop` 行为、新会话事件类型或 Todo 服务。
 
@@ -44,7 +44,7 @@ Status: implemented
 
 ## 考虑过的替代方案
 
-**拆分独立的 `@deepseek-ai/dsh-todo-reminder` 插件包并默认启用。** 将提醒策略放到独立包会为同一 Todo 领域及共享 `tools`、`sessionProjections` 注入的逻辑增加包、manifest 与 bundle 组装成本。将其合入并以 `reminder.enabled: false` 作为可选开关，可保持单一 Todo 包，并让用户先通过配置试用再决定是否默认开启。
+**拆分独立的 `@mice-ai/mice-todo-reminder` 插件包并默认启用。** 将提醒策略放到独立包会为同一 Todo 领域及共享 `tools`、`sessionProjections` 注入的逻辑增加包、manifest 与 bundle 组装成本。将其合入并以 `reminder.enabled: false` 作为可选开关，可保持单一 Todo 包，并让用户先通过配置试用再决定是否默认开启。
 
 **把提醒放入全局 system prompt。** 这会向每个请求增加 token，包括没有列表的会话，并且无法在不修改 system-prompt 组装的情况下携带当前列表或实现依赖状态的节奏。
 

@@ -1,8 +1,8 @@
 /** Environment row naming the Session's working folder. */
 import type { ReactNode } from 'react'
-import { IconFolderCloseRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { abbreviateHomePath, pathPartsOf } from '@deepseek-ai/dsh-util-workspace-path'
-import type {} from '@deepseek-ai/dsh-working-directory/types'
+import { IconFolderCloseRegular, Tooltip } from '@mice-ai/mice-client-ui-primitives/client'
+import { abbreviateHomePath, pathPartsOf } from '@mice-ai/mice-util-workspace-path'
+import type {} from '@mice-ai/mice-working-directory/types'
 import type { ProjectRowProps } from './slots.ts'
 import css from './ProjectRow.module.css'
 

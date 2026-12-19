@@ -16,7 +16,7 @@
  *   through `fromMarkdown` instead of being flattened again.
  * - `image` / `file` / `audio` / `media`: resource elements whose `src` is the `satori:` URL
  *   (`satori:<platform>/<selfId>/messages/<mid>/resources/<key>?type=…`), so `bot.getResource` downloads them with the
- *   bot's credentials lazily and dsh-im decides whether to fetch. `media` is a video with its poster and duration.
+ *   bot's credentials lazily and mice-im decides whether to fetch. `media` is a video with its poster and duration.
  * - `interactive`: the platform delivers a card as the structure it renders (`title` plus paragraphs of `text`, `a`,
  *   `at`, `img`, `note`, `button` and picker elements) unless the caller read it back with
  *   `card_msg_content_type=user_card_content`, which returns the original card JSON. Both are walked in document order
@@ -32,7 +32,7 @@
  *   platform="lark" type="…">` carrying the payload in `data` and the readable text the platform gave — `[表情]` for a
  *   sticker (the platform never renders its image), `[已撤回]` for a recalled message, the system template as it came.
  *
- * Context that is *not* content: `parent_id` becomes `InboundMessage.quote` with only the id, because dsh-im
+ * Context that is *not* content: `parent_id` becomes `InboundMessage.quote` with only the id, because mice-im
  * decides whether the quoted message is worth reading; `thread_id`/`root_id` become `thread`; the mentions become
  * `mentions.{self,all,users}`; and `referrer` is the {@link LarkReferrer} of {@link ./api/events.ts} — the chat, its
  * kind, the message this answer belongs to and the thread, everything `sendPayload` needs to reply instead of create.
@@ -41,12 +41,12 @@
  * the recall's message id for a recall and the event id for a reaction. The outer event id stays available as
  * `referrer.event_id`.
  *
- * @module @deepseek-ai/cordis-plugin-im-adapter-lark/decode
+ * @module @mice-ai/cordis-plugin-im-adapter-lark/decode
  */
 
-import { toText, type ChatRef, type InboundMessage, type Session, type UserRef } from '@deepseek-ai/cordis-plugin-im-core'
-import { fromMarkdown } from '@deepseek-ai/cordis-plugin-im-markdown'
-import { h, isBlock, isInline, normalize, type Element } from '@deepseek-ai/satori-element'
+import { toText, type ChatRef, type InboundMessage, type Session, type UserRef } from '@mice-ai/cordis-plugin-im-core'
+import { fromMarkdown } from '@mice-ai/cordis-plugin-im-markdown'
+import { h, isBlock, isInline, normalize, type Element } from '@mice-ai/satori-element'
 import {
   type LarkChatKind, type LarkMessageReceivedEvent, type LarkRawEvent, type LarkReferrer, arrayOf, isDict, nonEmpty,
 } from './api/events.ts'
@@ -335,7 +335,7 @@ function contentNodes(bot: LarkBot, input: ContentInput): Element[] {
 /**
  * A merged forward: the container's identity, then one line per entry the read carried, nested forwards included.
  *
- * An event carries no entry, so the element stands as the reference alone and dsh-im shows a placeholder. A platform
+ * An event carries no entry, so the element stands as the reference alone and mice-im shows a placeholder. A platform
  * read answers with the whole tree: the container, its entries, and — for a forward of a forward — the entries of the
  * inner container as well, every message naming its parent in `upper_message_id` and appearing once per place it sits.
  * The tree is therefore read in the platform's own order, and a nested container becomes a `[合并转发 #id]` line of its

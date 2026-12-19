@@ -3,7 +3,7 @@ description: "在 SQLite 中以每个事件一行的方式保存并重新打开 
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-session-persistence-sqlite
+# @mice-ai/mice-session-persistence-sqlite
 
 [English](README.md) | 中文
 
@@ -37,9 +37,9 @@ kind: "package-reference"
 
 - insert:
     - id: session-persistence-sqlite
-      name: '@deepseek-ai/dsh-session-persistence-sqlite'
+      name: '@mice-ai/mice-session-persistence-sqlite'
       config:
-        root: !!js dshHomePath('sessions')
+        root: !!js miceHomePath('sessions')
 ```
 
 fork 创建先排空本进程中的父写者，再在一个事务内引用已持久化的父前缀，并把 `endSeq` 之后的事件写入新的 Segment。读取打开与 fork 创建会等待本进程中正在关闭的父会话排空；排空或 flush 失败会停止创建。父会话后续写入仍属于父历史。前缀超过父会话已持久化事件数量时会拒绝创建；事务失败会回滚子会话并释放其写租约。若提交后路由发布失败，错误会说明历史仍已存储，可以重新打开 Session。
@@ -54,11 +54,11 @@ fork 创建先排空本进程中的父写者，再在一个事务内引用已持
 | `recovery` | `replace` | 数据库已损坏时的打开行为。`replace` 把损坏的文件移到一旁并开始一个空数据库，Session 仍然可用，字节仍可读回；`report` 拒绝打开，把存储根留给人工修复。锁定永远不算损坏，始终直接报告。 |
 | `coldAfterDays` | `30` | 将闲置满指定天数的 Session 归档，设为 `0` 则禁用归档。禁用会停止新增归档，但仍可打开现有归档。 |
 
-生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-session-persistence-sqlite)记录了所有可用字段。
+生成的[配置目录](../../../docs/config-catalog.zh.md#mice-aimice-session-persistence-sqlite)记录了所有可用字段。
 
 ### 查询数据库
 
-DSH 运行期间，可以用任何 SQLite 3.38 及以上的客户端以只读方式打开 `<root>/.segments/sessions.sqlite`。请查询 `session_*` 视图：fork 出的 Session 与父 Session 共享此前的事件，这些视图会解析这种共享，返回每个 Session 的完整历史。
+MICE 运行期间，可以用任何 SQLite 3.38 及以上的客户端以只读方式打开 `<root>/.segments/sessions.sqlite`。请查询 `session_*` 视图：fork 出的 Session 与父 Session 共享此前的事件，这些视图会解析这种共享，返回每个 Session 的完整历史。
 
 | 视图 | 每行对应 | `session_id` 之外的列 |
 |---|---|---|
@@ -78,7 +78,7 @@ SELECT sum(input_tokens), sum(output_tokens) FROM session_llm_calls WHERE sessio
 SELECT seq, data ->> 'model' FROM session_events WHERE session_id = ? AND type = 'model/selection' AND codec = 0;
 ```
 
-时间为 Unix 毫秒。`codec` 为 `0` 时 `data` 是 JSON 文本，SQLite 的 JSON 运算符可以直接读取；`codec` 为 `1` 时是 Zstandard 字节。由损坏的帧布局升级而来的数据库还会有 `codec` 为 `255` 的行：`type` 是 `storage/unreadable`，`data` 是空 blob，每个无法解码的序号一行。这些行保持 Segment 的事件计数，出现在 `session_events` 中，也计入 `session_summary.event_count`；读取含这类行的 Session 会以存储损坏失败。存值达到 1,024 个字符且压缩后更小时会被压缩，所以最大的事件正是 JSON 运算符读不了的：从已筛选的查询里 `SELECT` 一个 `data ->> ...` 表达式，因为结果中只要有一行被压缩，整条语句就会以 `malformed JSON` 失败。加 `AND codec = 0` 跳过这些行，或改用派生表。`llm_calls`、`tool_calls`、`tool_results` 和 `compactions` 表中每个已存事件只出现一次，统计整个存储的总量时请使用这些表；对 `session_*` 视图跨所有 Session 求和，会把共享事件按继承它的 Session 各计一次。token 列是每次调用报告的用量；DSH 显示的数字仍以 `tokenUsage` projection 为准。
+时间为 Unix 毫秒。`codec` 为 `0` 时 `data` 是 JSON 文本，SQLite 的 JSON 运算符可以直接读取；`codec` 为 `1` 时是 Zstandard 字节。由损坏的帧布局升级而来的数据库还会有 `codec` 为 `255` 的行：`type` 是 `storage/unreadable`，`data` 是空 blob，每个无法解码的序号一行。这些行保持 Segment 的事件计数，出现在 `session_events` 中，也计入 `session_summary.event_count`；读取含这类行的 Session 会以存储损坏失败。存值达到 1,024 个字符且压缩后更小时会被压缩，所以最大的事件正是 JSON 运算符读不了的：从已筛选的查询里 `SELECT` 一个 `data ->> ...` 表达式，因为结果中只要有一行被压缩，整条语句就会以 `malformed JSON` 失败。加 `AND codec = 0` 跳过这些行，或改用派生表。`llm_calls`、`tool_calls`、`tool_results` 和 `compactions` 表中每个已存事件只出现一次，统计整个存储的总量时请使用这些表；对 `session_*` 视图跨所有 Session 求和，会把共享事件按继承它的 Session 各计一次。token 列是每次调用报告的用量；MICE 显示的数字仍以 `tokenUsage` projection 为准。
 
 新建或升级后的数据库在首次打开时会被分析一次，此后每次关闭都会刷新已变更表的统计信息。缺少这些信息时，SQLite 会为每个工具调用读取整个 Segment 的全部结果，而不是查找派生索引：在含 84,000 次工具调用的存储上，`session_tools` 在分析前需要 2.3 秒，分析后为 22 毫秒。
 
@@ -100,7 +100,7 @@ SELECT seq, data ->> 'model' FROM session_events WHERE session_id = ? AND type =
 <a id="compact-the-store"></a>
 ### 整理数据库
 
-归档会在 `sessions.sqlite` 内释放空闲页供后续写入直接复用，但数据库文件本身不会缩小。如需把未用页归还给文件系统，请停止所有使用该存储根目录的 DSH 进程，并在磁盘有余量重写数据库时运行 `sqlite3 <root>/.segments/sessions.sqlite 'VACUUM;'`；该操作不会改动冷归档。
+归档会在 `sessions.sqlite` 内释放空闲页供后续写入直接复用，但数据库文件本身不会缩小。如需把未用页归还给文件系统，请停止所有使用该存储根目录的 MICE 进程，并在磁盘有余量重写数据库时运行 `sqlite3 <root>/.segments/sessions.sqlite 'VACUUM;'`；该操作不会改动冷归档。
 
 提供者内部同时实现了基于独立线程的 `compactStorage()` 方法（执行 `VACUUM` 与 `PRAGMA wal_checkpoint(TRUNCATE)`，期间本地写入排队等待），不暴露在 `ctx.sessionPersistence` 上；取舍原因见[冷存储决策记录](../../../.agents/notes/implemented/architecture/2026-11-26-sqlite-cold-sessions.zh.md)。
 

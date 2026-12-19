@@ -15,7 +15,7 @@
  * scroll edge of the page while its card is taller than the page, so the notes
  * and the actions are read together wherever the card is scrolled to.
  *
- * @module dsh-client-ui-settings-models/client/EditorFooter
+ * @module mice-client-ui-settings-models/client/EditorFooter
  */
 
 import type { ReactNode } from 'react'

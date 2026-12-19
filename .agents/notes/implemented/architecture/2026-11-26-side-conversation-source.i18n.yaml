@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-26-side-conversation-source.md
 /agent-note-a-side-conversation-records-its-source-as-parentsession:
-  en: 4d3331ec35975e1e
-  zh: ed991b2e4e3edeb1
+  en: 452a75d7f770e8e7
+  zh: 146823a218ef14e3
 /agent-note-a-side-conversation-records-its-source-as-parentsession/problem:
-  en: f54b289e3c9d5acc
-  zh: 1583b2f3c48a31ab
+  en: 757af793cba2f6aa
+  zh: 73791123b8af8b3e
 /agent-note-a-side-conversation-records-its-source-as-parentsession/decision:
   en: b5456c2b8640b590
   zh: 0dfd3de291f117e5

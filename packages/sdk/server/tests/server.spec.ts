@@ -1,32 +1,32 @@
 import { MESSAGES_RESPONSE } from './messages-response.ts'
 import { mountWorkingDirectoryFixture } from '../../../subagent/subagent/tests/working-directory-fixture.ts'
-import { createUserMessage, LlmAdapter, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
+import { createUserMessage, LlmAdapter, type ReasoningEffortId } from '@mice-ai/mice-llm'
+import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@mice-ai/mice-llm'
 import { createServer } from 'node:http'
 import type { IncomingMessage, Server, ServerResponse } from 'node:http'
 import { mkdtemp, mkdir, realpath, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { scopeTarget } from '@deepseek-ai/dsh-scope'
+import { Context } from '@mice-ai/cordis'
+import { scopeTarget } from '@mice-ai/mice-scope'
 import { randomUUID } from 'node:crypto'
-import AgentRegistry, { type Agent, type AgentHandle } from '@deepseek-ai/dsh-agent'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { MemorySessionDataService, createLiveSession, createUnpublishedSession, mountAgentLoopTestDependencies, unsupportedInbox, unsupportedModel } from '@deepseek-ai/dsh-agent-loop-testkit'
+import AgentRegistry, { type Agent, type AgentHandle } from '@mice-ai/mice-agent'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import AgentLoop from '@mice-ai/mice-agent-loop'
+import { MemorySessionDataService, createLiveSession, createUnpublishedSession, mountAgentLoopTestDependencies, unsupportedInbox, unsupportedModel } from '@mice-ai/mice-agent-loop-testkit'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 
-import { buildForkSeed, SessionLogOffset, type SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import * as LlmDeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import SubagentRuntime, { type SubagentRunId, type SubagentStartRequest, type SubagentRun, type SubagentResult, type SubagentRunEndInfo } from '@deepseek-ai/dsh-subagent'
-import type { JsonRpcTransportPeer } from '@deepseek-ai/dsh-sdk-protocol'
+import { buildForkSeed, SessionLogOffset, type SessionId, type SessionEvent } from '@mice-ai/mice-session'
+import SessionStore from '@mice-ai/mice-session-store'
+import * as JsonlSessionPersistence from '@mice-ai/mice-session-persistence-jsonl'
+import * as LlmMice from '@mice-ai/mice-llm-compat-api-key'
+import { brandString } from '@mice-ai/mice-brand'
+import SubagentRuntime, { type SubagentRunId, type SubagentStartRequest, type SubagentRun, type SubagentResult, type SubagentRunEndInfo } from '@mice-ai/mice-subagent'
+import type { JsonRpcTransportPeer } from '@mice-ai/mice-sdk-protocol'
 import { HarnessSdkJsonRpcServer } from '../src/index.ts'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
+import MiceAuth from '@mice-ai/mice-compat-auth'
 
 class FakeTransport implements JsonRpcTransportPeer {
   notifications: { method: string; params?: Record<string, unknown> }[] = []
@@ -178,7 +178,7 @@ async function settleSubagent(
 
 describe('HarnessSdkJsonRpcServer', () => {
   it('reports a nested child creator after disposal when lifecycle dispatch belongs to the Team root', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-nested-creator-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'mice-jsonrpc-nested-creator-'))
     const ctx = await makeHarness(storageDir)
     const transport = new FakeTransport()
     const server = new HarnessSdkJsonRpcServer(ctx, transport)
@@ -213,7 +213,7 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('waits only for an existing SDK-owned session and includes a child-triggered root turn', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-wait-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'mice-jsonrpc-wait-'))
     const ctx = await makeHarness(storageDir)
     const transport = new FakeTransport()
     const server = new HarnessSdkJsonRpcServer(ctx, transport)
@@ -262,7 +262,7 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('changes effective directories through RPC while preserving Session origins and replayable context', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-sdk-directory-'))
+    const root = await mkdtemp(join(tmpdir(), 'mice-sdk-directory-'))
     const child = join(root, 'child')
     await mkdir(child)
     const ctx = await makeHarness(join(root, 'sessions'), true)
@@ -298,10 +298,10 @@ describe('HarnessSdkJsonRpcServer', () => {
     }
   })
   it('creates a harness agent and calls the configured OpenAI-compatible endpoint', { timeout: 15_000 }, async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'mice-jsonrpc-'))
     const llmServer = await mockCompletionServer()
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
-    vi.stubEnv('DEEPSEEK_BASE_URL', llmServer.url)
+    vi.stubEnv('MICE_API_KEY', 'test-key')
+    vi.stubEnv('MICE_BASE_URL', llmServer.url)
     const ctx = await makeHarness(storageDir)
     try {
       const transport = new FakeTransport()
@@ -309,12 +309,12 @@ describe('HarnessSdkJsonRpcServer', () => {
 
       const init = await server.handleRequest('initialize', {
         cwd: storageDir,
-        provider: 'deepseek-official',
+        provider: 'compat-official',
         model: 'dsagent-model',
         reasoningEffort: 'max',
         maxTokens: 321,
       }) as { serverInfo: { name: string } }
-      expect(init.serverInfo.name).toBe('deepseek-harness-sdk-runtime')
+      expect(init.serverInfo.name).toBe('mice-sdk-runtime')
 
       const receipt = await server.handleRequest('session/prompt', {
         sessionId: 'main',
@@ -354,7 +354,7 @@ describe('HarnessSdkJsonRpcServer', () => {
       const orphanHandle = await ctx.agents.create({
         sessionId: brandString<SessionId>('orphan-session'),
         meta: { cwd: storageDir },
-        agentOptions: { provider: 'deepseek-official', model: 'dsagent-model' },
+        agentOptions: { provider: 'compat-official', model: 'dsagent-model' },
       })
       orphanHandle.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'outside the sdk session map' }], source: { kind: 'user' } }))
       await orphanHandle.agent.whenIdle()
@@ -630,7 +630,7 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('notifies the host only for subagent sessions with a direct creator', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-subagent-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'mice-jsonrpc-subagent-'))
     const ctx = await makeHarness(storageDir)
     try {
       const transport = new FakeTransport()
@@ -677,15 +677,15 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('creates an SDK session without an optional system prompt', { timeout: 15_000 }, async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-no-system-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'mice-jsonrpc-no-system-'))
     const llmServer = await mockCompletionServer()
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
-    vi.stubEnv('DEEPSEEK_BASE_URL', llmServer.url)
+    vi.stubEnv('MICE_API_KEY', 'test-key')
+    vi.stubEnv('MICE_BASE_URL', llmServer.url)
     const ctx = await makeHarness(storageDir)
     try {
       const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
 
-      await server.initialize({ cwd: storageDir, provider: 'deepseek-official', model: 'plain-model' })
+      await server.initialize({ cwd: storageDir, provider: 'compat-official', model: 'plain-model' })
       await server.prompt({
         sessionId: 'plain',
         contentBlocks: [{ type: 'text', text: 'hello' }],
@@ -700,7 +700,7 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('notifies the host when a subagent run settles', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-subagent-end-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'mice-jsonrpc-subagent-end-'))
     const ctx = await makeHarness(storageDir)
     try {
       const transport = new FakeTransport()
@@ -709,17 +709,17 @@ describe('HarnessSdkJsonRpcServer', () => {
       const parentHandle = await ctx.agents.create({
         sessionId: brandString<SessionId>('main'),
         meta: { cwd: storageDir },
-        agentOptions: { provider: 'deepseek-official', model: 'deepseek-official' },
+        agentOptions: { provider: 'compat-official', model: 'compat-official' },
       })
       const handle = await ctx.agents.create({
         sessionId: brandString<SessionId>('child-session'),
         meta: { cwd: storageDir, parentSession: brandString<SessionId>('main') },
-        agentOptions: { provider: 'deepseek-official', model: 'deepseek-official' },
+        agentOptions: { provider: 'compat-official', model: 'compat-official' },
       })
       const parentlessHandle = await parentHandle.agent.ctx.agents.create({
         sessionId: brandString<SessionId>('parentless-child-session'),
         meta: { cwd: storageDir },
-        agentOptions: { model: 'deepseek-official' },
+        agentOptions: { model: 'compat-official' },
       })
       await settleSubagent(ctx, parentHandle.agent, {
         provider: 'spawn',
@@ -768,7 +768,7 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('ignores a remote run id that collides with a local child of the same parent', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-subagent-remote-collision-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'mice-jsonrpc-subagent-remote-collision-'))
     const ctx = await makeHarness(storageDir)
     try {
       const transport = new FakeTransport()
@@ -776,12 +776,12 @@ describe('HarnessSdkJsonRpcServer', () => {
       const parentHandle = await ctx.agents.create({
         sessionId: brandString<SessionId>('collision-parent'),
         meta: { cwd: storageDir },
-        agentOptions: { model: 'deepseek-official' },
+        agentOptions: { model: 'compat-official' },
       })
       const collidingChild = await parentHandle.agent.ctx.agents.create({
         sessionId: brandString<SessionId>('remote-run-id'),
         meta: { cwd: storageDir, parentSession: brandString<SessionId>('collision-parent') },
-        agentOptions: { model: 'deepseek-official' },
+        agentOptions: { model: 'compat-official' },
       })
 
       await settleSubagent(ctx, parentHandle.agent, {
@@ -806,7 +806,7 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('retains locality across continuation runs on one live child', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-subagent-continuation-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'mice-jsonrpc-subagent-continuation-'))
     const ctx = await makeHarness(storageDir)
     try {
       const transport = new FakeTransport()
@@ -814,12 +814,12 @@ describe('HarnessSdkJsonRpcServer', () => {
       const parentHandle = await ctx.agents.create({
         sessionId: brandString<SessionId>('continuation-parent'),
         meta: { cwd: storageDir },
-        agentOptions: { model: 'deepseek-official' },
+        agentOptions: { model: 'compat-official' },
       })
       const childHandle = await parentHandle.agent.ctx.agents.create({
         sessionId: brandString<SessionId>('continuation-child'),
         meta: { cwd: storageDir, parentSession: brandString<SessionId>('continuation-parent') },
-        agentOptions: { model: 'deepseek-official' },
+        agentOptions: { model: 'compat-official' },
       })
 
       await settleSubagent(ctx, parentHandle.agent, {
@@ -851,7 +851,7 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('correlates reused local ids by parent scope when runs settle out of order', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-subagent-reuse-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'mice-jsonrpc-subagent-reuse-'))
     const ctx = await makeHarness(storageDir)
     try {
       const transport = new FakeTransport()
@@ -859,12 +859,12 @@ describe('HarnessSdkJsonRpcServer', () => {
       const oldParent = await ctx.agents.create({
         sessionId: brandString<SessionId>('old-parent'),
         meta: { cwd: storageDir },
-        agentOptions: { model: 'deepseek-official' },
+        agentOptions: { model: 'compat-official' },
       })
       const oldChild = await oldParent.agent.ctx.agents.create({
         sessionId: brandString<SessionId>('reused-child'),
         meta: { cwd: storageDir, parentSession: brandString<SessionId>('old-parent') },
-        agentOptions: { model: 'deepseek-official' },
+        agentOptions: { model: 'compat-official' },
       })
       const first = Promise.withResolvers<SubagentResult>()
       const sameLifetime = Promise.withResolvers<SubagentResult>()
@@ -902,12 +902,12 @@ describe('HarnessSdkJsonRpcServer', () => {
       const newParent = await ctx.agents.create({
         sessionId: brandString<SessionId>('new-parent'),
         meta: { cwd: storageDir },
-        agentOptions: { model: 'deepseek-official' },
+        agentOptions: { model: 'compat-official' },
       })
       const newChild = await newParent.agent.ctx.agents.create({
         sessionId: brandString<SessionId>('reused-child'),
         meta: { cwd: storageDir, parentSession: brandString<SessionId>('new-parent') },
-        agentOptions: { model: 'deepseek-official' },
+        agentOptions: { model: 'compat-official' },
       })
       const secondRun = await startLifecycleFixture(ctx, 'reused', {
         parent: newParent.agent,
@@ -951,7 +951,7 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('keeps locality bound to the accepted run across provider re-registration', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-subagent-provider-reuse-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'mice-jsonrpc-subagent-provider-reuse-'))
     const ctx = await makeHarness(storageDir)
     try {
       const transport = new FakeTransport()
@@ -959,12 +959,12 @@ describe('HarnessSdkJsonRpcServer', () => {
       const parent = await ctx.agents.create({
         sessionId: brandString<SessionId>('provider-reuse-parent'),
         meta: { cwd: storageDir },
-        agentOptions: { model: 'deepseek-official' },
+        agentOptions: { model: 'compat-official' },
       })
       const child = await parent.agent.ctx.agents.create({
         sessionId: brandString<SessionId>('provider-reuse-child'),
         meta: { cwd: storageDir, parentSession: brandString<SessionId>('provider-reuse-parent') },
-        agentOptions: { model: 'deepseek-official' },
+        agentOptions: { model: 'compat-official' },
       })
       const localResult = Promise.withResolvers<SubagentResult>()
       const remoteResult = Promise.withResolvers<SubagentResult>()
@@ -1047,7 +1047,7 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('uses the recorded local flag when start was missed and ignores remote runs', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-subagent-fallback-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'mice-jsonrpc-subagent-fallback-'))
     const ctx = await makeHarness(storageDir)
     let parentHandle: AgentHandle | undefined
     let handle: AgentHandle | undefined
@@ -1056,18 +1056,18 @@ describe('HarnessSdkJsonRpcServer', () => {
       parentHandle = await ctx.agents.create({
         sessionId: brandString<SessionId>('fallback-parent'),
         meta: { cwd: storageDir },
-        agentOptions: { provider: 'deepseek-official', model: 'deepseek-official' },
+        agentOptions: { provider: 'compat-official', model: 'compat-official' },
       })
       handle = await parentHandle.agent.ctx.agents.create({
         sessionId: brandString<SessionId>('fallback-child-session'),
         meta: { cwd: storageDir, parentSession: brandString<SessionId>('fallback-parent') },
-        agentOptions: { provider: 'deepseek-official', model: 'deepseek-official' },
+        agentOptions: { provider: 'compat-official', model: 'compat-official' },
       })
       const fallbackChild = handle.agent
       failedHandle = await parentHandle.agent.ctx.agents.create({
         sessionId: brandString<SessionId>('failed-child-session'),
         meta: { cwd: storageDir },
-        agentOptions: { provider: 'deepseek-official', model: 'deepseek-official' },
+        agentOptions: { provider: 'compat-official', model: 'compat-official' },
       })
       const missedStartResult = Promise.withResolvers<SubagentResult>()
       const disposeMissedStartProvider = ctx.subagents.registerProvider({
@@ -1159,20 +1159,20 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('does not re-register an LLM adapter whose provider already has an owner', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-existing-llm-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'mice-jsonrpc-existing-llm-'))
     const ctx = await makeHarness(storageDir)
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
-    await ctx.plugin(DeepSeekAuth)
-    await ctx.plugin(LlmDeepSeek, { models: [{ id: 'preinstalled-model' }] })
+    vi.stubEnv('MICE_API_KEY', 'test-key')
+    await ctx.plugin(MiceAuth)
+    await ctx.plugin(LlmMice, { models: [{ id: 'preinstalled-model' }] })
     try {
       const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
       const inspect = server as unknown as { hasAdapterFor(provider: string): boolean }
 
-      expect(inspect.hasAdapterFor('deepseek-official')).toBe(true)
+      expect(inspect.hasAdapterFor('compat-official')).toBe(true)
       expect(inspect.hasAdapterFor('missing-provider')).toBe(false)
-      await server.initialize({ cwd: storageDir, provider: 'deepseek-official', model: 'preinstalled-model' })
+      await server.initialize({ cwd: storageDir, provider: 'compat-official', model: 'preinstalled-model' })
 
-      expect(ctx.get('llm')?.listProviders().filter(provider => provider.id === 'deepseek-official')).toEqual([{ id: 'deepseek-official', name: 'DeepSeek API' }])
+      expect(ctx.get('llm')?.listProviders().filter(provider => provider.id === 'compat-official')).toEqual([{ id: 'compat-official', name: 'Mice API' }])
       await server.shutdown()
     } finally {
       await ctx.fiber.dispose()
@@ -1181,21 +1181,21 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it.each([
-    ['a composition without DeepSeek authentication', false],
-    ['a composition that mounts DeepSeek authentication', true],
+    ['a composition without Mice authentication', false],
+    ['a composition that mounts Mice authentication', true],
   ] as const)('mounts the official route for %s and removes at shutdown only what it mounted', async (_composition, mounted) => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-fallback-auth-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'mice-jsonrpc-fallback-auth-'))
     const ctx = await makeHarness(storageDir)
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+    vi.stubEnv('MICE_API_KEY', 'test-key')
     // A loopback endpoint keeps the fallback-mounted official route off the network; no request is sent.
-    vi.stubEnv('DEEPSEEK_BASE_URL', 'http://127.0.0.1:9/anthropic')
-    if (mounted) await ctx.plugin(DeepSeekAuth)
-    const officialRoute = (): boolean => ctx.get('llm')?.listProviders().some(provider => provider.id === 'deepseek-official') ?? false
+    vi.stubEnv('MICE_BASE_URL', 'http://127.0.0.1:9/anthropic')
+    if (mounted) await ctx.plugin(MiceAuth)
+    const officialRoute = (): boolean => ctx.get('llm')?.listProviders().some(provider => provider.id === 'compat-official') ?? false
     // Reported as a boolean: a failed assertion must not print the service and its context.
-    const authentication = (): boolean => ctx.get('deepseekAuth') !== undefined
+    const authentication = (): boolean => ctx.get('compatAuth') !== undefined
     try {
       const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
-      await server.initialize({ cwd: storageDir, provider: 'deepseek-official', model: 'deepseek-v4-flash' })
+      await server.initialize({ cwd: storageDir, provider: 'compat-official', model: 'compat-v4-flash' })
       expect([officialRoute(), authentication()]).toEqual([true, true])
       await server.shutdown()
       expect([officialRoute(), authentication()]).toEqual([false, mounted])
@@ -1206,19 +1206,19 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it.each([
-    ['a composition without DeepSeek authentication', false],
-    ['a composition that mounts DeepSeek authentication', true],
+    ['a composition without Mice authentication', false],
+    ['a composition that mounts Mice authentication', true],
   ] as const)('leaves %s as it was when the fallback route does not mount', async (_composition, mounted) => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-fallback-failed-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'mice-jsonrpc-fallback-failed-'))
     const ctx = await makeHarness(storageDir)
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+    vi.stubEnv('MICE_API_KEY', 'test-key')
     // The official route rejects a base URL that is no HTTP(S) root while it mounts.
-    vi.stubEnv('DEEPSEEK_BASE_URL', 'ftp://deepseek.test/anthropic')
-    if (mounted) await ctx.plugin(DeepSeekAuth)
-    const authentication = (): boolean => ctx.get('deepseekAuth') !== undefined
+    vi.stubEnv('MICE_BASE_URL', 'ftp://compat.test/anthropic')
+    if (mounted) await ctx.plugin(MiceAuth)
+    const authentication = (): boolean => ctx.get('compatAuth') !== undefined
     try {
       const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
-      await expect(server.initialize({ cwd: storageDir, provider: 'deepseek-official', model: 'deepseek-v4-flash' }))
+      await expect(server.initialize({ cwd: storageDir, provider: 'compat-official', model: 'compat-v4-flash' }))
         .rejects.toThrow('Messages baseURL must be an HTTP(S) root')
       expect(authentication()).toBe(mounted)
       await server.shutdown()
@@ -1229,15 +1229,15 @@ describe('HarnessSdkJsonRpcServer', () => {
     }
   })
 
-  it('removes the DeepSeek authentication it mounted when the fallback route fails to dispose', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-fallback-dispose-'))
+  it('removes the Mice authentication it mounted when the fallback route fails to dispose', async () => {
+    const storageDir = await mkdtemp(join(tmpdir(), 'mice-jsonrpc-fallback-dispose-'))
     const ctx = await makeHarness(storageDir)
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
-    vi.stubEnv('DEEPSEEK_BASE_URL', 'http://127.0.0.1:9/anthropic')
+    vi.stubEnv('MICE_API_KEY', 'test-key')
+    vi.stubEnv('MICE_BASE_URL', 'http://127.0.0.1:9/anthropic')
     try {
       const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
-      await server.initialize({ cwd: storageDir, provider: 'deepseek-official', model: 'deepseek-v4-flash' })
-      const [route] = ctx.registry.get(LlmDeepSeek)?.fibers ?? []
+      await server.initialize({ cwd: storageDir, provider: 'compat-official', model: 'compat-v4-flash' })
+      const [route] = ctx.registry.get(LlmMice)?.fibers ?? []
       if (route === undefined) throw new Error('expected the fallback route fiber')
       const rawDispose = route.dispose
       const failure = new Error('route teardown failed')
@@ -1246,19 +1246,19 @@ describe('HarnessSdkJsonRpcServer', () => {
         throw failure
       })
       await expect(server.shutdown()).rejects.toBe(failure)
-      expect(ctx.get('deepseekAuth') !== undefined).toBe(false)
+      expect(ctx.get('compatAuth') !== undefined).toBe(false)
     } finally {
       await ctx.fiber.dispose()
       await rm(storageDir, { recursive: true, force: true })
     }
   })
 
-  it('rejects a missing non-DeepSeek provider when an LLM service already exists', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-new-llm-'))
+  it('rejects a missing non-Mice provider when an LLM service already exists', async () => {
+    const storageDir = await mkdtemp(join(tmpdir(), 'mice-jsonrpc-new-llm-'))
     const ctx = await makeHarness(storageDir)
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
-    await ctx.plugin(DeepSeekAuth)
-    await ctx.plugin(LlmDeepSeek)
+    vi.stubEnv('MICE_API_KEY', 'test-key')
+    await ctx.plugin(MiceAuth)
+    await ctx.plugin(LlmMice)
     try {
       const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
 
@@ -1266,7 +1266,7 @@ describe('HarnessSdkJsonRpcServer', () => {
         .rejects.toThrow('no adapter registered for provider "private"')
 
       expect(ctx.get('llm')?.listProviders()).toEqual([
-        { id: 'deepseek-official', name: 'DeepSeek API' },
+        { id: 'compat-official', name: 'Mice API' },
       ])
       await server.shutdown()
     } finally {
@@ -1278,13 +1278,13 @@ describe('HarnessSdkJsonRpcServer', () => {
   it.each([0, -1, 1.5, Number.NaN, Number.MAX_SAFE_INTEGER + 1])(
     'rejects invalid initialize maxTokens %s at the wire boundary',
     async (maxTokens) => {
-      const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-invalid-max-tokens-'))
+      const storageDir = await mkdtemp(join(tmpdir(), 'mice-jsonrpc-invalid-max-tokens-'))
       const ctx = await makeHarness(storageDir)
       try {
         const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
         await expect(server.initialize({
           cwd: storageDir,
-          provider: 'deepseek-official',
+          provider: 'compat-official',
           model: 'model',
           maxTokens,
         })).rejects.toThrow('initialize maxTokens must be a positive safe integer')
@@ -1303,7 +1303,7 @@ describe('HarnessSdkJsonRpcServer', () => {
       for (const reasoningEffort of ['', 42]) {
         await expect(server.handleRequest('initialize', {
           cwd: '.',
-          provider: 'deepseek-official',
+          provider: 'compat-official',
           model: 'model',
           reasoningEffort,
         })).rejects.toThrow('initialize reasoningEffort must be a non-empty string')
@@ -1315,7 +1315,7 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('rejects an unavailable exact model during initialize', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-invalid-route-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'mice-jsonrpc-invalid-route-'))
     const ctx = await makeHarness(storageDir)
     class RejectingAdapter extends LlmAdapter {
       override resolveModel(provider: string, model: string): Promise<LlmResolvedModelInfo> {
@@ -1345,7 +1345,7 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('rejects prompts while exact-route initialization is pending', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-pending-route-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'mice-jsonrpc-pending-route-'))
     const ctx = await makeHarness(storageDir)
     const resolution = Promise.withResolvers<LlmResolvedModelInfo>()
     const resolvedModel = { provider: 'private', id: 'selected', name: 'Selected' }
@@ -1384,17 +1384,17 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('rejects an unsupported reasoning effort during initialize', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-unsupported-reasoning-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'mice-jsonrpc-unsupported-reasoning-'))
     const ctx = await makeHarness(storageDir)
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+    vi.stubEnv('MICE_API_KEY', 'test-key')
     // A loopback endpoint keeps the fallback-mounted official route off the network; no request is sent.
-    vi.stubEnv('DEEPSEEK_BASE_URL', 'http://127.0.0.1:9/anthropic')
+    vi.stubEnv('MICE_BASE_URL', 'http://127.0.0.1:9/anthropic')
     try {
       const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
       await expect(server.handleRequest('initialize', {
         cwd: storageDir,
-        provider: 'deepseek-official',
-        model: 'deepseek-v4-flash',
+        provider: 'compat-official',
+        model: 'compat-v4-flash',
         reasoningEffort: 'impossible',
       })).rejects.toThrow('does not support reasoning effort "impossible"')
       expect((server as unknown as { sessions: Map<string, unknown> }).sessions.size).toBe(0)
@@ -1421,14 +1421,14 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('rejects unknown JSON-RPC runtime methods', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-unknown-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'mice-jsonrpc-unknown-'))
     const ctx = await makeHarness(storageDir)
     try {
       const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
 
       await expect(server.handleRequest('does/not/exist', {}))
         .rejects
-        .toThrow('unknown DeepSeek Harness SDK runtime method: does/not/exist')
+        .toThrow('unknown Mice SDK runtime method: does/not/exist')
 
       await server.shutdown()
     } finally {

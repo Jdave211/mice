@@ -1,18 +1,18 @@
 /** Optional action cards below an answer: the switch, card state, user actions and status notices for registered kinds. */
-import { FiberState, Service, type Context, type Volatile } from '@deepseek-ai/cordis'
-import Schema from '@deepseek-ai/schemastery'
+import { FiberState, Service, type Context, type Volatile } from '@mice-ai/cordis'
+import Schema from '@mice-ai/schemastery'
 import type { ZodType } from 'zod'
-import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { SessionSeq, type Session } from '@deepseek-ai/dsh-session'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
-import type { SkillCandidate, SkillProvider, SkillProviderControl } from '@deepseek-ai/dsh-skill'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
-import type {} from '@deepseek-ai/dsh-api-remote-access'
-import type {} from '@deepseek-ai/dsh-sandbox-policy'
+import { Remote, TypertRemoteService } from '@mice-ai/mice-typert-protocol'
+import { createUserMessage } from '@mice-ai/mice-llm'
+import { SessionSeq, type Session } from '@mice-ai/mice-session'
+import type { Agent } from '@mice-ai/mice-agent'
+import type { ProjectionHandle } from '@mice-ai/mice-session-projection'
+import type { SkillCandidate, SkillProvider, SkillProviderControl } from '@mice-ai/mice-skill'
+import type { JsonValue } from '@mice-ai/mice-util-values'
+import type {} from '@mice-ai/mice-api-remote-access'
+import type {} from '@mice-ai/mice-sandbox-policy'
 // Type-only: the Loader's `loader/volatile-update` event.
-import type {} from '@deepseek-ai/cordis-plugin-loader'
+import type {} from '@mice-ai/cordis-plugin-loader'
 import { actionCardProjection, type ActionCardState } from './projection.ts'
 import type { ActionCardDecision, ActionCardFields, ActionCardId, ActionCardProposal, ActionCardResult, ActionCardView } from './types.ts'
 export type * from './types.ts'
@@ -27,7 +27,7 @@ export interface Config {
   enabled: Volatile<boolean>
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@mice-ai/cordis' {
   interface Context { actionCards: ActionCards }
 }
 

@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-11-02-liveshare-plugin-method-catalog.md
 /agent-note-liveshare-plugin-method-catalog:
-  en: 1daaf32c7ea8d3cd
-  zh: 70a94350263d22c9
+  en: 2176ef41fcb4aa69
+  zh: 7b6aba2672d0763e
 /agent-note-liveshare-plugin-method-catalog/problem:
   en: 2122ac5fdd75f900
   zh: dc135aaa0d1dddc0
 /agent-note-liveshare-plugin-method-catalog/decision:
-  en: d2befff5b273533c
-  zh: e74206c4a54a2bf3
+  en: 6bdd2f23a8820a83
+  zh: 8bd57462ea6179e7
 /agent-note-liveshare-plugin-method-catalog/alternatives-considered:
   en: 57896311cada7804
   zh: 01fbd1cbd05353ef

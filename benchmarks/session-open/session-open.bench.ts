@@ -4,11 +4,11 @@ import { copyFile, mkdir, mkdtemp, readFile, readdir, rm } from 'node:fs/promise
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { MemorySessionDataService, replaySessionFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
+import { Context } from '@mice-ai/cordis'
+import { MemorySessionDataService, replaySessionFixture } from '@mice-ai/mice-agent-loop-testkit'
+import { brandString } from '@mice-ai/mice-brand'
+import { type SessionId, SESSION_FORMAT_VERSION } from '@mice-ai/mice-session'
+import * as JsonlSessionPersistence from '@mice-ai/mice-session-persistence-jsonl'
 import {
   runBuiltBenchmarkWorker,
   type BuiltBenchmarkWorkerRun,
@@ -82,7 +82,7 @@ const AGENT_RETAINED_HEAP_BUDGET_MB = Math.ceil(
   EXPECTED_AGENT_RETAINED_HEAP_MB * PERFORMANCE_BUDGET_HEADROOM,
 )
 
-const WORKER = join(import.meta.dirname, '..', '.dsh-build', 'session-open', 'session-open.worker.js')
+const WORKER = join(import.meta.dirname, '..', '.mice-build', 'session-open', 'session-open.worker.js')
 /**
  * Estimated storage wait of the phase endpoints, whose worker reports CPU time only for the whole run: open
  * acquires the write handle, reads and validates the stored log, and for first open publishes the migrated
@@ -92,8 +92,8 @@ const WORKER = join(import.meta.dirname, '..', '.dsh-build', 'session-open', 'se
 const PHASE_IO_SHARE = { file: 0.1, memory: 0 } as const
 /** User scenario of each access kind. */
 const ACCESS_AFFECTS: Readonly<Record<SessionAccessKind, string>> = {
-  'first-open': 'Opening a large Session for the first time after upgrading DSH.',
-  'post-upgrade-reopen': 'Opening a large Session again in a new DSH process.',
+  'first-open': 'Opening a large Session for the first time after upgrading MICE.',
+  'post-upgrade-reopen': 'Opening a large Session again in a new MICE process.',
 }
 
 /**
@@ -208,7 +208,7 @@ class SessionOpenBenchmarkSuite {
   private rootIndex = 0
 
   async prepare(): Promise<void> {
-    this.scratch = await mkdtemp(join(tmpdir(), 'dsh-session-open-bench-'))
+    this.scratch = await mkdtemp(join(tmpdir(), 'mice-session-open-bench-'))
     this.facts = await writeSyntheticReleasedV0Session(join(this.scratch, 'source'), SHAPE)
     this.legacySourcePath = this.facts.path
     // Produce one real post-upgrade directory outside every measured interval.
@@ -356,7 +356,7 @@ describe('Session opening benchmark prerequisites', () => {
   })
 
   it('migrates the generated workload and reopens its successor without changing V0', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-session-bench-fixture-'))
+    const root = await mkdtemp(join(tmpdir(), 'mice-session-bench-fixture-'))
     const contexts: Context[] = []
     const mount = async () => {
       const ctx = new Context()
@@ -407,7 +407,7 @@ describe('Session opening benchmark prerequisites', () => {
   })
 
   it('reopens the generated retry workload as current history', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-session-retry-bench-fixture-'))
+    const root = await mkdtemp(join(tmpdir(), 'mice-session-retry-bench-fixture-'))
     const ctx = new Context()
     try {
       const facts = await writeSyntheticRetrySession(root, { turns: 2, retriesPerTurn: 3 })
@@ -536,7 +536,7 @@ describe('opening a retry-heavy Session in a new process', () => {
   let facts: SyntheticRetrySessionWrite | undefined
 
   beforeAll(async () => {
-    scratch = await mkdtemp(join(tmpdir(), 'dsh-session-retry-bench-'))
+    scratch = await mkdtemp(join(tmpdir(), 'mice-session-retry-bench-'))
     facts = await writeSyntheticRetrySession(join(scratch, 'source'), RETRY_SHAPE)
   })
   afterAll(async () => { await rm(scratch, { recursive: true, force: true }) })

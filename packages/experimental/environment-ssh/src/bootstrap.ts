@@ -3,7 +3,7 @@
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { posix } from 'node:path'
-import { ENVIRONMENT_DAEMON_UPGRADE_REQUIRED } from '@deepseek-ai/dsh-environment'
+import { ENVIRONMENT_DAEMON_UPGRADE_REQUIRED } from '@mice-ai/mice-environment'
 import { gt, satisfies, valid } from 'semver'
 import { z } from 'zod'
 import { SshEnvironmentError } from './errors.ts'
@@ -12,7 +12,7 @@ import { downloadRipgrep, RIPGREP_TARBALL_MAX_BYTES, type RipgrepDownload, type 
 
 export { SshEnvironmentError } from './errors.ts'
 
-const metadataPrefix = '// dsh-environment-daemon '
+const metadataPrefix = '// mice-environment-daemon '
 
 /** Wire protocol a daemon artifact speaks: both ends of a connection require an equal major. */
 export interface DaemonProtocol {
@@ -51,7 +51,7 @@ const metadataSchema = z.object({
  */
 export async function loadDaemon(): Promise<DaemonBundle> {
   try {
-    const source = await readFile(new URL(import.meta.resolve('@deepseek-ai/dsh-environment/daemon.js')), 'utf8')
+    const source = await readFile(new URL(import.meta.resolve('@mice-ai/mice-environment/daemon.js')), 'utf8')
     const newline = source.indexOf('\n')
     const line = source.slice(0, newline)
     if (newline < 0 || !line.startsWith(metadataPrefix) || Buffer.byteLength(line) > 4096) throw new Error('missing or oversized daemon metadata banner')
@@ -113,7 +113,7 @@ const downloadRipgrep = ${downloadRipgrep.toString()};
   }
   const { fs, path, crypto, os } = dependencies;
   // A daemon serves the protocol major it was built for, so releases of different majors keep their own file.
-  daemonPath = daemonPath || path.join(os.homedir(), '.cache', 'dsh', 'environment', 'daemon-' + request.protocol.major + '.js');
+  daemonPath = daemonPath || path.join(os.homedir(), '.cache', 'mice', 'environment', 'daemon-' + request.protocol.major + '.js');
   // The name carries the release and target, so Harness releases that pin different ripgrep releases keep their own file.
   const ripgrepPath = path.join(path.dirname(daemonPath), 'rg-' + request.ripgrep + '-' + process.platform + '-' + process.arch);
   const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
@@ -180,7 +180,7 @@ const downloadRipgrep = ${downloadRipgrep.toString()};
       const newline = first.subarray(0, count).indexOf(10);
       if (newline < 0) incompatible('missing or oversized daemon metadata banner');
       const line = first.subarray(0, newline).toString('utf8');
-      const prefix = '// dsh-environment-daemon ';
+      const prefix = '// mice-environment-daemon ';
       if (!line.startsWith(prefix)) incompatible('unrecognized daemon metadata banner');
       const metadata = parseBanner(line.slice(prefix.length));
       return { ...metadata, digest: hashFile(fd) };
@@ -381,7 +381,7 @@ export async function bootstrapDaemon(
       ripgrep: release?.version, ...fields,
     })
     const executable = shellQuote(config.node)
-    const command = `command -v ${executable} >/dev/null 2>&1 || { printf '%s\\n' 'DSH_NODE_NOT_FOUND' >&2; exit 127; }; exec ${executable} -e ${shellQuote(remoteScript)} ${shellQuote(request)}`
+    const command = `command -v ${executable} >/dev/null 2>&1 || { printf '%s\\n' 'MICE_NODE_NOT_FOUND' >&2; exit 127; }; exec ${executable} -e ${shellQuote(remoteScript)} ${shellQuote(request)}`
     let result: SshCommandResult
     try {
       result = await run(command, input, stop)
@@ -390,7 +390,7 @@ export async function bootstrapDaemon(
       throw new SshEnvironmentError('ENVIRONMENT_SSH_BOOTSTRAP_FAILED', `SSH daemon bootstrap on ${config.host} failed. Check the SSH connection and destination permissions.`, { cause })
     }
     stop.throwIfAborted()
-    if (result.exitCode === 127 && result.stderr.trim() === 'DSH_NODE_NOT_FOUND') {
+    if (result.exitCode === 127 && result.stderr.trim() === 'MICE_NODE_NOT_FOUND') {
       throw new SshEnvironmentError('ENVIRONMENT_SSH_NODE_NOT_FOUND', `Node executable ${config.node} was not found on ${config.host}. Install Node ${bundle.node} or configure its executable path.`)
     }
     try {

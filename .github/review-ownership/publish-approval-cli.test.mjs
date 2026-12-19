@@ -18,9 +18,9 @@ const READ_TOKEN = 'app-read-test-token'
 const COMMENT_TOKEN = 'approval-app-test-token'
 const REVIEW_TOKEN = 'machine-user-test-token'
 const TOKEN_ROLES = new Map([[READ_TOKEN, 'read'], [COMMENT_TOKEN, 'comment'], [REVIEW_TOKEN, 'review']])
-const APPROVAL_BOT = { id: 345_756_341, login: 'dsh-weighted-approval[bot]' }
+const APPROVAL_BOT = { id: 345_756_341, login: 'mice-weighted-approval[bot]' }
 const ACTIONS_BOT = { id: 41_898_282, login: 'github-actions[bot]' }
-const MACHINE = { id: 359_032_549, login: 'deepseek-ai-harness' }
+const MACHINE = { id: 359_032_549, login: 'mice-ai-harness' }
 const HUMAN = { id: 4, login: 'turtle1999' }
 const REPO = 'example/test'
 const SHA = '1'.repeat(40)
@@ -212,7 +212,7 @@ function eventFor(stub, route) {
 }
 
 async function eventDirectory(t) {
-  const directory = await mkdtemp(join(tmpdir(), 'dsh-approval-app-read-'))
+  const directory = await mkdtemp(join(tmpdir(), 'mice-approval-app-read-'))
   t.after(() => rm(directory, { recursive: true, force: true }))
   return directory
 }
@@ -224,9 +224,9 @@ function runCli(stub, eventPath, overrides = {}) {
     GITHUB_EVENT_PATH: eventPath,
     READ_TOKEN,
     COMMENT_TOKEN,
-    COMMENT_APP_SLUG: 'dsh-weighted-approval',
+    COMMENT_APP_SLUG: 'mice-weighted-approval',
     APPROVAL_TOKEN: REVIEW_TOKEN,
-    DSH_APPROVAL_REVIEW_SCOPE: '7',
+    MICE_APPROVAL_REVIEW_SCOPE: '7',
     ...overrides,
   }
   for (const [key, value] of Object.entries(env)) {
@@ -358,7 +358,7 @@ test('removes every write credential from the environment before evaluation', as
   await writeFile(eventPath, JSON.stringify(eventFor(stub, 'workflow_dispatch')))
   await runCli(stub, eventPath, {
     NODE_OPTIONS: nodeOptions,
-    DSH_CREDENTIAL_PROBE: output,
+    MICE_CREDENTIAL_PROBE: output,
     DELEGATION_TOKEN: 'delegation-test-token',
     LEGACY_WRITE_TOKEN: 'legacy-write-test-token',
     DECISION_TOKEN: 'decision-check-test-token',
@@ -448,7 +448,7 @@ test('fails before a review write when the PAT identity is wrong', async t => {
     })
     const eventPath = join(directory, `dispatch-${identity?.id ?? 'null'}-${identity?.login ?? 'null'}.json`)
     await writeFile(eventPath, JSON.stringify(eventFor(stub, 'workflow_dispatch')))
-    await assert.rejects(runCli(stub, eventPath), /not the @deepseek-ai-harness machine user/u)
+    await assert.rejects(runCli(stub, eventPath), /not the @mice-ai-harness machine user/u)
     assert.deepEqual(stub.requestsFor('review').map(request => `${request.method} ${request.path}`), ['GET /user'])
     assert.ok(!stub.requests.some(request => request.method === 'POST' && request.path === '/pulls/7/reviews'))
     assert.ok(!stub.requests.some(request => request.method === 'DELETE' && request.path === '/issues/comments/90'))
@@ -487,7 +487,7 @@ test('fails when the comment token creates the comment under another account', a
   const stub = await startStub(t, { createdBy: { ...ACTIONS_BOT } })
   const eventPath = join(directory, 'dispatch.json')
   await writeFile(eventPath, JSON.stringify(eventFor(stub, 'workflow_dispatch')))
-  await assert.rejects(runCli(stub, eventPath), /was not created by the @dsh-weighted-approval\[bot\] App account/u)
+  await assert.rejects(runCli(stub, eventPath), /was not created by the @mice-weighted-approval\[bot\] App account/u)
   assert.equal(stub.state.comments.length, 1)
   assert.equal(stub.state.comments[0].user.id, ACTIONS_BOT.id)
   assert.deepEqual(stub.requestsFor('review'), [])
@@ -635,8 +635,8 @@ test('the stub rejects each credential on the other credentials routes', async t
 test('rejects a review scope that is unset, another pull request, or malformed before any write', async t => {
   const directory = await eventDirectory(t)
   for (const [label, scope, message] of [
-    ['unset', undefined, /DSH_APPROVAL_REVIEW_SCOPE is not set/u],
-    ['empty', '', /DSH_APPROVAL_REVIEW_SCOPE is not set/u],
+    ['unset', undefined, /MICE_APPROVAL_REVIEW_SCOPE is not set/u],
+    ['empty', '', /MICE_APPROVAL_REVIEW_SCOPE is not set/u],
     ['another pull request', '8', /selects pull request #8, not #7/u],
     ['leading zero', '07', /must be 'all' or a canonical pull-request number/u],
     ['suffix', '7x', /must be 'all' or a canonical pull-request number/u],
@@ -647,7 +647,7 @@ test('rejects a review scope that is unset, another pull request, or malformed b
     const stub = await startStub(t)
     const eventPath = join(directory, `${label}.json`)
     await writeFile(eventPath, JSON.stringify(eventFor(stub, 'workflow_dispatch')))
-    await assert.rejects(runCli(stub, eventPath, { DSH_APPROVAL_REVIEW_SCOPE: scope }), message, label)
+    await assert.rejects(runCli(stub, eventPath, { MICE_APPROVAL_REVIEW_SCOPE: scope }), message, label)
     assert.equal(stub.state.comments.length, 0, label)
     assert.equal(stub.state.reviews.length, 0, label)
     assert.deepEqual(stub.requestsFor('comment'), [], label)
@@ -658,7 +658,7 @@ test('rejects a review scope that is unset, another pull request, or malformed b
     const stub = await startStub(t)
     const eventPath = join(directory, `scope-${scope}.json`)
     await writeFile(eventPath, JSON.stringify(eventFor(stub, 'workflow_dispatch')))
-    await runCli(stub, eventPath, { DSH_APPROVAL_REVIEW_SCOPE: scope })
+    await runCli(stub, eventPath, { MICE_APPROVAL_REVIEW_SCOPE: scope })
     assert.deepEqual(stub.state.comments.map(entry => entry.user.id), [APPROVAL_BOT.id], scope)
     assert.deepEqual(stub.requestsFor('review'), [], scope)
   }

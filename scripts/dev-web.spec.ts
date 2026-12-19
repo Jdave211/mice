@@ -53,7 +53,7 @@ describe('StageSupervisor', () => {
     const stale: string[] = []
     const supervisor = new StageSupervisor((name) => { stale.push(name) })
     const polite = fakeStage('vite', ['SIGTERM'])
-    const stubborn = fakeStage('dsh web', ['SIGKILL'])
+    const stubborn = fakeStage('mice web', ['SIGKILL'])
     supervisor.add(polite.handle)
     supervisor.add(stubborn.handle)
     await supervisor.stop({ signal: 'SIGTERM', graceMs: 20 })
@@ -65,7 +65,7 @@ describe('StageSupervisor', () => {
   it('waits for stages the terminal already interrupted before signaling survivors', async () => {
     const supervisor = new StageSupervisor(() => { throw new Error('unexpected stale report') })
     const interrupted = fakeStage('tsdown', [])
-    const survivor = fakeStage('dsh web', ['SIGTERM'])
+    const survivor = fakeStage('mice web', ['SIGTERM'])
     supervisor.add(interrupted.handle)
     supervisor.add(survivor.handle)
     const stopping = supervisor.stop({ graceMs: 20 })
@@ -107,7 +107,7 @@ describe('parseDevWebArguments', () => {
     expect(() => parseDevWebArguments([flag])).toThrow(`invalid --poll interval "${flag}"`)
   })
 
-  it('separates its own flags from the arguments forwarded to dsh web', () => {
+  it('separates its own flags from the arguments forwarded to mice web', () => {
     expect(parseDevWebArguments(['--skip-build', '--poll', '--no-open', '--port', '8080'])).toEqual({
       skipBuild: true, serve: true, pollInterval: 500, appArgs: ['--no-open', '--port', '8080'], isolate: [],
     })
@@ -122,8 +122,8 @@ describe('parseDevWebArguments', () => {
     expect(parseDevWebArguments(['--no-serve', '--'])).toMatchObject({ serve: false, appArgs: [] })
   })
 
-  it('rejects dsh web arguments when no server is started', () => {
-    expect(() => parseDevWebArguments(['--no-serve', '--no-open'])).toThrow('--no-serve leaves no dsh web process for --no-open')
+  it('rejects mice web arguments when no server is started', () => {
+    expect(() => parseDevWebArguments(['--no-serve', '--no-open'])).toThrow('--no-serve leaves no mice web process for --no-open')
   })
 
   it('collects --isolate requests in order with the script mode as default', () => {
@@ -147,7 +147,7 @@ describe('parseDevWebArguments', () => {
     expect(() => parseDevWebArguments(['--isolate=ui-schedule', '--isolate=ui-schedule:script']))
       .toThrow('--isolate names entry "ui-schedule" more than once')
     expect(() => parseDevWebArguments(['--isolate', '--no-open'])).toThrow('needs a Loader entry id')
-    expect(() => parseDevWebArguments(['--no-serve', '--isolate=ui-schedule'])).toThrow('--no-serve leaves no dsh web process for --isolate')
+    expect(() => parseDevWebArguments(['--no-serve', '--isolate=ui-schedule'])).toThrow('--no-serve leaves no mice web process for --isolate')
   })
 })
 
@@ -166,7 +166,7 @@ it('renders one entry patch per isolation request', () => {
 })
 
 it('samples one local environment at startup without validating watcher outputs', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-dev-web-environment-'))
+  const root = await mkdtemp(join(tmpdir(), 'mice-dev-web-environment-'))
   try {
     await mkdir(join(root, 'apps/web/dist'), { recursive: true })
     await mkdir(join(root, 'packages/client/example/lib'), { recursive: true })
@@ -174,36 +174,36 @@ it('samples one local environment at startup without validating watcher outputs'
     await writeFile(join(root, 'apps/web/dist/index.html'), '<main></main>')
     await writeFile(join(root, 'packages/client/example/lib/client.js'), 'module.exports = {}\n')
     writeClientBuildRecord(root, {
-      DSH_CLIENT_BUILD_PROFILE: 'official',
-      DSH_CLIENT_COMMIT_HASH: 'fffffff',
-      DSH_CLIENT_TITLE: 'DeepSeek Harness',
-      DSH_CLIENT_VERSION: '1.2.2',
+      MICE_CLIENT_BUILD_PROFILE: 'official',
+      MICE_CLIENT_COMMIT_HASH: 'fffffff',
+      MICE_CLIENT_TITLE: 'Mice',
+      MICE_CLIENT_VERSION: '1.2.2',
     })
     await writeFile(join(root, 'packages/client/example/lib/client.js'), 'module.exports = { changed: true }\n')
 
     expect(devWebBuildEnvironment(root, {
       PATH: '/bin',
-      DSH_BUILD_CLIENT_PROFILE: 'official',
-      DSH_CLIENT_COMMIT_HASH: 'abc1234',
-      DSH_CLIENT_EXTRA: 'launch-value',
+      MICE_BUILD_CLIENT_PROFILE: 'official',
+      MICE_CLIENT_COMMIT_HASH: 'abc1234',
+      MICE_CLIENT_EXTRA: 'launch-value',
     })).toEqual({
       PATH: '/bin',
-      DSH_CLIENT_COMMIT_HASH: 'abc1234',
-      DSH_CLIENT_EXTRA: 'launch-value',
-      DSH_CLIENT_VERSION: '1.2.3',
+      MICE_CLIENT_COMMIT_HASH: 'abc1234',
+      MICE_CLIENT_EXTRA: 'launch-value',
+      MICE_CLIENT_VERSION: '1.2.3',
     })
   } finally {
     await rm(root, { recursive: true, force: true })
   }
 })
 
-it('discovers dsh.client packages with sibling roles', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-dev-web-discovery-'))
+it('discovers mice.client packages with sibling roles', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'mice-dev-web-discovery-'))
   try {
     const current = join(root, 'packages', 'client', 'current')
     await mkdir(current, { recursive: true })
     await writeFile(join(current, 'package.json'), JSON.stringify({
-      dsh: {
+      mice: {
         bundle: { patch: './cordis.patch.yml' },
         client: { platform: 'web' },
         profile: { bundles: [] },
@@ -217,7 +217,7 @@ it('discovers dsh.client packages with sibling roles', async () => {
 })
 
 it('discovers client-preset packages the shell links, excluding loader-delivered and test infrastructure', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-dev-web-library-'))
+  const root = await mkdtemp(join(tmpdir(), 'mice-dev-web-library-'))
   try {
     const write = async (dir: string, manifest: unknown, config: string): Promise<void> => {
       await mkdir(join(root, dir), { recursive: true })
@@ -229,7 +229,7 @@ it('discovers client-preset packages the shell links, excluding loader-delivered
     // Linked by the compile shell: client preset, no loader-delivered half.
     await write('packages/client/linked', {}, clientPreset)
     // Loader-delivered: discoverPluginDirs owns it, so it must not appear twice.
-    await write('packages/client/delivered', { dsh: { client: { platform: 'web' } } }, clientPreset)
+    await write('packages/client/delivered', { mice: { client: { platform: 'web' } } }, clientPreset)
     // Test infrastructure builds through the preset but never enters the shell graph.
     await write('packages/test-support/harness', {}, clientPreset)
     // Host package with its own config: not a client-face build at all.
@@ -242,11 +242,11 @@ it('discovers client-preset packages the shell links, excluding loader-delivered
 })
 
 it('rebuilds a client-plugin bundle after its source changes', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-dev-web-watch-'))
+  const root = await mkdtemp(join(tmpdir(), 'mice-dev-web-watch-'))
   let bundles: TsdownBundle[] = []
   try {
     await symlink(join(import.meta.dirname, '..', 'node_modules'), join(root, 'node_modules'), 'dir')
-    await writeFile(join(root, 'package.json'), JSON.stringify({ name: '@dsh-test/dev-web-watch', private: true, type: 'module' }))
+    await writeFile(join(root, 'package.json'), JSON.stringify({ name: '@mice-test/dev-web-watch', private: true, type: 'module' }))
     await writeFile(join(root, 'tsdown.config.ts'), `
 import { defineConfig } from 'tsdown'
 export default defineConfig({

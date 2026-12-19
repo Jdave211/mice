@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-10-22-series-start-unchanged-prompt-prefix.md
 /agent-note-a-series-start-with-an-unchanged-prompt-keeps-the-surviving-system-node:
-  en: f62e2980951e0cb3
-  zh: 659a63b94229c97f
+  en: a2a65e0799ec136d
+  zh: 0f069e6951b4d968
 /agent-note-a-series-start-with-an-unchanged-prompt-keeps-the-surviving-system-node/problem:
   en: 9c4f98af84c7170d
   zh: 813b2fc7aecdb199
 /agent-note-a-series-start-with-an-unchanged-prompt-keeps-the-surviving-system-node/decision:
-  en: f080db598c54b603
-  zh: 0a7ab5d4abf25232
+  en: 1d13b5496449ce95
+  zh: 15c9a4654ef3efb0
 /agent-note-a-series-start-with-an-unchanged-prompt-keeps-the-surviving-system-node/verification:
   en: 700c88c6b182bacb
   zh: 47bcf424dcc279d7

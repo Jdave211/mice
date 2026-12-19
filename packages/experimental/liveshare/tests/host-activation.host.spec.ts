@@ -6,7 +6,7 @@
  * declared, which is how a released composition ended up with no owner surface at all.
  */
 
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@mice-ai/cordis'
 import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -32,7 +32,7 @@ function connection(paths: string[]) {
 const config: Config = {}
 
 /**
- * Give the case its own DSH home, which is where an empty configuration keeps the owner state.
+ * Give the case its own MICE home, which is where an empty configuration keeps the owner state.
  *
  * The developer's own home may belong to a running owner, whose state this host would read and whose
  * claim it would contend for.
@@ -40,7 +40,7 @@ const config: Config = {}
  */
 function privateOwnerStateDir(): string {
   const home = mkdtempSync(join(tmpdir(), 'liveshare-activation-'))
-  vi.stubEnv('DSH_HOME', home)
+  vi.stubEnv('MICE_HOME', home)
   vi.stubEnv('LIVESHARE_OWNER_STATE_FILE', '')
   vi.stubEnv('LIVESHARE_OWNER_CREDENTIAL_FILE', '')
   onTestFinished(() => {

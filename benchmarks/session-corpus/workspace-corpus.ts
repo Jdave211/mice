@@ -1,4 +1,4 @@
-/** Fixed dimensions of the Workspace startup corpus, after one measured local DSH home. */
+/** Fixed dimensions of the Workspace startup corpus, after one measured local MICE home. */
 
 /** Stored Sessions; that home held 5,300. */
 export const SESSIONS = 5_300

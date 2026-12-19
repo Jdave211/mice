@@ -5,24 +5,24 @@
 # Replay patch shared by the ordinary headless snapshot composition. The model
 # script comes from the scenario's committed session JSONL.
 
-- id: llm-deepseek
-  name: '@deepseek-ai/dsh-llm-deepseek-api-key'
+- id: llm-compat
+  name: '@mice-ai/mice-llm-compat-api-key'
   disabled: true
 
-- id: plugin-package-inventory-deepseek
+- id: plugin-package-inventory-compat
   disabled: true
 
 - id: session-title-llm
   disabled: true
 
 - id: session-persistence-jsonl
-  name: '@deepseek-ai/dsh-session-persistence-jsonl'
+  name: '@mice-ai/mice-session-persistence-jsonl'
   config:
-    root: !!js dshHomePath('sessions')
+    root: !!js miceHomePath('sessions')
     compression: none
 
 - id: sandbox
-  name: '@deepseek-ai/dsh-sandbox-local'
+  name: '@mice-ai/mice-sandbox-local'
   config:
     runnerCommand:
       - bash
@@ -34,14 +34,14 @@
 
 - insert:
     - id: llm-replay
-      name: '@deepseek-ai/dsh-llm-replay'
+      name: '@mice-ai/mice-llm-replay'
       config:
         providers:
-          - id: deepseek-official
-            name: DeepSeek
+          - id: compat-official
+            name: Mice
             models:
-              - id: deepseek-v4-flash
-              - id: deepseek-v4-pro
+              - id: compat-v4-flash
+              - id: compat-v4-pro
 
 - insert:
     - id: subagent-structured-parent

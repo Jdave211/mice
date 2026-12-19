@@ -1,12 +1,12 @@
 /** Permission admission must finish before Agent creation completes. */
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { createLiveSession, createUnpublishedSession, MemorySessionDataService, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import PermissionPresetService, { AUTO_PRESET } from '@deepseek-ai/dsh-permission-presets'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import ApprovalService from '@deepseek-ai/dsh-user-approval'
+import { Context } from '@mice-ai/cordis'
+import AgentLoop from '@mice-ai/mice-agent-loop'
+import { createLiveSession, createUnpublishedSession, MemorySessionDataService, mountAgentLoopTestDependencies } from '@mice-ai/mice-agent-loop-testkit'
+import PermissionPresetService, { AUTO_PRESET } from '@mice-ai/mice-permission-presets'
+import { type SessionId } from '@mice-ai/mice-session'
+import ApprovalService from '@mice-ai/mice-user-approval'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
 async function setup() {
   const ctx = new Context()

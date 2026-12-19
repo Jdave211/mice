@@ -1,0 +1,96 @@
+{
+  "name": "@mice-ai/mice-llm-compat",
+  "description": "Mice Messages adapter",
+  "version": "0.2.3-alpha.4",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jdave211/mice.git",
+    "directory": "packages/llm/llm-compat"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/index.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-anonymous-user-id": "workspace:*",
+    "@mice-ai/mice-atomic-write": "workspace:*",
+    "@mice-ai/mice-attachment": "workspace:*",
+    "@mice-ai/mice-compat-llm-api-extensions": "workspace:*",
+    "@mice-ai/mice-fs": "workspace:*",
+    "@mice-ai/mice-home-paths": "workspace:*",
+    "@mice-ai/mice-launch-environment": "workspace:*",
+    "@mice-ai/mice-llm": "workspace:*",
+    "@mice-ai/mice-timeout": "workspace:*",
+    "@mice-ai/cordis-plugin-loader": "workspace:~"
+  },
+  "dependencies": {
+    "@mice-ai/cosmokit": "workspace:~",
+    "@mice-ai/mice-brand": "workspace:*",
+    "@mice-ai/mice-util-values": "workspace:*",
+    "@mice-ai/schemastery": "workspace:~",
+    "eventsource-parser": "^3.1.0",
+    "semver": "^7.8.5"
+  },
+  "devDependencies": {
+    "@mice-ai/mice-llm-compat-api-key": "workspace:*",
+    "@mice-ai/mice-llm-compat-account": "workspace:*",
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-agent": "workspace:*",
+    "@mice-ai/mice-anonymous-user-id": "workspace:*",
+    "@mice-ai/mice-atomic-write": "workspace:*",
+    "@mice-ai/mice-attachment": "workspace:*",
+    "@mice-ai/mice-attachment-local": "workspace:*",
+    "@mice-ai/mice-authorization": "workspace:*",
+    "@mice-ai/mice-credentials": "workspace:*",
+    "@mice-ai/mice-compat-llm-api-extensions": "workspace:*",
+    "@mice-ai/mice-fs": "workspace:*",
+    "@mice-ai/mice-home-paths": "workspace:*",
+    "@mice-ai/mice-launch-environment": "workspace:*",
+    "@mice-ai/mice-llm": "workspace:*",
+    "@mice-ai/mice-plugin-package-inventory-compat": "workspace:*",
+    "@mice-ai/mice-session": "workspace:*",
+    "@mice-ai/mice-session-store": "workspace:*",
+    "@mice-ai/mice-session-log-compat": "workspace:*",
+    "@mice-ai/mice-timeout": "workspace:*",
+    "@mice-ai/mice-http-proxy": "workspace:*",
+    "@mice-ai/cordis-plugin-loader": "workspace:~",
+    "@mice-ai/cordis-plugin-include": "workspace:~",
+    "@mice-ai/mice-agent-loop": "workspace:*",
+    "@mice-ai/mice-session-projection": "workspace:*",
+    "@mice-ai/mice-system-prompt": "workspace:*",
+    "@mice-ai/mice-tool-registry-native": "workspace:*",
+    "@mice-ai/mice-tool-testkit": "workspace:*",
+    "@mice-ai/mice-tools": "workspace:*",
+    "@mice-ai/mice-credentials-local": "workspace:*",
+    "@mice-ai/mice-settings": "workspace:*",
+    "@mice-ai/mice-compat-account": "workspace:*",
+    "@types/semver": "^7.8.0",
+    "@mice-ai/mice-compat-auth": "workspace:*",
+    "@mice-ai/mice-session-data-persisted": "workspace:*",
+    "@mice-ai/mice-agent-loop-testkit": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "@mice-ai/cordis-plugin-loader": {
+      "optional": true
+    }
+  }
+}

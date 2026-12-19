@@ -7,10 +7,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import EnvironmentRegistry from '@deepseek-ai/dsh-environment'
-import { serveConnection } from '@deepseek-ai/dsh-environment/src/daemon.ts'
-import SkillRegistry from '@deepseek-ai/dsh-skill'
+import { Context } from '@mice-ai/cordis'
+import EnvironmentRegistry from '@mice-ai/mice-environment'
+import { serveConnection } from '@mice-ai/mice-environment/src/daemon.ts'
+import SkillRegistry from '@mice-ai/mice-skill'
 import * as SkillFileSystem from '../src/index.ts'
 
 /** Every temp dir created by this file, removed after each test. */
@@ -20,7 +20,7 @@ afterEach(async () => {
 })
 
 async function tempDir(): Promise<string> {
-  const dir = await realpath(await mkdtemp(join(tmpdir(), 'dsh-skill-environment-')))
+  const dir = await realpath(await mkdtemp(join(tmpdir(), 'mice-skill-environment-')))
   tempDirs.push(dir)
   return dir
 }
@@ -63,7 +63,7 @@ async function setup(home: string, environments: boolean): Promise<Context> {
       },
     }))
   }
-  await ctx.plugin(SkillFileSystem, { dshHome: join(home, '.dsh'), agentsHome: join(home, '.agents'), watch: true })
+  await ctx.plugin(SkillFileSystem, { miceHome: join(home, '.mice'), agentsHome: join(home, '.agents'), watch: true })
   return ctx
 }
 
@@ -86,7 +86,7 @@ describe('skill roots in a non-local tool environment', () => {
       expect((await ctx.skills.get('installed-skill', lookup))?.content).toBe('Installed body.')
 
       // Nothing watches the environment, so the next lookup discovers a change made there.
-      await writeSkill(join(remote, '.dsh/skills'), 'added-skill', 'Added in the environment', 'Added body.')
+      await writeSkill(join(remote, '.mice/skills'), 'added-skill', 'Added in the environment', 'Added body.')
       expect((await ctx.skills.list(lookup)).map(skill => skill.name)).toEqual(['added-skill', 'installed-skill', 'project-skill'])
 
       expect((await ctx.skills.list({ cwd: local })).map(skill => skill.description)).toEqual(['Installed on the host', 'Local project skill'])

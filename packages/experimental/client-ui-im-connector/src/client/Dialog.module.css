@@ -32,15 +32,15 @@
   overflow-y: auto;
   scrollbar-gutter: stable;
   overscroll-behavior: contain;
-  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
-  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+  --mice-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --mice-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
 }
 
 .actions { box-sizing: border-box; display: flex; flex: none; justify-content: flex-end; align-items: center; width: 100%; padding: 0 24px; gap: 8px; }
 .primaryButton, .secondaryButton { box-sizing: border-box; min-width: 72px; height: 36px; border-radius: var(--dsw-radius-md); font-size: 14px; line-height: 22px; }
 .primaryButton { padding: 0 16px; font-weight: 500; }
-.secondaryButton { padding: 0 14px; --dsh-button-outline-color: var(--dsw-alias-border-l2); }
-.danger { color: var(--dsw-alias-state-error-primary); --dsh-button-outline-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 30%, transparent); }
+.secondaryButton { padding: 0 14px; --mice-button-outline-color: var(--dsw-alias-border-l2); }
+.danger { color: var(--dsw-alias-state-error-primary); --mice-button-outline-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 30%, transparent); }
 .spinner { flex: none; animation: spin 1s linear infinite; }
 .primaryButton:has(.spinner) { opacity: 1; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -96,12 +96,12 @@
 .selectValue { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .selectPlaceholder { color: var(--dsw-alias-label-caption); }
 .selectChevron { flex: none; color: var(--dsw-alias-label-tertiary); }
-.selectMenu { max-height: min(320px, var(--dsh-anchored-max-height, 100dvh)); overflow-y: auto; }
+.selectMenu { max-height: min(320px, var(--mice-anchored-max-height, 100dvh)); overflow-y: auto; }
 
 /* The working directory's text field with its workspace menu at the end. */
 .pathRow { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .pathRow > .input { flex: 1; }
-.pathButton { flex: none; width: 40px; height: 40px; padding: 0; border-radius: var(--dsw-radius-md); --dsh-button-outline-color: var(--dsw-alias-border-l4); color: var(--dsw-alias-label-secondary); }
+.pathButton { flex: none; width: 40px; height: 40px; padding: 0; border-radius: var(--dsw-radius-md); --mice-button-outline-color: var(--dsw-alias-border-l4); color: var(--dsw-alias-label-secondary); }
 .workspaceItem { display: flex; flex-direction: column; gap: 2px; min-width: 0; max-width: 320px; }
 .workspacePath { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary); }
 
@@ -162,7 +162,7 @@
 .code strong { font-family: var(--ds-font-family-code); font-weight: 500; color: var(--dsw-alias-label-primary); letter-spacing: 0.04em; }
 .instruction { max-width: 340px; margin: 0; font-size: 14px; line-height: 22px; color: var(--dsw-alias-label-primary); }
 .linkActions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.linkAction { --dsh-button-outline-color: var(--dsw-alias-border-l2); }
+.linkAction { --mice-button-outline-color: var(--dsw-alias-border-l2); }
 .waitLine { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-tertiary); }
 
 /* An action's failure inside a dialog: the summary in red, an unrecognized failure's Host description under it. */

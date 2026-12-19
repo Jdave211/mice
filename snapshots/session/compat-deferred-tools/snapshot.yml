@@ -1,0 +1,10 @@
+version: 1
+scenario: compat-deferred-tools
+profile: headless
+composition: compat-deferred-tools
+recording: authored
+header:
+  class: compat-deferred-tools
+  pin: true
+  systemPromptSource: compat-all-deferred-tools
+  changes: 4

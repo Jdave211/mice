@@ -1,13 +1,13 @@
 # The cloud dictation scenario points the shipped account service, the account model route, and therefore the
-# account deployment that `ctx.deepseekAuth` sends the cloud recognizer to, at one loopback double. The scenario
+# account deployment that `ctx.compatAuth` sends the cloud recognizer to, at one loopback double. The scenario
 # substitutes {{origin}} after the listener binds, so no port is ever committed here.
-- id: deepseek-account
+- id: compat-account
   config:
     platformOrigin: "{{origin}}"
     harnessOrigin: "{{origin}}"
     inferenceOrigin: "{{origin}}"
     allowLoopbackHttp: true
-- id: llm-deepseek-account
+- id: llm-compat-account
   config:
     baseURL: "{{origin}}/anthropic"
 - id: ui-settings-account

@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-11-11-forge-review-page.md
 /agent-note-code-review-page:
-  en: 88e0f71d0da6eda5
-  zh: ff17f12fd505c772
+  en: 7a8b6da79ca3cae7
+  zh: 433fec7d47ef27ac
 /agent-note-code-review-page/problem:
-  en: ad1da0c97cfc9c2d
-  zh: f4420c0b004fd189
+  en: bd2d4fe7abc824f3
+  zh: c6abb319de028e45
 /agent-note-code-review-page/decision:
-  en: 1b41b08e216af622
-  zh: e76b77274c20eaad
+  en: 6c8e8f768afad1c1
+  zh: cb4afa2fe21e9ab2
 /agent-note-code-review-page/alternatives-considered:
   en: 963b1be39a0e4bac
   zh: 940b86a5e2036477
 /agent-note-code-review-page/consequences:
-  en: c17a96adbec69d92
-  zh: 06b5f2c28a9ec331
+  en: 993ca461f40dd228
+  zh: 2276a8cf803a11f1

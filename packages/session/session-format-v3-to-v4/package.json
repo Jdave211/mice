@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-session-format-v3-to-v4",
+  "name": "@mice-ai/mice-session-format-v3-to-v4",
   "description": "Streaming tool-role migration and delivery validation from Session V3 to V4",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/session/session-format-v3-to-v4"
   },
   "type": "module",
@@ -29,7 +29,7 @@
     "src"
   ],
   "license": "MIT",
-  "dsh": {
+  "mice": {
     "sessionFormatMigration": {
       "from": 3,
       "to": 4,
@@ -42,17 +42,17 @@
     }
   },
   "dependencies": {
-    "@deepseek-ai/dsh-session-format": "workspace:*",
-    "@deepseek-ai/dsh-session-format-v2-to-v3": "workspace:*"
+    "@mice-ai/mice-session-format": "workspace:*",
+    "@mice-ai/mice-session-format-v2-to-v3": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-session-store": "workspace:*",
-    "@deepseek-ai/dsh-session-data-persisted": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*"
+    "@mice-ai/mice-brand": "workspace:*",
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-session-store": "workspace:*",
+    "@mice-ai/mice-session-data-persisted": "workspace:*",
+    "@mice-ai/mice-agent-loop-testkit": "workspace:*"
   }
 }

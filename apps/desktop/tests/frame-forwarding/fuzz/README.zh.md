@@ -24,21 +24,21 @@
 工具链来自安装了 C++ AddressSanitizer 组件的 Visual Studio 2022。在仓库根目录运行：
 
 ```powershell
-$root = Join-Path $env:TEMP 'dsh-frame-forwarding-fuzz'
+$root = Join-Path $env:TEMP 'mice-frame-forwarding-fuzz'
 New-Item -ItemType Directory -Force "$root\src" | Out-Null
 git archive --output "$root\src.tar" HEAD packages/experimental/frame-forwarding/native
 tar -x -f "$root\src.tar" -C "$root\src"
 apps/desktop/tests/frame-forwarding/fuzz/run-windows.ps1 -NativeDir "$root\src\packages\experimental\frame-forwarding\native" -MaxTotalTime 600
 ```
 
-脚本会找到 `vcvarsall.bat`，用 `/fsanitize=address /fsanitize=fuzzer` 编译（MSVC 不接受逗号分隔的写法），把包含 `clang_rt.asan_dynamic-x86_64.dll` 的目录加入 `PATH`，并以 `-timeout=10 -rss_limit_mb=2048` 运行每个目标。`-Build` 或 `-Run` 只执行其中一步。二进制文件、生成的语料、日志和崩溃样本都放在 `%TEMP%\dsh-frame-forwarding-fuzz\work` 下。
+脚本会找到 `vcvarsall.bat`，用 `/fsanitize=address /fsanitize=fuzzer` 编译（MSVC 不接受逗号分隔的写法），把包含 `clang_rt.asan_dynamic-x86_64.dll` 的目录加入 `PATH`，并以 `-timeout=10 -rss_limit_mb=2048` 运行每个目标。`-Build` 或 `-Run` 只执行其中一步。二进制文件、生成的语料、日志和崩溃样本都放在 `%TEMP%\mice-frame-forwarding-fuzz\work` 下。
 
 ## 在 macOS 上运行
 
 Apple clang 不带 libFuzzer，因此脚本使用 Homebrew LLVM。在仓库根目录运行：
 
 ```bash
-d=$(mktemp -d /tmp/dsh-frame-forwarding-fuzz.XXXXXX)
+d=$(mktemp -d /tmp/mice-frame-forwarding-fuzz.XXXXXX)
 git archive HEAD packages/experimental/frame-forwarding/native | tar -x -C "$d"
 CXX=/opt/homebrew/opt/llvm/bin/clang++ bash apps/desktop/tests/frame-forwarding/fuzz/run-macos.sh \
   --native "$d/packages/experimental/frame-forwarding/native" --work "$d/work" --max-total-time 600

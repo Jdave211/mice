@@ -28,19 +28,19 @@ baseline: false
 changes:
   - root: "event:agent/inbox/spliced"
     previous: "2026-10-22-action-card-status"
-    after: "9e8043098fb89db6d7c92a92c70146c5c8d24fa88f733c687fa29e5e7a58ab30"
+    after: "e2a94e725d4083025fed55273a7afdfb79f95730cd9c66ede1893fb50869d54c"
     decision: same-version
   - root: "event:developer/message"
     previous: "2026-10-22-action-card-status"
-    after: "95acdbd066cf445d37092e5fdfe2e8717ef6ca1aed50f70e2e6037a6989a1f2f"
+    after: "11a61b6be97530bd551493867e884898eb4c694680e5c89fb5a057a58da7ee82"
     decision: same-version
   - root: "event:session/title-llm-request"
     previous: "2026-10-22-action-card-status"
-    after: "eaa9125aec0fb28478096c46e73e21bf512ab0d84d826bfb41e7308707734cb5"
+    after: "7ec87ddae176e83828853b943bc9a874657ecd142802ce9fe1285a8eb6762f7f"
     decision: same-version
   - root: "event:user/message"
     previous: "2026-10-22-action-card-status"
-    after: "39adb7fce8475af6402acd925ea79697b3341c22422ac32833d71217d84e987f"
+    after: "eba9454725c19aa3e74c908f715b6d8152b4e7bd2d6f91ccccf3d18e89c9475f"
     decision: same-version
 ```
 

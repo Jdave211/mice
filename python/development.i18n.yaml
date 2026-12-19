@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write python/development.md
 /python-contributor-workflows:
-  en: e14647f4d39e03f6
-  zh: 354bd37e6aea1e86
+  en: 8d0cf853b49b01b8
+  zh: 8fcde0bff59a0cee
 /python-contributor-workflows/build-runtime-artifacts:
   en: 31e8205510fef522
   zh: cce4b90b198db157
 /python-contributor-workflows/validate-the-sdk:
-  en: ad4d61dccf2756a4
-  zh: 9365affc91287738
+  en: 722e6ada3c89d03d
+  zh: e8c185dbe4025e57
 /python-contributor-workflows/run-against-node-source:
-  en: 7eecbc4856b3ee2f
-  zh: 3acb88b5b7be80cb
+  en: b2c752e6fcea3dbd
+  zh: 79ad5af5c23279e9
 /python-contributor-workflows/build-distributions:
-  en: 27fce85076c44f8f
-  zh: 8ace6ee70fc22e6a
+  en: 148ac070446ece28
+  zh: 49e78f1390e7d10f
 /python-contributor-workflows/validate-a-release-candidate:
-  en: eefa6ea11f5f2787
-  zh: 7a99aae80572b6ce
+  en: bfd48f747aac289a
+  zh: 4b73b73e00a92625

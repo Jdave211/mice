@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-09-14-composer-model-and-draft-editor.md
 /agent-note-two-stage-composer-and-drafteditor-isolation:
-  en: 28f1ad8c58451112
-  zh: f54f43862019e385
+  en: 790fc31ab6e2e1ed
+  zh: 085960f2ae2a1965
 /agent-note-two-stage-composer-and-drafteditor-isolation/problem:
-  en: 6316522fcd01a9bc
-  zh: aa6e339e8b528a5b
+  en: 7748451c941be432
+  zh: 1449cdde80f91217
 /agent-note-two-stage-composer-and-drafteditor-isolation/proposal:
   en: fbd8d96d050a288c
   zh: d312590845174596

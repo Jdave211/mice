@@ -14,7 +14,7 @@ const MIB = 1024 * 1024
  */
 const SAMPLES = 9
 const WORKER_TIMEOUT_MS = 120_000
-const WORKER = join(import.meta.dirname, '..', '.dsh-build', 'historical-image', 'historical-image.worker.js')
+const WORKER = join(import.meta.dirname, '..', '.mice-build', 'historical-image', 'historical-image.worker.js')
 
 /**
  * Reference-machine minimum milliseconds of the `atob` decoder, which runtimes without

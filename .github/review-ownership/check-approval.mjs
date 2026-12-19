@@ -10,12 +10,12 @@ import { FIXED_AUTHOR_POINTS, authorCreditPoints, countMergedAuthorPulls } from 
 const API_VERSION = '2026-03-10'
 const MAX_PULL_REQUEST_RECORDS = 3_000
 const PAGE_SIZE = 100
-export const PUBLISHER_LOGIN = 'deepseek-ai-harness'
+export const PUBLISHER_LOGIN = 'mice-ai-harness'
 export const PUBLISHER_USER_ID = 359_032_549
 /** Dedicated comment App account, excluded from scoring and delegation. */
 export const APPROVAL_BOT_USER_ID = 345_756_341
 /** Login used to reject delegation to the App when a command has no recipient ID. */
-export const APPROVAL_BOT_LOGIN = 'dsh-weighted-approval[bot]'
+export const APPROVAL_BOT_LOGIN = 'mice-weighted-approval[bot]'
 const WRITABLE_PERMISSIONS = new Set(['admin', 'write'])
 const REVIEW_STATES = new Set(['APPROVED', 'CHANGES_REQUESTED', 'COMMENTED', 'DISMISSED', 'PENDING'])
 
@@ -97,7 +97,7 @@ export function createGitHubApi({ token, apiUrl = 'https://api.github.com', fetc
         Accept: 'application/vnd.github+json',
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
-        'User-Agent': 'deepseek-harness-weighted-approval',
+        'User-Agent': 'mice-weighted-approval',
         'X-GitHub-Api-Version': API_VERSION,
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),

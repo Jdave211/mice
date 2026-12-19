@@ -1,18 +1,18 @@
 /** Session panel slot declarations and composed component props. */
-import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
+import type { ObservableSnapshot } from '@mice-ai/mice-client-store'
 import type {
   InjectFace, PropsLocale, PropsRenderFactories, PropsRenderSlots, PropsRuntime,
-} from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { RemoteHostFacts } from '@deepseek-ai/dsh-api-remotes/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { StateDotState } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
-import type {} from '@deepseek-ai/dsh-client-ui-context-menu/client'
-import type {} from '@deepseek-ai/dsh-client-ui-session/client'
+} from '@mice-ai/mice-client-ui-slots/client'
+import type { RemoteHostFacts } from '@mice-ai/mice-api-remotes/client'
+import type { SessionId } from '@mice-ai/mice-session/types'
+import type { StateDotState } from '@mice-ai/mice-client-ui-primitives/client'
+import type {} from '@mice-ai/mice-client-ui-conversation/client'
+import type {} from '@mice-ai/mice-client-ui-chat/client'
+import type {} from '@mice-ai/mice-client-ui-context-menu/client'
+import type {} from '@mice-ai/mice-client-ui-session/client'
 import type { NS } from './locales.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@mice-ai/mice-client-ui-slots/client' {
   interface SlotMap {
     /**
      * Decorative 16px glyph for one `sessionActivities` source in the Session

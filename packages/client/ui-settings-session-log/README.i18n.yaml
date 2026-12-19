@@ -3,35 +3,35 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/ui-settings-session-log/README.md
 /:
-  en: 71cee35d4ba9ca79
-  zh: c2aec2b4d3d7bd54
-/deepseek-ai-dsh-client-ui-settings-session-log:
-  en: 12fe698ae615f9ea
-  zh: a6331c5e6a70830b
-/deepseek-ai-dsh-client-ui-settings-session-log/summary:
-  en: b0900c996ef27d6d
-  zh: 8a745b54482403f8
-/deepseek-ai-dsh-client-ui-settings-session-log/table-of-contents:
+  en: 2c064bb79b68ff69
+  zh: 91c6ffb38fa91d16
+/mice-ai-mice-client-ui-settings-session-log:
+  en: 0877532042e8fa2a
+  zh: ec87b7139225b802
+/mice-ai-mice-client-ui-settings-session-log/summary:
+  en: 15436f08d18269aa
+  zh: d936a5ea9e96d4e0
+/mice-ai-mice-client-ui-settings-session-log/table-of-contents:
   en: d152484eb41ac6b4
   zh: bda879a892f240f0
-/deepseek-ai-dsh-client-ui-settings-session-log/use-this-package:
-  en: 57f1a5defa6e8d89
-  zh: 88525c972f18b6ac
-/deepseek-ai-dsh-client-ui-settings-session-log/understand-the-implementation:
-  en: 4c1d962264f31a64
-  zh: d214978ce1c43a86
-/deepseek-ai-dsh-client-ui-settings-session-log/further-exploration:
-  en: a78c5129dd79131e
-  zh: 6dddf577871572d6
-/deepseek-ai-dsh-client-ui-settings-session-log/model-experience:
+/mice-ai-mice-client-ui-settings-session-log/use-this-package:
+  en: 0a52c8e13acc5855
+  zh: 8031df805e5eed54
+/mice-ai-mice-client-ui-settings-session-log/understand-the-implementation:
+  en: 162b2c06deefd0fd
+  zh: 12cddfc43bd056a9
+/mice-ai-mice-client-ui-settings-session-log/further-exploration:
+  en: 0e3e80577477f19a
+  zh: 3fb65cfcb2acfe44
+/mice-ai-mice-client-ui-settings-session-log/model-experience:
   en: dd26d7193f9ca4ce
   zh: 954a7085b03beb8a
-/deepseek-ai-dsh-client-ui-settings-session-log/model-experience/kv-cache-effect:
+/mice-ai-mice-client-ui-settings-session-log/model-experience/kv-cache-effect:
   en: c8b5628ff5370218
   zh: 5ebb7ff0959a3a69
-/deepseek-ai-dsh-client-ui-settings-session-log/known-limitations-and-deferred-work:
-  en: a77d8093293518fa
-  zh: 0098c6b150a6d382
-/deepseek-ai-dsh-client-ui-settings-session-log/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-client-ui-settings-session-log/known-limitations-and-deferred-work:
+  en: 8e7a407e52b1f216
+  zh: 25013ec1612ea13d
+/mice-ai-mice-client-ui-settings-session-log/known-limitations-and-deferred-work/dev-note:
   en: 0a1253c6f7b5e8b9
   zh: 9f56528562c7c914

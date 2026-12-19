@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Mice クラウド認識",
+    "description": "Mice アカウントへのログインまたは Mice API キーで、Mice のクラウドサービスを使って録音を文字起こしします。"
+  }
+}

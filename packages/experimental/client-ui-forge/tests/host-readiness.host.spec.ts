@@ -1,6 +1,6 @@
 /** `forgePanel.hostReadiness`, which the host list on a provider row's Plugins page reads. */
 import { afterEach, describe, expect, it } from 'vitest'
-import type { ForgeReadiness } from '@deepseek-ai/dsh-experimental-forge'
+import type { ForgeReadiness } from '@mice-ai/mice-experimental-forge'
 import type { Config } from '../src/index.ts'
 import { bench, scratch } from './harness.ts'
 import type { Bench } from './harness.ts'
@@ -15,7 +15,7 @@ const signal = new AbortController().signal
 
 /** A panel Remote whose Session directory is no checkout; the read names no Session. */
 async function opened(config: Config = {}): Promise<Bench> {
-  const { path, remove } = await scratch('dsh-forge-host-readiness-')
+  const { path, remove } = await scratch('mice-forge-host-readiness-')
   cleanups.push(remove)
   const result = await bench(path, config)
   cleanups.push(() => result.ctx.fiber.dispose())

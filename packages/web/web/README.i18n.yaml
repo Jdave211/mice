@@ -5,72 +5,72 @@
 /:
   en: 31868a4f15364a93
   zh: 86824e1a18e237a7
-/deepseek-ai-dsh-web:
-  en: 638e10f75ba99e83
-  zh: 048f07902d57284b
-/deepseek-ai-dsh-web/summary:
-  en: 1b5907fc6e19e082
-  zh: 7e9ec25da5405e31
-/deepseek-ai-dsh-web/table-of-contents:
+/mice-ai-mice-web:
+  en: cffa36cedd5e2348
+  zh: fa03b5be5aad4ebb
+/mice-ai-mice-web/summary:
+  en: 34f893837a6cd1f7
+  zh: e37727deccef7137
+/mice-ai-mice-web/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-web/use-this-package:
-  en: 785a97708cc9181c
-  zh: 0d39ff291d483102
-/deepseek-ai-dsh-web/use-this-package/when-to-choose-it:
-  en: 557a8a3f2dfebae4
-  zh: 3c85382484e4b717
-/deepseek-ai-dsh-web/use-this-package/minimal-configuration:
-  en: a37bda1212a7d5c5
-  zh: 7d57a810b8440c4b
-/deepseek-ai-dsh-web/use-this-package/searching-and-fetching:
-  en: b9bbc748372e1324
-  zh: 4255ecb86224a9a9
-/deepseek-ai-dsh-web/use-this-package/provider-selection:
-  en: 5db9d1699d347aa5
-  zh: c283c6ae8655e20a
-/deepseek-ai-dsh-web/use-this-package/listing-providers:
-  en: 229aed591f2194e0
-  zh: d62b4b41d26be94c
-/deepseek-ai-dsh-web/use-this-package/listing-providers/add-another-provider:
-  en: cf0c7f95d944be5a
-  zh: 1a2b3796acec7c29
-/deepseek-ai-dsh-web/use-this-package/search-and-fetch-readiness:
-  en: 8e1a357f020508a4
-  zh: 81a3ffbf3a237c71
-/deepseek-ai-dsh-web/use-this-package/failures-and-recovery:
+/mice-ai-mice-web/use-this-package:
+  en: 190cf4a88c7c2d25
+  zh: d64949a4470b5a31
+/mice-ai-mice-web/use-this-package/when-to-choose-it:
+  en: d0d33e9d8a6cc02d
+  zh: 00d016c9dbe2f117
+/mice-ai-mice-web/use-this-package/minimal-configuration:
+  en: 1b7b32b099b863fe
+  zh: ecdfb9742e21dbe3
+/mice-ai-mice-web/use-this-package/searching-and-fetching:
+  en: 3424ae4a7a53e077
+  zh: 0d32329791d85d2c
+/mice-ai-mice-web/use-this-package/provider-selection:
+  en: 2698f70d9f8a9ed0
+  zh: 66d2edbe4f7bfea0
+/mice-ai-mice-web/use-this-package/listing-providers:
+  en: c84ae4c51c49b4ca
+  zh: 0e21a6c7be69dbaa
+/mice-ai-mice-web/use-this-package/listing-providers/add-another-provider:
+  en: 94c865762bd1e9c6
+  zh: 88d6efbb873d7dd6
+/mice-ai-mice-web/use-this-package/search-and-fetch-readiness:
+  en: a9efb95657407b24
+  zh: 7d0a8b867fb0f5d9
+/mice-ai-mice-web/use-this-package/failures-and-recovery:
   en: d8d09ed3839f6474
   zh: 7164d902f333592a
-/deepseek-ai-dsh-web/understand-the-implementation:
+/mice-ai-mice-web/understand-the-implementation:
   en: a3364d8193deb7f0
   zh: d1c4afbf25a7ae4d
-/deepseek-ai-dsh-web/understand-the-implementation/design-philosophy:
-  en: 37cecf7386caa27c
-  zh: 11eb1701574cfa95
-/deepseek-ai-dsh-web/understand-the-implementation/source-map:
+/mice-ai-mice-web/understand-the-implementation/design-philosophy:
+  en: 63762ff3d5931e33
+  zh: 11fffed6a4a820b4
+/mice-ai-mice-web/understand-the-implementation/source-map:
   en: 2d8d315dba3b5f1e
   zh: dca7443453d96ba7
-/deepseek-ai-dsh-web/understand-the-implementation/data-model:
-  en: 300340ff8465a03e
-  zh: 34ab66eb6969dc94
-/deepseek-ai-dsh-web/understand-the-implementation/selection-flow:
+/mice-ai-mice-web/understand-the-implementation/data-model:
+  en: c7ff53e43960e2c7
+  zh: 01f3870cf6f9b981
+/mice-ai-mice-web/understand-the-implementation/selection-flow:
   en: 0472b53e93e9c7dc
   zh: 63bd2d31724681e1
-/deepseek-ai-dsh-web/further-exploration:
-  en: f969a627e746906d
-  zh: e6ffbe79fc539cec
-/deepseek-ai-dsh-web/model-experience:
-  en: cbc7053cba173085
-  zh: 73828c1f1ec82d50
-/deepseek-ai-dsh-web/model-experience/kv-cache-effect:
+/mice-ai-mice-web/further-exploration:
+  en: bdd024b3c69f410a
+  zh: 39f217479df04ed0
+/mice-ai-mice-web/model-experience:
+  en: 30371bc4a7767510
+  zh: 67d8657046dcd81f
+/mice-ai-mice-web/model-experience/kv-cache-effect:
   en: 40294c1c31b74824
   zh: d75d48f485447a74
-/deepseek-ai-dsh-web/known-limitations-and-deferred-work:
-  en: 03d33ddd7673e228
-  zh: 9ccc0441abfbe729
-/deepseek-ai-dsh-web/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-web/known-limitations-and-deferred-work:
+  en: 1cd94f5d2abc2b63
+  zh: 549054ed79024f7f
+/mice-ai-mice-web/known-limitations-and-deferred-work/dev-note:
   en: 7f775cc79dbce94b
   zh: 12b8f68f9e7c48ca
-/deepseek-ai-dsh-web/known-limitations-and-deferred-work/dev-note/future-observing-provider-state:
+/mice-ai-mice-web/known-limitations-and-deferred-work/dev-note/future-observing-provider-state:
   en: a4ece830bb4d86ba
   zh: 6e6fa8b9b407f142

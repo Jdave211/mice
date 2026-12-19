@@ -7,25 +7,25 @@ import os
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 
-from deepseek_harness import ApprovalRequestParams, DeepSeekHarness
-from deepseek_harness_runtime import download_primary_runtime
+from mice import ApprovalRequestParams, Mice
+from mice_runtime import download_primary_runtime
 
 
 def main() -> None:
     """Prepare package tools, answer stdio approvals, and print the final response."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("prompt")
-    parser.add_argument("--dsh-home", type=Path, required=True)
-    parser.add_argument("--dsh-bin", type=Path)
+    parser.add_argument("--mice-home", type=Path, required=True)
+    parser.add_argument("--mice-bin", type=Path)
     parser.add_argument("--workspace", type=Path, default=Path.cwd())
     args = parser.parse_args()
-    if os.environ.get("DSH_PRIMARY_RUNTIME") is None:
+    if os.environ.get("MICE_PRIMARY_RUNTIME") is None:
         download_primary_runtime()
     with ThreadPoolExecutor(max_workers=2) as worker:
-        harness = DeepSeekHarness(dsh_home=str(args.dsh_home.resolve()), cwd=str(args.workspace.resolve()),
-                                  dsh_bin=None if args.dsh_bin is None else str(args.dsh_bin.resolve()),
+        harness = Mice(mice_home=str(args.mice_home.resolve()), cwd=str(args.workspace.resolve()),
+                                  mice_bin=None if args.mice_bin is None else str(args.mice_bin.resolve()),
                                   approval_requests=True,
-                                  env={"DSH_PERMISSION_MODE": "workspace-write"})
+                                  env={"MICE_PERMISSION_MODE": "workspace-write"})
         try:
             harness.start()
             run = worker.submit(harness.run, args.prompt)

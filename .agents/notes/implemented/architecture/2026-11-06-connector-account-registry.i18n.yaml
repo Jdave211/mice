@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-06-connector-account-registry.md
 /agent-note-one-host-registry-and-one-browser-half-for-connector-accounts:
-  en: 3950421fb526f6b7
-  zh: 47c5f6cc4b735058
+  en: 1b327d205e7f9ac9
+  zh: b43122025ffa9259
 /agent-note-one-host-registry-and-one-browser-half-for-connector-accounts/problem:
-  en: 2a7b59cd509a0b9a
-  zh: 38130ce17829342d
+  en: 9cfacc8ba308a0a8
+  zh: 7503eef00afd3ac5
 /agent-note-one-host-registry-and-one-browser-half-for-connector-accounts/decision:
-  en: b3483cadd34e8007
-  zh: 0ed95d6584081bb5
+  en: 8ac53f6d238874b0
+  zh: 618c9f9ec550cdde
 /agent-note-one-host-registry-and-one-browser-half-for-connector-accounts/alternatives-considered:
   en: dce1946908228d0f
   zh: 21e009c17df797f5

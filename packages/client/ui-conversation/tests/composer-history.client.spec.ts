@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 /** Prompt recall from the loaded Session history through the real input shell and the composer keymap. */
 import { setImmediate } from 'node:timers/promises'
-import { Context } from '@deepseek-ai/cordis'
-import { MutableSessionEventSource } from '@deepseek-ai/dsh-api-session-controller/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContentBlock, MessageSource } from '@deepseek-ai/dsh-llm'
-import { SessionSeq } from '@deepseek-ai/dsh-session/types'
+import { Context } from '@mice-ai/cordis'
+import { MutableSessionEventSource } from '@mice-ai/mice-api-session-controller/client'
+import { createSnapshotStore } from '@mice-ai/mice-client-store'
+import { createUserMessage } from '@mice-ai/mice-llm'
+import type { ContentBlock, MessageSource } from '@mice-ai/mice-llm'
+import { SessionSeq } from '@mice-ai/mice-session/types'
 import { fireEvent } from '@testing-library/react'
 import {
   $createLineBreakNode, $createParagraphNode, $createTextNode, $getRoot, CLEAR_HISTORY_COMMAND, createEditor, KEY_ARROW_UP_COMMAND,

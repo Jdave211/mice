@@ -3,10 +3,10 @@
  * fake Host behind the bots `watch` stream.
  */
 import { vi, type Mock } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { WorkspaceId, WorkspaceSnapshot } from '@deepseek-ai/dsh-api-workspace-controller/client'
+import { brandString } from '@mice-ai/mice-brand'
+import type { RemoteResult } from '@mice-ai/mice-typert-protocol'
+import { createSnapshotStore } from '@mice-ai/mice-client-store'
+import type { WorkspaceId, WorkspaceSnapshot } from '@mice-ai/mice-api-workspace-controller/client'
 import type { DispatchChoiceReaders, ImBotsStream, ImBotsStreamOpener, ImConnectorRemote } from '../src/client/model.ts'
 import type {
   ImBotId, ImBotReadinessView, ImBotView, ImConnectorSnapshot, ImProvisionFrame, ImProvisionStart,
@@ -16,7 +16,7 @@ import type {
 export const bot: ImBotView = {
   id: brandString<ImBotId>('bot-1'), platform: 'lark', label: 'Team bot', appId: 'cli_1', owner: 'ou_1', enabled: true,
   options: { platform: 'feishu' },
-  access: { chats: [], users: ['ou_1'], writable: true, dispatch: { agentPreset: 'im', provider: 'deepseek', model: 'v4', cwd: '/work' } },
+  access: { chats: [], users: ['ou_1'], writable: true, dispatch: { agentPreset: 'im', provider: 'compat', model: 'v4', cwd: '/work' } },
   state: { kind: 'running', status: 'online' }, createdAt: 1, updatedAt: 2,
 }
 
@@ -76,7 +76,7 @@ export function fakeRemote(): FakeRemote {
   const provision = vi.fn((_request: ImProvisionStart, _signal?: AbortSignal) => streamOf<ImProvisionFrame>([{ kind: 'created', bot }]))
   const face: ImConnectorRemote = { watch, create, update, setSecret, removeBot: remove, check, provision }
   const presets = vi.fn<DispatchChoiceReaders['presets']>(async () => [{ id: 'im', name: 'IM' }])
-  const providers = vi.fn<DispatchChoiceReaders['providers']>(async () => [{ id: 'deepseek', name: 'DeepSeek', models: [{ id: 'v4', name: 'V4' }] }])
+  const providers = vi.fn<DispatchChoiceReaders['providers']>(async () => [{ id: 'compat', name: 'Mice', models: [{ id: 'v4', name: 'V4' }] }])
   const choices: DispatchChoiceReaders = { presets, providers }
   return { face, choices, presets, providers, watch, create, update, setSecret, remove, check, provision }
 }

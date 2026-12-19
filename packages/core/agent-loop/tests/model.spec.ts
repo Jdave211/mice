@@ -1,16 +1,16 @@
 /** Per-Agent model instances share the loop's projection registration and teardown. */
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { AgentModel, modelSelectionProjectionDefinition } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
+import { Context } from '@mice-ai/cordis'
+import AgentRegistry, { AgentModel, modelSelectionProjectionDefinition } from '@mice-ai/mice-agent'
+import AgentLoop from '@mice-ai/mice-agent-loop'
+import LlmRuntime from '@mice-ai/mice-llm'
+import { type SessionId } from '@mice-ai/mice-session'
+import SessionStore from '@mice-ai/mice-session-store'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import ToolRuntime from '@mice-ai/mice-tools'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
 async function dependencies() {
   const ctx = new Context()

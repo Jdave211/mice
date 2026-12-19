@@ -1,5 +1,5 @@
 // The MTA owns the unsubscription after its connection closes.
-namespace DeepSeek.Cua.Windows;
+namespace Mice.Cua.Windows;
 
 internal static class NotificationCleanup
 {

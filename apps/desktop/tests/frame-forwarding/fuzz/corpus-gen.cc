@@ -24,7 +24,7 @@
 
 #include "transport.cc"
 
-using namespace dsh_frame_forwarding;
+using namespace mice_frame_forwarding;
 
 namespace {
 
@@ -70,14 +70,14 @@ void write_canonical(const std::string& directory) {
   append(directory, "hello.bin", make_hello(), false);
 
   Packet ready;
-  ready.kind = dsh_frame_forwarding::ready;
+  ready.kind = mice_frame_forwarding::ready;
   ready.max_frames = 3;
   ready.max_bytes = 64ull << 20;
   ready.stride = hello_capabilities;
   append(directory, "ready.bin", ready, false);
 
   Packet frame;
-  frame.kind = dsh_frame_forwarding::frame;
+  frame.kind = mice_frame_forwarding::frame;
   frame.frame_id = 1;
   frame.width = 800; frame.height = 600; frame.stride = 3200;
   frame.max_frames = frame_replaceable;
@@ -85,34 +85,34 @@ void write_canonical(const std::string& directory) {
   append(directory, "frame.bin", frame, false);
 
   Packet release;
-  release.kind = dsh_frame_forwarding::release;
+  release.kind = mice_frame_forwarding::release;
   release.frame_id = 1;
   append(directory, "release.bin", release, false);
 
   Packet message;
-  message.kind = dsh_frame_forwarding::message;
+  message.kind = mice_frame_forwarding::message;
   std::snprintf(message.text, sizeof(message.text), "{\"n\":1}");
   append(directory, "message.bin", message, false);
 
   Packet goodbye;
-  goodbye.kind = dsh_frame_forwarding::goodbye;
+  goodbye.kind = mice_frame_forwarding::goodbye;
   std::snprintf(goodbye.text, sizeof(goodbye.text), "%s", reject_busy);
   append(directory, "goodbye.bin", goodbye, false);
 
   Packet allocate;
-  allocate.kind = dsh_frame_forwarding::allocate;
+  allocate.kind = mice_frame_forwarding::allocate;
   allocate.allocation_id = 1;
   allocate.max_bytes = 64ull << 20;
   allocate.width = 800; allocate.height = 600;
   append(directory, "allocate.bin", allocate, false);
 
   Packet allocated;
-  allocated.kind = dsh_frame_forwarding::allocated;
+  allocated.kind = mice_frame_forwarding::allocated;
   allocated.allocation_id = 1;
   append(directory, "allocated.bin", allocated, false);
 
   Packet deallocate;
-  deallocate.kind = dsh_frame_forwarding::deallocate;
+  deallocate.kind = mice_frame_forwarding::deallocate;
   deallocate.allocation_id = 1;
   append(directory, "deallocate.bin", deallocate, false);
 }
@@ -142,7 +142,7 @@ void write_extras(const std::string& directory) {
   // A protocol-1 hello: decode reads only marker, version, and kind so the receiver can refuse it by version.
   write_prefix(directory, "legacy-hello-v1.bin", 1);
   // A current-version hello that stops before the header: the version check does not apply, so it is refused.
-  write_prefix(directory, "hello-truncated.bin", DSH_FRAME_FORWARDING_PROTOCOL_VERSION);
+  write_prefix(directory, "hello-truncated.bin", MICE_FRAME_FORWARDING_PROTOCOL_VERSION);
 
   // A message whose text has no terminator: the sender sends it whole and the receiver refuses it.
   Packet capacity;

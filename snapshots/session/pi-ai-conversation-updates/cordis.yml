@@ -1,4 +1,4 @@
-- id: llm-deepseek
+- id: llm-compat
   disabled: true
 
 - id: llm-pi-ai

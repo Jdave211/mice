@@ -1,7 +1,7 @@
 /** Watch initialization and asynchronous release at the Chokidar adapter. */
-import { Context } from '@deepseek-ai/cordis'
-import type { FsTargetKey, FsVersion } from '@deepseek-ai/dsh-fs'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@mice-ai/cordis'
+import type { FsTargetKey, FsVersion } from '@mice-ai/mice-fs'
+import { brandString } from '@mice-ai/mice-brand'
 import { dirname, join, resolve } from 'node:path'
 import * as chokidar from 'chokidar'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'

@@ -3,13 +3,13 @@ description: "Headless Playwright browser search provider for the Mice web capab
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-web-search-playwright
+# @mice-ai/mice-web-search-playwright
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-web-search-playwright` renders a real search engine page in headless Playwright Chromium and returns cleaned result titles, snippets, visible context, widgets, and citeable links to `ctx.web`. It is the default Mice web search path: Startpage is the default engine for clean web results and snippets, Yahoo can be selected for live score widgets, Bing and Brave are automatic fallbacks when an engine presents a bot check, and Google can be selected when its bot check is not triggered. No API key or account is required.
+`mice-web-search-playwright` renders a real search engine page in headless Playwright Chromium and returns cleaned result titles, snippets, visible context, widgets, and citeable links to `ctx.web`. It is the default Mice web search path: Startpage is the default engine for clean web results and snippets, Yahoo can be selected for live score widgets, Bing and Brave are automatic fallbacks when an engine presents a bot check, and Google can be selected when its bot check is not triggered. No API key or account is required.
 
 ## Table of Contents
 
@@ -24,20 +24,20 @@ English | [中文](README.zh.md)
 <a id="use-this-package"></a>
 ## Use this package
 
-The local Mice profile mounts this provider automatically. Configure another composition beside `dsh-web` and `dsh-tool-web`:
+The local Mice profile mounts this provider automatically. Configure another composition beside `mice-web` and `mice-tool-web`:
 
 ```yaml
-- name: '@deepseek-ai/dsh-web'
+- name: '@mice-ai/mice-web'
   config:
     fetchProvider: http
     searchProvider: playwright
-- name: '@deepseek-ai/dsh-web-fetch-http'
-- name: '@deepseek-ai/dsh-web-search-playwright'
+- name: '@mice-ai/mice-web-fetch-http'
+- name: '@mice-ai/mice-web-search-playwright'
   config:
     engine: startpage
     timeoutMs: 20000
     settleMs: 1000
-- name: '@deepseek-ai/dsh-tool-web'
+- name: '@mice-ai/mice-tool-web'
 ```
 
 | Field | Default | Meaning |
@@ -61,11 +61,11 @@ The local Mice profile mounts this provider automatically. Configure another com
 
 #### What the model sees
 
-The provider adds no prompt or schema. [`dsh-tool-web`](../tool-web/README.md) renders `content` as search context before the source list; each source carries the title and nearby snippet from the rendered page. Content is capped at 2,200 characters and each source summary at 420 characters.
+The provider adds no prompt or schema. [`mice-tool-web`](../tool-web/README.md) renders `content` as search context before the source list; each source carries the title and nearby snippet from the rendered page. Content is capped at 2,200 characters and each source summary at 420 characters.
 
 #### Token effect
 
-Zero prompt tokens until `web_search` runs. A search adds up to 2,200 characters of rendered context plus up to five formatted sources within `dsh-tool-web`'s caps.
+Zero prompt tokens until `web_search` runs. A search adds up to 2,200 characters of rendered context plus up to five formatted sources within `mice-tool-web`'s caps.
 
 #### KV Cache effect
 

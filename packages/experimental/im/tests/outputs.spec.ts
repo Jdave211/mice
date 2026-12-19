@@ -1,10 +1,10 @@
 /** Output renderer registry: begin/update/end lifecycle, eligibility, io attribution and button routing. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createTextMode, mountFakeAdapter } from '@deepseek-ai/cordis-plugin-im-core/src/testing.ts'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import Storage from '@deepseek-ai/dsh-storage'
-import { DomainFacility } from '@deepseek-ai/dsh-storage-domain'
+import { Context } from '@mice-ai/cordis'
+import { createTextMode, mountFakeAdapter } from '@mice-ai/cordis-plugin-im-core/src/testing.ts'
+import { SessionId } from '@mice-ai/mice-session'
+import Storage from '@mice-ai/mice-storage'
+import { DomainFacility } from '@mice-ai/mice-storage-domain'
 import { MemoryMediaPool, MemoryStorageBackend } from '../../../storage/storage-domain/tests/helpers/memory-backend.ts'
 import {
   ImChatKey, ImMessageKey,
@@ -297,11 +297,11 @@ describe('ImOutputRegistry buttons', () => {
     harness.sender.owners.set(message.key, hosted.sessionId)
 
     // The registry subscribes `interaction/button` itself.
-    harness.ctx.emit('interaction/button', click('dsh:more', { message: 'm1', data: 'payload', values: { field: 'v' } }))
+    harness.ctx.emit('interaction/button', click('mice:more', { message: 'm1', data: 'payload', values: { field: 'v' } }))
     await flush()
     expect(harness.buttons).toHaveLength(1)
     expect(harness.buttons[0]).toMatchObject({
-      id: 'dsh:more',
+      id: 'mice:more',
       data: 'payload',
       values: { field: 'v' },
       chat: chatOf(),
@@ -320,7 +320,7 @@ describe('ImOutputRegistry buttons', () => {
     harness.ctx.on('im/button', () => { throw new Error('button listener boom') })
     harness.ctx.on('im/select', () => { throw new Error('select listener boom') })
 
-    harness.ctx.emit('interaction/button', click('dsh:plain'))
+    harness.ctx.emit('interaction/button', click('mice:plain'))
     harness.ctx.emit('interaction/select', pick('sel-size', ['l']))
     await flush()
     expect(warn.mock.calls.some(([fmt]) => String(fmt).includes('IM button click was not handled'))).toBe(true)
@@ -333,12 +333,12 @@ describe('ImOutputRegistry buttons', () => {
     harness.host({ output: 'probe' })
     harness.sources.set('team', { id: 'team', bot: BOT.id, writable: true, store: 'all', users: ['another-user'] })
 
-    harness.registry.button(click('dsh:plain'))
+    harness.registry.button(click('mice:plain'))
     expect(harness.buttons).toEqual([])
 
     // The sender the rule admits reaches the host again.
     harness.sources.set('team', { id: 'team', bot: BOT.id, writable: true, store: 'all', users: ['user-1'] })
-    harness.registry.button(click('dsh:plain'))
+    harness.registry.button(click('mice:plain'))
     expect(harness.buttons).toHaveLength(1)
   })
 
@@ -348,7 +348,7 @@ describe('ImOutputRegistry buttons', () => {
     // The chat record outlives the rule in `im_messages`; the click must not fall through to "no allowlist".
     harness.sources.delete('team')
 
-    harness.registry.button(click('dsh:plain'))
+    harness.registry.button(click('mice:plain'))
     expect(harness.buttons).toEqual([])
   })
 
@@ -359,11 +359,11 @@ describe('ImOutputRegistry buttons', () => {
     // record stays in `im_messages`, but the old chat's members must not keep pressing the session's controls.
     harness.sources.set('team', { id: 'team', bot: BOT.id, writable: true, store: 'all', chats: ['elsewhere'] })
 
-    harness.registry.button(click('dsh:plain'))
+    harness.registry.button(click('mice:plain'))
     expect(harness.buttons).toEqual([])
 
     harness.sources.set('team', { id: 'team', bot: BOT.id, writable: true, store: 'all', chats: [chatOf().ref.id] })
-    harness.registry.button(click('dsh:plain'))
+    harness.registry.button(click('mice:plain'))
     expect(harness.buttons).toHaveLength(1)
   })
 
@@ -371,14 +371,14 @@ describe('ImOutputRegistry buttons', () => {
     const harness = booted()
     harness.host({ output: 'probe' })
 
-    harness.registry.button(click('dsh:plain'))
+    harness.registry.button(click('mice:plain'))
     expect(harness.buttons).toHaveLength(1)
     expect(harness.buttons[0]?.message).toBeUndefined()
     expect(harness.buttons[0]?.session).toBeUndefined()
     expect(harness.buttons[0]?.data).toBeUndefined()
 
     // A click in a chat this host does not know is invisible.
-    harness.registry.button(click('dsh:plain', { chat: 'elsewhere' }))
+    harness.registry.button(click('mice:plain', { chat: 'elsewhere' }))
     expect(harness.buttons).toHaveLength(1)
     // An envelope without a button is not a click.
     harness.registry.button(noClick())
@@ -394,7 +394,7 @@ describe('ImOutputRegistry buttons', () => {
     harness.messages.set(ImMessageKey('fake:bot', 'REFIDX_shared'), foreignMsg)
     harness.sender.owners.set(foreignMsg.key, foreign.sessionId)
 
-    harness.registry.button(click('dsh:plain', { message: 'REFIDX_shared' }))
+    harness.registry.button(click('mice:plain', { message: 'REFIDX_shared' }))
     expect(harness.buttons).toHaveLength(1)
     expect(harness.buttons[0]?.message).toBeUndefined()
     expect(harness.buttons[0]?.session).toBeUndefined()

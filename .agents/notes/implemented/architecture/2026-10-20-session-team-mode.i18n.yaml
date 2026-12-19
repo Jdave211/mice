@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-20-session-team-mode.md
 /agent-note-team-availability-is-selected-per-session:
-  en: 5f36d81bd414ea67
-  zh: 71883b0fe2afd1b6
+  en: de9f773280bde8e4
+  zh: ae2960494bfca79d
 /agent-note-team-availability-is-selected-per-session/problem:
   en: db7a81ab452fdd0f
   zh: a14fdcdb8ff4cd47
 /agent-note-team-availability-is-selected-per-session/decision:
-  en: d1174db5157b91ee
-  zh: ceb6dc5a89a0a8d6
+  en: af32b54742b1c16e
+  zh: 0c8841d0883f146d
 /agent-note-team-availability-is-selected-per-session/alternatives-considered:
   en: d50ed45e8f902281
   zh: c01d9be4b6e5df06
 /agent-note-team-availability-is-selected-per-session/consequences:
-  en: b56a6a1c8ad1aa7a
-  zh: 43bdd8a5bccce8bf
+  en: 595462d75670d38d
+  zh: fdd4452a81dbc87f

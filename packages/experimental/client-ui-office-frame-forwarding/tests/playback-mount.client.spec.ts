@@ -10,9 +10,9 @@ afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks() })
 test.each(['stop', 'fullscreen', 'ended'] as const)('slideshow %s returns to the last shown slide with a document mount', async (ending) => {
   await using f = officeViewFixture('presentation')
   await f.flush()
-  expect(f.view.baseElement.querySelector('[data-office-surface]')?.getAttribute('data-dsh-frame-mount')).toBe('video')
+  expect(f.view.baseElement.querySelector('[data-office-surface]')?.getAttribute('data-mice-frame-mount')).toBe('video')
   await f.play()
-  expect(f.view.baseElement.querySelector('[data-office-surface]')?.getAttribute('data-dsh-frame-mount')).toBe('video')
+  expect(f.view.baseElement.querySelector('[data-office-surface]')?.getAttribute('data-mice-frame-mount')).toBe('video')
   expect(f.remote.presentation).toHaveBeenCalledWith('doc', expect.objectContaining({ action: 'stream', enabled: true, generation: expect.any(Number) as number }))
   const mount = f.view.baseElement.querySelector<HTMLElement>('[data-office-surface]')!
   expect(Number.parseFloat(mount.style.width) / Number.parseFloat(mount.style.height)).toBeCloseTo(16 / 9)
@@ -26,7 +26,7 @@ test.each(['stop', 'fullscreen', 'ended'] as const)('slideshow %s returns to the
   expect(f.remote.presentation).toHaveBeenCalledWith('doc', expect.objectContaining({ action: 'stream', enabled: false }))
   expect(f.remote.presentation).toHaveBeenCalledWith('doc', { action: 'stop' })
   expect(f.remote.part).toHaveBeenCalledWith('doc', 1)
-  expect(f.view.baseElement.querySelector('[data-office-surface]')?.getAttribute('data-dsh-frame-mount')).toBe('video')
+  expect(f.view.baseElement.querySelector('[data-office-surface]')?.getAttribute('data-mice-frame-mount')).toBe('video')
   expect([mount.style.left, mount.style.top, mount.style.width, mount.style.height]).toEqual(['', '', '', ''])
 })
 

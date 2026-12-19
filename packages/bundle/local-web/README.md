@@ -1,15 +1,15 @@
 ---
-description: "Small-model Web preset bundle for dsh: declares the local agent preset with a lean serial toolset and selects it by default over dsh-web-app and dsh-local."
+description: "Small-model Web preset bundle for mice: declares the local agent preset with a lean serial toolset and selects it by default over mice-web-app and mice-local."
 kind: "package-bundle"
 ---
 
-# `@deepseek-ai/dsh-local-web`
+# `@mice-ai/mice-local-web`
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-Use the `local-web` profile to run the browser harness against a small local model. Layered over `dsh-web-app` and `dsh-local`, this bundle inserts a `local` agent preset with the compact persona, lean serial workspace tools, small-window compaction, todo reminders, and bounded `web_search`/`web_fetch`, then selects it as the default preset. The host model route uses the native Ollama adapter and selection file from `@deepseek-ai/dsh-local`; `dsh local-models use <model>` switches the model.
+Use the `local-web` profile to run the browser harness against a small local model. Layered over `mice-web-app` and `mice-local`, this bundle inserts a `local` agent preset with the compact persona, lean serial workspace tools, small-window compaction, todo reminders, and bounded `web_search`/`web_fetch`, then selects it as the default preset. The host model route uses the native Ollama adapter and selection file from `@mice-ai/mice-local`; `mice local-models use <model>` switches the model.
 
 ## Table of Contents
 
@@ -27,15 +27,15 @@ Use the `local-web` profile to run the browser harness against a small local mod
 Start the browser surface with the local profile template:
 
 ```sh
-dsh --profile local-web
+mice --profile local-web
 ```
 
-The `local-web` profile template stacks `dsh-base`, `dsh-web-app`, `dsh-local`, and `dsh-local-web`. The `local` preset appears in the preset selector and is the default for new sessions. Configure the local Ollama endpoint with `DSH_OLLAMA_URL`, the persisted model with `dsh local-models use <model>`, one-run model overrides with `DSH_LOCAL_MODEL`, the fallback context window with `DSH_LOCAL_CONTEXT_WINDOW`, and search with `DSH_SEARXNG_URL`.
+The `local-web` profile template stacks `mice-base`, `mice-web-app`, `mice-local`, and `mice-local-web`. The `local` preset appears in the preset selector and is the default for new sessions. Configure the local Ollama endpoint with `MICE_OLLAMA_URL`, the persisted model with `mice local-models use <model>`, one-run model overrides with `MICE_LOCAL_MODEL`, the fallback context window with `MICE_LOCAL_CONTEXT_WINDOW`, and search with `MICE_SEARXNG_URL`.
 
 <a id="understand-the-implementation"></a>
 ## Understand the implementation
 
-The patch overrides `agent-preset-registry` with `default: local` and inserts one `@deepseek-ai/dsh-agent-preset` row whose `plugins` declare the compact persona, platform-gated `bash`/`pwsh` without background promotion, `tool-fs` with read-before-write supplied by the host policy row and `applyPatch: false`, bounded `tool-fs-search`, a `compaction` group with early compaction and tool-result pruning, `tool-todo` with reminders, and `tool-web` with both operations. The host rows from `dsh-base` and `dsh-local` supply the tools' shared services, the `local` model route, the SearXNG provider, and the default model selection.
+The patch overrides `agent-preset-registry` with `default: local` and inserts one `@mice-ai/mice-agent-preset` row whose `plugins` declare the compact persona, platform-gated `bash`/`pwsh` without background promotion, `tool-fs` with read-before-write supplied by the host policy row and `applyPatch: false`, bounded `tool-fs-search`, a `compaction` group with early compaction and tool-result pruning, `tool-todo` with reminders, and `tool-web` with both operations. The host rows from `mice-base` and `mice-local` supply the tools' shared services, the `local` model route, the SearXNG provider, and the default model selection.
 
 <a id="model-experience"></a>
 ## Model Experience

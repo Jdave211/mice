@@ -1,23 +1,23 @@
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
-import BasicCompactionEngine from '@deepseek-ai/dsh-compaction-basic'
-import type { BasicCompactionConfig } from '@deepseek-ai/dsh-compaction-basic'
-import { selectCompactableRange } from '@deepseek-ai/dsh-compaction-basic/src/region.ts'
-import { answeredRouteProjectionDefinition } from '@deepseek-ai/dsh-compaction-basic/src/answered-route.ts'
-import { frameSummary } from '@deepseek-ai/dsh-compaction-basic/src/summarizer.ts'
-import type { SummarizationInput, SummaryResult } from '@deepseek-ai/dsh-compaction-basic/src/summarizer.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { CompactionId } from '@deepseek-ai/dsh-compaction/types'
-import { toolPairingBalancedAfter, toolPairingBalancedBefore } from '@deepseek-ai/dsh-compaction'
+import { Context } from '@mice-ai/cordis'
+import type { AttachmentId } from '@mice-ai/mice-attachment/types'
+import BasicCompactionEngine from '@mice-ai/mice-compaction-basic'
+import type { BasicCompactionConfig } from '@mice-ai/mice-compaction-basic'
+import { selectCompactableRange } from '@mice-ai/mice-compaction-basic/src/region.ts'
+import { answeredRouteProjectionDefinition } from '@mice-ai/mice-compaction-basic/src/answered-route.ts'
+import { frameSummary } from '@mice-ai/mice-compaction-basic/src/summarizer.ts'
+import type { SummarizationInput, SummaryResult } from '@mice-ai/mice-compaction-basic/src/summarizer.ts'
+import { brandString } from '@mice-ai/mice-brand'
+import type { CompactionId } from '@mice-ai/mice-compaction/types'
+import { toolPairingBalancedAfter, toolPairingBalancedBefore } from '@mice-ai/mice-compaction'
 import {
   resolveCompactSpec,
   resolveConfig,
   resolveTargetPolicy,
-} from '@deepseek-ai/dsh-compaction-basic/src/config.ts'
-import type { CompactionResult } from '@deepseek-ai/dsh-compaction'
-import LlmRuntime, { createUserMessage, type ToolCallId, CONTEXT_WINDOW_EXCEEDED_CODE, createSystemMessage, createToolResultMessage, LlmAdapter , createMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed, ReasoningEffortId } from '@deepseek-ai/dsh-llm'
+} from '@mice-ai/mice-compaction-basic/src/config.ts'
+import type { CompactionResult } from '@mice-ai/mice-compaction'
+import LlmRuntime, { createUserMessage, type ToolCallId, CONTEXT_WINDOW_EXCEEDED_CODE, createSystemMessage, createToolResultMessage, LlmAdapter , createMessage } from '@mice-ai/mice-llm'
+import type { ContextFormed, ReasoningEffortId } from '@mice-ai/mice-llm'
 import type {
   ContentBlock,
   GenerateOptions,
@@ -27,19 +27,19 @@ import type {
   Message,
   StreamChunk,
   TokenUsage,
-} from '@deepseek-ai/dsh-llm'
-import { type SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import SessionStore, { type Session } from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { ProjectionCheckpoint } from '@deepseek-ai/dsh-session-projection'
-import TokenMeter from '@deepseek-ai/dsh-token-meter'
-import { agentEvents, type Agent, type RequestErrorAction } from '@deepseek-ai/dsh-agent'
-import ToolResultPruner from '@deepseek-ai/dsh-compaction-tool-result-pruner'
-import { createUnpublishedSession, MemorySessionDataService, replaySessionFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
+} from '@mice-ai/mice-llm'
+import { type SessionId, SessionLogOffset, SessionSeq } from '@mice-ai/mice-session'
+import type { Session as SessionInterface } from '@mice-ai/mice-session'
+import SessionStore, { type Session } from '@mice-ai/mice-session-store'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import type { ProjectionCheckpoint } from '@mice-ai/mice-session-projection'
+import TokenMeter from '@mice-ai/mice-token-meter'
+import { agentEvents, type Agent, type RequestErrorAction } from '@mice-ai/mice-agent'
+import ToolResultPruner from '@mice-ai/mice-compaction-tool-result-pruner'
+import { createUnpublishedSession, MemorySessionDataService, replaySessionFixture } from '@mice-ai/mice-agent-loop-testkit'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@mice-ai/mice-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }

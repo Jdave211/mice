@@ -1,29 +1,29 @@
-import { PtcRuntime } from '@deepseek-ai/dsh-ptc-runtime'
-import * as PtcRegistry from '@deepseek-ai/dsh-tool-registry-ptc'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, createMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
+import { PtcRuntime } from '@mice-ai/mice-ptc-runtime'
+import * as PtcRegistry from '@mice-ai/mice-tool-registry-ptc'
+import * as NativeToolRegistry from '@mice-ai/mice-tool-registry-native'
+import { brandString } from '@mice-ai/mice-brand'
+import { type ToolCallId, createMessage, createUserMessage } from '@mice-ai/mice-llm'
 import { afterEach, describe, expect, it, vi, type MockInstance } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@mice-ai/cordis'
 import { appendFile, mkdtemp, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import { buildForkSeed, interruptedTurnClosers, SessionLogOffset, SessionSeq, type SessionId, TOOL_NOT_STARTED, TOOL_OUTCOME_UNKNOWN } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { ToolsService } from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import { SessionAlreadyExistsError, type SessionHandle } from '@deepseek-ai/dsh-session-persistence'
+import LlmRuntime from '@mice-ai/mice-llm'
+import type { ContextFormed } from '@mice-ai/mice-llm'
+import { buildForkSeed, interruptedTurnClosers, SessionLogOffset, SessionSeq, type SessionId, TOOL_NOT_STARTED, TOOL_OUTCOME_UNKNOWN } from '@mice-ai/mice-session'
+import SessionStore from '@mice-ai/mice-session-store'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import type { SessionEvent } from '@mice-ai/mice-session'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import ToolRuntime, { ToolsService } from '@mice-ai/mice-tools'
+import { defineContentToolFixture } from '@mice-ai/mice-tool-testkit'
+import AgentRegistry, { type Agent } from '@mice-ai/mice-agent'
+import { SessionAlreadyExistsError, type SessionHandle } from '@mice-ai/mice-session-persistence'
 
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import * as JsonlSessionPersistence from '@mice-ai/mice-session-persistence-jsonl'
+import AgentLoop from '@mice-ai/mice-agent-loop'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import { createUnpublishedSession, MemorySessionDataService } from '@mice-ai/mice-agent-loop-testkit'
 import { MockAdapter, textResponse } from './mock-adapter.ts'
 
 /** An isolated child of `ctx` whose Memory-backed `sessionData` serves unpublished fixtures; `ctx`'s own provider is untouched. */
@@ -33,7 +33,7 @@ async function memoryFixtureContext(ctx: Context): Promise<Context> {
   return fixtureCtx
 }
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@mice-ai/mice-llm' {
   interface MessageSourceMap {
     'tool-bash': { kind: 'tool-bash' } & ContextFormed
   }
@@ -48,7 +48,7 @@ function text(message: { content: readonly { type: string; text?: string }[] }):
 }
 
 async function persistentHarness(adapter: MockAdapter): Promise<{ ctx: Context; root: string }> {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-resume-'))
+  const root = await mkdtemp(join(tmpdir(), 'mice-resume-'))
   dirs.push(root)
   return { ctx: await mountPersistentHarness(root, adapter), root }
 }
@@ -680,7 +680,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
 
   it('resume over a torn physical tail continues from the committed prefix', async () => {
     const sessionId = brandString<SessionId>('torn-tail-resume')
-    const root = await mkdtemp(join(tmpdir(), 'dsh-resume-torn-'))
+    const root = await mkdtemp(join(tmpdir(), 'mice-resume-torn-'))
     dirs.push(root)
     const ctx1 = await mountPersistentHarness(root, new MockAdapter([]), 'none')
     await seedStoredSession(ctx1, await memoryFixtureContext(ctx1), sessionId, [

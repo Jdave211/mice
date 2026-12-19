@@ -3,27 +3,27 @@ import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import Timer from '@deepseek-ai/cordis-plugin-timer'
-import { boot, initProfile, loadProfileDirectory, readProfilePatches, readProfileManifest, type ProfileContext } from '@deepseek-ai/dsh-app-boot'
-import Hmr from '@deepseek-ai/dsh-hmr'
-import PluginManager from '@deepseek-ai/dsh-plugin-manager'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import Sessions from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import Projections from '@deepseek-ai/dsh-session-projection'
-import Agents from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import Llm, { LlmAdapter, createUserMessage, type GenerateOptions, type StreamChunk } from '@deepseek-ai/dsh-llm'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import Tools from '@deepseek-ai/dsh-tools'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import Skills from '@deepseek-ai/dsh-skill'
-import Access from '@deepseek-ai/dsh-api-remote-access'
-import * as ActionCards from '@deepseek-ai/dsh-action-cards'
+import type { Context } from '@mice-ai/cordis'
+import Timer from '@mice-ai/cordis-plugin-timer'
+import { boot, initProfile, loadProfileDirectory, readProfilePatches, readProfileManifest, type ProfileContext } from '@mice-ai/mice-app-boot'
+import Hmr from '@mice-ai/mice-hmr'
+import PluginManager from '@mice-ai/mice-plugin-manager'
+import { type SessionId } from '@mice-ai/mice-session'
+import Sessions from '@mice-ai/mice-session-store'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import Projections from '@mice-ai/mice-session-projection'
+import Agents from '@mice-ai/mice-agent'
+import AgentLoop from '@mice-ai/mice-agent-loop'
+import Llm, { LlmAdapter, createUserMessage, type GenerateOptions, type StreamChunk } from '@mice-ai/mice-llm'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import Tools from '@mice-ai/mice-tools'
+import * as NativeToolRegistry from '@mice-ai/mice-tool-registry-native'
+import Skills from '@mice-ai/mice-skill'
+import Access from '@mice-ai/mice-api-remote-access'
+import * as ActionCards from '@mice-ai/mice-action-cards'
 import * as Recommendations from '../src/index.ts'
 import { ACTION, logProposal } from './fixture.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
 class Model extends LlmAdapter {
   readonly requests: GenerateOptions[] = []
@@ -37,14 +37,14 @@ class Model extends LlmAdapter {
 }
 
 /** The shipped optional plugin the cards enable; the installation provides it switched off. */
-const SEARCH = '@deepseek-ai/dsh-experimental-session-search'
+const SEARCH = '@mice-ai/mice-experimental-session-search'
 
 /**
  * Boot a profile whose base bundle composes the real services, with {@link SEARCH} in the installation and `connector`,
  * when given, as a profile dependency that is switched off.
  */
 async function bootProfile(connector?: string) {
-  const home = await mkdtemp(join(tmpdir(), 'dsh-recommendations-'))
+  const home = await mkdtemp(join(tmpdir(), 'mice-recommendations-'))
   let owner: Context | undefined
   onTestFinished(async () => { await owner?.fiber.dispose(); await rm(home, { recursive: true, force: true }) })
   const dir = join(home, 'profiles', 'test')
@@ -56,7 +56,7 @@ async function bootProfile(connector?: string) {
     await mkdir(path, { recursive: true })
     await writeFile(join(path, 'package.json'), JSON.stringify({
       name, version: '1.0.0', description: 'Find previous conversations',
-      dsh: { bundle: { patch: './cordis.patch.yml' } },
+      mice: { bundle: { patch: './cordis.patch.yml' } },
     }))
     await writeFile(join(path, 'cordis.patch.yml'), patch)
     return path
@@ -107,7 +107,7 @@ it.each(['normal', 'consumer-unload'] as const)('enables through the real Loader
   const agent = await ctx.agentLoop.create(brandString<SessionId>('recommendation-live'), { provider: 'mock', model: 'test' })
   const cardId = logProposal(ctx, agent, 'card-live', { title: 'Session search', brief: 'Search saved conversations', details: { name } })
   expect((await ctx.skills.list()).map(skill => skill.name)).toContain('official-plugins')
-  expect(readProfileManifest('test', dir).dsh?.profile?.bundles).not.toContain(name)
+  expect(readProfileManifest('test', dir).mice?.profile?.bundles).not.toContain(name)
   if (scenario === 'consumer-unload') {
     const entered = Promise.withResolvers<undefined>()
     const release = Promise.withResolvers<undefined>()
@@ -130,14 +130,14 @@ it.each(['normal', 'consumer-unload'] as const)('enables through the real Loader
     expect(ctx.get('pluginRecommendations')).toBeUndefined()
     expect(await ctx.skills.list()).toEqual([])
     await ctx.hmr.runExclusive(async () => {})
-    expect(readProfileManifest('test', dir).dsh?.profile?.bundles).toContain(name)
+    expect(readProfileManifest('test', dir).mice?.profile?.bundles).toContain(name)
     expect((await ctx.pluginManager.listBundles()).find(bundle => bundle.name === name)?.enabled).toBe(true)
     expect(model.requests).toHaveLength(0)
     return
   }
   const enabled = { cardId, action: ACTION, phase: 'enabled' }
   expect(await ctx.actionCards.act(agent, cardId, 'enable')).toEqual({ status: 'settled', decision: enabled })
-  expect(readProfileManifest('test', dir).dsh?.profile?.bundles).toContain(name)
+  expect(readProfileManifest('test', dir).mice?.profile?.bundles).toContain(name)
   expect([...ctx.loader.entries()].find(entry => entry.options.id === 'recommendation-probe')?.fiber).toBeDefined()
   expect((await ctx.pluginManager.listBundles()).find(bundle => bundle.name === name)?.enabled).toBe(true)
   // The outcome reaches the model with the next request; enabling starts no turn by itself.
@@ -151,7 +151,7 @@ it.each(['normal', 'consumer-unload'] as const)('enables through the real Loader
 })
 
 it('composes the skill\'s catalog entry from the real profile, and again after a Plugin Manager change', async () => {
-  const linear = '@deepseek-ai/dsh-linear'
+  const linear = '@mice-ai/mice-linear'
   const { ctx } = await bootProfile(linear)
   const entry = async () => (await ctx.skills.list()).find(skill => skill.name === 'official-plugins')?.description
   // Linear is installed and switched off, so a card could still offer it beside the six connectors the profile lacks.

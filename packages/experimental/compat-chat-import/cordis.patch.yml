@@ -1,0 +1,6 @@
+# Optional Mice chat export import: the sidebar action after New session,
+# the owner-only upload route, and the limits Remote. Shipped profiles do not
+# include this layer.
+- insert:
+    - id: compat-chat-import
+      name: '@mice-ai/mice-compat-chat-import'

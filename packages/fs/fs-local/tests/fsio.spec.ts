@@ -2,7 +2,7 @@
  * Cordis-free tests for the raw local-filesystem I/O: path resolution, probe,
  * whole-file/streamed text reads, binary/UTF-8 rejection, atomic-write temp
  * safety, literal edit matching, and line-ending handling. Line WINDOWING is
- * policy and lives in `dsh-fs-observation-policy`, so it is not tested here.
+ * policy and lives in `mice-fs-observation-policy`, so it is not tested here.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -12,14 +12,14 @@ import { basename, isAbsolute, join, parse, relative, resolve } from 'node:path'
 import { createServer } from 'node:net'
 import { localFileOperation, readByteWindow, streamWholeText } from '../src/fsio.ts'
 import type { LocalTarget } from '../src/fsio.ts'
-import { fileOperations, type FileOperationHooks } from '@deepseek-ai/dsh-util-file-operations'
+import { fileOperations, type FileOperationHooks } from '@mice-ai/mice-util-file-operations'
 import { copyFileDaclWin32, readFileDaclWin32 } from '../src/win32.ts'
-import { FsError, type FsTargetKey } from '@deepseek-ai/dsh-fs'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { FsError, type FsTargetKey } from '@mice-ai/mice-fs'
+import { brandString } from '@mice-ai/mice-brand'
 
 let dir: string
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'dsh-fsio-'))
+  dir = await mkdtemp(join(tmpdir(), 'mice-fsio-'))
 })
 afterEach(async () => {
   await rm(dir, { recursive: true, force: true })

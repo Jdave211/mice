@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-compaction-image-offload",
+  "name": "@mice-ai/mice-compaction-image-offload",
   "description": "Durable image offload for image-capable routes: replace over-budget request images with placeholders and retry",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/compaction/compaction-image-offload"
   },
   "type": "module",
@@ -36,29 +36,29 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-compaction": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-agent": "workspace:*",
+    "@mice-ai/mice-compaction": "workspace:*",
+    "@mice-ai/mice-llm": "workspace:*",
+    "@mice-ai/mice-session": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
-    "@deepseek-ai/dsh-attachment": "workspace:*",
-    "@deepseek-ai/dsh-compaction": "workspace:*",
-    "@deepseek-ai/dsh-compaction-basic": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-llm-deepseek": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-store": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-token-meter": "workspace:*"
+    "@mice-ai/mice-brand": "workspace:*",
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-agent": "workspace:*",
+    "@mice-ai/mice-agent-loop": "workspace:*",
+    "@mice-ai/mice-agent-loop-testkit": "workspace:*",
+    "@mice-ai/mice-attachment": "workspace:*",
+    "@mice-ai/mice-compaction": "workspace:*",
+    "@mice-ai/mice-compaction-basic": "workspace:*",
+    "@mice-ai/mice-llm": "workspace:*",
+    "@mice-ai/mice-llm-compat": "workspace:*",
+    "@mice-ai/mice-session": "workspace:*",
+    "@mice-ai/mice-session-store": "workspace:*",
+    "@mice-ai/mice-session-projection": "workspace:*",
+    "@mice-ai/mice-token-meter": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-util-values": "workspace:*"
+    "@mice-ai/mice-util-values": "workspace:*"
   }
 }

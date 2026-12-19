@@ -1,14 +1,14 @@
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@mice-ai/mice-llm' {
   interface MessageSourceMap {
     'agent-message': { readonly kind: 'agent-message' }
   }
 }
 
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { SessionEventLike } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { TeamId, TeamMessageId } from '@deepseek-ai/dsh-agent-team/types'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import type { SessionEventLike } from '@mice-ai/mice-api-session-controller/client'
+import type { TeamId, TeamMessageId } from '@mice-ai/mice-agent-team/types'
+import type { AttachmentId } from '@mice-ai/mice-attachment/types'
+import { brandString } from '@mice-ai/mice-brand'
 import type {
   LlmAttemptId,
   MessageId,
@@ -21,10 +21,10 @@ import type {
   TokenUsage,
   ToolResultMessage,
   UserMessage,
-} from '@deepseek-ai/dsh-llm'
-import type { RetryId } from '@deepseek-ai/dsh-llm-retry/types'
-import { type SessionId, SessionSeq, type SessionEventMap, type SessionEventType } from '@deepseek-ai/dsh-session/types'
-import type {} from '@deepseek-ai/dsh-tool-registry-ptc/types'
+} from '@mice-ai/mice-llm'
+import type { RetryId } from '@mice-ai/mice-llm-retry/types'
+import { type SessionId, SessionSeq, type SessionEventMap, type SessionEventType } from '@mice-ai/mice-session/types'
+import type {} from '@mice-ai/mice-tool-registry-ptc/types'
 import {
   CALL_LIMIT, fallbackState, foldEvent, isCodeMode, newState, promptOf, stepMetrics, toolSpanUnion, triggerSenderOf,
 } from '../src/client/stats-fold.ts'
@@ -104,7 +104,7 @@ function assistantMessage(content: readonly ContentBlock[] = []): AssistantMessa
     role: 'assistant',
     id: brandString<MessageId>('assistant-1'),
     content,
-    source: { kind: 'model', provider: 'deepseek', model: 'deepseek-chat' },
+    source: { kind: 'model', provider: 'compat', model: 'compat-chat' },
   }
 }
 
@@ -162,7 +162,7 @@ function retry(turn: number, step: number, time: number): SessionEventLike {
     turn,
     step,
     retryId: brandString<RetryId>('retry-1'),
-    provider: 'deepseek',
+    provider: 'compat',
     mode: 'normal',
     policyKey: 'default',
     retry: 1,

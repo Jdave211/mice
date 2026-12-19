@@ -3,15 +3,15 @@
  * whose Turn a Host shutdown interrupted. The scenario seeds the interrupted
  * Turn and its storage marker, switches the bundle on live, and records the
  * continuation Turn the bundle starts with its logged continuation request.
- * Record: DSH_SNAPSHOT=record writes the current Session generation; a keyless
- * DSH_SNAPSHOT=refresh then writes the system-prompt and tool-schema pins.
+ * Record: MICE_SNAPSHOT=record writes the current Session generation; a keyless
+ * MICE_SNAPSHOT=refresh then writes the system-prompt and tool-schema pins.
  */
 import { readFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, type Browser } from 'playwright'
 import { expect, it, onTestFailed } from 'vitest'
-import { SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
+import { SESSION_FORMAT_VERSION, type SessionId } from '@mice-ai/mice-session'
 import { autoResumeDomain, CONTINUATION_TEXT } from '../../../packages/experimental/session-auto-resume/src/domain.ts'
 import {
   assertFixtureInventory, launchWebScaffold, recordFixture, renderSeedFixture, parseSeedFixture, seedSession,
@@ -22,7 +22,7 @@ import { newEnglishPage, saveFailureShot } from './support.ts'
 const DIR = fileURLToPath(new URL('../../../snapshots/web/session-auto-resume', import.meta.url))
 const FIXTURE = join(DIR, `session.v${SESSION_FORMAT_VERSION}.jsonl`)
 const BUNDLE_DIR = fileURLToPath(new URL('../../../packages/experimental/session-auto-resume', import.meta.url))
-const BUNDLE = '@deepseek-ai/dsh-session-auto-resume'
+const BUNDLE = '@mice-ai/mice-session-auto-resume'
 const MODE = webSnapshotMode()
 const SESSION = 'auto-resume-release-notes'
 const TITLE = 'Release notes draft'

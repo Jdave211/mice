@@ -1,11 +1,11 @@
 {
-  "name": "@deepseek-ai/dsh-client-ui-entry-customization",
+  "name": "@mice-ai/mice-client-ui-entry-customization",
   "version": "0.2.3-alpha.4",
   "description": "Customize plugin entries in the left sidebar, conversation views, and right sidebar, and quickly create new plugins.",
   "publishConfig": { "access": "public" },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/client/ui-entry-customization"
   },
   "type": "module",
@@ -28,33 +28,33 @@
     "src"
   ],
   "license": "MIT",
-  "peerDependencies": { "@deepseek-ai/cordis": "workspace:~" },
+  "peerDependencies": { "@mice-ai/cordis": "workspace:~" },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-client-locale": "workspace:*",
-    "@deepseek-ai/dsh-client-product-analytics": "workspace:*",
-    "@deepseek-ai/dsh-client-store": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-sidebar": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-conversation": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-sidebar-right": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-plugin-manager": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-workspace": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-renderer": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
-    "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-client-locale": "workspace:*",
+    "@mice-ai/mice-client-product-analytics": "workspace:*",
+    "@mice-ai/mice-client-store": "workspace:*",
+    "@mice-ai/mice-client-ui-sidebar": "workspace:*",
+    "@mice-ai/mice-client-ui-conversation": "workspace:*",
+    "@mice-ai/mice-client-ui-sidebar-right": "workspace:*",
+    "@mice-ai/mice-client-ui-plugin-manager": "workspace:*",
+    "@mice-ai/mice-client-ui-workspace": "workspace:*",
+    "@mice-ai/mice-client-ui-primitives": "workspace:*",
+    "@mice-ai/mice-client-ui-renderer": "workspace:*",
+    "@mice-ai/mice-client-ui-slots": "workspace:*",
+    "@mice-ai/mice-client-test-runtime": "workspace:*",
     "clsx": "^2.1.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "@testing-library/react": "^16.3.3"
   },
-  "dsh": {
+  "mice": {
     "client": {
       "platform": "web",
       "inject": [
-        "@deepseek-ai/dsh-client-locale",
-        "@deepseek-ai/dsh-client-ui-plugin-manager",
-        "@deepseek-ai/dsh-client-ui-workspace"
+        "@mice-ai/mice-client-locale",
+        "@mice-ai/mice-client-ui-plugin-manager",
+        "@mice-ai/mice-client-ui-workspace"
       ]
     }
   },

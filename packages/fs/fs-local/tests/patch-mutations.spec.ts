@@ -2,11 +2,11 @@
 import { chmod, mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import type { FsVersion } from '@deepseek-ai/dsh-fs'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { FsTarget } from '@deepseek-ai/dsh-fs'
-import { parsePatch } from '@deepseek-ai/dsh-fs-patch'
+import { Context } from '@mice-ai/cordis'
+import type { FsVersion } from '@mice-ai/mice-fs'
+import { brandString } from '@mice-ai/mice-brand'
+import type { FsTarget } from '@mice-ai/mice-fs'
+import { parsePatch } from '@mice-ai/mice-fs-patch'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { LocalFileSystem } from '../src/index.ts'
 
@@ -17,7 +17,7 @@ function hunks(old = 'old', replacement = 'new', context?: string) {
 }
 
 async function setup(diffBasisMaxBytes = 1024) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-patch-provider-'))
+  const root = await mkdtemp(join(tmpdir(), 'mice-patch-provider-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import type { ScheduleId, ScheduleRecord } from '@deepseek-ai/dsh-schedule/client'
+import { makeTranslate } from '@mice-ai/mice-client-test-runtime'
+import type { ScheduleId, ScheduleRecord } from '@mice-ai/mice-schedule/client'
 import {
   FALLBACK_ZONES, formatAvailableAt, formatScheduleAbsolute, formatScheduleFrequency, formatScheduleNextRun, formatWeekdays, recordTimeZone,
   zoneChoices, zoneLabel, zoneName,

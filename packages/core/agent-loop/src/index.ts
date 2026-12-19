@@ -2,14 +2,14 @@
  * Concrete agent-loop plugin: creates scoped ReactLoopAgents, publishes them
  * through the agent/session registries, and owns their ordered teardown.
  *
- * @module @deepseek-ai/dsh-agent-loop
+ * @module @mice-ai/mice-agent-loop
  */
-import type { Volatile } from '@deepseek-ai/cosmokit'
+import type { Volatile } from '@mice-ai/cosmokit'
 
-import { Context, FiberState, Service } from '@deepseek-ai/cordis'
+import { Context, FiberState, Service } from '@mice-ai/cordis'
 import { randomUUID } from 'node:crypto'
-import z from '@deepseek-ai/schemastery'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import z from '@mice-ai/schemastery'
+import { brandString } from '@mice-ai/mice-brand'
 import type {
   Agent,
   AgentFactory,
@@ -22,16 +22,16 @@ import type {
   SessionStartSource,
   ModelSelection,
   ModelSelectionProjectionState,
-} from '@deepseek-ai/dsh-agent'
-import { modelSelectionProjectionDefinition } from '@deepseek-ai/dsh-agent'
-import { errorChain, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import type { Session, SessionHeader, SessionHeaderMeta, SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionData, SessionDataCreateOptions } from '@deepseek-ai/dsh-session-data'
-import { SessionPreparation } from '@deepseek-ai/dsh-session-store'
-import type {} from '@deepseek-ai/dsh-system-prompt'
-import type {} from '@deepseek-ai/dsh-tools'
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
-import { SessionPersistenceNotFoundError } from '@deepseek-ai/dsh-session-persistence'
+} from '@mice-ai/mice-agent'
+import { modelSelectionProjectionDefinition } from '@mice-ai/mice-agent'
+import { errorChain, type ReasoningEffortId } from '@mice-ai/mice-llm'
+import type { Session, SessionHeader, SessionHeaderMeta, SessionId } from '@mice-ai/mice-session'
+import type { SessionData, SessionDataCreateOptions } from '@mice-ai/mice-session-data'
+import { SessionPreparation } from '@mice-ai/mice-session-store'
+import type {} from '@mice-ai/mice-system-prompt'
+import type {} from '@mice-ai/mice-tools'
+import type { ProjectionHandle } from '@mice-ai/mice-session-projection'
+import { SessionPersistenceNotFoundError } from '@mice-ai/mice-session-persistence'
 import { ReactLoopAgent } from './agent.ts'
 import { inboxProjectionDefinition, type InboxProjectionState } from './inbox.ts'
 import { DEFAULT_MAX_PARALLEL_TOOL_CALLS } from './constants.ts'
@@ -166,7 +166,7 @@ interface AgentInitializationOptions {
   readonly signal?: AbortSignal | undefined
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@mice-ai/cordis' {
   interface Context {
     agentLoop: AgentLoop
     /**
@@ -792,7 +792,7 @@ export class AgentLoop extends Service implements AgentFactory {
   async resume(ownerCtx: Context, options: ResumeAgentOptions): Promise<AgentHandle> {
     const persistence = this.runtime.ctx.get('sessionPersistence')
     if (persistence === undefined) {
-      throw new Error('cannot resume: session persistence is not configured (load a dsh-session-persistence backend)')
+      throw new Error('cannot resume: session persistence is not configured (load a mice-session-persistence backend)')
     }
     return this.resumeWith(ownerCtx, options)
   }
@@ -830,7 +830,7 @@ export class AgentLoop extends Service implements AgentFactory {
           )
           // Reading the stored log, closing an interrupted final turn, and
           // storing the closers happen in SessionDataService.open (persisted
-          // implementation: @deepseek-ai/dsh-session-data-persisted).
+          // implementation: @mice-ai/mice-session-data-persisted).
           preparation = SessionPreparation.create(this.runtime.ctx.sessions.prepare(data, { mode: 'restore' }))
           await this.appendUnstoredSuffix(data)
         } finally {

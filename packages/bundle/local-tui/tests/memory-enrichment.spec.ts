@@ -76,7 +76,7 @@ describe('hybrid enrichment memory', () => {
     expect((await fallback.search('debug port', { cwd: '/work' })).length).toBeGreaterThan(0)
   })
 
-  it('consolidates episodes through a summary model, dedupes/merges, tracks provenance, and prunes stale entries', async () => {
+  it('consolidates episodes through a summary model, dedupes/merges, tracks source attribution, and prunes stale entries', async () => {
     let now = 1_000_000
     const calls: Array<{ episodes: number; existing: number }> = []
     const distiller: MemoryDistiller = {

@@ -1,24 +1,24 @@
 /** Fork creation failures release unaccepted child Agents and their storage ownership. @module */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@mice-ai/cordis'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { AgentRegistry } from '@deepseek-ai/dsh-agent'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionId as SessionIdType } from '@deepseek-ai/dsh-session'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import * as persistence from '@deepseek-ai/dsh-session-persistence-jsonl'
+import AgentLoop from '@mice-ai/mice-agent-loop'
+import { AgentRegistry } from '@mice-ai/mice-agent'
+import { createUserMessage } from '@mice-ai/mice-llm'
+import { SessionId } from '@mice-ai/mice-session'
+import type { SessionId as SessionIdType } from '@mice-ai/mice-session'
+import { mountAgentLoopTestDependencies } from '@mice-ai/mice-agent-loop-testkit'
+import SubagentRuntime from '@mice-ai/mice-subagent'
+import * as persistence from '@mice-ai/mice-session-persistence-jsonl'
 import * as fork from '../src/index.ts'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { startTestActivation } from '../../subagent/tests/local-activation.ts'
 import { mountWorkingDirectoryFixture } from '../../subagent/tests/working-directory-fixture.ts'
 
 async function fixture(script: ConstructorParameters<typeof MockAdapter>[0] = [textResponse('parent reply'), textResponse('child reply')]) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-fork-source-'))
+  const root = await mkdtemp(join(tmpdir(), 'mice-fork-source-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())

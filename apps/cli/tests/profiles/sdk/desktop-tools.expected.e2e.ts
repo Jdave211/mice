@@ -13,7 +13,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execa } from 'execa'
 import { z } from 'zod'
-import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
+import { Mice } from '@mice-ai/mice-sdk-client'
 import { expect, it, type TestContext } from 'vitest'
 import { profileEnvironment } from './fixtures/profile-environment.ts'
 import { messagesResponse } from './fixtures/messages-response.ts'
@@ -143,8 +143,8 @@ async function fixture(test: TestContext) {
     const before = requests.length
     let inventory: Observation
     if (side === 'sdk') {
-      const harness = new DeepSeekHarness({
-        cwd, processCwd: cwd, dshHome: join(cwd, 'home'), env, model: 'deepseek-v4-pro',
+      const harness = new Mice({
+        cwd, processCwd: cwd, miceHome: join(cwd, 'home'), env, model: 'compat-v4-pro',
         patches: [patch],
       })
       const abort = (): void => { void harness.close() }
@@ -160,10 +160,10 @@ async function fixture(test: TestContext) {
       expect(inventory.hmr).toBe(false)
     } else {
       // Desktop composes the Web template's bundles; the CLI reserves the `desktop` name for the Electron Host. The
-      // rows that switch on that name and reach the model read DSH_PRIMARY_RUNTIME, which both sides leave empty.
+      // rows that switch on that name and reach the model read MICE_PRIMARY_RUNTIME, which both sides leave empty.
       const child = execa(process.execPath, [join(repo, 'apps/cli/lib/bin.js'), '--profile', 'web',
         '--patch', patch, '--host', '127.0.0.1', '--port', '0', '--no-open'], {
-        cwd, env: { ...env, DSH_HOME: join(cwd, 'home') }, extendEnv: false,
+        cwd, env: { ...env, MICE_HOME: join(cwd, 'home') }, extendEnv: false,
         ipc: true, stdin: 'ignore', reject: false, cancelSignal: test.signal, forceKillAfterDelay: 10_000,
       })
       let stdout = ''
@@ -171,7 +171,7 @@ async function fixture(test: TestContext) {
       const ready = Promise.withResolvers<true>()
       child.stdout.on('data', (chunk: Buffer) => {
         stdout += chunk.toString()
-        if (stdout.includes('dsh web: http://')) ready.resolve(true)
+        if (stdout.includes('mice web: http://')) ready.resolve(true)
       })
       child.stderr.on('data', (chunk: Buffer) => { stderr += chunk.toString() })
       void child.then((result) => { ready.reject(new Error(`Web exited: ${result.exitCode}\n${stderr}`)) })

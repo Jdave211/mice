@@ -1,5 +1,5 @@
 /**
- * `FakeAdapter`: an in-memory platform implementing the whole `Adapter` contract, so core and dsh-im tests can drive
+ * `FakeAdapter`: an in-memory platform implementing the whole `Adapter` contract, so core and mice-im tests can drive
  * the real pipeline (`bot.send`, `bot.edit`, `bot.stream`, `bot.render`, `prepare`) without a network.
  *
  * What it records: every platform operation in {@link FakeAdapter.operations} — `send`, `edit`, `delete`, `upload`,
@@ -16,7 +16,7 @@
  */
 
 import { createHash } from 'node:crypto'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@mice-ai/cordis'
 import { Adapter, type MessageHandle, type SendContext, type SentPart } from '../bot.ts'
 import { PlatformError, StreamLimitError } from '../errors.ts'
 import { Satori } from '../index.ts'

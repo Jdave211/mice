@@ -4,77 +4,77 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { parseEntryYaml } from '@deepseek-ai/cordis-plugin-include'
+import { parseEntryYaml } from '@mice-ai/cordis-plugin-include'
 
 function packageName(specifier: string): string {
   return specifier.startsWith('@') ? specifier.split('/').slice(0, 2).join('/') : specifier.split('/')[0]!
 }
 
-describe('dsh-sdk-minimal bundle', () => {
+describe('mice-sdk-minimal bundle', () => {
   it('declares one standalone allowlisted tree with every row dependency', () => {
     const root = fileURLToPath(new URL('..', import.meta.url))
     const manifest = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as {
       dependencies?: Record<string, string>
-      dsh?: { bundle?: { patch?: string } }
+      mice?: { bundle?: { patch?: string } }
     }
-    expect(manifest.dsh?.bundle?.patch).toBe('./cordis.patch.yml')
-    const patches = parseEntryYaml(readFileSync(resolve(root, manifest.dsh!.bundle!.patch!), 'utf8')) as Array<{ insert?: Array<{ id?: string; inject?: string[]; name?: string; config?: Record<string, unknown>; disabled?: unknown }> }>
+    expect(manifest.mice?.bundle?.patch).toBe('./cordis.patch.yml')
+    const patches = parseEntryYaml(readFileSync(resolve(root, manifest.mice!.bundle!.patch!), 'utf8')) as Array<{ insert?: Array<{ id?: string; inject?: string[]; name?: string; config?: Record<string, unknown>; disabled?: unknown }> }>
     expect(patches).toHaveLength(1)
     const rows = patches[0]?.insert ?? []
     expect(rows.map(row => [row.id, row.name])).toEqual([
-      ['sdk-app-startup', '@deepseek-ai/dsh-sdk-app'],
-      ['sdk-jsonrpc-server', '@deepseek-ai/dsh-sdk-jsonrpc-server'],
-      ['deepseek-llm-api-extensions', '@deepseek-ai/dsh-deepseek-llm-api-extensions'],
-      ['session-log-deepseek', '@deepseek-ai/dsh-session-log-deepseek'],
-      ['plugin-package-inventory-deepseek', '@deepseek-ai/dsh-plugin-package-inventory-deepseek'],
-      ['deepseek-auth', '@deepseek-ai/dsh-deepseek-auth'],
-      ['llm-deepseek', '@deepseek-ai/dsh-llm-deepseek-api-key'],
-      ['sandbox', '@deepseek-ai/dsh-sandbox-local'],
-      ['filesystem', '@deepseek-ai/dsh-fs-local'],
-      ['attachment-local', '@deepseek-ai/dsh-attachment-local'],
-      ['tool-fs', '@deepseek-ai/dsh-tool-fs'],
-      ['working-directory', '@deepseek-ai/dsh-working-directory'],
-      ['session-projection', '@deepseek-ai/dsh-session-projection'],
-      ['token-meter', '@deepseek-ai/dsh-token-meter'],
-      ['compaction-basic', '@deepseek-ai/dsh-compaction-basic'],
-      ['image-offload', '@deepseek-ai/dsh-compaction-image-offload'],
-      ['sandbox-policy', '@deepseek-ai/dsh-sandbox-policy'],
-      ['subprocess', '@deepseek-ai/dsh-subprocess-local'],
-      ['pty', '@deepseek-ai/dsh-terminal'],
-      ['terminal-bash', '@deepseek-ai/dsh-terminal-bash'],
-      ['terminal-pwsh', '@deepseek-ai/dsh-terminal-bash'],
-      ['timer', '@deepseek-ai/cordis-plugin-timer'],
-      ['llm', '@deepseek-ai/dsh-llm'],
-      ['session', '@deepseek-ai/dsh-session-store'],
-      ['session-title', '@deepseek-ai/dsh-session-title'],
-      ['system-prompt', '@deepseek-ai/dsh-system-prompt'],
-      ['tools', '@deepseek-ai/dsh-tools'],
-      ['tool-registry-native', '@deepseek-ai/dsh-tool-registry-native'],
-      ['mcp-resources', '@deepseek-ai/dsh-mcp-resources'],
-      ['agent', '@deepseek-ai/dsh-agent'],
-      ['llm-retry', '@deepseek-ai/dsh-llm-retry'],
-      ['jobs', '@deepseek-ai/dsh-jobs-local'],
-      ['agent-loop', '@deepseek-ai/dsh-agent-loop'],
-      ['persistent-bash', '@deepseek-ai/dsh-tool-bash-persistent'],
-      ['persistent-pwsh', '@deepseek-ai/dsh-tool-pwsh-persistent'],
-      ['sessions', '@deepseek-ai/dsh-session-persistence-jsonl'],
-      ['session-data-persisted', '@deepseek-ai/dsh-session-data-persisted'],
-      ['session-checkpoint-policy', '@deepseek-ai/dsh-session-checkpoint-policy'],
+      ['sdk-app-startup', '@mice-ai/mice-sdk-app'],
+      ['sdk-jsonrpc-server', '@mice-ai/mice-sdk-jsonrpc-server'],
+      ['compat-llm-api-extensions', '@mice-ai/mice-compat-llm-api-extensions'],
+      ['session-log-compat', '@mice-ai/mice-session-log-compat'],
+      ['plugin-package-inventory-compat', '@mice-ai/mice-plugin-package-inventory-compat'],
+      ['compat-auth', '@mice-ai/mice-compat-auth'],
+      ['llm-compat', '@mice-ai/mice-llm-compat-api-key'],
+      ['sandbox', '@mice-ai/mice-sandbox-local'],
+      ['filesystem', '@mice-ai/mice-fs-local'],
+      ['attachment-local', '@mice-ai/mice-attachment-local'],
+      ['tool-fs', '@mice-ai/mice-tool-fs'],
+      ['working-directory', '@mice-ai/mice-working-directory'],
+      ['session-projection', '@mice-ai/mice-session-projection'],
+      ['token-meter', '@mice-ai/mice-token-meter'],
+      ['compaction-basic', '@mice-ai/mice-compaction-basic'],
+      ['image-offload', '@mice-ai/mice-compaction-image-offload'],
+      ['sandbox-policy', '@mice-ai/mice-sandbox-policy'],
+      ['subprocess', '@mice-ai/mice-subprocess-local'],
+      ['pty', '@mice-ai/mice-terminal'],
+      ['terminal-bash', '@mice-ai/mice-terminal-bash'],
+      ['terminal-pwsh', '@mice-ai/mice-terminal-bash'],
+      ['timer', '@mice-ai/cordis-plugin-timer'],
+      ['llm', '@mice-ai/mice-llm'],
+      ['session', '@mice-ai/mice-session-store'],
+      ['session-title', '@mice-ai/mice-session-title'],
+      ['system-prompt', '@mice-ai/mice-system-prompt'],
+      ['tools', '@mice-ai/mice-tools'],
+      ['tool-registry-native', '@mice-ai/mice-tool-registry-native'],
+      ['mcp-resources', '@mice-ai/mice-mcp-resources'],
+      ['agent', '@mice-ai/mice-agent'],
+      ['llm-retry', '@mice-ai/mice-llm-retry'],
+      ['jobs', '@mice-ai/mice-jobs-local'],
+      ['agent-loop', '@mice-ai/mice-agent-loop'],
+      ['persistent-bash', '@mice-ai/mice-tool-bash-persistent'],
+      ['persistent-pwsh', '@mice-ai/mice-tool-pwsh-persistent'],
+      ['sessions', '@mice-ai/mice-session-persistence-jsonl'],
+      ['session-data-persisted', '@mice-ai/mice-session-data-persisted'],
+      ['session-checkpoint-policy', '@mice-ai/mice-session-checkpoint-policy'],
     ])
     expect(rows.find(row => row.id === 'sdk-app-startup')?.config).toEqual({ profile: 'sdk-minimal' })
     expect(rows.find(row => row.id === 'sdk-jsonrpc-server')).toMatchObject({
       inject: ['sdkAppStartup', 'loader'],
       config: { maxTokensAsSuccess: false },
     })
-    expect(rows.find(row => row.id === 'llm-deepseek')?.config).toEqual({
-      apiKeyEnv: 'DEEPSEEK_API_KEY',
-      defaultContextWindow: { __jsExpr: 'Number(process.env.DSH_CONTEXT_WINDOW ?? 1000000)' },
+    expect(rows.find(row => row.id === 'llm-compat')?.config).toEqual({
+      apiKeyEnv: 'MICE_API_KEY',
+      defaultContextWindow: { __jsExpr: 'Number(process.env.MICE_CONTEXT_WINDOW ?? 1000000)' },
       streamIdleTimeoutMs: 172800000,
     })
     expect(rows.find(row => row.id === 'system-prompt')?.config).toEqual({
       includeHarnessIdentity: false,
       includeRuntimeContext: false,
-      personaPrefix: { __jsExpr: "process.env.DSH_SYSTEM_PROMPT ?? 'You are a helpful software engineer assistant.'" },
+      personaPrefix: { __jsExpr: "process.env.MICE_SYSTEM_PROMPT ?? 'You are a helpful software engineer assistant.'" },
     })
     expect(rows.find(row => row.id === 'agent-loop')?.config).toEqual({ agents: [] })
     expect(rows.find(row => row.id === 'tool-fs')?.config).toEqual({ read: false, readImage: true, write: false, edit: false })

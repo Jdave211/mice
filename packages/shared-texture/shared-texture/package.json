@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-shared-texture",
+  "name": "@mice-ai/mice-shared-texture",
   "description": "Host and Client shared-texture Cordis services (ctx.sharedTexture) and renderer bridge types",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/shared-texture/shared-texture"
   },
   "type": "module",
@@ -29,7 +29,7 @@
     "./src/*": "./src/*",
     "./package.json": "./package.json"
   },
-  "dsh": {
+  "mice": {
     "client": {
       "platform": "web"
     }
@@ -49,9 +49,9 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/cordis": "workspace:~"
   }
 }

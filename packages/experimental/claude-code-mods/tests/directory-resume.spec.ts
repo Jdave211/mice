@@ -3,18 +3,18 @@ import { mkdir, mkdtemp, realpath, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
+import { Context } from '@mice-ai/cordis'
+import AgentLoop from '@mice-ai/mice-agent-loop'
+import { mountAgentLoopTestDependencies } from '@mice-ai/mice-agent-loop-testkit'
+import LocalFileSystem from '@mice-ai/mice-fs-local'
+import type { SessionId } from '@mice-ai/mice-session'
+import * as JsonlSessionPersistence from '@mice-ai/mice-session-persistence-jsonl'
+import WorkingDirectory from '@mice-ai/mice-working-directory'
 import ClaudeCodeMods, { defineMod } from '../src/index.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
 it('reports the final committed cwd when a persisted Session resumes, retaining its original project', async () => {
-  const root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-mods-resume-directory-')))
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'mice-mods-resume-directory-')))
   const origin = join(root, 'project')
   const current = join(origin, 'current')
   await mkdir(current, { recursive: true })

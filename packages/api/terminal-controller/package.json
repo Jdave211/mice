@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-api-terminal-controller",
+  "name": "@mice-ai/mice-api-terminal-controller",
   "description": "Session-owned interactive terminals with shell discovery, screen recovery and typed Remote control",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/api/terminal-controller"
   },
   "type": "module",
@@ -38,13 +38,13 @@
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json"
   },
-  "dsh": {
+  "mice": {
     "client": {
       "inject": [
-        "@deepseek-ai/dsh-api-gateway"
+        "@mice-ai/mice-api-gateway"
       ],
       "external": [
-        "@deepseek-ai/dsh-api-gateway/client"
+        "@mice-ai/mice-api-gateway/client"
       ],
       "platform": "web"
     }
@@ -55,36 +55,36 @@
   },
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-deque": "workspace:*",
-    "@deepseek-ai/dsh-lazy-require": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@mice-ai/mice-deque": "workspace:*",
+    "@mice-ai/mice-lazy-require": "workspace:*",
+    "@mice-ai/mice-typert-protocol": "workspace:*",
+    "@mice-ai/mice-util-values": "workspace:*",
+    "@mice-ai/schemastery": "workspace:~",
     "@xterm/addon-serialize": "^0.14.0",
     "@xterm/headless": "^6.0.0",
     "zod": "4.6.6"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-subprocess": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/mice-subprocess": "workspace:*",
+    "@mice-ai/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-api-gateway": "workspace:*",
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-client-connection": "workspace:*",
-    "@deepseek-ai/dsh-client-store": "workspace:*",
-    "@deepseek-ai/dsh-fs": "workspace:*",
-    "@deepseek-ai/dsh-remote-mock": "workspace:*",
-    "@deepseek-ai/dsh-sandbox": "workspace:*",
-    "@deepseek-ai/dsh-sandbox-policy": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-subprocess": "workspace:*",
-    "@deepseek-ai/dsh-subprocess-local": "workspace:*",
-    "@deepseek-ai/dsh-util-crypto": "workspace:*",
-    "@deepseek-ai/dsh-working-directory": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-agent": "workspace:*",
+    "@mice-ai/mice-api-gateway": "workspace:*",
+    "@mice-ai/mice-brand": "workspace:*",
+    "@mice-ai/mice-client-connection": "workspace:*",
+    "@mice-ai/mice-client-store": "workspace:*",
+    "@mice-ai/mice-fs": "workspace:*",
+    "@mice-ai/mice-remote-mock": "workspace:*",
+    "@mice-ai/mice-sandbox": "workspace:*",
+    "@mice-ai/mice-sandbox-policy": "workspace:*",
+    "@mice-ai/mice-session": "workspace:*",
+    "@mice-ai/mice-session-projection": "workspace:*",
+    "@mice-ai/mice-subprocess": "workspace:*",
+    "@mice-ai/mice-subprocess-local": "workspace:*",
+    "@mice-ai/mice-util-crypto": "workspace:*",
+    "@mice-ai/mice-working-directory": "workspace:*"
   },
   "files": [
     "locale/*.json",

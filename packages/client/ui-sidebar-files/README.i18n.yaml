@@ -3,41 +3,41 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/ui-sidebar-files/README.md
 /:
-  en: d7dbdeee1744fac0
-  zh: 35dc07a9e797f855
-/deepseek-ai-dsh-client-ui-sidebar-files:
-  en: ae5625c23b3a864f
-  zh: 20cf48a229e806bf
-/deepseek-ai-dsh-client-ui-sidebar-files/summary:
+  en: e8593fe989bb8939
+  zh: d1e5cb3b26117638
+/mice-ai-mice-client-ui-sidebar-files:
+  en: 193afbd35d323134
+  zh: d7b724ad8141cc00
+/mice-ai-mice-client-ui-sidebar-files/summary:
   en: 46067f0415ea2e76
   zh: f0b48804ad460a05
-/deepseek-ai-dsh-client-ui-sidebar-files/table-of-contents:
+/mice-ai-mice-client-ui-sidebar-files/table-of-contents:
   en: 81cb6e051699a7b4
   zh: 566d0278acae69fa
-/deepseek-ai-dsh-client-ui-sidebar-files/what-it-registers:
-  en: dd9c30c842ce9248
-  zh: 6394cc491c26cac4
-/deepseek-ai-dsh-client-ui-sidebar-files/the-navigator:
-  en: 0e7c3b75f35f2ffc
-  zh: 9a15c58dc35f7cc6
-/deepseek-ai-dsh-client-ui-sidebar-files/the-tree:
-  en: 1dad02ab06633ff1
-  zh: c8fef1739280d88a
-/deepseek-ai-dsh-client-ui-sidebar-files/search:
-  en: fe964bf291d46508
-  zh: 019e91b2413bca95
-/deepseek-ai-dsh-client-ui-sidebar-files/reusable-tree-factory:
-  en: 118bcc539f3f7ab2
-  zh: ec7feb4feb195d8b
-/deepseek-ai-dsh-client-ui-sidebar-files/model-experience:
+/mice-ai-mice-client-ui-sidebar-files/what-it-registers:
+  en: 9def38b1002ed0a8
+  zh: 6cc4ba55eaa7b2b9
+/mice-ai-mice-client-ui-sidebar-files/the-navigator:
+  en: 8a5ed065d84aeca2
+  zh: f37d346edb8de925
+/mice-ai-mice-client-ui-sidebar-files/the-tree:
+  en: 2774a4dbe5eb914f
+  zh: 75c886858b9fe127
+/mice-ai-mice-client-ui-sidebar-files/search:
+  en: ece6d8524d317f90
+  zh: ea435b4cb2a97081
+/mice-ai-mice-client-ui-sidebar-files/reusable-tree-factory:
+  en: f738225cf5f2d91a
+  zh: 5ba4660fbe1f6f29
+/mice-ai-mice-client-ui-sidebar-files/model-experience:
   en: a18a43f6842f1371
   zh: 69f2a2b35f06dfc7
-/deepseek-ai-dsh-client-ui-sidebar-files/model-experience/kv-cache-effect:
+/mice-ai-mice-client-ui-sidebar-files/model-experience/kv-cache-effect:
   en: 39debadcc6cefd24
   zh: cc212c8377851a91
-/deepseek-ai-dsh-client-ui-sidebar-files/known-limitations-and-deferred-work:
+/mice-ai-mice-client-ui-sidebar-files/known-limitations-and-deferred-work:
   en: 512748ddab435d31
   zh: bb8f6039a547be34
-/deepseek-ai-dsh-client-ui-sidebar-files/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-client-ui-sidebar-files/known-limitations-and-deferred-work/dev-note:
   en: 753149828a165920
   zh: a4daff5bb946b14e

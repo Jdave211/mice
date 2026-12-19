@@ -5,30 +5,30 @@
 /:
   en: af287bddb3c67f95
   zh: 162d447352ac8366
-/deepseek-ai-dsh-client-ui-session:
-  en: 22464c74746de6c2
-  zh: 171a244a493a277e
-/deepseek-ai-dsh-client-ui-session/summary:
-  en: 164c245872687c87
-  zh: 80ad1ecfbc78c3f5
-/deepseek-ai-dsh-client-ui-session/table-of-contents:
+/mice-ai-mice-client-ui-session:
+  en: aa601eac5181da84
+  zh: b745a8c4c6be644e
+/mice-ai-mice-client-ui-session/summary:
+  en: c40353178ebbba54
+  zh: d82a0edd17112768
+/mice-ai-mice-client-ui-session/table-of-contents:
   en: 2abfd2105ed73a78
   zh: 042ec2f41ac7d1b6
-/deepseek-ai-dsh-client-ui-session/access-hooks:
-  en: 9b32047bba740867
-  zh: 3b08b927c99a162c
-/deepseek-ai-dsh-client-ui-session/sub-services:
-  en: 7d3c27551c090dd6
-  zh: 9de5063e62818570
-/deepseek-ai-dsh-client-ui-session/model-experience:
+/mice-ai-mice-client-ui-session/access-hooks:
+  en: 30b43c85de24be4d
+  zh: cbce8491a78a0a67
+/mice-ai-mice-client-ui-session/sub-services:
+  en: 75edb47e5b9fd9d2
+  zh: 9f6dc1deedb01b77
+/mice-ai-mice-client-ui-session/model-experience:
   en: cb2d4451e8bf8520
   zh: 6d3adbb930d90c59
-/deepseek-ai-dsh-client-ui-session/model-experience/kv-cache-effect:
+/mice-ai-mice-client-ui-session/model-experience/kv-cache-effect:
   en: 209b4471032b0f9d
   zh: 6c2e39ac1dedf71c
-/deepseek-ai-dsh-client-ui-session/known-limitations-and-deferred-work:
+/mice-ai-mice-client-ui-session/known-limitations-and-deferred-work:
   en: 61ef65087e3d4ac8
   zh: 01b38db2957f9096
-/deepseek-ai-dsh-client-ui-session/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-client-ui-session/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: e88aeb617ffb74ea

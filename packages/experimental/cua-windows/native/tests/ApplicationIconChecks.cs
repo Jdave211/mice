@@ -1,5 +1,5 @@
 // Saved icon targets separate missing installations from existing ones without readable artwork.
-using DeepSeek.Cua.Windows;
+using Mice.Cua.Windows;
 
 internal static class ApplicationIconChecks
 {
@@ -11,7 +11,7 @@ internal static class ApplicationIconChecks
         check(Png(ApplicationIcons.Read(Environment.ProcessPath!)), "An existing executable yields its artwork");
         var missing = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "Missing.exe");
         check(ApplicationIcons.Read(missing) is null, "A vanished executable has no icon");
-        check(ApplicationIcons.Read(@"shell:AppsFolder\DSH.Missing.Fixture!App") is null, "An unresolvable AppsFolder entry has no icon");
+        check(ApplicationIcons.Read(@"shell:AppsFolder\MICE.Missing.Fixture!App") is null, "An unresolvable AppsFolder entry has no icon");
         var iconless = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".exe");
         File.WriteAllBytes(iconless, []);
         try { check(Png(ApplicationIcons.Read(iconless)), "An existing executable without readable artwork still yields an icon"); }

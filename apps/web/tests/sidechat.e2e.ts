@@ -14,7 +14,7 @@ const SEED = fileURLToPath(new URL('../../../snapshots/web/seeded-history/sessio
 const SIDECHAT = fileURLToPath(new URL('../../../packages/experimental/client-ui-sidechat', import.meta.url))
 const TITLE = 'Release checklist'
 const SIDE_TITLE = `${TITLE} (1)`
-const BUNDLE = '@deepseek-ai/dsh-client-ui-sidechat'
+const BUNDLE = '@mice-ai/mice-client-ui-sidechat'
 const INHERITED_PROMPT = 'Use the read tool twice in one assistant message'
 const SIDE_FLOW = '[data-sidechat] [data-chat-flow]'
 
@@ -36,7 +36,7 @@ describe('web e2e: side conversations', () => {
     await page.setViewportSize({ width: 1600, height: 900 })
     tripwire = watchConsole(page)
     await page.addInitScript((sessionId) => {
-      localStorage.setItem('dsh.sessions.current', JSON.stringify({ sessionId }))
+      localStorage.setItem('mice.sessions.current', JSON.stringify({ sessionId }))
     }, id)
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
   })

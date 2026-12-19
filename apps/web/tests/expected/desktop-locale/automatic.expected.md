@@ -44,7 +44,7 @@
     - button "编辑快捷键"
   - region "数据管理":
     - heading "数据管理" [level=3]
-    - text: 在使用官方模型 API 时上传 Session Log 帮助改进 DeepSeek 模型与产品
+    - text: 在使用官方模型 API 时上传 Session Log 帮助改进 Mice 模型与产品
     - switch "在使用官方模型 API 时上传 Session Log"
   - region "版本与更新":
     - heading "版本与更新" [level=3]

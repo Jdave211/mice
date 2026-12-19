@@ -3,12 +3,12 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
-using DeepSeek.Cua.Protocol;
+using Mice.Cua.Protocol;
 using Microsoft.WindowsAPICodePack.Shell;
 using Microsoft.WindowsAPICodePack.Shell.PropertySystem;
 using MS.WindowsAPICodePack.Internal;
 
-namespace DeepSeek.Cua.Windows;
+namespace Mice.Cua.Windows;
 
 internal sealed record ShellApplication(string AppId, string DisplayName, bool HasShellName);
 internal sealed record ShellCatalog(ShellApplication[] Applications, int Omitted);

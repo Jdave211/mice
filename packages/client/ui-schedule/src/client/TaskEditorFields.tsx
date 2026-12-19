@@ -1,14 +1,14 @@
 /** Fields shared by manual creation and editing inside the existing Rules view. */
 import type { ChangeEvent, ReactNode } from 'react'
 import { useCallback, useId, useRef, useState } from 'react'
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { WorkspaceSnapshot } from '@deepseek-ai/dsh-api-workspace-controller/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { ScheduleCatalogEntry, SchedulePatch, ScheduleTargetRequest } from '@deepseek-ai/dsh-schedule/client'
-import { Cron, RRule } from '@deepseek-ai/dsh-util-time'
+import type { PropsLocale } from '@mice-ai/mice-client-ui-slots/client'
+import type { WorkspaceSnapshot } from '@mice-ai/mice-api-workspace-controller/client'
+import type { SessionId } from '@mice-ai/mice-session/types'
+import type { ScheduleCatalogEntry, SchedulePatch, ScheduleTargetRequest } from '@mice-ai/mice-schedule/client'
+import { Cron, RRule } from '@mice-ai/mice-util-time'
 import clsx from 'clsx'
-import { DEFAULT_WORKSPACE_DIRECTORY, workspaceDisplayTitle } from '@deepseek-ai/dsh-api-workspace-controller/default-workspace'
-import { IconClockOutlineRegular, Input, PathLabel } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { DEFAULT_WORKSPACE_DIRECTORY, workspaceDisplayTitle } from '@mice-ai/mice-api-workspace-controller/default-workspace'
+import { IconClockOutlineRegular, Input, PathLabel } from '@mice-ai/mice-client-ui-primitives/client'
 import { ClockPicker } from './ClockPicker.tsx'
 import { DatePicker } from './DatePicker.tsx'
 import { defaultTiming, rruleFromDraft, timingFromDraft, timingFromRecord } from './editor-timing.ts'
@@ -140,8 +140,8 @@ export function TaskEditorFields({ draft, onChange, projects, disabled, held, or
   const dateAnchor = useRef<HTMLButtonElement>(null)
   const clockAnchor = useRef<HTMLButtonElement>(null)
   const id = useId()
-  const dateAnchorName = `--dsh-schedule-date-${id.replace(/[^\w-]/g, '')}`
-  const clockAnchorName = `--dsh-schedule-clock-${id.replace(/[^\w-]/g, '')}`
+  const dateAnchorName = `--mice-schedule-date-${id.replace(/[^\w-]/g, '')}`
+  const clockAnchorName = `--mice-schedule-clock-${id.replace(/[^\w-]/g, '')}`
   const rowId = useCallback((name: string): string => `${id}-${name}`, [id])
   const change = useCallback((patch: Partial<TaskEditorDraft>): void => { onChange({ ...draft, ...patch }) }, [draft, onChange])
   const clock = draft.frequency === 'daily' ? `${draft.dailyTime}:00` : draft.start.slice(11)

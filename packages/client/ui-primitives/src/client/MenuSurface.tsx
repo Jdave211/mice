@@ -33,11 +33,11 @@ export const MenuSurface = forwardRef<HTMLDivElement, MenuSurfaceProps>(function
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- The portal ref is attached before layout effects run.
     document.body.appendChild(backingRef.current!)
   }, [])
-  const anchorStyle: CSSProperties & Record<`--dsh-menu-${string}`, string> = {
-    '--dsh-menu-anchor': `--dsh-menu-${id.replace(/[^\w-]/g, '')}`,
-    '--dsh-menu-enter': `${MENU_TRANSITION_MS.enter}ms`,
-    '--dsh-menu-dismiss': `${MENU_TRANSITION_MS.dismiss}ms`,
-    '--dsh-menu-replace': `${MENU_TRANSITION_MS.replace}ms`,
+  const anchorStyle: CSSProperties & Record<`--mice-menu-${string}`, string> = {
+    '--mice-menu-anchor': `--mice-menu-${id.replace(/[^\w-]/g, '')}`,
+    '--mice-menu-enter': `${MENU_TRANSITION_MS.enter}ms`,
+    '--mice-menu-dismiss': `${MENU_TRANSITION_MS.dismiss}ms`,
+    '--mice-menu-replace': `${MENU_TRANSITION_MS.replace}ms`,
   }
   return <>
     <div {...props} ref={ref} data-menu-material="translucent" data-menu-phase={phase}

@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import WebRuntime from '@deepseek-ai/dsh-web'
-import * as plugin from '@deepseek-ai/dsh-web-search-bing'
+import { Context } from '@mice-ai/cordis'
+import WebRuntime from '@mice-ai/mice-web'
+import * as plugin from '@mice-ai/mice-web-search-bing'
 import {
   BING_DEFAULT_ENDPOINT,
   BING_PROVIDER_ID,
   BingSearchProvider,
   parseBingEndpoint,
   parseBingHtml,
-} from '@deepseek-ai/dsh-web-search-bing'
+} from '@mice-ai/mice-web-search-bing'
 
 const redirect = `https://www.bing.com/ck/a?!&&p=x&u=a1${Buffer.from('https://nodejs.org/en/download').toString('base64url')}&ntb=1`
 

@@ -3,7 +3,7 @@ description: "Let the model switch the host that its tool calls run on among reg
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-tool-environment
+# @mice-ai/mice-tool-environment
 
 English | [中文](README.zh.md)
 
@@ -30,15 +30,15 @@ Insert the environment registry, at least one environment provider, and this plu
 ```yaml
 - insert:
     - id: environment
-      name: '@deepseek-ai/dsh-environment'
+      name: '@mice-ai/mice-environment'
     - id: environment-ssh
-      name: '@deepseek-ai/dsh-environment-ssh'
+      name: '@mice-ai/mice-environment-ssh'
       config:
         handle: build
         displayName: Build machine
         host: build-box
     - id: tool-environment
-      name: '@deepseek-ai/dsh-tool-environment'
+      name: '@mice-ai/mice-tool-environment'
 ```
 
 Over a PTC root, the plugin offers `run_code` on the selected host, and the calls of each program inherit the host and directory of their `run_code` call. With `allowHostSwitch`, a program calls `change_host` as a binding, and the selection applies from the next `run_code` call. The `prefix` style over a PTC root fails at load, since a prefixed `run_code` would lose its program-entry role. Unloading the plugin removes the environment registry, and the root's entries run locally again.
@@ -48,10 +48,10 @@ Over a PTC root, the plugin offers `run_code` on the selected host, and the call
 | `style` | `switch` | How the model chooses a host: `switch` (`change_host`), `parameter` (an optional parameter on supported tools), or `prefix` (prefixed copies of supported tools) |
 | `parameter` | `host` | Parameter name of the `parameter` style |
 | `separator` | `_` | Separator between host and tool name in the `prefix` style |
-| `localAlias` | `local` | Host name of the machine dsh runs on |
+| `localAlias` | `local` | Host name of the machine mice runs on |
 | `allowHostSwitch` | `false` | Offer `change_host` to the model, letting it switch hosts itself |
 
-The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-tool-environment) is the exhaustive field reference. `change_host`, offered only with `allowHostSwitch`, accepts a registered environment handle or `localAlias`. Its optional `cwd` selects the host's directory for relative paths; a relative `cwd` resolves against the host's last directory. Without `cwd`, the host's last directory in this Session is selected again, else the daemon's working directory. Each call targets a host and a directory: in the `switch` style, the selected ones; in the `parameter` and `prefix` styles, the named host and the directory last selected there, else the host's default directory. The local host always uses the Session's working directory. An environment handle equal to `localAlias` fails every `change_host` call with `ENVIRONMENT_ALIAS_CONFLICT`; the `change_host` description and the `prefix` style leave that environment out. Once the Session's log records the worktree plugin creating or entering a checkout, every `change_host` call fails with `HOST_SWITCH_AFTER_WORKTREE` before it contacts a host or changes the selection, also after the Session leaves the checkout or resumes, and from a `run_code` program; installing the worktree plugin alone does not block switching.
+The generated [configuration catalog](../../../docs/config-catalog.md#mice-aimice-tool-environment) is the exhaustive field reference. `change_host`, offered only with `allowHostSwitch`, accepts a registered environment handle or `localAlias`. Its optional `cwd` selects the host's directory for relative paths; a relative `cwd` resolves against the host's last directory. Without `cwd`, the host's last directory in this Session is selected again, else the daemon's working directory. Each call targets a host and a directory: in the `switch` style, the selected ones; in the `parameter` and `prefix` styles, the named host and the directory last selected there, else the host's default directory. The local host always uses the Session's working directory. An environment handle equal to `localAlias` fails every `change_host` call with `ENVIRONMENT_ALIAS_CONFLICT`; the `change_host` description and the `prefix` style leave that environment out. Once the Session's log records the worktree plugin creating or entering a checkout, every `change_host` call fails with `HOST_SWITCH_AFTER_WORKTREE` before it contacts a host or changes the selection, also after the Session leaves the checkout or resumes, and from a `run_code` program; installing the worktree plugin alone does not block switching.
 
 -----
 
@@ -98,7 +98,7 @@ Tools that support environments read the target from `exec.environment` and run 
 
 #### What the model sees
 
-In the switch style with `allowHostSwitch`, the model sees the [`change_host` tool schema](../../../docs/tool-catalog.md#deepseek-aidsh-tool-environment); it has a required `host` and an optional `cwd`. Without the setting, the tool and its schema are absent. The description ends with the available hosts, such as `Available hosts: "local" (Local machine), "build" (Build machine).`, and its result states the selected host and directory.
+In the switch style with `allowHostSwitch`, the model sees the [`change_host` tool schema](../../../docs/tool-catalog.md#mice-aimice-tool-environment); it has a required `host` and an optional `cwd`. Without the setting, the tool and its schema are absent. The description ends with the available hosts, such as `Available hosts: "local" (Local machine), "build" (Build machine).`, and its result states the selected host and directory.
 
 ##### Verbatim text for the description
 
@@ -190,7 +190,7 @@ Append-only: results join the transcript like any tool result.
 - **The model switches hosts only where a deployment allows it** — no profile or bundle sets `allowHostSwitch`; the Environment bundle's New Session option selects the host through `ctx.toolEnvironments.set()`, and a composition that wants model-driven switching sets the flag.
 - **A Session that used the worktree plugin stays on this machine** — checkout records describe local directories, so `change_host` refuses to switch hosts in such a Session; start a new Session to use another host. The `parameter` and `prefix` styles do not check this, since their calls record no selection.
 - **A local directory move returns tool calls to this machine** — the working-directory service records Host moves, such as entering a worktree, as `workspace-root/change` without `environment`, which selects the local host; call `change_host` again afterwards.
-- **Unloading the plugin or resuming without it returns tool calls to this machine** — without the plugin, no style binds calls, so they run locally even when the Session's last `workspace-root/change` names another host; an older dsh or a composition without the plugin reads only its `cwd`. The selected-host context disappears with the plugin.
+- **Unloading the plugin or resuming without it returns tool calls to this machine** — without the plugin, no style binds calls, so they run locally even when the Session's last `workspace-root/change` names another host; an older mice or a composition without the plugin reads only its `cwd`. The selected-host context disappears with the plugin.
 - **Child Agents start on this machine** — subagent and workflow children have Sessions of their own, whose selection starts at the local host.
 - **Selecting a host notifies directory observers** — readers of `workspace-root/change`, such as the change-request panel, receive each selection as an event with an unchanged `cwd` and may re-inspect the local checkout.
 - **Result paths carry no host** — `path` values in results are paths on the selected host, with no marker naming it.

@@ -1,10 +1,10 @@
 /**
  * Client-safe MCP connection status, probe outcomes, and OAuth attempt views. Types only — no runtime code.
  *
- * @module @deepseek-ai/dsh-mcp-client/types
+ * @module @mice-ai/mice-mcp-client/types
  */
 
-import type { Branded } from '@deepseek-ai/dsh-brand'
+import type { Branded } from '@mice-ai/mice-brand'
 
 /**
  * Actionable reasons a passive OAuth connection must await explicit authorization:
@@ -70,7 +70,7 @@ export type McpConnectionStatus =
   | {
     /**
      * The supervisor stopped automatic attempts. `gave-up`
-     * exhausted the per-outage attempt budget and unregistered the tools;
+     * exhausted the per-outage attempt budget or met a permanent HTTP client error, and unregistered the tools;
      * `reconnect-disabled` lost (or never made) the connection with reconnect
      * off; `unclosed-generation` blocks replacement because transport closure
      * or local cleanup is incomplete.

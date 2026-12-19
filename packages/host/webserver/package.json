@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-host-webserver",
+  "name": "@mice-ai/mice-host-webserver",
   "description": "Web route-registration plugin: HTTP and upgrade routes, per-Peer index transform taps, and static dist fallback",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/host/webserver"
   },
   "type": "module",
@@ -32,17 +32,17 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/cordis": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@mice-ai/schemastery": "workspace:~",
     "compression": "^1.8.1",
     "ipaddr.js": "^2.5.0",
     "negotiator": "^1.1.0"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-typert-protocol": "workspace:*",
     "@types/compression": "^1.8.1",
     "@types/negotiator": "^0.6.5",
     "selfsigned": "^4.0.1"

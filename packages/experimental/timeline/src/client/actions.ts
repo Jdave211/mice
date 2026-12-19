@@ -1,7 +1,7 @@
-import type { ISessions, SessionFace } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { ConnectionHandle } from '@deepseek-ai/dsh-client-connection/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { ISessions, SessionFace } from '@mice-ai/mice-api-session-controller/client'
+import type { ConnectionHandle } from '@mice-ai/mice-client-connection/client'
+import type { SessionId } from '@mice-ai/mice-session/types'
+import type { TranslateNS } from '@mice-ai/mice-client-ui-slots/client'
 import { z } from 'zod'
 import type { Annotation, Task, Tree } from '../records.ts'
 import { newId, statuses, summarySchema } from '../records.ts'
@@ -64,7 +64,7 @@ function messageContext(annotation: Annotation, context: unknown, t: TranslateNS
   return lines.join('\n')
 }
 
-declare module '@deepseek-ai/dsh-api-session-controller/client' {
+declare module '@mice-ai/mice-api-session-controller/client' {
   interface SessionReferenceSourceMap {
     timelineTaskAction: unknown
   }

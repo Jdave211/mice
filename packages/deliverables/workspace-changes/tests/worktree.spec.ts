@@ -2,19 +2,19 @@
 import { mkdir, realpath, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createLiveSession, unsupportedInbox, unsupportedModel } from '@deepseek-ai/dsh-agent-loop-testkit'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { Session } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import WorkingDirectoryService from '@deepseek-ai/dsh-working-directory'
+import { Context } from '@mice-ai/cordis'
+import type { Agent } from '@mice-ai/mice-agent'
+import { createLiveSession, unsupportedInbox, unsupportedModel } from '@mice-ai/mice-agent-loop-testkit'
+import LocalFileSystem from '@mice-ai/mice-fs-local'
+import { type SessionId } from '@mice-ai/mice-session'
+import SessionStore from '@mice-ai/mice-session-store'
+import { brandString } from '@mice-ai/mice-brand'
+import type { Session } from '@mice-ai/mice-session'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import LocalSubprocessRuntime from '@mice-ai/mice-subprocess-local'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import WorkingDirectoryService from '@mice-ai/mice-working-directory'
 import * as WorkspaceChanges from '../src/index.ts'
 import { changes, endTurn, git, mutate, scratchDir, settle, startTurn, toolCall } from './support.ts'
 
@@ -36,7 +36,7 @@ function agentFor(ctx: Context, session: Session): Agent {
 
 it('snapshots the worktree the Session entered, lists paths relative to it, and leaves the original checkout out', async () => {
   // Production headers record canonical paths; anchors compare as recorded, so the fixture does too.
-  const main = await realpath(await scratchDir('dsh-workspace-changes-worktree-', cleanups))
+  const main = await realpath(await scratchDir('mice-workspace-changes-worktree-', cleanups))
   git(main, 'init', '-q', '-b', 'main')
   await writeFile(join(main, 'a.txt'), 'main\n')
   git(main, 'add', '-A')

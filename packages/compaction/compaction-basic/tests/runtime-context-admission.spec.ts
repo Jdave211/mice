@@ -2,15 +2,15 @@
 import { mkdtemp, realpath, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, LlmAdapter, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import TokenMeter from '@deepseek-ai/dsh-token-meter'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import BasicCompaction from '@deepseek-ai/dsh-compaction-basic'
+import { Context } from '@mice-ai/cordis'
+import { brandString } from '@mice-ai/mice-brand'
+import { createUserMessage, LlmAdapter, type ToolCallId } from '@mice-ai/mice-llm'
+import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@mice-ai/mice-llm'
+import type { SessionId } from '@mice-ai/mice-session'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@mice-ai/mice-agent-loop-testkit'
+import TokenMeter from '@mice-ai/mice-token-meter'
+import { defineContentToolFixture } from '@mice-ai/mice-tool-testkit'
+import BasicCompaction from '@mice-ai/mice-compaction-basic'
 import { expect, it } from 'vitest'
 
 class CompactionAdapter extends LlmAdapter {
@@ -40,7 +40,7 @@ class CompactionAdapter extends LlmAdapter {
 }
 
 it('retains required cwd in the first request after proactive compaction with optional context disabled', async () => {
-  const root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-compaction-admission-')))
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'mice-compaction-admission-')))
   const ctx = new Context()
   try {
     await mountAgentLoopTestDependencies(ctx, {

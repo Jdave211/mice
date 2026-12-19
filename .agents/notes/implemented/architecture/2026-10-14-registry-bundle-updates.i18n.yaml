@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-14-registry-bundle-updates.md
 /agent-note-registry-and-git-bundle-updates:
-  en: 970e28efc1c454c5
-  zh: 397ea3ace1d5b172
+  en: 0c9fe3140dcd3228
+  zh: 61ee4c6d07e57f56
 /agent-note-registry-and-git-bundle-updates/problem:
-  en: b1cf4a8c1135321c
-  zh: e60ab2a2d876fc72
+  en: ba7300c41bea41ae
+  zh: 50f3b77996891db7
 /agent-note-registry-and-git-bundle-updates/decision:
-  en: 29e891007e8efe08
-  zh: ac038ad0c2e17618
+  en: d0d9817d5233a5b1
+  zh: a4f1eec1181f7af7
 /agent-note-registry-and-git-bundle-updates/alternatives-considered:
-  en: ba19c772e06f1f7d
-  zh: 65d18f2d89ac3adc
+  en: 3bf1afd27ae5d6fd
+  zh: e7f53282e8cb330a
 /agent-note-registry-and-git-bundle-updates/consequences:
-  en: aa716f92ddbdd547
-  zh: 01c29b7f21db33b4
+  en: 72db91fc62e2d59c
+  zh: 2ac6a4e6f944f666
 /agent-note-registry-and-git-bundle-updates/verification:
   en: b0ac6f7faff0f5d5
   zh: 5bbc3d5c16d4f2f1

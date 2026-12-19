@@ -1,0 +1,100 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/web/web-search-compat/README.md
+/:
+  en: 7a57561e4ee5c42a
+  zh: 84c1979e9716ca0f
+/mice-ai-mice-web-search-compat:
+  en: 856ceede9c956851
+  zh: bfcd6fbf25c9ae7e
+/mice-ai-mice-web-search-compat/summary:
+  en: a5da7eb425c49df1
+  zh: b8aaf95e5da6792c
+/mice-ai-mice-web-search-compat/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/mice-ai-mice-web-search-compat/use-this-package:
+  en: ddec267fb74e9c86
+  zh: bdf9a8a7c9c4ae32
+/mice-ai-mice-web-search-compat/use-this-package/when-to-choose-it:
+  en: dd364e38817b4545
+  zh: 7cb7fefd8a3af50f
+/mice-ai-mice-web-search-compat/use-this-package/minimal-configuration:
+  en: 9a9bc95f5d6224c6
+  zh: 82d3a9498412d9b1
+/mice-ai-mice-web-search-compat/use-this-package/authentication:
+  en: 1fc543726b1094be
+  zh: ba963e1925584291
+/mice-ai-mice-web-search-compat/use-this-package/what-a-search-returns:
+  en: df6f8560d715c4ed
+  zh: 00df889ae702fea0
+/mice-ai-mice-web-search-compat/use-this-package/request-logging:
+  en: 84e572feb7136541
+  zh: 662712aae319685a
+/mice-ai-mice-web-search-compat/use-this-package/failures-and-recovery:
+  en: 7f620290fed4c55a
+  zh: 889c58448e3d95b4
+/mice-ai-mice-web-search-compat/understand-the-implementation:
+  en: 9842c69ad3636bb3
+  zh: 3cdc3f816cbdd0cb
+/mice-ai-mice-web-search-compat/understand-the-implementation/design-philosophy:
+  en: d4de9aa40eb557e5
+  zh: 34e375740ddfe4d9
+/mice-ai-mice-web-search-compat/understand-the-implementation/source-map:
+  en: d6f36efc72f1fcf5
+  zh: a0258d3725fc9fde
+/mice-ai-mice-web-search-compat/understand-the-implementation/request-flow:
+  en: c99f8a62c9aad76c
+  zh: 8ea8bed7a24e905f
+/mice-ai-mice-web-search-compat/further-exploration:
+  en: 55a0ec7538d06b4f
+  zh: 48144dbf8aaa6bdf
+/mice-ai-mice-web-search-compat/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/mice-ai-mice-web-search-compat/model-experience/auxiliary-mice-search-request:
+  en: df0eacc7c7e7a68d
+  zh: 8e60a7d6cce00fee
+/mice-ai-mice-web-search-compat/model-experience/auxiliary-mice-search-request/what-the-model-sees:
+  en: 30638c7d14105e71
+  zh: 3691548a3f0010b2
+/mice-ai-mice-web-search-compat/model-experience/auxiliary-mice-search-request/token-effect:
+  en: 9b079b978c305dd8
+  zh: af2c3f39976b34de
+/mice-ai-mice-web-search-compat/model-experience/auxiliary-mice-search-request/kv-cache-effect:
+  en: 2bac9662f1792a79
+  zh: 556d9baabd79f9cb
+/mice-ai-mice-web-search-compat/model-experience/conversation-tool-result-indirectly:
+  en: 666f5753c99783ab
+  zh: b44328e99bcc45c9
+/mice-ai-mice-web-search-compat/model-experience/conversation-tool-result-indirectly/what-the-model-sees:
+  en: 4922f060fade37fc
+  zh: 458b81b4771ebcd9
+/mice-ai-mice-web-search-compat/model-experience/conversation-tool-result-indirectly/token-effect:
+  en: 01ec43a9b616139d
+  zh: 0a5b7c28fde34bcf
+/mice-ai-mice-web-search-compat/model-experience/conversation-tool-result-indirectly/kv-cache-effect:
+  en: f5d5f97a153f7c70
+  zh: f681f89596f500f5
+/mice-ai-mice-web-search-compat/model-experience/conversation-tool-list-indirectly:
+  en: ddcce72a4a4e0def
+  zh: 338aa339f5708d7d
+/mice-ai-mice-web-search-compat/model-experience/conversation-tool-list-indirectly/what-the-model-sees:
+  en: 6ddf8c33ab8a6dde
+  zh: 0c048c8a457e3c95
+/mice-ai-mice-web-search-compat/model-experience/conversation-tool-list-indirectly/token-effect:
+  en: fc3904d8f90cc055
+  zh: 60f82b8a3b894e7a
+/mice-ai-mice-web-search-compat/model-experience/conversation-tool-list-indirectly/kv-cache-effect:
+  en: 114f5a2596e39769
+  zh: 3bc5b1665f8fbd78
+/mice-ai-mice-web-search-compat/known-limitations-and-deferred-work:
+  en: 1f0fd0b36ad88d62
+  zh: 2b25d1951bc98be2
+/mice-ai-mice-web-search-compat/known-limitations-and-deferred-work/dev-note:
+  en: 7f775cc79dbce94b
+  zh: 12b8f68f9e7c48ca
+/mice-ai-mice-web-search-compat/known-limitations-and-deferred-work/dev-note/dedicated-retrieval-endpoint:
+  en: a9e7e4729fd102e5
+  zh: 69717dc211d8fae9

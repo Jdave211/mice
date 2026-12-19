@@ -1,15 +1,15 @@
 /** Interpreted retired content must fail before migration publication or recoverable native-tail suppression. */
-import { Context } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { SessionFormatUnsupportedError, SessionPersistenceCorruptionError } from '@deepseek-ai/dsh-session-persistence'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
+import { Context } from '@mice-ai/cordis'
+import type { SessionId } from '@mice-ai/mice-session'
+import { SessionFormatUnsupportedError, SessionPersistenceCorruptionError } from '@mice-ai/mice-session-persistence'
+import * as JsonlSessionPersistence from '@mice-ai/mice-session-persistence-jsonl'
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { describe, expect, it, onTestFinished } from 'vitest'
 import { generationLogPath } from '../src/format.ts'
 import { compressZstdFrame } from '../src/zstd.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
 const id = brandString<SessionId>('retired-content-admission')
 const wrapper = { type: 'tool-result', toolCallId: 'retired-call', content: [{ type: 'text', text: 'result' }] }
@@ -18,7 +18,7 @@ const modes = (['none', 'zstd'] as const).flatMap(compression =>
 
 describe.each(modes)('retired content in JSONL ($compression, $access)', ({ compression, access }) => {
   async function stored(version: 3 | 4, opaque: boolean, corruptPrefix: boolean) {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-retired-content-'))
+    const root = await mkdtemp(join(tmpdir(), 'mice-retired-content-'))
     const ctx = new Context()
     onTestFinished(async () => {
       try { await ctx.fiber.dispose() } finally { await rm(root, { recursive: true, force: true }) }

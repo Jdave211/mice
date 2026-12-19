@@ -1,8 +1,8 @@
-import type { Context } from '@deepseek-ai/cordis'
-import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
-import { LlmAdapter } from '@deepseek-ai/dsh-llm'
+import type { Context } from '@mice-ai/cordis'
+import type { GenerateOptions, StreamChunk } from '@mice-ai/mice-llm'
+import { brandString } from '@mice-ai/mice-brand'
+import type { ToolCallId } from '@mice-ai/mice-llm/types'
+import { LlmAdapter } from '@mice-ai/mice-llm'
 
 /** Script one delegation, then acknowledge the receipt and the completion notice. */
 class MockDelegatingAdapter extends LlmAdapter {

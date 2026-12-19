@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-local",
+  "name": "@mice-ai/mice-local",
   "description": "Mice local-model profile bundle: lean toolset, serial tool calls, tight context budgets, and native Ollama routing",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -31,23 +31,24 @@
     "src"
   ],
   "license": "MIT",
-  "dsh": {
+  "mice": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
   },
   "dependencies": {
-    "@deepseek-ai/dsh-llm-ollama": "workspace:*",
-    "@deepseek-ai/dsh-web-search-bing": "workspace:*",
-    "@deepseek-ai/dsh-web-search-playwright": "workspace:*",
-    "@deepseek-ai/dsh-web-search-searxng": "workspace:*"
+    "@mice-ai/mice-llm-ollama": "workspace:*",
+    "@mice-ai/mice-local-tui": "workspace:*",
+    "@mice-ai/mice-web-search-bing": "workspace:*",
+    "@mice-ai/mice-web-search-playwright": "workspace:*",
+    "@mice-ai/mice-web-search-searxng": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/cordis-plugin-include": "workspace:~",
+    "@mice-ai/cordis-plugin-loader": "workspace:~"
   }
 }

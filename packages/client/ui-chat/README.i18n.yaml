@@ -5,51 +5,51 @@
 /:
   en: d88f75fc0178ba53
   zh: 52bc7ae9551ab1cf
-/deepseek-ai-dsh-client-ui-chat:
-  en: 02bd72c12ada3218
-  zh: 331b3a38b3ddfc6e
-/deepseek-ai-dsh-client-ui-chat/summary:
+/mice-ai-mice-client-ui-chat:
+  en: e21d52794b2503ce
+  zh: 02d972a6f8e6fbd0
+/mice-ai-mice-client-ui-chat/summary:
   en: 4f2d50107db6c4f8
   zh: ea7ccfcce8f1849e
-/deepseek-ai-dsh-client-ui-chat/table-of-contents:
+/mice-ai-mice-client-ui-chat/table-of-contents:
   en: 5ee429751fcbeb4f
   zh: 981a37018b6cae3a
-/deepseek-ai-dsh-client-ui-chat/reference-previews:
-  en: f5962452f4f3c633
-  zh: f022bca0411a375a
-/deepseek-ai-dsh-client-ui-chat/hidden-chat-rows:
-  en: 9f31cb0c3cf9ab1e
-  zh: d2379babf8db788e
-/deepseek-ai-dsh-client-ui-chat/command-and-failure-rows:
-  en: 46d7500962a8bb8b
-  zh: 709f29cae742d604
-/deepseek-ai-dsh-client-ui-chat/inherited-history-divider:
-  en: c46ffb5dce84c081
-  zh: 2e4b9022c28b8812
-/deepseek-ai-dsh-client-ui-chat/turn-token-usage:
-  en: b36906686f3aefa7
-  zh: 087741aa57c8988a
-/deepseek-ai-dsh-client-ui-chat/completed-turn-footer:
+/mice-ai-mice-client-ui-chat/reference-previews:
+  en: edd7fc5b8987fb52
+  zh: f66d4426bc72f152
+/mice-ai-mice-client-ui-chat/hidden-chat-rows:
+  en: 29217c9d0a9e38bd
+  zh: 800e5e2c26b3e1e8
+/mice-ai-mice-client-ui-chat/command-and-failure-rows:
+  en: edfd80ffe4dbecac
+  zh: 295fcd00eb7ba1fd
+/mice-ai-mice-client-ui-chat/inherited-history-divider:
+  en: 44377c35a169d109
+  zh: 7a381e394cdf758f
+/mice-ai-mice-client-ui-chat/turn-token-usage:
+  en: 0353830c4db2c2a2
+  zh: 1a6a09f8d42dda32
+/mice-ai-mice-client-ui-chat/completed-turn-footer:
   en: 382821ca3ffa60dd
   zh: 9840ffa07c13082a
-/deepseek-ai-dsh-client-ui-chat/turn-process-folding:
-  en: 7cc6692b879aa500
-  zh: e924733c88b526c9
-/deepseek-ai-dsh-client-ui-chat/grouped-rendering:
-  en: 69dbaf34ddfaaee7
-  zh: cfe4e13d84d71f9b
-/deepseek-ai-dsh-client-ui-chat/scroll-ownership:
-  en: 1ffd972d8f95942d
-  zh: 5a0764e8a3a4f3be
-/deepseek-ai-dsh-client-ui-chat/model-experience:
+/mice-ai-mice-client-ui-chat/turn-process-folding:
+  en: 307be4bcff6f28aa
+  zh: 80c7c38b2508d168
+/mice-ai-mice-client-ui-chat/grouped-rendering:
+  en: b0fe7934e8312d1b
+  zh: ebfabc074ec30f13
+/mice-ai-mice-client-ui-chat/scroll-ownership:
+  en: 3e28b9e3e32aa676
+  zh: 6f5f865deaa8367f
+/mice-ai-mice-client-ui-chat/model-experience:
   en: c17b4dd43a61c569
   zh: f7414309810c3a08
-/deepseek-ai-dsh-client-ui-chat/model-experience/kv-cache-effect:
+/mice-ai-mice-client-ui-chat/model-experience/kv-cache-effect:
   en: 15a7151ff9268f15
   zh: 6eae68c718be579b
-/deepseek-ai-dsh-client-ui-chat/known-limitations-and-deferred-work:
-  en: b3b03e8e2fe371a1
-  zh: c5eb8b7205e0e880
-/deepseek-ai-dsh-client-ui-chat/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-client-ui-chat/known-limitations-and-deferred-work:
+  en: 5bf0fdeaecf514f1
+  zh: 8330f9a093d1d5fa
+/mice-ai-mice-client-ui-chat/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: e88aeb617ffb74ea

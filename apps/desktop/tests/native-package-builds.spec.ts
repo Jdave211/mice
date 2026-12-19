@@ -1,4 +1,4 @@
-/** Desktop packaging builds and verifies the native addons runtime packages declare in `dsh.native`, knowing no package by name. */
+/** Desktop packaging builds and verifies the native addons runtime packages declare in `mice.native`, knowing no package by name. */
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
@@ -50,15 +50,15 @@ async function runtime(options: { nested?: boolean; native?: unknown; failBuild?
   const runtimeRoot = await mkdtemp(join(tmpdir(), 'native-package-builds-'))
   roots.push(runtimeRoot)
   const packageRoot = options.nested === true
-    ? join(runtimeRoot, 'node_modules', 'host', 'node_modules', '@deepseek-ai', 'dsh-addon-package')
-    : join(runtimeRoot, 'node_modules', '@deepseek-ai', 'dsh-addon-package')
+    ? join(runtimeRoot, 'node_modules', 'host', 'node_modules', '@mice-ai', 'mice-addon-package')
+    : join(runtimeRoot, 'node_modules', '@mice-ai', 'mice-addon-package')
   await mkdir(join(packageRoot, 'native'), { recursive: true })
   if (options.nested === true) await writeFile(join(runtimeRoot, 'node_modules', 'host', 'package.json'), JSON.stringify({ name: 'host' }))
   await mkdir(join(runtimeRoot, 'node_modules', 'plain'), { recursive: true })
   await writeFile(join(runtimeRoot, 'node_modules', 'plain', 'package.json'), JSON.stringify({ name: 'plain' }))
   await mkdir(join(runtimeRoot, 'node_modules', '.bin'), { recursive: true })
   const native = options.native ?? { build: 'native/build.mjs', addons: ['native/out/{platform}-{arch}/addon.node'] }
-  await writeFile(join(packageRoot, 'package.json'), JSON.stringify({ name: '@deepseek-ai/dsh-addon-package', dsh: { native } }))
+  await writeFile(join(packageRoot, 'package.json'), JSON.stringify({ name: '@mice-ai/mice-addon-package', mice: { native } }))
   await writeFile(join(packageRoot, 'native', 'build.mjs'), `
     import { createHash } from 'node:crypto'
     import { mkdirSync, writeFileSync } from 'node:fs'
@@ -71,7 +71,7 @@ async function runtime(options: { nested?: boolean; native?: unknown; failBuild?
     mkdirSync(directory, { recursive: true })
     writeFileSync(directory + '/addon.node', bytes)
     writeFileSync(directory + '/addon.json', JSON.stringify({ platform: 'darwin-' + arch, sha256: createHash('sha256').update(bytes).digest('hex') }))
-    writeFileSync(directory + '/headers.txt', process.env.DSH_NODE_API_HEADERS ?? '')
+    writeFileSync(directory + '/headers.txt', process.env.MICE_NODE_API_HEADERS ?? '')
   `)
   return { runtimeRoot, packageRoot }
 }
@@ -89,7 +89,7 @@ describe('discovery', () => {
   it('finds declaring packages at the top level and nested under other packages, and skips the rest', async () => {
     const top = await runtime()
     expect(nativePackageBuilds(top.runtimeRoot)).toEqual([{
-      name: '@deepseek-ai/dsh-addon-package', root: top.packageRoot, build: 'native/build.mjs', addons: ['native/out/{platform}-{arch}/addon.node'],
+      name: '@mice-ai/mice-addon-package', root: top.packageRoot, build: 'native/build.mjs', addons: ['native/out/{platform}-{arch}/addon.node'],
     }])
     const nested = await runtime({ nested: true })
     expect(nativePackageBuilds(nested.runtimeRoot).map(declaration => declaration.root)).toEqual([nested.packageRoot])
@@ -97,18 +97,18 @@ describe('discovery', () => {
     expect(nativePackageBuildAt(join(top.runtimeRoot, 'node_modules', 'plain'))).toBeUndefined()
     expect(nativePackageBuildAt(join(top.runtimeRoot, 'missing'))).toBeUndefined()
   })
-  it('ignores the declaration of a package outside DeepSeek Harness and never runs its build', async () => {
+  it('ignores the declaration of a package outside Mice and never runs its build', async () => {
     const f = await runtime()
     const foreign = join(f.runtimeRoot, 'node_modules', 'foreign')
     await mkdir(foreign, { recursive: true })
-    await writeFile(join(foreign, 'package.json'), JSON.stringify({ name: 'foreign', dsh: { native: { build: 'build.mjs', addons: ['a.node'] } } }))
+    await writeFile(join(foreign, 'package.json'), JSON.stringify({ name: 'foreign', mice: { native: { build: 'build.mjs', addons: ['a.node'] } } }))
     await writeFile(join(foreign, 'build.mjs'), 'require(\'node:fs\').writeFileSync(\'ran\', \'\')')
     const scoped = join(f.runtimeRoot, 'node_modules', '@deepseek-ai', 'libreoffice-kit')
     await mkdir(scoped, { recursive: true })
-    await writeFile(join(scoped, 'package.json'), JSON.stringify({ name: '@deepseek-ai/libreoffice-kit', dsh: { native: 'invalid' } }))
-    expect(nativePackageBuilds(f.runtimeRoot).map(declaration => declaration.name)).toEqual(['@deepseek-ai/dsh-addon-package'])
+    await writeFile(join(scoped, 'package.json'), JSON.stringify({ name: '@deepseek-ai/libreoffice-kit', mice: { native: 'invalid' } }))
+    expect(nativePackageBuilds(f.runtimeRoot).map(declaration => declaration.name)).toEqual(['@mice-ai/mice-addon-package'])
     toolchainFor('arm64')
-    expect(buildNativePackages(f.runtimeRoot, 'arm64')).toEqual(['@deepseek-ai/dsh-addon-package'])
+    expect(buildNativePackages(f.runtimeRoot, 'arm64')).toEqual(['@mice-ai/mice-addon-package'])
     await expect(readFile(join(foreign, 'ran'))).rejects.toThrow('ENOENT')
   })
   it.each([
@@ -119,7 +119,7 @@ describe('discovery', () => {
     ['an addon that is not .node', { build: 'native/build.mjs', addons: ['native/a.dll'] }],
   ])('rejects a declaration with %s', async (_name, native) => {
     const f = await runtime({ native })
-    expect(() => nativePackageBuilds(f.runtimeRoot)).toThrow('@deepseek-ai/dsh-addon-package declares an invalid dsh.native')
+    expect(() => nativePackageBuilds(f.runtimeRoot)).toThrow('@mice-ai/mice-addon-package declares an invalid mice.native')
   })
 })
 
@@ -131,16 +131,16 @@ describe('build environment', () => {
   })
   it('reads the environment set prints after the marker, ignoring the vcvarsall.bat banner', () => {
     const output = [
-      '** Visual Studio 2022 Developer Command Prompt', 'BANNER=not environment', '--- dsh native build environment --- ',
+      '** Visual Studio 2022 Developer Command Prompt', 'BANNER=not environment', '--- mice native build environment --- ',
       'Path=C:\\VS\\bin;C:\\Windows', 'VSCMD_ARG_TGT_ARCH=arm64', 'EMPTY=', 'not a variable', '',
     ].join('\r\n')
     expect(parseDeveloperEnvironment(output)).toEqual({ Path: 'C:\\VS\\bin;C:\\Windows', VSCMD_ARG_TGT_ARCH: 'arm64', EMPTY: '' })
     expect(() => parseDeveloperEnvironment('[ERROR:vcvarsall.bat] Invalid argument found')).toThrow('printed no environment')
   })
   it.skipIf(process.platform === 'win32')('keeps the packaging environment outside Windows and names Desktop\'s Node-API headers', () => {
-    const { DSH_NODE_API_HEADERS: headers, ...rest } = nativeBuildEnvironment('arm64', { PATH: '/usr/bin' })
+    const { MICE_NODE_API_HEADERS: headers, ...rest } = nativeBuildEnvironment('arm64', { PATH: '/usr/bin' })
     expect(rest).toEqual({ PATH: '/usr/bin' })
-    if (headers === undefined) throw new Error('DSH_NODE_API_HEADERS is unset')
+    if (headers === undefined) throw new Error('MICE_NODE_API_HEADERS is unset')
     expect(headers).toMatch(/node-api-headers$/u)
     expect(existsSync(join(headers, 'include', 'node_api.h'))).toBe(true)
     expect(existsSync(join(headers, 'def', 'node_api.def'))).toBe(true)
@@ -151,7 +151,7 @@ describe('build', () => {
   it('runs each declared build for the target architecture and leaves an addon packaging accepts', async () => {
     const f = await runtime({ nested: true })
     toolchainFor('x64')
-    expect(buildNativePackages(f.runtimeRoot, 'x64')).toEqual(['@deepseek-ai/dsh-addon-package'])
+    expect(buildNativePackages(f.runtimeRoot, 'x64')).toEqual(['@mice-ai/mice-addon-package'])
     const record = JSON.parse(await readFile(join(f.packageRoot, 'native', 'out', 'darwin-x64', 'addon.json'), 'utf8')) as { platform: string }
     expect(record.platform).toBe('darwin-x64')
     expect(await readFile(join(f.packageRoot, 'native', 'out', 'darwin-x64', 'headers.txt'), 'utf8')).toMatch(/node-api-headers$/u)
@@ -160,7 +160,7 @@ describe('build', () => {
   it('names the package whose build fails', async () => {
     const f = await runtime({ failBuild: true })
     toolchainFor('arm64')
-    expect(() => buildNativePackages(f.runtimeRoot, 'arm64')).toThrow('@deepseek-ai/dsh-addon-package native build failed (3)')
+    expect(() => buildNativePackages(f.runtimeRoot, 'arm64')).toThrow('@mice-ai/mice-addon-package native build failed (3)')
     expect(() => { buildNativePackage({ name: 'missing', root: f.runtimeRoot, build: 'nothing.mjs' }, 'arm64') }).toThrow('missing native build failed')
   })
 })
@@ -175,16 +175,16 @@ describe('build environment', () => {
   })
   it('reads the environment set prints after the marker, ignoring the vcvarsall.bat banner', () => {
     const output = [
-      '** Visual Studio 2022 Developer Command Prompt', 'BANNER=not environment', '--- dsh native build environment --- ',
+      '** Visual Studio 2022 Developer Command Prompt', 'BANNER=not environment', '--- mice native build environment --- ',
       'Path=C:\\VS\\bin;C:\\Windows', 'VSCMD_ARG_TGT_ARCH=arm64', 'EMPTY=', 'not a variable', '',
     ].join('\r\n')
     expect(parseDeveloperEnvironment(output)).toEqual({ Path: 'C:\\VS\\bin;C:\\Windows', VSCMD_ARG_TGT_ARCH: 'arm64', EMPTY: '' })
     expect(() => parseDeveloperEnvironment('[ERROR:vcvarsall.bat] Invalid argument found')).toThrow('printed no environment')
   })
   it('keeps an environment already set up for the target and names Desktop\'s Node-API headers', () => {
-    const { DSH_NODE_API_HEADERS: headers, ...rest } = nativeBuildEnvironment('arm64', { PATH: 'fixture', VSCMD_ARG_TGT_ARCH: 'arm64' })
+    const { MICE_NODE_API_HEADERS: headers, ...rest } = nativeBuildEnvironment('arm64', { PATH: 'fixture', VSCMD_ARG_TGT_ARCH: 'arm64' })
     expect(rest).toEqual({ PATH: 'fixture', VSCMD_ARG_TGT_ARCH: 'arm64' })
-    if (headers === undefined) throw new Error('DSH_NODE_API_HEADERS is unset')
+    if (headers === undefined) throw new Error('MICE_NODE_API_HEADERS is unset')
     expect(headers).toMatch(/node-api-headers$/u)
     expect(existsSync(join(headers, 'include', 'node_api.h'))).toBe(true)
     expect(existsSync(join(headers, 'def', 'node_api.def'))).toBe(true)
@@ -205,7 +205,7 @@ describe('verification', () => {
   it('requires the addon of the packaged target and names the package that builds it', async () => {
     const f = await runtime()
     await writeAddon(f.packageRoot, 'darwin-arm64')
-    expect(() => { verifyNativePackages(f.runtimeRoot, { platform: 'darwin', arch: 'x64' }) }).toThrow('prepare:dsh builds @deepseek-ai/dsh-addon-package')
+    expect(() => { verifyNativePackages(f.runtimeRoot, { platform: 'darwin', arch: 'x64' }) }).toThrow('prepare:mice builds @mice-ai/mice-addon-package')
   })
   it.each([
     ['a stale hash', { sha256: '0'.repeat(64) }],

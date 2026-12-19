@@ -2,7 +2,7 @@
  * Installed-plugin Remote methods a share may offer its viewers.
  *
  * The catalog is read from the Host's live local Typert registry: every method the current
- * composition registers belongs to a namespace, and namespaces that belong to DSH core services or
+ * composition registers belongs to a namespace, and namespaces that belong to MICE core services or
  * LiveShare itself are excluded. The owner still chooses which of the remaining methods one share
  * exposes; the catalog only states the offer, and never distinguishes read from write.
  *
@@ -10,7 +10,7 @@
  * agree. {@link shareableEndpointOffer} keeps plugin keys and endpoint names, which is all an authorization
  * decision and the owner's selection check read. {@link shareableViewerCatalog} adds the registering
  * package, its localized titles, and method descriptions for the share dialog.
- * @module @deepseek-ai/dsh-experimental-liveshare/src/host/shareable-catalog
+ * @module @mice-ai/mice-experimental-liveshare/src/host/shareable-catalog
  */
 
 import { createRequire } from 'node:module'
@@ -21,7 +21,7 @@ import type { ShareableEndpointOffer, ShareablePluginCatalog } from './viewer-ca
 /**
  * Namespaces whose methods never enter the share catalog.
  *
- * These are DSH core services, Session/Workspace plumbing, the plugin manager, and LiveShare's own
+ * These are MICE core services, Session/Workspace plumbing, the plugin manager, and LiveShare's own
  * management Remote. A method that is not listed stays governed by the existing share roles.
  */
 export const EXCLUDED_SHARE_NAMESPACES: ReadonlySet<string> = new Set([

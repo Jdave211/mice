@@ -3,7 +3,7 @@
  * The built `lib/client.js` and its sibling chunk files, executed through the real module system as the Host serves
  * them: the entry registration names the five files that provide module ids, each file registers itself when it
  * arrives, and the first request for a provided id materializes that module. The cases skip when the bundle is not
- * built (`pnpm --filter @deepseek-ai/dsh-client-ui-react bundle`).
+ * built (`pnpm --filter @mice-ai/mice-client-ui-react bundle`).
  */
 import { readFileSync, readdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -11,12 +11,12 @@ import { resolve } from 'node:path'
 import { runInNewContext } from 'node:vm'
 import {
   apply, createClientModuleSystem,
-  type ClientBundleRegistration, type ClientModuleLoader, type ClientModuleLoaderTarget, type DshWindow,
-} from '@deepseek-ai/dsh-client-modules/client'
+  type ClientBundleRegistration, type ClientModuleLoader, type ClientModuleLoaderTarget, type MiceWindow,
+} from '@mice-ai/mice-client-modules/client'
 import { afterEach, describe, expect, it } from 'vitest'
 
-const ID = '@deepseek-ai/dsh-client-ui-react'
-const MODULES_ID = '@deepseek-ai/dsh-client-modules'
+const ID = '@mice-ai/mice-client-ui-react'
+const MODULES_ID = '@mice-ai/mice-client-modules'
 const BUNDLE_URL = `plugins/??${ID}/client.js&rev=1`
 /** Module ids the row provides, each with the chunk file of the source file that re-exports it. */
 const PROVIDED = {
@@ -30,7 +30,7 @@ const PROVIDED = {
 const RUNTIME_CHUNK = 'client.rolldown-runtime.js'
 // Vitest runs from the repository root; `import.meta.url` is an http URL in the jsdom pool.
 const PACKAGE_DIR = resolve('packages/client/ui-react')
-const win = globalThis as DshWindow
+const win = globalThis as MiceWindow
 
 function readBundle(): string | undefined {
   try {

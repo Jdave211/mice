@@ -1,11 +1,11 @@
 /** The Office Remote service opens Session files read-only and drives native documents through frame-forwarding channels. */
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { remoteMethods } from '@deepseek-ai/dsh-typert-protocol'
-import type { FrameChannel, FrameForwardingService, FrameTx } from '@deepseek-ai/dsh-frame-forwarding'
-import type { FrameRxId } from '@deepseek-ai/dsh-frame-forwarding/types'
-import type { EditorDocument, EditorEvent, EditorInfo, OfficeEditorRequest, OfficeKit, RuntimeInfo } from '@deepseek-ai/dsh-office-kit'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { Context } from '@mice-ai/cordis'
+import { brandString } from '@mice-ai/mice-brand'
+import { remoteMethods } from '@mice-ai/mice-typert-protocol'
+import type { FrameChannel, FrameForwardingService, FrameTx } from '@mice-ai/mice-frame-forwarding'
+import type { FrameRxId } from '@mice-ai/mice-frame-forwarding/types'
+import type { EditorDocument, EditorEvent, EditorInfo, OfficeEditorRequest, OfficeKit, RuntimeInfo } from '@mice-ai/mice-office-kit'
+import type { SessionId } from '@mice-ai/mice-session/types'
 import { afterEach, expect, test, vi } from 'vitest'
 import OfficePreview, { type Config, type OfficeClientId, type OfficeDocumentEvent, type OfficeDocumentId, type OfficeOpenRequest,
   type OfficeOpenedDocument } from '../src/index.ts'
@@ -15,11 +15,11 @@ afterEach(() => { vi.restoreAllMocks() })
 const nativeRuntime: RuntimeInfo = { backend: 'native', version: '0.2.4', nativePreview: true, cliPath: '/kit/cli.js', nodeApiPath: '/kit' }
 
 const scope = { sessionId: brandString<SessionId>('fixture'), workspaceRoot: '/workspace' }
-const source: OfficeOpenRequest = { address: 'dsh-resource://file/session/fixture/file.docx', owner: brandString<OfficeOpenRequest['owner']>('tab'), revision: 1, path: 'file.docx' }
+const source: OfficeOpenRequest = { address: 'mice-resource://file/session/fixture/file.docx', owner: brandString<OfficeOpenRequest['owner']>('tab'), revision: 1, path: 'file.docx' }
 const info = { documentType: 'text', renderBackend: 'ganesh', width: 100, height: 100, part: 0,
   rectangles: '0,0,100,100', parts: [{ index: 0, name: 'Page' }] } as const
 const slideInfo = { ...info, documentType: 'presentation', parts: [{ index: 0, name: 'First' }, { index: 1, name: 'Second' }] } as const
-const slides = { ...source, address: 'dsh-resource://file/session/fixture/slides.pptx', path: 'slides.pptx' }
+const slides = { ...source, address: 'mice-resource://file/session/fixture/slides.pptx', path: 'slides.pptx' }
 
 function documentMock(close: () => Promise<void>, initialInfo: EditorDocument['initialInfo'] = info) {
   const listeners = new Set<(event: EditorEvent) => void>()

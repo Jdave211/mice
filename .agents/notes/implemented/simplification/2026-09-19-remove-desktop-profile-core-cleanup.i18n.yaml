@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/simplification/2026-09-19-remove-desktop-profile-core-cleanup.md
 /agent-note-remove-the-desktop-production-profile-core-package-cleanup:
-  en: c0f7b1fb34a21423
-  zh: 2ed4b90f28d21faa
+  en: 187a1fd1a4c447fd
+  zh: a541bd77d19f0cd9
 /agent-note-remove-the-desktop-production-profile-core-package-cleanup/problem:
-  en: 7176d7d629dd9e9f
-  zh: f0e02f220e3ae72b
+  en: 7b33a5390cbeab0f
+  zh: 5307fe725d2938db
 /agent-note-remove-the-desktop-production-profile-core-package-cleanup/decision:
-  en: 411b72fcdcb37d61
-  zh: 7fac6dfd6d0ab0e4
+  en: fc1ac3ef2616d692
+  zh: 3fd9acf67842cb3e
 /agent-note-remove-the-desktop-production-profile-core-package-cleanup/alternatives-considered:
-  en: 92f74de20afec309
-  zh: 6ace8389378cc343
+  en: 714b77de963396f6
+  zh: 98ff3db76f325747
 /agent-note-remove-the-desktop-production-profile-core-package-cleanup/verification:
   en: dfb7a6977452f472
   zh: 424f2003f8372fe3
 /agent-note-remove-the-desktop-production-profile-core-package-cleanup/consequences:
-  en: 1012a408f055e2f3
-  zh: 48329f673f2e440f
+  en: 253429070dd6495a
+  zh: b927222331a397f7

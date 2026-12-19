@@ -1,12 +1,12 @@
-import { freezeMessage, type MessageId } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { Context } from '@deepseek-ai/cordis'
-import { SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import { createUnpublishedSession, MemorySessionDataService, replaySessionFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { Session as SessionInterface, SessionEvent } from '@deepseek-ai/dsh-session'
-import { SessionFormatUnsupportedError } from '@deepseek-ai/dsh-session-persistence'
-import type { SessionHandle } from '@deepseek-ai/dsh-session-persistence'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
+import { freezeMessage, type MessageId } from '@mice-ai/mice-llm'
+import { brandString } from '@mice-ai/mice-brand'
+import { Context } from '@mice-ai/cordis'
+import { SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq } from '@mice-ai/mice-session'
+import { createUnpublishedSession, MemorySessionDataService, replaySessionFixture } from '@mice-ai/mice-agent-loop-testkit'
+import type { Session as SessionInterface, SessionEvent } from '@mice-ai/mice-session'
+import { SessionFormatUnsupportedError } from '@mice-ai/mice-session-persistence'
+import type { SessionHandle } from '@mice-ai/mice-session-persistence'
+import * as JsonlSessionPersistence from '@mice-ai/mice-session-persistence-jsonl'
 import { mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -19,7 +19,7 @@ let root: string
 const contexts: Context[] = []
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), 'dsh-v2-system-migration-'))
+  root = await mkdtemp(join(tmpdir(), 'mice-v2-system-migration-'))
 })
 
 afterEach(async () => {

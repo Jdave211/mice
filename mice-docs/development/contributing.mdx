@@ -7,8 +7,7 @@ description: "Build, test, lint targeted packages, and preview the docs."
 
 ```sh
 pnpm install
-pnpm exec tsc -b apps/cli packages/bundle/local packages/bundle/local-tui packages/bundle/local-models packages/bundle/local-web packages/llm/llm-ollama packages/guard/repeat-tool-reminder packages/web/web-search-playwright
-pnpm exec tsdown --config-loader native --env.DSH_BUILD_FACE host
+pnpm run build   # or target the Mice workspace packages with the repository build tooling
 ```
 
 The full `pnpm run build` includes the desktop and web surfaces; targeted builds are faster when changing only Mice packages.

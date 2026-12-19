@@ -1,6 +1,6 @@
 /**
  * Public package manifest and plugin display types, with no runtime exports.
- * @module @deepseek-ai/dsh-package-manifest
+ * @module @mice-ai/mice-package-manifest
  */
 
 export type {
@@ -11,16 +11,16 @@ export type {
   ClientAsyncRequireOptions,
   ClientBundleRequire,
   ClientModuleFactory,
-  DshClientModuleManifest,
+  MiceClientModuleManifest,
 } from './client-module.ts'
 
 export type {
-  DshBundleManifest,
-  DshClientManifest,
-  DshEnginesManifest,
-  DshManifest,
-  DshPackageManifest,
-  DshProfileManifest,
+  MiceBundleManifest,
+  MiceClientManifest,
+  MiceEnginesManifest,
+  MiceManifest,
+  MicePackageManifest,
+  MiceProfileManifest,
   LocalizedText,
   PluginLocalizedMeta,
 } from './types.ts'

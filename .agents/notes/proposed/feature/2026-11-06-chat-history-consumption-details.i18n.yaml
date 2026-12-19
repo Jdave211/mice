@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/feature/2026-11-06-chat-history-consumption-details.md
 /agent-note-chat-history-consumption-classes-and-interactions:
-  en: 69ce0866b2608208
-  zh: 55fdeded5d7a4779
+  en: d63b3e7a01bd29b7
+  zh: f0186f7059233cb4
 /agent-note-chat-history-consumption-classes-and-interactions/problem:
   en: edaa7ca0e55a9c33
   zh: 33d2b5ac07760988
 /agent-note-chat-history-consumption-classes-and-interactions/proposal:
-  en: 5e5553981c48d0e2
-  zh: 1195ac8d64180451
+  en: b5269a1a9aa03eee
+  zh: 5a65f5e23b8232b0
 /agent-note-chat-history-consumption-classes-and-interactions/proposal/owners-and-interfaces:
   en: efbe7ccc25cf1f42
   zh: 3bb8f803677824bd
@@ -30,5 +30,5 @@
   en: 1b22cf3616302960
   zh: 418ead8421a91bee
 /agent-note-chat-history-consumption-classes-and-interactions/risks:
-  en: 9a61970e311751ac
-  zh: b24d0eac7b12af62
+  en: 771114131353f035
+  zh: eac5039af665c9c5

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { createSessionFormatCatalogWithChildren, sessionFormatCatalog } from '@deepseek-ai/dsh-session-format-catalog'
-import { SessionFormatEventCollector } from '@deepseek-ai/dsh-session-format'
-import type { SessionFormatArtifact, SessionFormatEvent } from '@deepseek-ai/dsh-session-format'
+import { createSessionFormatCatalogWithChildren, sessionFormatCatalog } from '@mice-ai/mice-session-format-catalog'
+import { SessionFormatEventCollector } from '@mice-ai/mice-session-format'
+import type { SessionFormatArtifact, SessionFormatEvent } from '@mice-ai/mice-session-format'
 import { releasedV4SessionFormatCodec, restoreReleasedV4Artifact } from '../src/index.ts'
 
 const header = { type: 'session', version: 2, id: 'canonical-v4', createdAt: 1, isSeeded: true, parentSession: 'parent', delegationDepth: 0 }
 function source() {
-  const user = { id: 'context', role: 'user', source: { kind: 'plugin', plugin: '@deepseek-ai/dsh-system-prompt' }, content: [{ type: 'text', text: 'context' }] }
+  const user = { id: 'context', role: 'user', source: { kind: 'plugin', plugin: '@mice-ai/mice-system-prompt' }, content: [{ type: 'text', text: 'context' }] }
   const dispatch = { rootCallId: 'root', parentCallId: 'root', subCallId: 'child', name: 'test', arguments: { kind: 'plugin', plugin: 'tools-ptc' } }
   const rows = [
     { type: 'turn/start', data: { turn: 1 } },
@@ -72,7 +72,7 @@ describe('canonical V4 integration', () => {
   })
 
   it('keeps earlier-generation delivery markers ignored and validates native current ownership', () => {
-    const marker = (version: number): SessionFormatEvent => ({ type: 'session-log-deepseek/delivery-accepted', seq: 0, time: 1, data: { sessionId: 'other', throughSeq: 0, sessionFormatVersion: version } })
+    const marker = (version: number): SessionFormatEvent => ({ type: 'session-log-compat/delivery-accepted', seq: 0, time: 1, data: { sessionId: 'other', throughSeq: 0, sessionFormatVersion: version } })
     const { type: _type, ...logical } = header
     const artifact = { header: { ...logical, version: 4, isSeeded: false }, inheritedEventCount: 0, events: [marker(3)] }
     expect(restoreReleasedV4Artifact(artifact, new Set([marker(3).type]))).toBe(artifact)

@@ -1,15 +1,15 @@
 /** Drop target that opens a Session dragged from the Session list in the right Sidebar. */
 import { useCallback, useState, type DragEvent } from 'react'
-import { IconPanelLeftOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { SessionDragType } from '@deepseek-ai/dsh-client-ui-workspace/client'
-import type { PaneId } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
+import { IconPanelLeftOutlineRegular } from '@mice-ai/mice-client-ui-primitives/client'
+import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@mice-ai/mice-client-ui-slots/client'
+import type { SessionId } from '@mice-ai/mice-session/types'
+import type { SessionDragType } from '@mice-ai/mice-client-ui-workspace/client'
+import type { PaneId } from '@mice-ai/mice-client-ui-sidebar-right/client'
 import type { NS } from '../locales.ts'
 import css from './SessionDropZone.module.css'
 
 /** Drag data type the Session list sets to a dragged row's Session id. */
-export const SESSION_DRAG_TYPE: SessionDragType = 'application/x-dsh-session'
+export const SESSION_DRAG_TYPE: SessionDragType = 'application/x-mice-session'
 
 /** Viewport rectangle, in px, where a dragged Session can land. */
 export interface SessionDropTarget {

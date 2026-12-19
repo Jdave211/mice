@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-06-13-twin-llm-adapters.md
 /agent-note-two-llm-adapters-as-a-design-verification-twin:
-  en: dcb28a02ba26cb31
-  zh: 096d0ab60a3ad638
+  en: 66df7b178d7e3b2c
+  zh: 0f11c4f141581d6a
 /agent-note-two-llm-adapters-as-a-design-verification-twin/problem:
-  en: d8c455ccae0fc166
-  zh: 801cc040eb67ab5b
+  en: 994594d92f8f2602
+  zh: cd8f65491cc40b65
 /agent-note-two-llm-adapters-as-a-design-verification-twin/decision:
-  en: 0dd6ebb29aebc164
-  zh: 20065ae72f4d131d
+  en: eb6cf40ac89ac7bf
+  zh: 04abbee2b0d1834a
 /agent-note-two-llm-adapters-as-a-design-verification-twin/alternatives-considered:
-  en: c523a9b402588189
-  zh: bced37eb1040360a
+  en: 3e3a08dc992b1be8
+  zh: e9b37d1c3d563316
 /agent-note-two-llm-adapters-as-a-design-verification-twin/consequences:
-  en: 71cc34560fc2e012
-  zh: 91ea73e3e009a9a5
+  en: 23780590becc005a
+  zh: c46f9fea8fe33637

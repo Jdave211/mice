@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/llm/plugin-package-inventory-compat/README.md
+/:
+  en: f9a087e42a01c231
+  zh: 039d6826cd5dd5fb
+/mice-ai-mice-plugin-package-inventory-compat:
+  en: 4eb96a0b051b3678
+  zh: 736bab0e041345bb
+/mice-ai-mice-plugin-package-inventory-compat/summary:
+  en: 232f6dc40826a05b
+  zh: 5a371e3c31185cd6
+/mice-ai-mice-plugin-package-inventory-compat/table-of-contents:
+  en: 13227fb47b30946f
+  zh: 97fe1dca5445d22a
+/mice-ai-mice-plugin-package-inventory-compat/configuration:
+  en: 8b7218e7711cd447
+  zh: c4895cdf9e600464
+/mice-ai-mice-plugin-package-inventory-compat/collection:
+  en: 84f1464e3c214bc1
+  zh: 8a532a242aee9a31
+/mice-ai-mice-plugin-package-inventory-compat/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/mice-ai-mice-plugin-package-inventory-compat/model-experience/package-inventory-metadata:
+  en: 8404d42a8da26f33
+  zh: b02b147c99b2d7eb
+/mice-ai-mice-plugin-package-inventory-compat/model-experience/package-inventory-metadata/what-the-model-sees:
+  en: fe95d7335802c5f5
+  zh: 31cb60afe9fe2c91
+/mice-ai-mice-plugin-package-inventory-compat/model-experience/package-inventory-metadata/token-effect:
+  en: 0f65cf393a8ea010
+  zh: ed89ff386373899d
+/mice-ai-mice-plugin-package-inventory-compat/model-experience/package-inventory-metadata/kv-cache-effect:
+  en: 6dc3e97d0281180a
+  zh: 7abe4d4b128ef32d
+/mice-ai-mice-plugin-package-inventory-compat/known-limitations-and-deferred-work:
+  en: cf2f28daf83bb4a8
+  zh: 3e18c67cea5e0ece
+/mice-ai-mice-plugin-package-inventory-compat/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: e88aeb617ffb74ea

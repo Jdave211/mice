@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/llm/llm-compat-api-key/README.md
+/:
+  en: b906f85c70fd8b9d
+  zh: b906f85c70fd8b9d
+/mice-ai-mice-llm-compat-api-key:
+  en: 57ddd0fd96bd1bb3
+  zh: 09582ff30fc0935f
+/mice-ai-mice-llm-compat-api-key/summary:
+  en: f773692f0d27b3e4
+  zh: 82030161a136b283
+/mice-ai-mice-llm-compat-api-key/table-of-contents:
+  en: 23386452a66b2fbd
+  zh: 4cf93c4bf17b3da2
+/mice-ai-mice-llm-compat-api-key/use-this-package:
+  en: b182948d0c8cb423
+  zh: 3453bc1b015266b2
+/mice-ai-mice-llm-compat-api-key/understand-the-implementation:
+  en: 0da1bdac5b086222
+  zh: cb0099944834557d
+/mice-ai-mice-llm-compat-api-key/further-exploration:
+  en: f4aa1f27f9c461c0
+  zh: c937b21ceb6acc89
+/mice-ai-mice-llm-compat-api-key/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/mice-ai-mice-llm-compat-api-key/model-experience/authenticated-model-requests:
+  en: 5cf024f0d3370159
+  zh: ed480db8f348a42f
+/mice-ai-mice-llm-compat-api-key/model-experience/authenticated-model-requests/what-the-model-sees:
+  en: e3489df069443664
+  zh: 40b2a3515e532b13
+/mice-ai-mice-llm-compat-api-key/model-experience/authenticated-model-requests/token-effect:
+  en: 9dd6430752202069
+  zh: 53068bf7f828156f
+/mice-ai-mice-llm-compat-api-key/model-experience/authenticated-model-requests/kv-cache-effect:
+  en: 8226f9d956013ad9
+  zh: bace9524b7acc1fa
+/mice-ai-mice-llm-compat-api-key/known-limitations-and-deferred-work:
+  en: e0a41598c126c187
+  zh: afb6a7acda70a78f
+/mice-ai-mice-llm-compat-api-key/known-limitations-and-deferred-work/dev-note:
+  en: 0525041e573e96b6
+  zh: b05ed8d852498e6b

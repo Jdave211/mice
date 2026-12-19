@@ -3,21 +3,21 @@
  *
  * The type is a page, not a viewer: it claims no address. The guide page offers
  * it as an entry box, and the tree opens files through `tabActions.openResource`
- * for the `dsh-resource://file` viewers to claim. A directory link opens it
+ * for the `mice-resource://file` viewers to claim. A directory link opens it
  * with the directory to show, so the page reveals that folder instead of the
  * workspace root.
  */
-import type { ShortcutCommandId } from '@deepseek-ai/dsh-client-shortcuts/client'
-import type { SidebarRightTabDefinition } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import type { TranslateNS } from '@deepseek-ai/dsh-client-locale/client'
+import type { ShortcutCommandId } from '@mice-ai/mice-client-shortcuts/client'
+import type { SidebarRightTabDefinition } from '@mice-ai/mice-client-ui-sidebar-right/client'
+import type { TranslateNS } from '@mice-ai/mice-client-locale/client'
 import type {} from './locales.ts'
-import { GuideArtworkFiles } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { GuideArtworkFiles } from '@mice-ai/mice-client-ui-primitives/client'
 
 /** The tab kind this package owns. */
 export const FILES_KIND = 'files'
 
 /** This implementation's identity in the tab system, and the key its body registers under. */
-export const FILES_ID = '@deepseek-ai/dsh-client-ui-sidebar-files'
+export const FILES_ID = '@mice-ai/mice-client-ui-sidebar-files'
 
 /**
  * The files type's registry definition.

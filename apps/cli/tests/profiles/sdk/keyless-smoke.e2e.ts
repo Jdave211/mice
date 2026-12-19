@@ -4,11 +4,11 @@ import { tmpdir } from 'node:os'
 import { dirname, join, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { zstdDecompressSync } from 'node:zlib'
-import { resolveExampleLaunch } from '@deepseek-ai/dsh-loader-smoke'
-import { scanZstdFrames } from '@deepseek-ai/dsh-session-persistence-jsonl/src/zstd.js'
+import { resolveExampleLaunch } from '@mice-ai/mice-loader-smoke'
+import { scanZstdFrames } from '@mice-ai/mice-session-persistence-jsonl/src/zstd.js'
 import { execa } from 'execa'
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { workspaceDependencyPaths, type PrimaryRuntimeManifest } from '@deepseek-ai/dsh-tool-workspace-dependencies'
+import { workspaceDependencyPaths, type PrimaryRuntimeManifest } from '@mice-ai/mice-tool-workspace-dependencies'
 
 import { messagesResponse } from './fixtures/messages-response.ts'
 
@@ -51,7 +51,7 @@ function waitForLine(
   })
 }
 
-describe('Python SDK dsh profile keyless smoke', () => {
+describe('Python SDK mice profile keyless smoke', () => {
   it.each([
     { label: 'reports max-token turns with the default mapping config', envValue: undefined, editorEnabled: false },
     { label: 'reports max-token turns with mapping enabled through env', envValue: 'true', editorEnabled: false },
@@ -65,14 +65,14 @@ describe('Python SDK dsh profile keyless smoke', () => {
     const ptc = 'ptc' in scenario && scenario.ptc
     const unreadEdit = 'unreadEdit' in scenario && scenario.unreadEdit
 
-    const root = await mkdtemp(join(tmpdir(), 'dsh-python-sdk-runtime-smoke-'))
+    const root = await mkdtemp(join(tmpdir(), 'mice-python-sdk-runtime-smoke-'))
     const unreadFile = join(root, 'notes.txt')
     if (unreadEdit) await writeFile(unreadFile, 'alpha\n')
     const editorPatch = join(root, 'editor.patch.yml')
     if (editorEnabled) await writeFile(editorPatch, [
       '- insert:',
       '    - id: tool-str-replace-editor',
-      "      name: '@deepseek-ai/dsh-tool-str-replace-editor'",
+      "      name: '@mice-ai/mice-tool-str-replace-editor'",
       '',
     ].join('\n'))
     const modelRequests: Record<string, unknown>[] = []
@@ -108,13 +108,13 @@ describe('Python SDK dsh profile keyless smoke', () => {
       cwd: repoRoot,
       env: {
         ...launch.env,
-        DSH_HOME: join(root, '.dsh'),
-        DSH_PERMISSION_MODE: 'danger-full-access',
-        DSH_TELEMETRY_DISABLED: '1',
-        DSH_TOOLS_MODE: ptc ? 'native' : 'ptc',
-        DEEPSEEK_API_KEY: 'keyless-smoke-no-call',
-        DEEPSEEK_BASE_URL: `http://127.0.0.1:${address.port}`,
-        ...(envValue === undefined ? {} : { DSH_MAX_TOKENS_AS_SUCCESS: envValue }),
+        MICE_HOME: join(root, '.mice'),
+        MICE_PERMISSION_MODE: 'danger-full-access',
+        MICE_TELEMETRY_DISABLED: '1',
+        MICE_TOOLS_MODE: ptc ? 'native' : 'ptc',
+        MICE_API_KEY: 'keyless-smoke-no-call',
+        MICE_BASE_URL: `http://127.0.0.1:${address.port}`,
+        ...(envValue === undefined ? {} : { MICE_MAX_TOKENS_AS_SUCCESS: envValue }),
       },
       timeout: 35_000,
       killSignal: 'SIGKILL',
@@ -138,8 +138,8 @@ describe('Python SDK dsh profile keyless smoke', () => {
         method: 'initialize',
         params: {
           cwd: root,
-          provider: 'deepseek-official',
-          model: 'deepseek-v4-pro',
+          provider: 'compat-official',
+          model: 'compat-v4-pro',
           reasoningEffort: 'max',
           maxTokens: 1234,
         },
@@ -148,7 +148,7 @@ describe('Python SDK dsh profile keyless smoke', () => {
       expect(initialized).toMatchObject({
         jsonrpc: '2.0',
         id: 1,
-        result: { serverInfo: { name: 'deepseek-harness-sdk-runtime' } },
+        result: { serverInfo: { name: 'mice-sdk-runtime' } },
       })
 
       child.stdin.write(`${JSON.stringify({
@@ -204,15 +204,15 @@ describe('Python SDK dsh profile keyless smoke', () => {
         'Time sampled while preparing']) {
         expect(requestText.includes(text), text).toBe(true)
       }
-      expect(requestText).not.toContain('Current DeepSeek Harness implementation checkout:')
-      expect(requestText).not.toContain('Current DeepSeek Harness Web GUI URL:')
+      expect(requestText).not.toContain('Current Mice implementation checkout:')
+      expect(requestText).not.toContain('Current Mice Web GUI URL:')
 
       child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'shutdown' })}\n`)
       const shutdown = await waitForLine(lines, value => value.id === 3, () => stderr)
       expect(shutdown).toMatchObject({ jsonrpc: '2.0', id: 3, result: {} })
       const exit = await child
       expect(exit.exitCode, `signal=${String(exit.signal)}; stderr=${stderr}`).toBe(0)
-      const sessionsRoot = join(root, '.dsh', 'sessions')
+      const sessionsRoot = join(root, '.mice', 'sessions')
       const files = await readdir(sessionsRoot, { recursive: true })
       // Session logs are JSONL across one zstd frame per batch, header frame
       // first. Decompress frames explicitly: a single call over concatenated
@@ -254,7 +254,7 @@ describe('Python SDK dsh profile keyless smoke', () => {
     { label: 'offloads an over-budget image and continues with sdk-minimal', editorEnabled: false, imageEnabled: true, optOut: false, offloadEnabled: true },
     { label: 'retains the previous tools through the documented opt-out patch', editorEnabled: false, imageEnabled: false, optOut: true, offloadEnabled: false },
   ])('$label', async ({ editorEnabled, imageEnabled, optOut, offloadEnabled }) => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-python-sdk-minimal-'))
+    const root = await mkdtemp(join(tmpdir(), 'mice-python-sdk-minimal-'))
     onTestFinished(() => rm(root, { recursive: true, force: true }))
     const editorPatch = join(root, 'editor.patch.yml')
     if (editorEnabled) {
@@ -271,9 +271,9 @@ describe('Python SDK dsh profile keyless smoke', () => {
       await writeFile(editorPatch, yaml!)
     }
     if (offloadEnabled) await writeFile(editorPatch, [
-      '- id: llm-deepseek',
+      '- id: llm-compat',
       '  config:',
-      '    apiKeyEnv: DEEPSEEK_API_KEY',
+      '    apiKeyEnv: MICE_API_KEY',
       '    maxRequestFilesBytes: 1',
       '    imageOffloadByteQuantum: 1',
       '',
@@ -328,10 +328,10 @@ describe('Python SDK dsh profile keyless smoke', () => {
       cwd: repoRoot,
       env: {
         ...launch.env,
-        DSH_HOME: join(root, '.dsh'),
-        DSH_SYSTEM_PROMPT: 'Minimal allowlist prompt.',
-        DEEPSEEK_API_KEY: 'keyless-smoke-no-call',
-        DEEPSEEK_BASE_URL: `http://127.0.0.1:${address.port}`,
+        MICE_HOME: join(root, '.mice'),
+        MICE_SYSTEM_PROMPT: 'Minimal allowlist prompt.',
+        MICE_API_KEY: 'keyless-smoke-no-call',
+        MICE_BASE_URL: `http://127.0.0.1:${address.port}`,
       },
       timeout: 35_000,
       killSignal: 'SIGKILL',
@@ -353,7 +353,7 @@ describe('Python SDK dsh profile keyless smoke', () => {
         jsonrpc: '2.0',
         id: 1,
         method: 'initialize',
-        params: { cwd: root, provider: 'deepseek-official', model: imageEnabled ? 'deepseek-flash' : 'deepseek-v4-pro' },
+        params: { cwd: root, provider: 'compat-official', model: imageEnabled ? 'compat-flash' : 'compat-v4-pro' },
       })}\n`)
       await waitForLine(lines, value => value.id === 1, () => stderr)
       child.stdin.write(`${JSON.stringify({
@@ -374,10 +374,10 @@ describe('Python SDK dsh profile keyless smoke', () => {
       })
 
       const profile = JSON.parse(
-        await readFile(join(root, '.dsh', 'profiles', 'sdk-minimal', 'package.json'), 'utf8'),
-      ) as { dsh?: { profile?: { bundles?: string[] } } }
-      expect(profile.dsh?.profile).toEqual({
-        bundles: ['@deepseek-ai/dsh-sdk-minimal'],
+        await readFile(join(root, '.mice', 'profiles', 'sdk-minimal', 'package.json'), 'utf8'),
+      ) as { mice?: { profile?: { bundles?: string[] } } }
+      expect(profile.mice?.profile).toEqual({
+        bundles: ['@mice-ai/mice-sdk-minimal'],
       })
       expect(modelRequests[0]?.tools).toEqual(expect.any(Array))
       const tools = modelRequests[0]?.tools as { name?: string }[]
@@ -404,7 +404,7 @@ describe('Python SDK dsh profile keyless smoke', () => {
             { type: 'image', source: { type: 'file', file_id: 'file-minimal-image' } },
           ]))
         }
-        const stored = await readdir(join(root, '.dsh', 'attachments', 'v1', 'objects'), { recursive: true })
+        const stored = await readdir(join(root, '.mice', 'attachments', 'v1', 'objects'), { recursive: true })
         expect(stored.some(file => /[a-f0-9]{64}$/u.test(file))).toBe(true)
       }
       if (editorEnabled) {
@@ -439,8 +439,8 @@ describe('Python SDK dsh profile keyless smoke', () => {
   }, 40_000)
 
   it.each([false, true])('exits after startup failure with stdin open (logs blocked: %s)', async (blocked) => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-sdk-startup-exit-'))
-    const home = join(root, '.dsh')
+    const root = await mkdtemp(join(tmpdir(), 'mice-sdk-startup-exit-'))
+    const home = join(root, '.mice')
     const patch = join(root, 'failure.yml')
     await mkdir(home)
     if (blocked) await writeFile(join(home, 'logs'), 'blocked')
@@ -449,7 +449,7 @@ describe('Python SDK dsh profile keyless smoke', () => {
       ...launch.args, '--profile', 'sdk', '--patch', patch,
     ], {
       cwd: repoRoot,
-      env: { ...launch.env, DSH_HOME: home, DSH_TELEMETRY_DISABLED: '1', DEEPSEEK_API_KEY: 'keyless-no-call' },
+      env: { ...launch.env, MICE_HOME: home, MICE_TELEMETRY_DISABLED: '1', MICE_API_KEY: 'keyless-no-call' },
       stdin: 'pipe',
       stripFinalNewline: false,
       timeout: 25_000,
@@ -484,7 +484,7 @@ describe('Python SDK dsh profile keyless smoke', () => {
     { tz: 'America/New_York', sampled: 'Browser time zone for this request: America/New_York. Interpret otherwise-unqualified dates and times in this zone.' },
     { tz: 'GMT', sampled: 'Browser time zone for this request: unavailable. Ask the user to clarify otherwise-unqualified dates and times.' },
   ])('shows the model the reported or sampled prompt time zone (TZ=$tz)', async ({ tz, sampled }) => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-sdk-time-zone-'))
+    const root = await mkdtemp(join(tmpdir(), 'mice-sdk-time-zone-'))
     onTestFinished(() => rm(root, { recursive: true, force: true }))
     const modelRequests: string[] = []
     const modelServer = createServer((request, response) => {
@@ -505,10 +505,10 @@ describe('Python SDK dsh profile keyless smoke', () => {
       cwd: repoRoot,
       env: {
         ...launch.env,
-        DSH_HOME: join(root, '.dsh'),
-        DSH_TELEMETRY_DISABLED: '1',
-        DEEPSEEK_API_KEY: 'keyless-smoke-no-call',
-        DEEPSEEK_BASE_URL: `http://127.0.0.1:${address.port}`,
+        MICE_HOME: join(root, '.mice'),
+        MICE_TELEMETRY_DISABLED: '1',
+        MICE_API_KEY: 'keyless-smoke-no-call',
+        MICE_BASE_URL: `http://127.0.0.1:${address.port}`,
         TZ: tz,
       },
       timeout: 35_000,
@@ -543,7 +543,7 @@ describe('Python SDK dsh profile keyless smoke', () => {
       return modelRequests.at(-1)!
     }
 
-    await send(1, 'initialize', { cwd: root, provider: 'deepseek-official', model: 'deepseek-v4-pro' })
+    await send(1, 'initialize', { cwd: root, provider: 'compat-official', model: 'compat-v4-pro' })
     expect(await promptRequest(2, 'explicit', 'US/Eastern')).toContain(
       'Browser time zone for this request: America/New_York. Interpret otherwise-unqualified dates and times in this zone.',
     )
@@ -561,7 +561,7 @@ describe('Python SDK dsh profile keyless smoke', () => {
   }, 40_000)
 
   it('rejects an invalid max-token success env value', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-python-sdk-runtime-invalid-'))
+    const root = await mkdtemp(join(tmpdir(), 'mice-python-sdk-runtime-invalid-'))
     try {
       const { exitCode, stdout, stderr } = await execa(launch.command, [
         ...launch.args,
@@ -571,9 +571,9 @@ describe('Python SDK dsh profile keyless smoke', () => {
         cwd: repoRoot,
         env: {
           ...launch.env,
-          DSH_HOME: join(root, '.dsh'),
-          DEEPSEEK_API_KEY: 'keyless-smoke-no-call',
-          DSH_MAX_TOKENS_AS_SUCCESS: 'sometimes',
+          MICE_HOME: join(root, '.mice'),
+          MICE_API_KEY: 'keyless-smoke-no-call',
+          MICE_MAX_TOKENS_AS_SUCCESS: 'sometimes',
         },
         stdin: 'ignore',
         timeout: 25_000,
@@ -584,7 +584,7 @@ describe('Python SDK dsh profile keyless smoke', () => {
       expect(exitCode, stderr).toBe(1)
       expect(stdout).toBe('')
       expect(stderr).toContain('startup failed:')
-      expect(stderr).toContain('sdk-jsonrpc-server (required)\n    Package: @deepseek-ai/dsh-sdk-jsonrpc-server\n    SyntaxError')
+      expect(stderr).toContain('sdk-jsonrpc-server (required)\n    Package: @mice-ai/mice-sdk-jsonrpc-server\n    SyntaxError')
       expect(stderr).toContain('sometimes')
     } finally {
       await rm(root, { recursive: true, force: true })
@@ -652,9 +652,9 @@ it.each(['unset', 'empty', 'full', 'python-only', 'python-only-patched', 'wrong-
   const officeLaunch = resolveExampleLaunch({
     srcBin: fileURLToPath(new URL('../../../src/bin.ts', import.meta.url)), mode: 'lib',
     configArgs: ['--profile', 'sdk', '--patch', cliPatch],
-    env: { DSH_HOME: home, DSH_PRIMARY_RUNTIME: mode === 'unset' ? undefined : mode === 'empty' ? '' : source + '/',
-      DSH_PERMISSION_MODE: 'danger-full-access', DSH_TELEMETRY_DISABLED: '1',
-      DEEPSEEK_API_KEY: 'local-fixture', DEEPSEEK_BASE_URL: `http://127.0.0.1:${address.port}` },
+    env: { MICE_HOME: home, MICE_PRIMARY_RUNTIME: mode === 'unset' ? undefined : mode === 'empty' ? '' : source + '/',
+      MICE_PERMISSION_MODE: 'danger-full-access', MICE_TELEMETRY_DISABLED: '1',
+      MICE_API_KEY: 'local-fixture', MICE_BASE_URL: `http://127.0.0.1:${address.port}` },
   })
   const child = execa(officeLaunch.command, officeLaunch.args, { cwd: repoRoot, env: officeLaunch.env, timeout: 60_000, reject: false })
   onTestFinished(async () => { child.kill('SIGKILL'); await child })
@@ -671,7 +671,7 @@ it.each(['unset', 'empty', 'full', 'python-only', 'python-only-patched', 'wrong-
     child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id, method, params })}\n`)
     return waitForLine(lines, value => value.id === id, () => stderr)
   }
-  expect(await send(1, 'initialize', { cwd: root, provider: 'deepseek-official', model: 'deepseek-v4-pro' })).toHaveProperty('result')
+  expect(await send(1, 'initialize', { cwd: root, provider: 'compat-official', model: 'compat-v4-pro' })).toHaveProperty('result')
   await send(2, 'session/prompt', { sessionId: 'office', contentBlocks: [{ type: 'text', text: 'Query workspace dependencies.' }] })
   await waitForLine(lines, (value) => {
     const params = value.params as { sessionId?: string; event?: { type?: string } } | undefined
@@ -727,14 +727,14 @@ it.each(['unset', 'empty', 'full', 'python-only', 'python-only-patched', 'wrong-
   expect(exit.timedOut).toBe(false)
   expect(exit.signal).toBeUndefined()
   expect(exit.exitCode, stderr).toBe(0)
-  await expect(readFile(join(home, 'dsh-runtimes', 'dsh-primary-runtime', 'runtime.json'))).rejects.toMatchObject({ code: 'ENOENT' })
+  await expect(readFile(join(home, 'mice-runtimes', 'mice-primary-runtime', 'runtime.json'))).rejects.toMatchObject({ code: 'ENOENT' })
 })
 
-it.each(['standard', 'ptc'] as const)('lists and loads the packaged dsh-doc skill through the SDK profile (%s)', async (mode) => {
-  const root = await mkdtemp(join(tmpdir(), 'sdk-dsh-doc-'))
+it.each(['standard', 'ptc'] as const)('lists and loads the packaged mice-doc skill through the SDK profile (%s)', async (mode) => {
+  const root = await mkdtemp(join(tmpdir(), 'sdk-mice-doc-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   const requests: { tools: { name: string }[]; messages: unknown }[] = []
-  const toolUses = mode === 'standard' ? [{ type: 'tool_use', id: 'dsh-doc', name: 'skill', input: { name: 'dsh-doc' } } as const] : []
+  const toolUses = mode === 'standard' ? [{ type: 'tool_use', id: 'mice-doc', name: 'skill', input: { name: 'mice-doc' } } as const] : []
   const server = createServer((request, response) => {
     let body = ''
     request.setEncoding('utf8').on('data', (chunk: string) => { body += chunk })
@@ -752,8 +752,8 @@ it.each(['standard', 'ptc'] as const)('lists and loads the packaged dsh-doc skil
   const launch = resolveExampleLaunch({
     srcBin: fileURLToPath(new URL('../../../src/bin.ts', import.meta.url)), mode: 'lib',
     configArgs: ['--profile', 'sdk', ...mode === 'ptc' ? ['--patch', join(repoRoot, 'apps/cli/config/examples/ptc.yml')] : []],
-    env: { DSH_HOME: join(root, 'home'), DSH_PRIMARY_RUNTIME: '', DSH_PERMISSION_MODE: 'danger-full-access', DSH_TELEMETRY_DISABLED: '1',
-      DEEPSEEK_API_KEY: 'local-fixture', DEEPSEEK_BASE_URL: `http://127.0.0.1:${address.port}` },
+    env: { MICE_HOME: join(root, 'home'), MICE_PRIMARY_RUNTIME: '', MICE_PERMISSION_MODE: 'danger-full-access', MICE_TELEMETRY_DISABLED: '1',
+      MICE_API_KEY: 'local-fixture', MICE_BASE_URL: `http://127.0.0.1:${address.port}` },
   })
   const child = execa(launch.command, launch.args, { cwd: repoRoot, env: launch.env, timeout: 60_000, reject: false })
   onTestFinished(async () => { child.kill('SIGKILL'); await child })
@@ -770,21 +770,21 @@ it.each(['standard', 'ptc'] as const)('lists and loads the packaged dsh-doc skil
     child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id, method, params })}\n`)
     return waitForLine(lines, value => value.id === id, () => stderr)
   }
-  expect(await send(1, 'initialize', { cwd: root, provider: 'deepseek-official', model: 'deepseek-v4-pro' })).toHaveProperty('result')
-  await send(2, 'session/prompt', { sessionId: 'dsh-doc', contentBlocks: [{ type: 'text', text: 'How do DSH presets work?' }] })
+  expect(await send(1, 'initialize', { cwd: root, provider: 'compat-official', model: 'compat-v4-pro' })).toHaveProperty('result')
+  await send(2, 'session/prompt', { sessionId: 'mice-doc', contentBlocks: [{ type: 'text', text: 'How do MICE presets work?' }] })
   await waitForLine(lines, (value) => {
     const params = value.params as { sessionId?: string; event?: { type?: string } } | undefined
-    return value.method === 'session.event' && params?.sessionId === 'dsh-doc' && params.event?.type === 'turn/end'
+    return value.method === 'session.event' && params?.sessionId === 'mice-doc' && params.event?.type === 'turn/end'
   }, () => stderr)
   expect(requests).toHaveLength(toolUses.length + 1)
-  expect(JSON.stringify(requests[0]!.messages)).toMatch(/- `dsh-doc`: Use when a task needs facts about DeepSeek Harness/)
+  expect(JSON.stringify(requests[0]!.messages)).toMatch(/- `mice-doc`: Use when a task needs facts about Mice/)
   if (mode === 'ptc') expect(requests[0]!.tools.map(tool => tool.name)).toEqual(['run_code'])
   else {
     const messages = requests[1]!.messages as { content: { tool_use_id?: string }[] }[]
-    const loaded = JSON.stringify(messages.flatMap(message => message.content).find(block => block.tool_use_id === 'dsh-doc'))
-    const directory = join(repoRoot, 'packages/preset/agent-preset/skills/dsh-doc').split(sep).join('/')
+    const loaded = JSON.stringify(messages.flatMap(message => message.content).find(block => block.tool_use_id === 'mice-doc'))
+    const directory = join(repoRoot, 'packages/preset/agent-preset/skills/mice-doc').split(sep).join('/')
     expect(loaded).toContain(JSON.stringify(`Base directory for this skill: ${directory}`).slice(1, -1))
-    expect(loaded).toContain('# DeepSeek Harness documentation')
+    expect(loaded).toContain('# Mice documentation')
   }
   await send(3, 'shutdown')
   const exit = await child
@@ -816,8 +816,8 @@ it('inspects the Host runtime through cordis_inspect in the SDK profile', async 
   const launch = resolveExampleLaunch({
     srcBin: fileURLToPath(new URL('../../../src/bin.ts', import.meta.url)), mode: 'lib',
     configArgs: ['--profile', 'sdk'],
-    env: { DSH_HOME: join(root, 'home'), DSH_PRIMARY_RUNTIME: '', DSH_PERMISSION_MODE: 'danger-full-access', DSH_TELEMETRY_DISABLED: '1',
-      DEEPSEEK_API_KEY: 'local-fixture', DEEPSEEK_BASE_URL: `http://127.0.0.1:${address.port}` },
+    env: { MICE_HOME: join(root, 'home'), MICE_PRIMARY_RUNTIME: '', MICE_PERMISSION_MODE: 'danger-full-access', MICE_TELEMETRY_DISABLED: '1',
+      MICE_API_KEY: 'local-fixture', MICE_BASE_URL: `http://127.0.0.1:${address.port}` },
   })
   const child = execa(launch.command, launch.args, { cwd: repoRoot, env: launch.env, timeout: 60_000, reject: false })
   onTestFinished(async () => { child.kill('SIGKILL'); await child })
@@ -834,8 +834,8 @@ it('inspects the Host runtime through cordis_inspect in the SDK profile', async 
     child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id, method, params })}\n`)
     return waitForLine(lines, value => value.id === id, () => stderr)
   }
-  expect(await send(1, 'initialize', { cwd: root, provider: 'deepseek-official', model: 'deepseek-v4-pro' })).toHaveProperty('result')
-  await send(2, 'session/prompt', { sessionId: 'cordis-inspect', contentBlocks: [{ type: 'text', text: 'Which DSH version is running?' }] })
+  expect(await send(1, 'initialize', { cwd: root, provider: 'compat-official', model: 'compat-v4-pro' })).toHaveProperty('result')
+  await send(2, 'session/prompt', { sessionId: 'cordis-inspect', contentBlocks: [{ type: 'text', text: 'Which MICE version is running?' }] })
   await waitForLine(lines, (value) => {
     const params = value.params as { sessionId?: string; event?: { type?: string } } | undefined
     return value.method === 'session.event' && params?.sessionId === 'cordis-inspect' && params.event?.type === 'turn/end'

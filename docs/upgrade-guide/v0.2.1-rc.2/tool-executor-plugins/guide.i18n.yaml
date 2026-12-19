@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.2/tool-executor-plugins/guide.md
 /:
-  en: 3b1ca9e0f78709e0
-  zh: 13f23adcc722f319
+  en: d6f61a50227d2765
+  zh: 9b62751c546b46e5
 /mount-a-tool-executor:
-  en: 73002a2963b9ea27
-  zh: a67ea382d7c70c61
+  en: 19ca5f1b5852a70c
+  zh: 79c2eae9ced85d9c
 /mount-a-tool-executor/change:
-  en: fac0b27c9452c4f2
-  zh: 2f53fd013ff460ba
+  en: 658f1f1bbbd90b3c
+  zh: 42dd39b59f539437
 /mount-a-tool-executor/migration:
-  en: 4d91c0177d06f4bd
-  zh: e93047b58a5aef4c
+  en: 94d0158b901f5db0
+  zh: 52fc3d3045cb9da8

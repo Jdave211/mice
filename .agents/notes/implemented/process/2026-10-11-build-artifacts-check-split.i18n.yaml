@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-10-11-build-artifacts-check-split.md
 /agent-note-split-build-artifacts-and-build-check-with-build-running-both-concurrently:
-  en: b1a98fdd8008dce1
-  zh: 15bdc2f2c2584226
+  en: 4238ad7afcc96b11
+  zh: 8ee95a51d69b5076
 /agent-note-split-build-artifacts-and-build-check-with-build-running-both-concurrently/problem:
   en: bc382ad1f1e71352
   zh: 44189bf0f69a0bf7
@@ -12,29 +12,29 @@
   en: a15c7c13f167e5ac
   zh: 63bcc2ef60c2f344
 /agent-note-split-build-artifacts-and-build-check-with-build-running-both-concurrently/decision/commands:
-  en: cc797cf688f8de64
-  zh: 5d997b686a435cc5
+  en: 9c232b7bc43d9965
+  zh: 0ac9ff016b6a843d
 /agent-note-split-build-artifacts-and-build-check-with-build-running-both-concurrently/decision/steps-and-dependencies:
-  en: d4582d38e9ca5e3d
-  zh: 4ee357e787e638f5
+  en: 5fc7c34059fdc8e4
+  zh: abbb4f254e12b71f
 /agent-note-split-build-artifacts-and-build-check-with-build-running-both-concurrently/decision/scheduling-failure-and-output:
-  en: 6a1b4ed0d9910133
-  zh: f32c6882208ded71
+  en: f8093054ff628abb
+  zh: 6921cda8e3d720a7
 /agent-note-split-build-artifacts-and-build-check-with-build-running-both-concurrently/decision/callers:
-  en: af2c86aad8ca1d98
-  zh: f3df5b513637cbe7
+  en: db03e3aa9670ab7c
+  zh: 558dc9ea3a6f14be
 /agent-note-split-build-artifacts-and-build-check-with-build-running-both-concurrently/decision/measurements:
-  en: b3a753ac2aab6073
-  zh: 19cbd0e32751896f
+  en: 3322fbcac6a63075
+  zh: 9f9f421fa8c4d51a
 /agent-note-split-build-artifacts-and-build-check-with-build-running-both-concurrently/decision/completeness-and-lossless-evidence:
-  en: bed9a43f84716794
-  zh: 300ba712a7812a99
+  en: d6313feaa04705ea
+  zh: 89e56f386827f378
 /agent-note-split-build-artifacts-and-build-check-with-build-running-both-concurrently/decision/intentional-trade-offs-not-lossless:
-  en: 14370bc5b54e1278
-  zh: 7ac933092d3e9954
+  en: 5a9f950fa7559e2e
+  zh: 5cd294cdb72b4059
 /agent-note-split-build-artifacts-and-build-check-with-build-running-both-concurrently/alternatives-considered:
-  en: 54905b912d17c74e
-  zh: 86a298004c8024e3
+  en: a4db4f5fa7738a26
+  zh: 6afabba7e65a0cec
 /agent-note-split-build-artifacts-and-build-check-with-build-running-both-concurrently/consequences:
-  en: 48a8cbb9e8fee654
-  zh: ece1aeaee843b48a
+  en: 0ffb29c4989003cb
+  zh: b00db4f687a31bb1

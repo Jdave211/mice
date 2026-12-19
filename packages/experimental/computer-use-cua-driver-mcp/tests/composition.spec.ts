@@ -1,28 +1,28 @@
 /** Loader composition with a real stdio child and a scripted external model. */
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import { executeToolFixture } from '@mice-ai/mice-tool-testkit'
+import * as NativeToolRegistry from '@mice-ai/mice-tool-registry-native'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context, FiberState } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import ComputerUse from '@deepseek-ai/dsh-computer-use'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ComputerUseProviderName } from '@deepseek-ai/dsh-computer-use/types'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import LlmRuntime, { LlmAdapter, type ToolCallId, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import LocalAttachmentStore from '@deepseek-ai/dsh-attachment-local'
+import { Context, FiberState } from '@mice-ai/cordis'
+import Loader from '@mice-ai/cordis-plugin-loader'
+import Include from '@mice-ai/cordis-plugin-include'
+import ComputerUse from '@mice-ai/mice-computer-use'
+import { brandString } from '@mice-ai/mice-brand'
+import type { ComputerUseProviderName } from '@mice-ai/mice-computer-use/types'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import ToolRuntime from '@mice-ai/mice-tools'
+import LlmRuntime, { LlmAdapter, type ToolCallId, createUserMessage } from '@mice-ai/mice-llm'
+import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@mice-ai/mice-llm'
+import { type SessionId } from '@mice-ai/mice-session'
+import SessionStore from '@mice-ai/mice-session-store'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import AgentRegistry from '@mice-ai/mice-agent'
+import AgentLoop from '@mice-ai/mice-agent-loop'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import LocalAttachmentStore from '@mice-ai/mice-attachment-local'
 import * as Provider from '../src/index.ts'
 
 const TOOL = 'mcp__cua-driver-mcp__screenshot'
@@ -61,38 +61,38 @@ class ScreenshotModel extends LlmAdapter {
 }
 
 async function load(mode?: string): Promise<{ ctx: Context; root: string; model: ScreenshotModel }> {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-computer-use-mcp-'))
+  const root = await mkdtemp(join(tmpdir(), 'mice-computer-use-mcp-'))
   roots.push(root)
   const model = new ScreenshotModel()
   const modules = new Map<string, unknown>([
-    ['@deepseek-ai/dsh-computer-use', ComputerUse],
-    ['@deepseek-ai/dsh-system-prompt', SystemPrompt],
-    ['@deepseek-ai/dsh-tools', ToolRuntime],
-    ['@deepseek-ai/dsh-tool-registry-native', NativeToolRegistry],
-    ['@deepseek-ai/dsh-llm', LlmRuntime],
-    ['@deepseek-ai/dsh-session-store', SessionStore],
-    ['@deepseek-ai/dsh-session-data-persisted', PersistedSessionDataService],
-    ['@deepseek-ai/dsh-agent', AgentRegistry],
-    ['@deepseek-ai/dsh-agent-loop', AgentLoop],
-    ['@deepseek-ai/dsh-session-projection', SessionProjectionRegistry],
+    ['@mice-ai/mice-computer-use', ComputerUse],
+    ['@mice-ai/mice-system-prompt', SystemPrompt],
+    ['@mice-ai/mice-tools', ToolRuntime],
+    ['@mice-ai/mice-tool-registry-native', NativeToolRegistry],
+    ['@mice-ai/mice-llm', LlmRuntime],
+    ['@mice-ai/mice-session-store', SessionStore],
+    ['@mice-ai/mice-session-data-persisted', PersistedSessionDataService],
+    ['@mice-ai/mice-agent', AgentRegistry],
+    ['@mice-ai/mice-agent-loop', AgentLoop],
+    ['@mice-ai/mice-session-projection', SessionProjectionRegistry],
 
-    ['@deepseek-ai/dsh-attachment-local', LocalAttachmentStore],
+    ['@mice-ai/mice-attachment-local', LocalAttachmentStore],
     ['@fixture/model', { inject: ['llm'], apply(ctx: Context) { ctx.effect(() => ctx.llm.registerAdapter(['fixture'], model)) } }],
-    ['@deepseek-ai/dsh-experimental-computer-use-cua-driver-mcp', Provider],
+    ['@mice-ai/mice-experimental-computer-use-cua-driver-mcp', Provider],
   ])
   const configPath = join(root, 'cordis.yml')
   await writeFile(configPath, JSON.stringify([...modules.keys()].map(name => ({
-    id: name === '@deepseek-ai/dsh-experimental-computer-use-cua-driver-mcp' ? 'computer-use-driver' : undefined,
+    id: name === '@mice-ai/mice-experimental-computer-use-cua-driver-mcp' ? 'computer-use-driver' : undefined,
     name,
-    config: name === '@deepseek-ai/dsh-experimental-computer-use-cua-driver-mcp'
+    config: name === '@mice-ai/mice-experimental-computer-use-cua-driver-mcp'
       ? {
         command: process.execPath,
         args: [fixture, root, ...(mode === undefined ? [] : [mode])],
         reconnect: { initialDelayMs: 20, maxDelayMs: 40, maxAttempts: 2 },
       }
-      : name === '@deepseek-ai/dsh-attachment-local'
-        ? { dshHome: root }
-        : name === '@deepseek-ai/dsh-agent-loop' ? { agents: [] } : {},
+      : name === '@mice-ai/mice-attachment-local'
+        ? { miceHome: root }
+        : name === '@mice-ai/mice-agent-loop' ? { agents: [] } : {},
   }))))
   const ctx = new Context()
   contexts.push(ctx)

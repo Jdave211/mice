@@ -3,15 +3,15 @@
  * search results page (Startpage by default, Yahoo/Google/Bing/Brave configurable) so result
  * widgets, digests, and snippets from JavaScript-heavy pages are visible to
  * the model instead of a raw static HTML scrape.
- * @module @deepseek-ai/dsh-web-search-playwright/provider
+ * @module @mice-ai/mice-web-search-playwright/provider
  */
 
 import { existsSync } from 'node:fs'
 import type { Browser, Page } from 'playwright-core'
-import { errorMessage } from '@deepseek-ai/dsh-error'
-import { WebError } from '@deepseek-ai/dsh-web'
-import type { WebSearchProvider, WebSearchRequest, WebSearchResult, WebSearchSource } from '@deepseek-ai/dsh-web'
-import type { LocalizedText } from '@deepseek-ai/dsh-package-manifest'
+import { errorMessage } from '@mice-ai/mice-error'
+import { WebError } from '@mice-ai/mice-web'
+import type { WebSearchProvider, WebSearchRequest, WebSearchResult, WebSearchSource } from '@mice-ai/mice-web'
+import type { LocalizedText } from '@mice-ai/mice-package-manifest'
 
 /** Stable provider id registered in `ctx.web`. */
 export const PLAYWRIGHT_SEARCH_PROVIDER_ID = 'playwright'
@@ -192,6 +192,12 @@ const LINE_NOISE_PATTERN = [
   'turn off all sponsored results.*',
 ].join('|')
 
+/**
+ * Parse one rendered search-results page into deduplicated sources and readable text.
+ * @param page - rendered title, URL, visible text, and links.
+ * @param maxSources - maximum source entries to retain; defaults 5.
+ * @returns whether the page was challenged and the normalized search result.
+ */
 export function parseRenderedSearchPage(page: RenderedSearchPage, maxSources = 5): { blocked: boolean; result: WebSearchResult } {
   const lines = cleanLines(page.text)
   const head = lines.slice(0, 120).join('\n')

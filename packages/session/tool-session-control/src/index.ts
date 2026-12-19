@@ -1,17 +1,17 @@
 /**
  * Model-authored messages to ordinary Web Sessions with runtime-owned sender attribution.
- * @module @deepseek-ai/dsh-tool-session-control
+ * @module @mice-ai/mice-tool-session-control
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-api-session-controller'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-subagent'
-import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
-import type {} from '@deepseek-ai/dsh-workspace'
+import type { Context } from '@mice-ai/cordis'
+import type {} from '@mice-ai/mice-api-session-controller'
+import { brandString } from '@mice-ai/mice-brand'
+import { HarnessError } from '@mice-ai/mice-error'
+import { createUserMessage } from '@mice-ai/mice-llm'
+import type { SessionId } from '@mice-ai/mice-session'
+import type {} from '@mice-ai/mice-subagent'
+import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@mice-ai/mice-tools'
+import type {} from '@mice-ai/mice-workspace'
 
 /** Cordis plugin name. */
 export const name = 'tool-session-control'
@@ -118,7 +118,7 @@ export function apply(ctx: Context): void {
       }
       exec.signal.throwIfAborted()
       assertUnarchived(id)
-      // The source is the agent-message kind dsh-subagent declares. The prefix differs from send_message,
+      // The source is the agent-message kind mice-subagent declares. The prefix differs from send_message,
       // whose `Agent <name>` senders resolve only inside the recipient's subagent tree.
       const message = createUserMessage({
         content: [{ type: 'text', text: `Session ${caller.id} sent a message: ` }, { type: 'text', text: args.message }],

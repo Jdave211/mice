@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for 2026-07-29-mice-source-launch-tsx-esm.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-29-mice-source-launch-tsx-esm.md
+/agent-note-mice-source-launch-through-the-tsx-esm-hook:
+  en: e3358bd68426c4ec
+  zh: 22151d45b58fa332
+/agent-note-mice-source-launch-through-the-tsx-esm-hook/problem:
+  en: d13aa56d01c1181d
+  zh: 837427ed6963c39d
+/agent-note-mice-source-launch-through-the-tsx-esm-hook/decision:
+  en: a3a3be7b31cbd829
+  zh: 36879b58f8e8f938
+/agent-note-mice-source-launch-through-the-tsx-esm-hook/alternatives-considered:
+  en: c6eec3d899a61df1
+  zh: 128edd753d49c0da
+/agent-note-mice-source-launch-through-the-tsx-esm-hook/consequences:
+  en: 7c8eb105520ccae3
+  zh: 9dc85ecda408de5a

@@ -1,7 +1,7 @@
 /**
  * Default Agent driver over queued turns and step-boundary input. Every request
  * is derived from the session log.
- * @module dsh-agent-loop/agent
+ * @module mice-agent-loop/agent
  */
 
 import type {
@@ -16,27 +16,27 @@ import type {
   InboxTarget,
   PreStepDecision,
   RequestErrorAction,
-} from '@deepseek-ai/dsh-agent'
-import { AgentModel, agentEvents, assembleContextFor } from '@deepseek-ai/dsh-agent'
-import type { GenerateOptions, LlmCallConfig, Message, PreparedLlmCall } from '@deepseek-ai/dsh-llm'
+} from '@mice-ai/mice-agent'
+import { AgentModel, agentEvents, assembleContextFor } from '@mice-ai/mice-agent'
+import type { GenerateOptions, LlmCallConfig, Message, PreparedLlmCall } from '@mice-ai/mice-llm'
 import {
   LlmError,
   createAssistantMessage,
   createDeveloperMessage,
   errorChain,
   markAgentLoopRequest,
-} from '@deepseek-ai/dsh-llm'
-import { assertNever, deepFreeze } from '@deepseek-ai/dsh-util-values'
-import type { Scope } from '@deepseek-ai/dsh-scope'
-import { createScope } from '@deepseek-ai/dsh-scope'
-import type { EpochHeader, RequestContext, Session, SessionId, SessionSeq, TurnEndReason, UserMessage } from '@deepseek-ai/dsh-session'
-import { ToolCallRecovery } from '@deepseek-ai/dsh-session'
-import { canonicalHeader, headerEquals } from '@deepseek-ai/dsh-session-store'
-import { renderContextSections } from '@deepseek-ai/dsh-system-prompt'
-import type { PromptAssembly } from '@deepseek-ai/dsh-system-prompt'
-import { ToolBatchExecutionError } from '@deepseek-ai/dsh-tools'
-import { ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
-import type { Context } from '@deepseek-ai/cordis'
+} from '@mice-ai/mice-llm'
+import { assertNever, deepFreeze } from '@mice-ai/mice-util-values'
+import type { Scope } from '@mice-ai/mice-scope'
+import { createScope } from '@mice-ai/mice-scope'
+import type { EpochHeader, RequestContext, Session, SessionId, SessionSeq, TurnEndReason, UserMessage } from '@mice-ai/mice-session'
+import { ToolCallRecovery } from '@mice-ai/mice-session'
+import { canonicalHeader, headerEquals } from '@mice-ai/mice-session-store'
+import { renderContextSections } from '@mice-ai/mice-system-prompt'
+import type { PromptAssembly } from '@mice-ai/mice-system-prompt'
+import { ToolBatchExecutionError } from '@mice-ai/mice-tools'
+import { ToolStep } from '@mice-ai/mice-tools/pipeline'
+import type { Context } from '@mice-ai/cordis'
 import { ReactLoopInbox, type InboxProjectionState } from './inbox.ts'
 import { RuntimeContextProjection } from './runtime-context.ts'
 import { AssistantStreamAttempt } from './assistant-stream.ts'

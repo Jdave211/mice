@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write python/sdk/examples/README.md
 /python-sdk-example:
-  en: c97ffc5ce0f7db05
-  zh: bdd91202075498a3
+  en: 450bac4630c1ca46
+  zh: c7de7d596f871782
 /python-sdk-example/run-the-minimal-agent:
-  en: 9807fc909be30878
-  zh: 9cef470f85212250
+  en: ad630f4504ac5f23
+  zh: 5a3149cea36ee24b
 /python-sdk-example/compact-a-full-sdk-session:
-  en: 6325ac9aaf9b9b67
-  zh: 004a0ba5c2ff341b
+  en: fba3c69213bcdccf
+  zh: c89f22b2b5d26c78
 /python-sdk-example/change-session-permissions:
-  en: 1fe5e06c6842a53b
-  zh: ff0836d8cffaeef7
+  en: ea738650b0212093
+  zh: f127f4e3393aaeda
 /python-sdk-example/review-a-plan:
   en: 7a6d2d7929724240
   zh: 8a938c71a827f09b
@@ -21,8 +21,8 @@
   en: 59f62e70dc508bd6
   zh: bb10e2db241a2e92
 /python-sdk-example/manage-full-profile-plugins-with-approvals:
-  en: 654011a3ca04a691
-  zh: c33714237e9d5c64
+  en: c258aec3e1be3eb2
+  zh: 68a2a546dd1553ed
 /python-sdk-example/add-plugins:
-  en: 5e1e30dac13f6c9e
-  zh: 0af98ebb75c88f43
+  en: 62586147a9a307c2
+  zh: eec05f077ee85a10

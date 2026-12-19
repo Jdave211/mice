@@ -5,75 +5,75 @@
 /:
   en: 0d36989eb614345d
   zh: a0a1a18c07621393
-/deepseek-harness-desktop:
-  en: 69a6e0c6712e463b
-  zh: 84e1d0b09c803704
-/deepseek-harness-desktop/summary:
+/mice-desktop:
+  en: e576f9a5527b12e6
+  zh: 110fc99a84808118
+/mice-desktop/summary:
   en: 7bc8bf30de693222
   zh: e85993d8852b6cab
-/deepseek-harness-desktop/table-of-contents:
-  en: 127ea90553cb6af7
-  zh: 7b1c5aec8558c684
-/deepseek-harness-desktop/application-overview:
-  en: 65a4d4f8fcfeaa63
-  zh: 57d228c1d812430e
-/deepseek-harness-desktop/terminal-command:
-  en: 988bf8bb84cf7c9a
-  zh: 28cefc949c7f52ce
-/deepseek-harness-desktop/closing-the-window-and-quitting:
-  en: bb35a022c37955c9
-  zh: ab2ef22d398d83a0
-/deepseek-harness-desktop/key-technical-decisions:
-  en: 19642526da04f108
-  zh: 506ea427d46bb38f
-/deepseek-harness-desktop/key-technical-decisions/bundled-workspace-dependencies:
-  en: 2a78ce533d2a9a2b
-  zh: b8d94edf93bbd089
-/deepseek-harness-desktop/bundled-command-runtime:
-  en: 372297005b57a08b
-  zh: 074a635ac17e4362
-/deepseek-harness-desktop/installation-ownership:
-  en: b9eff63ca25bb96d
-  zh: 50feb6af9cb8c54d
-/deepseek-harness-desktop/installation-ownership/runtime-and-plugin-activation:
-  en: 4951cd3ee659eb33
-  zh: 96bdd6358dad587a
-/deepseek-harness-desktop/installation-ownership/host-environment:
-  en: 98cf848762482d48
-  zh: 74f9100a39ec8c2f
-/deepseek-harness-desktop/develop:
-  en: 3918667164e0f93e
-  zh: 2e5c2f8de9e715ee
-/deepseek-harness-desktop/develop/startup-onboarding:
-  en: 67dc7ef3e293236a
-  zh: 1b224db684a2d1d7
-/deepseek-harness-desktop/develop/welcome-window-appearance:
-  en: 617a89aeb28131b9
-  zh: 4d84bd5d86501c86
-/deepseek-harness-desktop/package:
-  en: 7200a35dbed997c3
-  zh: 511d6961530757f1
-/deepseek-harness-desktop/windows-installer-interface:
-  en: 80f8f18b571864b6
-  zh: 45af1d593b7e1b64
-/deepseek-harness-desktop/updates:
-  en: 67f615edb169c8c9
-  zh: a03f706c65005486
-/deepseek-harness-desktop/updates/local-desktop-settings:
-  en: 4309fec655fed1a7
-  zh: 776a10e90a9ce5da
-/deepseek-harness-desktop/updates/mandatory-update-policy:
-  en: 27992faa0c2fc30b
-  zh: d0fcf60a3c776553
-/deepseek-harness-desktop/updates/local-updater-qualification:
-  en: 46e16d14db4d3382
-  zh: 661c49dda2706a8b
-/deepseek-harness-desktop/low-level-development-overrides:
-  en: 8264b135871e8978
-  zh: 0939aafb1b2961fc
-/deepseek-harness-desktop/known-limitations:
-  en: b1eeadfefb338056
-  zh: 28683fbdf1e98685
-/deepseek-harness-desktop/dev-note:
-  en: 8e26b460ba31f21b
-  zh: fbcd0307b3867125
+/mice-desktop/table-of-contents:
+  en: fbd1c09f47842543
+  zh: 11f1efe6fae1312b
+/mice-desktop/application-overview:
+  en: 8f318283a11e665b
+  zh: 3f4ae9330e6ce12a
+/mice-desktop/terminal-command:
+  en: 2e4068a201d4c661
+  zh: fd62f85381b93e24
+/mice-desktop/closing-the-window-and-quitting:
+  en: e16acd1f8949ae60
+  zh: 10b547b89024327e
+/mice-desktop/key-technical-decisions:
+  en: 8a5092a1a8906b40
+  zh: 46579c212f3e904f
+/mice-desktop/key-technical-decisions/bundled-workspace-dependencies:
+  en: dfdeb8000f71e584
+  zh: 49b45c5cfbe518c4
+/mice-desktop/bundled-command-runtime:
+  en: e3a1fafd43b0f3e0
+  zh: 1e2d0027ccfcbe24
+/mice-desktop/installation-ownership:
+  en: aa01577654fa70b9
+  zh: ef753e124f9a786d
+/mice-desktop/installation-ownership/runtime-and-plugin-activation:
+  en: e25c16b0f129b317
+  zh: 490ac685beb76a67
+/mice-desktop/installation-ownership/host-environment:
+  en: ec594432e704ace0
+  zh: f594b95bb08f7e31
+/mice-desktop/develop:
+  en: 7d6e97dc7298a5e2
+  zh: 91f677406f2f04e8
+/mice-desktop/develop/startup-onboarding:
+  en: 739e782afe908373
+  zh: 4afe9cf2f4a805b9
+/mice-desktop/develop/welcome-window-appearance:
+  en: 824dd5afe64b2da6
+  zh: 5eba2405ab140709
+/mice-desktop/package:
+  en: c330ccd5be698ea9
+  zh: 1b0c08b15533449f
+/mice-desktop/windows-installer-interface:
+  en: 2c9e4940c7552d7f
+  zh: 76b1726f1b5d5352
+/mice-desktop/updates:
+  en: 69376547f984a60d
+  zh: 89f33e53738b0403
+/mice-desktop/updates/local-desktop-settings:
+  en: 286fd19b18fecf65
+  zh: 805e533c775482e1
+/mice-desktop/updates/mandatory-update-policy:
+  en: 9e9f1831db097fda
+  zh: 98a2ece394bc929f
+/mice-desktop/updates/local-updater-qualification:
+  en: af6bb26d9c598740
+  zh: f2f9847974065afb
+/mice-desktop/low-level-development-overrides:
+  en: 87d1f86fd170e4de
+  zh: 2f42cbfa27d7796b
+/mice-desktop/known-limitations:
+  en: 90c1d83b2a59eb0f
+  zh: 1f3617be7a082f54
+/mice-desktop/dev-note:
+  en: c180b681c6c21e5c
+  zh: 119d4e11bb36e454

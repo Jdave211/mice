@@ -8,18 +8,18 @@
  * the project chain comes from that environment's checkout through the optional
  * `ctx.environments` service; user-global files stay on `ctx.fs`.
  *
- * @module @deepseek-ai/dsh-agent-instructions
+ * @module @mice-ai/mice-agent-instructions
  */
 
-import type {} from '@deepseek-ai/dsh-working-directory'
-import type { Context } from '@deepseek-ai/cordis'
+import type {} from '@mice-ai/mice-working-directory'
+import type { Context } from '@mice-ai/cordis'
 import { isDeepStrictEqual } from 'node:util'
-import type { Agent, PreStepDecision } from '@deepseek-ai/dsh-agent'
-import type { EnvironmentRegistry } from '@deepseek-ai/dsh-environment'
-import { EnvironmentFiles } from '@deepseek-ai/dsh-fs-env'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { Session, UserMessage } from '@deepseek-ai/dsh-session'
-import type { ToolEnvironmentTarget, ToolExecution, ToolExecutionResult, ToolExecutionToken } from '@deepseek-ai/dsh-tools'
+import type { Agent, PreStepDecision } from '@mice-ai/mice-agent'
+import type { EnvironmentRegistry } from '@mice-ai/mice-environment'
+import { EnvironmentFiles } from '@mice-ai/mice-fs-env'
+import { createUserMessage } from '@mice-ai/mice-llm'
+import type { Session, UserMessage } from '@mice-ai/mice-session'
+import type { ToolEnvironmentTarget, ToolExecution, ToolExecutionResult, ToolExecutionToken } from '@mice-ai/mice-tools'
 import { Config, resolveConfig, workspaceBaselineIdentity, type ResolvedConfig } from './config.ts'
 import { findProjectRoot, loadBaselineInstructionSet, type InstructionFileSystem } from './files.ts'
 import { trimmedInstructionDigest } from './digest.ts'
@@ -178,7 +178,7 @@ export function apply(ctx: Context, config: Config): void {
       const replacePreviousBaseline = baselinePresent && !keepVisibleBaseline
       const instructions = await loadBaselineInstructionSet({
         cwd,
-        dshHome: resolved.dshHome,
+        miceHome: resolved.miceHome,
         agentsHome: resolved.agentsHome,
         projectRootMarkers: resolved.projectRootMarkers,
         maxBytes: resolved.maxBytes,

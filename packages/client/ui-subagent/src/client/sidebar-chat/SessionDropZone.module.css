@@ -57,7 +57,7 @@
 .label {
   max-width: 100%;
   overflow: hidden;
-  font-size: var(--dsh-content-font-size-secondary, 13px);
+  font-size: var(--mice-content-font-size-secondary, 13px);
   font-weight: 500;
   line-height: 1.4;
   text-overflow: ellipsis;

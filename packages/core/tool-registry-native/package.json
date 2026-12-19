@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-tool-registry-native",
+  "name": "@mice-ai/mice-tool-registry-native",
   "description": "Native tool registry plugin",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/core/tool-registry-native"
   },
   "type": "module",
@@ -32,11 +32,11 @@
     "src"
   ],
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-tools": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-tools": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-tools": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-tools": "workspace:*"
   }
 }

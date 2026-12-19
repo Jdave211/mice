@@ -1,9 +1,9 @@
 /** Incremental state evaluation on array-backed Session data. */
 import { describe, expect, it, vi } from 'vitest'
-import { checkSessionLog, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
-import { ArraySessionData, ReadonlyArraySessionData } from '@deepseek-ai/dsh-session-data'
-import type { SessionStateDefinition } from '@deepseek-ai/dsh-session-data'
+import { checkSessionLog, SessionLogOffset, SessionSeq } from '@mice-ai/mice-session'
+import type { SessionEvent, SessionHeader, SessionId } from '@mice-ai/mice-session'
+import { ArraySessionData, ReadonlyArraySessionData } from '@mice-ai/mice-session-data'
+import type { SessionStateDefinition } from '@mice-ai/mice-session-data'
 
 const id = (raw: string): SessionId => raw as SessionId
 

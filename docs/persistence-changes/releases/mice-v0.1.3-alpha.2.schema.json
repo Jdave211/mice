@@ -1,0 +1,37 @@
+{
+  "formatVersion": 1,
+  "roots": [
+    {"key":"event:feedback/message-delete","kind":"event","event":"feedback/message-delete","surface":false,"digest":"7dbeecb39d71fe946738156036ec10910133ff17d39047218813d836e88ba6b6"},
+    {"key":"event:feedback/message-put","kind":"event","event":"feedback/message-put","surface":false,"digest":"3863dddb1adf6047a7e65a94d775e419a4bbdee66f00026e27a8ca61e48c5861"}
+  ],
+  "types": [
+    {"digest":"ca1252cf2077ba59861add89026181aa1e54804c7d4e06b2777de112539e08cc","names":["packages/core/session/src/types.ts#SessionSeq"],"sources":["packages/core/session/src/types.ts"]},
+    {"digest":"28e65cfa95a2c8e8768017c62e22f965d9e16e4b5bf37282458a2c966a23766f","names":["packages/feedback/message-feedback/src/types.ts#MessageFeedbackRating"],"sources":["packages/feedback/message-feedback/src/types.ts"]},
+    {"digest":"3863dddb1adf6047a7e65a94d775e419a4bbdee66f00026e27a8ca61e48c5861","names":["event:feedback/message-put","event:feedback/message-put[0]"],"sources":["packages/core/session/src/types.ts"]},
+    {"digest":"7dbeecb39d71fe946738156036ec10910133ff17d39047218813d836e88ba6b6","names":["event:feedback/message-delete","event:feedback/message-delete[0]"],"sources":["packages/core/session/src/types.ts"]},
+    {"digest":"9878f35627eb7c0ed754bd8d0cfe30d3ec166ec18688626c342f92a30a6dfbe3","names":[],"sources":[]},
+    {"digest":"51960070aa95e98b73b290e950fa93934dabc77f9837f631582a58014afcf6d8","names":["packages/api/session-controller/src/types.ts#SessionRequestId","packages/attachment/attachment/src/brand.ts#AttachmentId","packages/compaction/compaction/src/brand.ts#CompactionId","packages/core/session/src/types.ts#SessionId","packages/experimental/agent-team/src/types.ts#TeamId","packages/experimental/agent-team/src/types.ts#TeamMessageId","packages/experimental/agent-team/src/types.ts#TeamTaskId","packages/feedback/message-feedback/src/types.ts#MessageFeedbackVersion","packages/goal/goal/src/types.ts#GoalId","packages/interaction/commands/src/brand.ts#CommandId","packages/interaction/user-approval/src/types.ts#ApprovalRequestId","packages/llm/llm-retry/src/brand.ts#RetryId","packages/llm/llm/src/brand.ts#MessageId","packages/llm/llm/src/brand.ts#ProviderRequestId","packages/llm/llm/src/brand.ts#ReasoningEffortId","packages/llm/llm/src/brand.ts#ToolCallId","packages/schedule/schedule/src/types.ts#ScheduleId","packages/session/session-title/src/index.ts#SessionTitleProviderId","packages/session/session-title/src/types.ts#SessionTitleProviderId","packages/webhook/webhook/src/brand.ts#WebhookDeliveryId","packages/webhook/webhook/src/brand.ts#WebhookRuleId","packages/webhook/webhook/src/brand.ts#WebhookSourceId","packages/workflow/workflow/src/types.ts#WorkflowRunId"],"sources":["packages/api/session-controller/src/types.ts","packages/attachment/attachment/src/brand.ts","packages/compaction/compaction/src/brand.ts","packages/core/session/src/types.ts","packages/experimental/agent-team/src/types.ts","packages/feedback/message-feedback/src/types.ts","packages/goal/goal/src/types.ts","packages/interaction/commands/src/brand.ts","packages/interaction/user-approval/src/types.ts","packages/llm/llm-retry/src/brand.ts","packages/llm/llm/src/brand.ts","packages/schedule/schedule/src/types.ts","packages/session/session-title/src/index.ts","packages/session/session-title/src/types.ts","packages/webhook/webhook/src/brand.ts","packages/workflow/workflow/src/types.ts"]},
+    {"digest":"e5735bc7a545a9de0e4495663c0eb5050bbf55bdf152c3d48a5ebfe68ffdc15e","names":[],"sources":[]},
+    {"digest":"6bc8b22610af31f97910a34c309394ccbf8660af7d04dc1a459610ec529dca5a","names":["packages/feedback/message-feedback/src/types.ts#MessageFeedbackDelete"],"sources":["packages/feedback/message-feedback/src/types.ts"]},
+    {"digest":"a2a936a2ee18eaf7dbcee30e39cac6f1d6d85b394679a62ef3be8a3d9c48132f","names":[],"sources":[]},
+    {"digest":"9a85ff716f0d9391a8ce8c325ab49e53e6a04fb46480739344c14bb563ecec23","names":["packages/feedback/message-feedback/src/types.ts#MessageFeedbackPut"],"sources":["packages/feedback/message-feedback/src/types.ts"]},
+    {"digest":"29d2ef67ec26ff8b7494300c810755864df07b86fcc2939f21766319e014d5a0","names":[],"sources":[]},
+    {"digest":"2feee1c02f8d851a08b9226c5685e9a57e24a9dc495b347476d7e9cffe4c95e3","names":[],"sources":[]},
+    {"digest":"3887973780977ae61a44f5a7ba6b407e950350346413fc82f0f43aeb36377a7c","names":["packages/feedback/message-feedback/src/types.ts#MessageFeedbackItem"],"sources":["packages/feedback/message-feedback/src/types.ts"]}
+  ],
+  "nodes": {
+    "28e65cfa95a2c8e8": {"kind":"union","types":["2feee1c02f8d851a","a2a936a2ee18eaf7"]},
+    "29d2ef67ec26ff8b": {"kind":"literal","value":true},
+    "2feee1c02f8d851a": {"kind":"literal","value":"positive"},
+    "3863dddb1adf6047": {"kind":"object","properties":[{"name":"data","type":"9a85ff716f0d9391","optional":false},{"name":"ignorable","type":"29d2ef67ec26ff8b","optional":true},{"name":"seq","type":"ca1252cf2077ba59","optional":false},{"name":"time","type":"ca1252cf2077ba59","optional":false},{"name":"type","type":"e5735bc7a545a9de","optional":false}],"indices":[]},
+    "3887973780977ae6": {"kind":"object","properties":[{"name":"createdAt","type":"ca1252cf2077ba59","optional":false},{"name":"messageId","type":"51960070aa95e98b","optional":false},{"name":"note","type":"51960070aa95e98b","optional":true},{"name":"rating","type":"28e65cfa95a2c8e8","optional":false},{"name":"updatedAt","type":"ca1252cf2077ba59","optional":false},{"name":"version","type":"51960070aa95e98b","optional":false}],"indices":[]},
+    "51960070aa95e98b": {"kind":"primitive","type":"string"},
+    "6bc8b22610af31f9": {"kind":"object","properties":[{"name":"messageId","type":"51960070aa95e98b","optional":false},{"name":"sessionId","type":"51960070aa95e98b","optional":false}],"indices":[]},
+    "7dbeecb39d71fe94": {"kind":"object","properties":[{"name":"data","type":"6bc8b22610af31f9","optional":false},{"name":"ignorable","type":"29d2ef67ec26ff8b","optional":true},{"name":"seq","type":"ca1252cf2077ba59","optional":false},{"name":"time","type":"ca1252cf2077ba59","optional":false},{"name":"type","type":"9878f35627eb7c0e","optional":false}],"indices":[]},
+    "9878f35627eb7c0e": {"kind":"literal","value":"feedback/message-delete"},
+    "9a85ff716f0d9391": {"kind":"object","properties":[{"name":"item","type":"3887973780977ae6","optional":false},{"name":"sessionId","type":"51960070aa95e98b","optional":false}],"indices":[]},
+    "a2a936a2ee18eaf7": {"kind":"literal","value":"negative"},
+    "ca1252cf2077ba59": {"kind":"primitive","type":"number"},
+    "e5735bc7a545a9de": {"kind":"literal","value":"feedback/message-put"}
+  }
+}

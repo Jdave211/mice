@@ -3,13 +3,13 @@ description: "Feishu / Lark bots for the IM connector: the lark platform, app cr
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-im-connector-lark
+# @mice-ai/mice-im-connector-lark
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-Run Feishu and Lark bots through [`@deepseek-ai/dsh-im-connector`](../im-connector/README.md). The plugin registers the `lark` platform: each bot runs one [`@deepseek-ai/cordis-plugin-im-adapter-lark`](../../../vendor/im/adapter-lark/README.md) instance with the bot's own application. A human creates the application by scanning a QR code with the Feishu or Lark app, and a readiness check reports what the application still lacks before its bot can receive messages.
+Run Feishu and Lark bots through [`@mice-ai/mice-im-connector`](../im-connector/README.md). The plugin registers the `lark` platform: each bot runs one [`@mice-ai/cordis-plugin-im-adapter-lark`](../../../vendor/im/adapter-lark/README.md) instance with the bot's own application. A human creates the application by scanning a QR code with the Feishu or Lark app, and a readiness check reports what the application still lacks before its bot can receive messages.
 
 ## Table of Contents
 
@@ -25,11 +25,11 @@ Run Feishu and Lark bots through [`@deepseek-ai/dsh-im-connector`](../im-connect
 <a id="use-this-package"></a>
 ## Use this package
 
-Mount the plugin after the connector, with `@deepseek-ai/cordis-plugin-http` and `@deepseek-ai/cordis-plugin-im-core`. It has no configuration.
+Mount the plugin after the connector, with `@mice-ai/cordis-plugin-http` and `@mice-ai/cordis-plugin-im-core`. It has no configuration.
 
 ```yaml
 - id: im-connector-lark
-  name: '@deepseek-ai/dsh-im-connector-lark'
+  name: '@mice-ai/mice-im-connector-lark'
 ```
 
 ### Bot options
@@ -75,7 +75,7 @@ The required scopes are `im:message:send_as_bot`, `im:message.p2p_msg:readonly`,
 <details>
 <summary>Implementation internals — click to expand</summary>
 
-Registration follows the device flow of the official Feishu SDK and CLI. It begins with `POST https://accounts.feishu.cn/oauth/v1/app/registration` (`action=begin`, `archetype=PersonalAgent`, `auth_method=client_secret`) and polls with `action=poll` at the interval the platform answers, 5 seconds more after `slow_down` and 1 second more after a failed poll, up to one minute, until the code expires. The creation page is the `verification_uri_complete` page of the begin answer on the chosen product's open host, with the official SDK's presets (`from=sdk`, `tp=sdk`, `source=deepseek-harness`, `name`, `createOnly`, `addons`). A poll that reports a tenant of the other product moves polling to that product's accounts host once. The `addons` parameter of the creation and launcher pages is the JSON of the items, gzip-compressed and encoded as unpadded base64url.
+Registration follows the device flow of the official Feishu SDK and CLI. It begins with `POST https://accounts.feishu.cn/oauth/v1/app/registration` (`action=begin`, `archetype=PersonalAgent`, `auth_method=client_secret`) and polls with `action=poll` at the interval the platform answers, 5 seconds more after `slow_down` and 1 second more after a failed poll, up to one minute, until the code expires. The creation page is the `verification_uri_complete` page of the begin answer on the chosen product's open host, with the official SDK's presets (`from=sdk`, `tp=sdk`, `source=mice`, `name`, `createOnly`, `addons`). A poll that reports a tenant of the other product moves polling to that product's accounts host once. The `addons` parameter of the creation and launcher pages is the JSON of the items, gzip-compressed and encoded as unpadded base64url.
 
 The readiness check obtains a tenant access token with the adapter's token reader and reads `application/v6/applications/{id}/app_versions` and `application/v6/applications/{id}`. Every request goes through `ctx.http` and reads the JSON body whatever the HTTP status.
 
@@ -115,7 +115,7 @@ Independent: the plugin starts no model request and adds no text to one.
 
 <a id="known-limitations-and-deferred-work"></a>
 
-The following constraints apply to `@deepseek-ai/dsh-im-connector-lark`:
+The following constraints apply to `@mice-ai/mice-im-connector-lark`:
 
 - **Requested items depend on the platform** — the creation page adds the requested scopes, events and callbacks only where the platform enables extra configuration for the page, and drops names it does not know; the readiness check reports what is still missing.
 - **The long connection is not checked** — whether the application delivers events over the long connection is set in its console and is not part of the readiness report.

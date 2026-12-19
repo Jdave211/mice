@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/cordis-plugin-im-markdown",
+  "name": "@mice-ai/cordis-plugin-im-markdown",
   "description": "The <markdown> element of the Satori IM plane: a plugin contribution every mode renders as its own markup",
   "version": "4.0.1-alpha.3",
   "type": "module",
@@ -21,7 +21,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "vendor/im/markdown"
   },
   "bugs": {
@@ -34,14 +34,14 @@
     "cordis"
   ],
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-core": "workspace:~",
-    "@deepseek-ai/satori-element": "workspace:~"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/cordis-plugin-im-core": "workspace:~",
+    "@mice-ai/satori-element": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-core": "workspace:~",
-    "@deepseek-ai/satori-element": "workspace:~",
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/cordis-plugin-im-core": "workspace:~",
+    "@mice-ai/satori-element": "workspace:~",
     "@types/hast": "^3.0.5",
     "@types/mdast": "^4.0.4"
   },

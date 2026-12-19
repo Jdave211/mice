@@ -1,0 +1,37 @@
+# Bilingual-pair consistency record for 2026-10-15-compat-search-fetch-api.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-10-15-compat-search-fetch-api.md
+/agent-note-direct-mice-search-and-fetch-apis:
+  en: 07abfa312757e97d
+  zh: 6a3cf1c1fdfa605b
+/agent-note-direct-mice-search-and-fetch-apis/problem:
+  en: 21269c34f112b33f
+  zh: 7ca4c7834d239a30
+/agent-note-direct-mice-search-and-fetch-apis/decision:
+  en: 63f8887dc6b3c7fe
+  zh: 3f56b66db3e9b0c4
+/agent-note-direct-mice-search-and-fetch-apis/decision/protocol-selection-and-deployment:
+  en: 7d92786a09a968bd
+  zh: 54c4511f0d1784ef
+/agent-note-direct-mice-search-and-fetch-apis/decision/search-results-and-model-input:
+  en: 50d8322aa0af461d
+  zh: 0d88dcffd7571c60
+/agent-note-direct-mice-search-and-fetch-apis/decision/fetch-metadata-and-ownership:
+  en: 6de78eded03e6b39
+  zh: 47f20c591290ccb5
+/agent-note-direct-mice-search-and-fetch-apis/decision/default-migration:
+  en: a8d77bbae1c8cb2b
+  zh: 6a6e961dcea34dd2
+/agent-note-direct-mice-search-and-fetch-apis/decision/legacy-messages-search:
+  en: 66ab12d30f4ec473
+  zh: 2c085735524ac2b6
+/agent-note-direct-mice-search-and-fetch-apis/alternatives-considered:
+  en: 106d70fa3a7af26b
+  zh: 0e9690ea25e062e5
+/agent-note-direct-mice-search-and-fetch-apis/consequences:
+  en: 7ec21c5b1124e5f8
+  zh: af769dbdb4face9f
+/agent-note-direct-mice-search-and-fetch-apis/verification-and-remaining-api-adoption:
+  en: 55768ac4f4c33d31
+  zh: 378a4de2db7b9717

@@ -3,14 +3,14 @@
 import { bindSubagentActivation, dropActivation } from './manager-internals.ts'
 import { mountWorkingDirectoryFixture } from './working-directory-fixture.ts'
 import { describe, expect, expectTypeOf, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { AgentModel, modelSelectionProjectionDefinition, type Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { MemorySessionDataService, createUnpublishedSession, mountAgentLoopTestDependencies, unsupportedInbox } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@mice-ai/cordis'
+import AgentRegistry, { AgentModel, modelSelectionProjectionDefinition, type Agent } from '@mice-ai/mice-agent'
+import AgentLoop from '@mice-ai/mice-agent-loop'
+import { MemorySessionDataService, createUnpublishedSession, mountAgentLoopTestDependencies, unsupportedInbox } from '@mice-ai/mice-agent-loop-testkit'
 
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { HarnessError, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import { carrierKeyOf } from '@deepseek-ai/dsh-scope'
+import { brandString } from '@mice-ai/mice-brand'
+import { HarnessError, type ReasoningEffortId } from '@mice-ai/mice-llm'
+import { carrierKeyOf } from '@mice-ai/mice-scope'
 import SubagentRuntime, {
   foldSubagentDescriptor,
   snapshotSubagentDescriptor,
@@ -25,9 +25,9 @@ import SubagentRuntime, {
   type SubagentRun,
   type SubagentRunEndInfo,
   type SubagentStartRequest,
-} from '@deepseek-ai/dsh-subagent'
-import { type SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+} from '@mice-ai/mice-subagent'
+import { type SessionId, type SessionEvent } from '@mice-ai/mice-session'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
 
 function fakeParent(id = 'parent-1'): Agent {
   return { id: brandString<SessionId>(id) } as Agent
@@ -591,7 +591,7 @@ describe('subagent descriptors', () => {
       mode: 'continuable',
       provider: 'fork',
       label: 'historical child',
-      agentProvider: 'deepseek',
+      agentProvider: 'compat',
       agentModel: 'chat',
       agentReasoningEffort: brandString<ReasoningEffortId>('high'),
       persona: 'reviewer',

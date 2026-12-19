@@ -2,10 +2,10 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
-import type { TypertContribution } from '@deepseek-ai/dsh-typert-registry/types'
-import { EVENT_API, SERVICE_API, TYPE_API } from '@deepseek-ai/dsh-cordis-host-runner/src/api-catalog.ts'
+import { Context } from '@mice-ai/cordis'
+import TypertRegistry from '@mice-ai/mice-typert-registry'
+import type { TypertContribution } from '@mice-ai/mice-typert-registry/types'
+import { EVENT_API, SERVICE_API, TYPE_API } from '@mice-ai/mice-cordis-host-runner/src/api-catalog.ts'
 import { WorkspaceAnalyzer } from '../src/analyzer.ts'
 import { FaceModelEmitter } from '../src/emitter.ts'
 
@@ -21,10 +21,10 @@ describe('model-driven tool package generation', () => {
     const workspace = new WorkspaceAnalyzer({
       root: workspaceRoot,
       faces: ['host'],
-      packages: ['@deepseek-ai/dsh-tools', '@deepseek-ai/dsh-tool-registry-ptc'],
+      packages: ['@mice-ai/mice-tools', '@mice-ai/mice-tool-registry-ptc'],
     }).analyze()
     const host = workspace.faces.find(candidate => candidate.face === 'host')
-    if (host === undefined) throw new Error('dsh-tools has no analyzed host face')
+    if (host === undefined) throw new Error('mice-tools has no analyzed host face')
     const root = mkdtempSync(join(import.meta.dirname, '.generated-tools-'))
     temporaryRoots.push(root)
     const ctx = new Context()
@@ -32,14 +32,14 @@ describe('model-driven tool package generation', () => {
     await ctx.plugin(TypertRegistry)
     const registry = ctx.typert
     for (const name of ['tools', 'tool-registry-ptc']) {
-      const artifact = new FaceModelEmitter(host).emit(`@deepseek-ai/dsh-${name}`)
+      const artifact = new FaceModelEmitter(host).emit(`@mice-ai/mice-${name}`)
       const modulePath = join(root, `${name}.mjs`)
       writeFileSync(modulePath, artifact.js)
       const generated = await import(pathToFileURL(modulePath).href) as { TYPERT: TypertContribution }
       registry.register(generated.TYPERT)
     }
-    const record = ctx.typert.getPackage('@deepseek-ai/dsh-tools', 'host')
-    const executor = ctx.typert.getPackage('@deepseek-ai/dsh-tool-registry-ptc', 'host')
+    const record = ctx.typert.getPackage('@mice-ai/mice-tools', 'host')
+    const executor = ctx.typert.getPackage('@mice-ai/mice-tool-registry-ptc', 'host')
     expect(executor?.model.events.map(event => event.name)).toEqual(['tools/ptc-dispatch-log'])
     const service = record?.model.services.find(candidate => candidate.key === 'tools')
     expect(service).toBeDefined()
@@ -76,7 +76,7 @@ describe('model-driven tool package generation', () => {
     )
 
     await ctx.fiber.dispose()
-    expect(registry.getPackage('@deepseek-ai/dsh-tools', 'host')).toBeUndefined()
-    expect(registry.getPackage('@deepseek-ai/dsh-tool-registry-ptc', 'host')).toBeUndefined()
+    expect(registry.getPackage('@mice-ai/mice-tools', 'host')).toBeUndefined()
+    expect(registry.getPackage('@mice-ai/mice-tool-registry-ptc', 'host')).toBeUndefined()
   })
 })

@@ -1,19 +1,19 @@
 import { memoryContext } from './context.ts'
-import { MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { MemorySessionDataService } from '@mice-ai/mice-agent-loop-testkit'
 import { fixtureLive, fixturePrepared, fixtureSession } from './fixtures.ts'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { deepFreeze } from '@deepseek-ai/dsh-util-values'
+import { Context } from '@mice-ai/cordis'
+import { createUserMessage } from '@mice-ai/mice-llm'
+import { deepFreeze } from '@mice-ai/mice-util-values'
 import SessionStore, { foldSurface } from '../src/index.ts'
-import { type SessionId, SessionSeq, SessionLogOffset, deriveEventMessage } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionMessageProjection } from '@deepseek-ai/dsh-session'
-import { MESSAGE_PROJECTION_EVENT_TYPES } from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
+import { type SessionId, SessionSeq, SessionLogOffset, deriveEventMessage } from '@mice-ai/mice-session'
+import type { SessionEvent, SessionMessageProjection } from '@mice-ai/mice-session'
+import { MESSAGE_PROJECTION_EVENT_TYPES } from '@mice-ai/mice-session'
+import type { Session as SessionInterface } from '@mice-ai/mice-session'
 import { SurfaceManager } from '../src/surface.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@mice-ai/mice-session/types' {
   interface SessionEventMap {
     'test/project': { seq: SessionSeq; text: string }
   }

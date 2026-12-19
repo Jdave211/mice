@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-12-im-automation-sessions.md
 /agent-note-im-integration-through-automation-sessions:
-  en: d6b30e7c14677e2f
-  zh: dd645fc940cd7735
+  en: 8f60da6d06eb0f0e
+  zh: f48986d2a738cf57
 /agent-note-im-integration-through-automation-sessions/problem:
   en: 673f364e0086216d
   zh: 365842270520db39
 /agent-note-im-integration-through-automation-sessions/decision:
-  en: ed1b49693a934979
-  zh: 0538458bb09fb611
+  en: d03963e9cd51b320
+  zh: e656ffae244c25db
 /agent-note-im-integration-through-automation-sessions/durability-and-ownership:
-  en: 68418aadd270de7f
-  zh: 69a3ec843097a1d9
+  en: e7f2442d6f4ba50a
+  zh: 18c091cc515b2ea8
 /agent-note-im-integration-through-automation-sessions/alternatives-considered:
   en: 0008481289c250e8
   zh: fcab7407f7765dfb

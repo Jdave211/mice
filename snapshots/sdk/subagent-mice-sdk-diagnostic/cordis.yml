@@ -1,0 +1,65 @@
+# TypeScript SDK snapshot patch for automatic MICE SDK failure notices.
+
+- id: skill-filesystem
+  name: '@mice-ai/mice-skill-filesystem'
+  config:
+    includeDefaultRoots: false
+
+- id: llm-compat
+  name: '@mice-ai/mice-llm-compat-api-key'
+  config:
+    thinking: enabled
+    reasoningEffort: max
+
+- id: session-persistence-jsonl
+  name: '@mice-ai/mice-session-persistence-jsonl'
+  config:
+    root: !!js miceHomePath('sessions')
+    compression: !!js "process.env.MICE_SNAPSHOT === undefined ? 'zstd' : 'none'"
+
+- id: session-log-compat
+  name: '@mice-ai/mice-session-log-compat'
+  config:
+    enabled: true
+
+- insert:
+    - id: subagent-mice-sdk-diagnostic
+      name: '@mice-ai/mice-subagent-mice-sdk'
+      config:
+        providerName: mice-sdk-diagnostic
+        profile: sdk
+        patches:
+          - !!js process.env.MICE_TEST_CHILD_PATCH
+        miceHome: !!js miceHomePath('children/first')
+        provider: mock
+        model: mock-echo
+        env:
+          MICE_TELEMETRY_DISABLED: '1'
+          MICE_TEST_CHILD_FAILURE: '1'
+    - id: tool-subagent-mice-sdk-diagnostic
+      name: '@mice-ai/mice-tool-subagent'
+      config:
+        provider: mice-sdk-diagnostic
+        toolName: subagent_mice_sdk
+        maxDepth: provider-managed
+    - id: subagent-mice-sdk-diagnostic-second
+      name: '@mice-ai/mice-subagent-mice-sdk'
+      config:
+        providerName: mice-sdk-diagnostic-second
+        profile: sdk
+        patches:
+          - !!js process.env.MICE_TEST_CHILD_PATCH
+        miceHome: !!js miceHomePath('children/second')
+        provider: mock
+        model: mock-echo
+        env:
+          MICE_TELEMETRY_DISABLED: '1'
+          MICE_TEST_CHILD_FAILURE: '1'
+    - id: tool-subagent-mice-sdk-diagnostic-second
+      name: '@mice-ai/mice-tool-subagent'
+      config:
+        provider: mice-sdk-diagnostic-second
+        toolName: subagent_mice_sdk_second
+        maxDepth: provider-managed
+    - id: await-external-subagents
+      name: '../../../packages/test-support/session-snapshot/tests/fixtures/subagent-settlement-barrier.ts'

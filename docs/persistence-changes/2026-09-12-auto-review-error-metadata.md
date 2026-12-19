@@ -28,11 +28,11 @@ baseline: false
 changes:
   - root: "event:tool/ptc-dispatch"
     previous: "2026-09-11-initial"
-    after: "b5d66eaebed4da391b13498623b11142222149fbf5e025975dbc6d94f0d06796"
+    after: "5f8a81833c0ae96a318cf518156f66d54cc9bc4df03160fd3c46c59e854d4219"
     decision: same-version
   - root: "event:tool/result"
     previous: "2026-09-11-initial"
-    after: "3a803805bdeb805f32b229e399fb7258be8e32a89f89063a7c99957cfea942f7"
+    after: "4fe000ea58ae8b840e4f2ed2b5dacd11d117a07e59ce01ebe8fda00654af4db3"
     decision: same-version
 ```
 

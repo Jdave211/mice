@@ -3,7 +3,7 @@ import { readFile, symlink, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { LOADER_SMOKE_TEST_TIMEOUT_MS, runLoaderSmoke } from '@deepseek-ai/dsh-loader-smoke'
+import { LOADER_SMOKE_TEST_TIMEOUT_MS, runLoaderSmoke } from '@mice-ai/mice-loader-smoke'
 
 const driver = fileURLToPath(new URL('../fixtures/source/driver.ts', import.meta.url))
 const configPath = fileURLToPath(new URL('../fixtures/source/cordis.yml', import.meta.url))
@@ -17,7 +17,7 @@ describe('source instances through app boot and Loader', () => {
     try {
       await runLoaderSmoke({
         label: 'source instance composition',
-        tempDirPrefix: 'dsh-source-composition-',
+        tempDirPrefix: 'mice-source-composition-',
         binScript: driver,
         libBinScript: driver,
         configPath,

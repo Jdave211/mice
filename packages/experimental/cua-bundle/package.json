@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-cua-bundle",
+  "name": "@mice-ai/mice-cua-bundle",
   "description": "Optional Computer Use for macOS and Windows",
   "version": "0.2.3-alpha.4",
   "icon": "./icon.svg",
@@ -8,7 +8,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/experimental/cua-bundle"
   },
   "type": "module",
@@ -36,7 +36,7 @@
     "src"
   ],
   "license": "MIT",
-  "dsh": {
+  "mice": {
     "bundle": {
       "patch": "./cordis.patch.yml",
       "platforms": [
@@ -46,19 +46,19 @@
     }
   },
   "dependencies": {
-    "@deepseek-ai/dsh-computer-use": "workspace:*",
-    "@deepseek-ai/dsh-cua": "workspace:*"
+    "@mice-ai/mice-computer-use": "workspace:*",
+    "@mice-ai/mice-cua": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/cordis-plugin-include": "workspace:~",
+    "@mice-ai/cordis-plugin-loader": "workspace:~"
   },
   "optionalDependencies": {
-    "@deepseek-ai/dsh-cua-macos": "workspace:*",
-    "@deepseek-ai/dsh-cua-windows": "workspace:*"
+    "@mice-ai/mice-cua-macos": "workspace:*",
+    "@mice-ai/mice-cua-windows": "workspace:*"
   }
 }

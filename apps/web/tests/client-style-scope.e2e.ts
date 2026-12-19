@@ -40,7 +40,7 @@ async function expectStyles(page: Page, scoped: boolean, margin = '23px') {
 }
 
 it('scopes actual Slot suppliers and gives rebuilt modules the current package declaration', async () => {
-  const fixture = await mkdtemp(join(tmpdir(), 'dsh-style-scope-'))
+  const fixture = await mkdtemp(join(tmpdir(), 'mice-style-scope-'))
   onTestFinished(() => rm(fixture, { recursive: true, force: true }))
   await cp(here('./fixtures/plugins/fixture-style-scope-addon'), fixture, { recursive: true })
   const scaffold = await launchWebScaffold({
@@ -55,7 +55,7 @@ it('scopes actual Slot suppliers and gives rebuilt modules the current package d
   const consoles = [watchConsole(page), watchConsole(fresh)]
   await page.goto(scaffold.authenticatedUrl)
   await sidebar(page).locator('[data-style-probe="outer"]').waitFor({ state: 'attached' })
-  expect(await sidebar(page).getAttribute('data-plugin')).toBe('@deepseek-ai/dsh-client-ui-sidebar')
+  expect(await sidebar(page).getAttribute('data-plugin')).toBe('@mice-ai/mice-client-ui-sidebar')
   expect(await counter(page).count()).toBe(0)
 
   let entryId = await scaffold.ctx.loader.create({ name: ADDON, __unstable_enable_client_isolation: 'style' })

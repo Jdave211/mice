@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-08-mcp-connector-accounts.md
 /agent-note-mcp-connector-accounts-in-the-connector-account-registry:
-  en: de9535f7ca161ae3
-  zh: 50be52d2946e2058
+  en: 9fa80f2de74b524b
+  zh: b365aab257499559
 /agent-note-mcp-connector-accounts-in-the-connector-account-registry/problem:
-  en: 3fcafe54fc134ff3
-  zh: bbef331a0d9eccd5
+  en: dd25cb8377c22a27
+  zh: 812d3c3534b310f8
 /agent-note-mcp-connector-accounts-in-the-connector-account-registry/decision:
-  en: dbe40f3ae56ffbbf
-  zh: 0d3cae1a68a9df99
+  en: 640e6bf2c254dac8
+  zh: cb3fb5b4f4f64822
 /agent-note-mcp-connector-accounts-in-the-connector-account-registry/alternatives-considered:
   en: ea0d8d3b860e71c0
   zh: c13edc74b4b96ade

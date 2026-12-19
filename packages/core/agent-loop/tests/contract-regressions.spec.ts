@@ -1,21 +1,21 @@
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import * as NativeToolRegistry from '@mice-ai/mice-tool-registry-native'
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { type RequestMessage, createUserMessage, type ToolCallId, LlmError, MessageSource, type ProviderRequestId, StreamChunk  } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
+import { Context } from '@mice-ai/cordis'
+import { brandString } from '@mice-ai/mice-brand'
+import LlmRuntime, { type RequestMessage, createUserMessage, type ToolCallId, LlmError, MessageSource, type ProviderRequestId, StreamChunk  } from '@mice-ai/mice-llm'
+import type { ContextFormed } from '@mice-ai/mice-llm'
 import {
   buildForkSeed, SessionEvent, type SessionId, SessionLogOffset, TurnEndReason, type UserMessage,
-} from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { type PostToolDecision } from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+} from '@mice-ai/mice-session'
+import SessionStore from '@mice-ai/mice-session-store'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import ToolRuntime, { type PostToolDecision } from '@mice-ai/mice-tools'
+import { defineContentToolFixture } from '@mice-ai/mice-tool-testkit'
+import AgentRegistry, { type Agent } from '@mice-ai/mice-agent'
+import AgentLoop from '@mice-ai/mice-agent-loop'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import { createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@mice-ai/mice-agent-loop-testkit'
 import { MockAdapter, textResponse, toolCallResponse } from './mock-adapter.ts'
 
 /** A fresh Memory-backed provider owned by the calling test. */
@@ -26,7 +26,7 @@ async function memoryFixtureContext(): Promise<Context> {
   return fixtureCtx
 }
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@mice-ai/mice-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }

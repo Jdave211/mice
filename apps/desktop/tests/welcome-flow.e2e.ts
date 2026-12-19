@@ -29,7 +29,7 @@ async function mockPlatform() {
     }
     if (req.headers.cookie !== 'test_gate=synthetic') { res.writeHead(403).end(); return }
     if (req.url === '/auth-api/v0/users/logout' && req.method === 'POST') {
-      if (req.headers['x-dsh-auth-token'] !== 'dsh_mock_composition_test') { res.writeHead(401).end(); return }
+      if (req.headers['x-mice-auth-token'] !== 'mice_mock_composition_test') { res.writeHead(401).end(); return }
       res.writeHead(503).end()
       return
     }
@@ -42,7 +42,7 @@ async function mockPlatform() {
       if (req.url?.endsWith('auth_init')) {
         init = input
         if (input.locale !== 'en_US') { res.writeHead(400).end(); return }
-        value = { authorize_url: `${origin}/dsh/authorize?authorize_id=test`, expires_in: 600, authorize_id: 'test' }
+        value = { authorize_url: `${origin}/mice/authorize?authorize_id=test`, expires_in: 600, authorize_id: 'test' }
       } else if (req.url?.endsWith('auth_cancel')) {
         const challenge = createHash('sha256').update(input.code_verifier ?? '').digest('base64url')
         if (input.authorize_id !== 'test' || challenge !== init.code_challenge) { res.writeHead(400).end(); return }
@@ -54,7 +54,7 @@ async function mockPlatform() {
           res.writeHead(400).end()
           return
         }
-        value = { user: null, token: 'dsh_mock_composition_test', authorized_url: `${origin}/dsh/authorized?result=test&locale=zh_CN` }
+        value = { user: null, token: 'mice_mock_composition_test', authorized_url: `${origin}/mice/authorized?result=test&locale=zh_CN` }
       }
       res.setHeader('content-type', 'application/json')
       res.end(JSON.stringify({ code: 0, data: { biz_code: 0, biz_data: value } }))
@@ -74,7 +74,7 @@ async function mockPlatform() {
 
 describe.skipIf(!existsSync(builtHost))('built Desktop welcome flow', () => {
   it('persists explicit API keys and browser account login independently across Host restarts', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-desktop-welcome-'))
+    const root = mkdtempSync(join(tmpdir(), 'mice-desktop-welcome-'))
     let host: DesktopHostProcess | undefined
     const platform = await mockPlatform()
     try {
@@ -83,7 +83,7 @@ describe.skipIf(!existsSync(builtHost))('built Desktop welcome flow', () => {
       mkdirSync(nodeBin, { recursive: true })
       cpSync(process.execPath, join(nodeBin, process.platform === 'win32' ? 'node.exe' : 'node'))
       const desktopPlatform = process.platform === 'win32' ? 'win32' : 'darwin'
-      writeFileSync(join(paths.profile, 'cordis.patch.yml'), `- id: webserver\n  config:\n    host: 127.0.0.1\n    port: 0\n- id: deepseek-account\n  config:\n    desktopPlatform: ${desktopPlatform}\n    platformOrigin: ${platform.origin}\n    harnessOrigin: ${platform.origin}\n    allowLoopbackHttp: true\n    requestHeaders:\n      Cookie: test_gate=synthetic\n`)
+      writeFileSync(join(paths.profile, 'cordis.patch.yml'), `- id: webserver\n  config:\n    host: 127.0.0.1\n    port: 0\n- id: compat-account\n  config:\n    desktopPlatform: ${desktopPlatform}\n    platformOrigin: ${platform.origin}\n    harnessOrigin: ${platform.origin}\n    allowLoopbackHttp: true\n    requestHeaders:\n      Cookie: test_gate=synthetic\n`)
       let backend: DesktopWelcomeBackend
       let hostOrigin = ''
       const restart = async (): Promise<void> => {
@@ -124,7 +124,7 @@ describe.skipIf(!existsSync(builtHost))('built Desktop welcome flow', () => {
       await expect.poll(async () => (await backend!.account.state()).attempt?.phase).toBe('waiting-browser')
       const response = await fetch(platform.callback(), { redirect: 'manual' })
       expect(response.status).toBe(302)
-      expect(response.headers.get('location')).toBe(`${platform.origin}/dsh/authorized?result=test&locale=zh_CN&login_source=desktop`)
+      expect(response.headers.get('location')).toBe(`${platform.origin}/mice/authorized?result=test&locale=zh_CN&login_source=desktop`)
       expect(await status()).toMatchObject({ hasApiKey: true, loggedIn: true })
       await restart()
       expect(await status()).toMatchObject({ hasApiKey: true, loggedIn: true })

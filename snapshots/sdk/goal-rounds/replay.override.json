@@ -48,9 +48,9 @@
             },
             "replayState": {
               "response": {
-                "kind": "deepseek-messages",
+                "kind": "compat-messages",
                 "version": 1,
-                "model": "deepseek-v4-flash"
+                "model": "compat-v4-flash"
               },
               "blocks": [
                 {

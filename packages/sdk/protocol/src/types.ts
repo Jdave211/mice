@@ -1,18 +1,18 @@
 /**
- * Named wire types for the DeepSeek Harness SDK runtime protocol: its
+ * Named wire types for the Mice SDK runtime protocol: its
  * request/result pairs and server-to-client notification payloads
  * exchanged over the newline-delimited JSON-RPC stdio transport. The server
- * plugin (`@deepseek-ai/dsh-sdk-jsonrpc-server`) and SDK clients share these shapes;
- * `serverInfo.name` stays the wire-stable `deepseek-harness-sdk-runtime`.
+ * plugin (`@mice-ai/mice-sdk-jsonrpc-server`) and SDK clients share these shapes;
+ * `serverInfo.name` stays the wire-stable `mice-sdk-runtime`.
  *
- * @module @deepseek-ai/dsh-sdk-protocol/types
+ * @module @mice-ai/mice-sdk-protocol/types
  */
 
-import type { ContentBlock, ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import type { CommandExecution } from '@deepseek-ai/dsh-commands/types'
-import type { SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
-import type { SubagentStopReason } from '@deepseek-ai/dsh-subagent'
-import type { AskUserQuestionAnswer, AskUserQuestionItem } from '@deepseek-ai/dsh-user-questions/types'
+import type { ContentBlock, ReasoningEffortId } from '@mice-ai/mice-llm'
+import type { CommandExecution } from '@mice-ai/mice-commands/types'
+import type { SessionEvent, SessionId } from '@mice-ai/mice-session'
+import type { SubagentStopReason } from '@mice-ai/mice-subagent'
+import type { AskUserQuestionAnswer, AskUserQuestionItem } from '@mice-ai/mice-user-questions/types'
 
 /** Parameters for the process-wide SDK handshake. */
 export interface InitializeParams {
@@ -63,7 +63,7 @@ export interface HarnessSdkHostRequestMap {
 
 /** Wire-stable server identity returned by initialization. */
 export interface InitializeResult {
-  /** Wire-stable server identity (`deepseek-harness-sdk-runtime`) and version. */
+  /** Wire-stable server identity (`mice-sdk-runtime`) and version. */
   serverInfo: { name: string; version: string }
 }
 

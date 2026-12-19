@@ -1,14 +1,14 @@
 /** Patch parsing and target identity shared by preflight and sequential commits. */
-import type { Context } from '@deepseek-ai/cordis'
-import { FsError } from '@deepseek-ai/dsh-fs'
-import type { FsTarget, FsTargetKey, FsVersion, FsWriteIntent } from '@deepseek-ai/dsh-fs'
-import { parsePatch } from '@deepseek-ai/dsh-fs-patch'
+import type { Context } from '@mice-ai/cordis'
+import { FsError } from '@mice-ai/mice-fs'
+import type { FsTarget, FsTargetKey, FsVersion, FsWriteIntent } from '@mice-ai/mice-fs'
+import { parsePatch } from '@mice-ai/mice-fs-patch'
 
-import type { ToolExecution } from '@deepseek-ai/dsh-tools'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+import type { ToolExecution } from '@mice-ai/mice-tools'
+import { assertNever } from '@mice-ai/mice-util-values'
 import { remediateFsError } from '../error.ts'
 import type { CallFiles } from '../environment.ts'
-import type { SandboxExecutionPolicy } from '@deepseek-ai/dsh-sandbox'
+import type { SandboxExecutionPolicy } from '@mice-ai/mice-sandbox'
 import type { FsSandboxController } from '../sandbox.ts'
 import type { PatchExecutionRequest, PatchFailure, PatchOperationRecord, PatchPlan, PlannedOperation } from './types.ts'
 

@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-alpha.2/web-search-default-provider/guide.md
 /:
-  en: 2a8012259f83b47f
-  zh: 913cf3290acedfd0
-/search-defaults-to-the-deepseek-search-api-exa-and-perplexity-are-removed:
-  en: d74d9ae56bde707f
-  zh: 45eafef25e659780
-/search-defaults-to-the-deepseek-search-api-exa-and-perplexity-are-removed/change:
-  en: acb404257af50295
-  zh: c22c29e18fc1dbab
-/search-defaults-to-the-deepseek-search-api-exa-and-perplexity-are-removed/migration:
-  en: 5f69931cdd39ea2f
-  zh: 7e569007c068151c
+  en: b233a4dc8b10d2ce
+  zh: 9716a9b4de58230e
+/search-defaults-to-the-mice-search-api-exa-and-perplexity-are-removed:
+  en: df193de73f53528e
+  zh: cd568d171ba69691
+/search-defaults-to-the-mice-search-api-exa-and-perplexity-are-removed/change:
+  en: 1276c22584ffe844
+  zh: afe48c6b03b7718f
+/search-defaults-to-the-mice-search-api-exa-and-perplexity-are-removed/migration:
+  en: c8a64815301f1b73
+  zh: 0ca900eb19f1f8b7

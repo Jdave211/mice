@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
-import { Context } from '@deepseek-ai/cordis'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import { resolveSlotLabel } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { TestRemote } from '@deepseek-ai/dsh-client-test-runtime'
+import { Context } from '@mice-ai/cordis'
+import { LocaleRuntime } from '@mice-ai/mice-client-locale/client'
+import { SlotRegistry } from '@mice-ai/mice-client-ui-renderer/client'
+import { resolveSlotLabel } from '@mice-ai/mice-client-ui-slots/client'
+import { TestRemote } from '@mice-ai/mice-client-test-runtime'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { apply, inject } from '../src/client/index.ts'
-import type { PluginDetailDocumentId } from '@deepseek-ai/dsh-api-remotes/client'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import type { PluginDetailDocumentId } from '@mice-ai/mice-api-remotes/client'
+import { brandString } from '@mice-ai/mice-brand'
 import type { DiscoverFace } from '../src/client/market-store.ts'
 
 it('contributes Discover to the Plugins page, follows Host changes, and withdraws with its fiber', async () => {

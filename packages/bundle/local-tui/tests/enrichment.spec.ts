@@ -136,6 +136,13 @@ describe('ContextRam', () => {
         { type: 'tool/call', data: { callId: 'c1', name: 'todo_write', arguments: JSON.stringify({ todos: [{ content: 'Inspect', status: 'pending' }] }) } },
         { type: 'tool/call', data: { callId: 'c2', name: 'bash', arguments: JSON.stringify({ command: 'pnpm build' }) } },
         { type: 'tool/result', data: { message: { toolCallId: 'c2', content: [{ type: 'text', text: 'ok' }] } } },
+        {
+          type: 'user/message',
+          data: {
+            source: { kind: 'subagent-settled' },
+            content: [{ type: 'text', text: 'Background subagent review-1 finished. Its closing message: Missing tests in parser.' }],
+          },
+        },
       ],
     } as never)
     const snap = ram.snapshot()
@@ -144,6 +151,13 @@ describe('ContextRam', () => {
     expect(snap.verified.some(line => line.includes('verified: bash'))).toBe(true)
     expect(snap.recent.some(line => line.startsWith('user:'))).toBe(true)
     expect(snap.recent.some(line => line.startsWith('assistant:'))).toBe(true)
+    expect(snap.subagents.some(line => line.includes('review-1') && line.includes('Missing tests'))).toBe(true)
+    ram.noteSubagentSettled('   ')
+    ram.noteSubagentSettled('Background subagent review-2 finished. Its closing message: ' + 'Parser drops unicode escapes in every string literal. '.repeat(8))
+    expect(ram.snapshot().subagents.some(line => line.includes('review-2') && line.includes('unicode escapes'))).toBe(true)
+    expect(ram.snapshot().subagents.every(line => line.length <= 230)).toBe(true)
+    expect(ram.render()).toContain('subagents:')
+    expect(ram.format()).toContain('subagents:')
   })
 })
 

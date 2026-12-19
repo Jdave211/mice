@@ -58,7 +58,7 @@ export class DesktopUpdateCoordinator {
    * @param downloadResult - Once per completed download attempt, including platform preparation failures.
    * @param channel - Initial runtime channel; omitted test/local callers retain nightly.
    * @param discard - Clears settled library targets and platform resources before another channel is used.
-   * @param feedState - Samples current settings config generation, unlock status, and bundled dsh version for feed headers.
+   * @param feedState - Samples current settings config generation, unlock status, and bundled mice version for feed headers.
    */
   constructor(
     private readonly publish: (state: DesktopUpdateState) => DesktopUpdateState,
@@ -72,7 +72,7 @@ export class DesktopUpdateCoordinator {
     private readonly feedState?: () => {
       readonly configVersion: DesktopUpdateConfigVersion
       readonly unlocked: boolean
-      readonly bundledDshVersion?: string
+      readonly bundledMiceVersion?: string
     },
   ) {
     if (updater === autoUpdater) {
@@ -80,7 +80,7 @@ export class DesktopUpdateCoordinator {
       // Real-Electron qualification exercises the pinned dependency integration.
       const transportOwner = updater as AppUpdater & { httpExecutor: DesktopUpdateHttpExecutor }
       transportOwner.httpExecutor = new DesktopUpdateHttpExecutor(
-        Number(process.env.DSH_DESKTOP_UPDATE_HTTP_IDLE_TIMEOUT_MS ?? 60_000),
+        Number(process.env.MICE_DESKTOP_UPDATE_HTTP_IDLE_TIMEOUT_MS ?? 60_000),
         (authInfo, callback) => { updater.emit('login', authInfo, callback) },
       )
       installDesktopUpdateProvider(updater, () => {
@@ -91,7 +91,7 @@ export class DesktopUpdateCoordinator {
           channel: this.channel,
           channelSource: state?.unlocked === true ? 'explicit' : 'default',
           clientVersion,
-          bundledDshVersion: state?.bundledDshVersion ?? clientVersion,
+          bundledMiceVersion: state?.bundledMiceVersion ?? clientVersion,
         }
       })
     }

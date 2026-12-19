@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import { stringifyEntryYaml, type PatchOptions } from '@deepseek-ai/cordis-plugin-include'
+import { stringifyEntryYaml, type PatchOptions } from '@mice-ai/cordis-plugin-include'
 import { launchWebScaffold, watchConsole, type WebScaffold } from './scaffold.ts'
 import { newEnglishPage, saveFailureShot } from './support.ts'
 
@@ -33,10 +33,10 @@ const ENVIRONMENT = 'Build machine'
 function environmentRows(cwd: string): PatchOptions[] {
   return [{
     insert: [
-      { id: 'environment', name: '@deepseek-ai/dsh-environment' },
-      { id: 'environment-local', name: '@deepseek-ai/dsh-environment-local', config: { handle: 'build', displayName: ENVIRONMENT, cwd } },
-      { id: 'tool-environment', name: '@deepseek-ai/dsh-tool-environment' },
-      { id: 'client-ui-environment', name: '@deepseek-ai/dsh-client-ui-environment' },
+      { id: 'environment', name: '@mice-ai/mice-environment' },
+      { id: 'environment-local', name: '@mice-ai/mice-environment-local', config: { handle: 'build', displayName: ENVIRONMENT, cwd } },
+      { id: 'tool-environment', name: '@mice-ai/mice-tool-environment' },
+      { id: 'client-ui-environment', name: '@mice-ai/mice-client-ui-environment' },
     ],
   }]
 }
@@ -48,7 +48,7 @@ describe('web e2e: environment option alongside the adaptive directory picker', 
   let page: Page
 
   beforeAll(async () => {
-    const root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-web-e2e-environment-')))
+    const root = await realpath(await mkdtemp(join(tmpdir(), 'mice-web-e2e-environment-')))
     world = root
     const overlay = join(root, 'environment.overlay.yml')
     await writeFile(overlay, stringifyEntryYaml(environmentRows(root)))
@@ -67,13 +67,13 @@ describe('web e2e: environment option alongside the adaptive directory picker', 
     onTestFailed(() => saveFailureShot(page, 'web-e2e-environment-directory-browser'))
     const mounted = [...scaffold.ctx.loader.entries()].filter(entry => entry.fiber !== undefined).map(entry => entry.options.name)
     expect(mounted).toEqual(expect.arrayContaining([
-      '@deepseek-ai/dsh-host-directory-picker-auto',
-      '@deepseek-ai/dsh-host-directory-picker-browse',
-      '@deepseek-ai/dsh-client-ui-directory-picker-browse',
-      '@deepseek-ai/dsh-client-ui-directory-picker-native',
-      '@deepseek-ai/dsh-client-ui-environment',
+      '@mice-ai/mice-host-directory-picker-auto',
+      '@mice-ai/mice-host-directory-picker-browse',
+      '@mice-ai/mice-client-ui-directory-picker-browse',
+      '@mice-ai/mice-client-ui-directory-picker-native',
+      '@mice-ai/mice-client-ui-environment',
     ]))
-    expect(mounted).not.toContain('@deepseek-ai/dsh-host-directory-picker-native')
+    expect(mounted).not.toContain('@mice-ai/mice-host-directory-picker-native')
 
     // A Workspace with one folder, created without a directory flow, which would open the native chooser.
     const workspace = join(scaffold.workspaceCwd, 'workspace')

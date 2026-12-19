@@ -1,12 +1,12 @@
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
+import { createUserMessage } from '@mice-ai/mice-llm'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import type { Context } from '@mice-ai/cordis'
+import type { SessionId } from '@mice-ai/mice-session'
 import { fsHarness, waitForIdle } from './harness.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
 /** Key-gated smoke for a real model driving the local read/write/edit tools. */
 
@@ -23,13 +23,13 @@ afterEach(async () => {
 const SYSTEM = 'You are a coding assistant. Use the write tool to create files, the read tool to inspect '
   + 'them, and the edit tool for literal replacements. Read a file before editing it. Keep replies terse.'
 
-describe.skipIf(!process.env.DEEPSEEK_API_KEY)('fs tools with-key smoke', () => {
+describe.skipIf(!process.env.MICE_API_KEY)('fs tools with-key smoke', () => {
   it('creates, reads, then edits a file — verified on disk', async () => {
-    workdir = await mkdtemp(join(tmpdir(), 'dsh-fs-e2e-'))
+    workdir = await mkdtemp(join(tmpdir(), 'mice-fs-e2e-'))
     ctx = await fsHarness(workdir, SYSTEM)
     // agentLoop.create prepares a session with no cwd, so the provider default
     // (config.cwd = workdir) is the workspace.
-    const agent = await ctx.agentLoop.create(brandString<SessionId>('fs-e2e'), { provider: 'deepseek-official', model: 'deepseek-v4-flash' })
+    const agent = await ctx.agentLoop.create(brandString<SessionId>('fs-e2e'), { provider: 'compat-official', model: 'compat-v4-flash' })
 
     agent.followup(createUserMessage({
       content: [{ type: 'text', text:
@@ -54,15 +54,15 @@ describe.skipIf(!process.env.DEEPSEEK_API_KEY)('fs tools with-key smoke', () => 
     // config.cwd is the harness workdir, but the agent's SESSION cwd is a
     // different dir; the write must land in the SESSION dir, proving the tool
     // passes the per-session cwd (not the backend default).
-    const configDir = await mkdtemp(join(tmpdir(), 'dsh-fs-e2e-cfg-'))
+    const configDir = await mkdtemp(join(tmpdir(), 'mice-fs-e2e-cfg-'))
     workdir = configDir
-    const sessionDir = await mkdtemp(join(tmpdir(), 'dsh-fs-e2e-session-'))
+    const sessionDir = await mkdtemp(join(tmpdir(), 'mice-fs-e2e-session-'))
     try {
       ctx = await fsHarness(configDir, SYSTEM)
       const handle = await ctx.agents.create({
         sessionId: brandString<SessionId>(`fs-e2e-cwd-${Date.now()}`),
         meta: { cwd: sessionDir },
-        agentOptions: { provider: 'deepseek-official', model: 'deepseek-v4-flash' },
+        agentOptions: { provider: 'compat-official', model: 'compat-v4-flash' },
       })
       handle.agent.followup(createUserMessage({
         content: [{ type: 'text', text:

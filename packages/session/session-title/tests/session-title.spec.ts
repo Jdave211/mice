@@ -1,9 +1,9 @@
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import { Context } from '@deepseek-ai/cordis'
+import { createUserMessage } from '@mice-ai/mice-llm'
+import type { ContextFormed } from '@mice-ai/mice-llm'
+import { Context } from '@mice-ai/cordis'
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import { createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { type SessionId, SessionSeq } from '@mice-ai/mice-session'
+import { createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@mice-ai/mice-agent-loop-testkit'
 
 /** A fresh Memory-backed provider owned by the calling test. */
 async function memoryFixtureContext(): Promise<Context> {
@@ -12,20 +12,20 @@ async function memoryFixtureContext(): Promise<Context> {
   await fixtureCtx.plugin(MemorySessionDataService)
   return fixtureCtx
 }
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionTitleProviderId } from '@deepseek-ai/dsh-session-title/types'
+import SessionStore from '@mice-ai/mice-session-store'
+import AgentRegistry from '@mice-ai/mice-agent'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import { brandString } from '@mice-ai/mice-brand'
+import type { SessionTitleProviderId } from '@mice-ai/mice-session-title/types'
 import SessionTitleService, {
   fallbackSessionTitle,
   foldSessionTitle,
   normalizeSessionTitle,
   truncateTitleUtf8,
-} from '@deepseek-ai/dsh-session-title'
+} from '@mice-ai/mice-session-title'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@mice-ai/mice-llm' {
   interface MessageSourceMap {
     'seed': { kind: 'seed' } & ContextFormed
   }

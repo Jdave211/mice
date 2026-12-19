@@ -1,9 +1,9 @@
 ---
-description: "Shared Workspace browser and picker plugin for the dsh web client: grouped or flat session rows, management actions, the slot-composed Session row actions, and directory picking."
+description: "Shared Workspace browser and picker plugin for the mice web client: grouped or flat session rows, management actions, the slot-composed Session row actions, and directory picking."
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-client-ui-workspace
+# @mice-ai/mice-client-ui-workspace
 
 English | [中文](README.zh.md)
 
@@ -45,7 +45,7 @@ Pinning moves the Session to the front of its complete saved sequence without ch
 
 The selected blank **New Session** retains its provisional first slot and cannot be dragged; after its first prompt it becomes an ordinary draggable row, retaining that position in Manual or following its current timestamp in Last updated. A collapsed-group drag uses the target Session identity and keeps the source visible. Session display orders for real Workspaces, Ungrouped, and the flat list are browser-local; Workspace group drag order remains Host-durable.
 
-Every non-blank, unarchived Session row in the tree and the single list also drags its Session id as `application/x-dsh-session`, whether or not it can be reordered. The drag allows `copy`, plus `move` while the row can be reordered. When a drop target outside the list accepts the copy, the pending reorder is discarded.
+Every non-blank, unarchived Session row in the tree and the single list also drags its Session id as `application/x-mice-session`, whether or not it can be reordered. The drag allows `copy`, plus `move` while the row can be reordered. When a drop target outside the list accepts the copy, the pending reorder is discarded.
 
 ### Workspace hierarchy
 
@@ -105,7 +105,7 @@ Once both Workspace and Session startup baselines are ready, an empty installati
 
 The first-use directory name and its stored title are fixed, so neither follows the reader's language: `workspaces.initializeDefault` carries no names, and one installation keeps one on-disk path and one stored title across language switches. A Workspace still carrying that automatic title is labeled with the localized default name wherever this package shows it — sidebar rows and their hover card, search result meta, the hero picker menu, and the rename and delete dialogs — through the controller's `workspaceDisplayTitle`. The rename dialog is seeded with the label on screen while the stored title decides whether confirming saves, so confirming the untouched prefill on such a Workspace pins that name and the row stops following the language; the duplicate-title check excludes the target by Workspace identity rather than by title.
 
-The package injects the Client `remoteAccess` service and provides the root standard Hook `useWorkspaceAccess(workspaceId, action)`, which answers whether the current Peer may call `action` on one Workspace resource, and `ctx.uiWorkspace.whenAccess(workspaceId, action, callback)`, which keeps the callback's effects installed while that answer is true, with the semantics of `ctx.remoteAccess.whenAccess`; snapshot semantics belong to [`dsh-api-remote-access`](../../api/remote-access/README.md#client-face).
+The package injects the Client `remoteAccess` service and provides the root standard Hook `useWorkspaceAccess(workspaceId, action)`, which answers whether the current Peer may call `action` on one Workspace resource, and `ctx.uiWorkspace.whenAccess(workspaceId, action, callback)`, which keeps the callback's effects installed while that answer is true, with the semantics of `ctx.remoteAccess.whenAccess`; snapshot semantics belong to [`mice-api-remote-access`](../../api/remote-access/README.md#client-face).
 
 <a id="understand-the-implementation"></a>
 ## Understand the implementation
@@ -137,9 +137,9 @@ A caller needs only the standard `renderFactorySlot` prop that every registered 
 
 ```tsx
 import { useRef, useState } from 'react'
-import type { WorkspaceId } from '@deepseek-ai/dsh-api-workspace-controller/client'
-import type { PropsRenderFactories } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
+import type { WorkspaceId } from '@mice-ai/mice-api-workspace-controller/client'
+import type { PropsRenderFactories } from '@mice-ai/mice-client-ui-slots/client'
+import type {} from '@mice-ai/mice-client-ui-workspace/client'
 
 function WorkspaceField({ label, renderFactorySlot }: PropsRenderFactories & { label: string }) {
   const anchorRef = useRef<HTMLButtonElement>(null)
@@ -176,20 +176,20 @@ The existing notice overlay dispatches `workspace.toast` by notice kind. Keyed r
 Declare `ui-workspace`, `ui-slots`, `ui-renderer`, `client-locale`, and `ui-primitives` as browser/type development dependencies according to the Client dependency policy. The type-only `ui-workspace/client` import loads this package's `SlotMap` declaration; without it, an independently compiled plugin does not know the slot keys. Keep the Component at module scope and own visible copy in the contributing package's locale namespace.
 
 ```tsx
-import type { Context } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
-import { MenuItemButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { Context } from '@mice-ai/cordis'
+import type { SessionId } from '@mice-ai/mice-session/types'
+import type {} from '@mice-ai/mice-client-locale/client'
+import type {} from '@mice-ai/mice-client-ui-renderer/client'
+import type {} from '@mice-ai/mice-client-ui-workspace/client'
+import { MenuItemButton } from '@mice-ai/mice-client-ui-primitives/client'
 import type {
   InjectFace, LocaleDictOf, PropsLocale, PropsRuntime,
-} from '@deepseek-ai/dsh-client-ui-slots/client'
+} from '@mice-ai/mice-client-ui-slots/client'
 import { exportSession } from './export-session.ts'
 
 const NS = 'acme.sessionActions'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@mice-ai/mice-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     'acme.sessionActions': 'export'
   }
@@ -236,7 +236,7 @@ export function apply(ctx: Context): void {
 
 #### Dynamic client package
 
-A dynamically loaded browser half follows the same component contract; which modules it can reach depends on its lane. A Module Loader package (`factory(require)`, as in the real Loader/Web fixture) gets `@deepseek-ai/dsh-client-ui-primitives` as an implicit baseline external: resolve `MenuItemButton` through the loader's `require`, do not list the primitive as a runtime dependency or bundle another copy, and declare a development dependency only when source compilation needs its types. A `cordis-client-runner` closure (the audience of the generated Client Slot catalog) cannot import anything: it renders its own `role="menuitem"` `<button>` with `React.createElement`, styles it through `styles.insert`, and dismisses the menu through the same `useMenuOpenState` hook, as the catalog's example shows.
+A dynamically loaded browser half follows the same component contract; which modules it can reach depends on its lane. A Module Loader package (`factory(require)`, as in the real Loader/Web fixture) gets `@mice-ai/mice-client-ui-primitives` as an implicit baseline external: resolve `MenuItemButton` through the loader's `require`, do not list the primitive as a runtime dependency or bundle another copy, and declare a development dependency only when source compilation needs its types. A `cordis-client-runner` closure (the audience of the generated Client Slot catalog) cannot import anything: it renders its own `role="menuitem"` `<button>` with `React.createElement`, styles it through `styles.insert`, and dismisses the menu through the same `useMenuOpenState` hook, as the catalog's example shows.
 
 ### View state
 
@@ -248,7 +248,7 @@ The sidebar hides durable summaries with `origin: 'subagent'` or `origin: 'side'
 
 Row motion belongs to [AnimatedRows](../ui-primitives/src/client/AnimatedRows.tsx). It measures keyed rows before and after React commits that change their membership or order, and uses native movement and opacity animations. Removed rows fade as inert copies in a clipped overlay beside the list; they do not delay React unmounting or extend the scroll range. Initial loading, drag commits, overflow expansion, and view-option changes settle immediately. The animator has no layout observers or polling and does not measure content-only updates or scrolling.
 
-Native Workspace and Session drags use an inert offscreen copy for their preview, with the row's dimensions and indentation over the themed sidebar fill. The rows explicitly request `--dsh-sidebar-row-padding`, `--dsh-sidebar-label-gap`, and `--dsh-sidebar-paint-inset`; the preview copies their computed values, while the computed leading padding preserves Workspace tree indentation. [useRowDragPreview](../ui-primitives/src/client/useRowDragPreview.ts) removes the copy on drag end, replacement, or row unmount. The preview does not change the source row's background or drag-and-drop handlers. If the browser rejects a custom drag image, the copy is removed and native dragging continues.
+Native Workspace and Session drags use an inert offscreen copy for their preview, with the row's dimensions and indentation over the themed sidebar fill. The rows explicitly request `--mice-sidebar-row-padding`, `--mice-sidebar-label-gap`, and `--mice-sidebar-paint-inset`; the preview copies their computed values, while the computed leading padding preserves Workspace tree indentation. [useRowDragPreview](../ui-primitives/src/client/useRowDragPreview.ts) removes the copy on drag end, replacement, or row unmount. The preview does not change the source row's background or drag-and-drop handlers. If the browser rejects a custom drag image, the copy is removed and native dragging continues.
 
 While expanded, the workspace browser is at most one sidebar viewport tall (`100cqh`), and exactly that tall while search is expanded. The toolbar stays in normal flow above the list area, which is the section's own vertical scroller, so rows end at the toolbar's bottom edge instead of passing under the transparent toolbar. The toolbar stays 36px high while the centered search field expands to 32px and matches the New Session button's width. Opening search focuses the input without scrolling. Short or empty search results keep the toolbar in place because the expanded search holds the full section height. While expanded, the list area binds itself through `useSectionScroller().bindScrollerRef`, so the sidebar continues wheel scrolling over its viewport into the list. While the sidebar viewport can still scroll down, a scroll-state container query stops the list from taking native scrolling. The list area reaches 2px from the sidebar edge for its scrollbar and pads rows back to the sidebar's inline padding.
 

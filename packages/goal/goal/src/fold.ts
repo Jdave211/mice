@@ -1,8 +1,8 @@
 /** Pure replay fold and strict decoder for durable goal changes. */
 
-import type { MessageSource } from '@deepseek-ai/dsh-llm'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import type { MessageSource } from '@mice-ai/mice-llm'
+import type { SessionEvent } from '@mice-ai/mice-session'
+import { brandString } from '@mice-ai/mice-brand'
 import type { GoalId } from './types.ts'
 import { GOAL_CHANGE_VERSION } from './runtime.ts'
 import type { GoalBlockReason, GoalPhase, GoalRef, GoalSnapshot } from './types.ts'

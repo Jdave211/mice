@@ -1,0 +1,18 @@
+- id: llm-compat
+  disabled: true
+
+- insert:
+    - id: llm-replay
+      name: '@mice-ai/mice-llm-replay'
+      config:
+        providers:
+          - id: compat-official
+            name: Mice
+            models:
+              - id: compat-v4-flash
+                toolUpdate: addition-only
+                defaultMaxTokens: 256000
+                reasoningEfforts: [off, low, high, max]
+                defaultReasoningEffort: high
+    - id: messages-deferred-tools-snapshot
+      name: '../../../packages/llm/llm-compat/tests/fixtures/deferred-tools.ts'

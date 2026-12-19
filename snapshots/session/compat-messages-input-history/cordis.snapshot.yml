@@ -1,0 +1,47 @@
+# Replay patch shared by the ordinary headless snapshot composition. The model
+# script comes from the scenario's committed session JSONL.
+
+- id: llm-compat
+  name: '@mice-ai/mice-llm-compat-api-key'
+  disabled: true
+
+- id: plugin-package-inventory-compat
+  disabled: true
+
+- id: session-title-llm
+  disabled: true
+
+- id: session-persistence-jsonl
+  name: '@mice-ai/mice-session-persistence-jsonl'
+  config:
+    root: !!js miceHomePath('sessions')
+    compression: none
+
+- id: sandbox
+  name: '@mice-ai/mice-sandbox-local'
+  config:
+    runnerCommand:
+      - bash
+      - -c
+      - while [ "$1" != "--" ]; do shift; done; shift; exec "$@"
+      - passthrough-runner
+    runnerFailureSignatures:
+      - 'passthrough-runner: profile rejected'
+
+- insert:
+    - id: llm-replay
+      name: '@mice-ai/mice-llm-replay'
+      config:
+        providers:
+          - id: compat-official
+            name: Mice
+            models:
+              - id: compat-v4-flash
+              - id: compat-v4-pro
+          - id: compat-messages
+            name: Mice Messages
+            models:
+              - id: compat-v4-flash
+              - id: compat-v4-pro
+    - id: messages-input-history-snapshot
+      name: '../../../packages/llm/llm-compat/tests/fixtures/input-history.ts'

@@ -26,7 +26,7 @@ describe('Playwright browser session and tools', () => {
     await expect(session.navigate('not-a-url')).rejects.toMatchObject({ code: 'INVALID_ARGS' })
     await expect(session.navigate('http://')).rejects.toMatchObject({ code: 'INVALID_ARGS' })
     await expect(session.navigate('javascript:alert(1)')).rejects.toMatchObject({ code: 'INVALID_ARGS' })
-    vi.stubEnv('DSH_BROWSER_EXECUTABLE', '/definitely/missing/chrome')
+    vi.stubEnv('MICE_BROWSER_EXECUTABLE', '/definitely/missing/chrome')
     try {
       await expect(session.enable(false)).rejects.toMatchObject({ code: 'BROWSER_NOT_INSTALLED' })
     } finally {

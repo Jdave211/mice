@@ -1,4 +1,4 @@
-# Loader overlay for the real-host smoke (`dsh web --patch`): make the shipped
+# Loader overlay for the real-host smoke (`mice web --patch`): make the shipped
 # adaptive directory picker resolve the in-browser dialog. It selects browse
 # whenever the deployment trusts a non-loopback authority; otherwise a
 # loopback bind with a local display resolves to the native OS chooser, an

@@ -1,6 +1,6 @@
 ---
 title: "Memory format"
-description: "SQLite schema, memory kinds, provenance, embedding storage, and consolidation metadata."
+description: "SQLite schema, memory kinds, source fields, embedding storage, and consolidation metadata."
 ---
 
 Mice memory is a single SQLite database (`node:sqlite`) at `$MICE_HOME/mice-memory.db`.
@@ -9,7 +9,7 @@ Mice memory is a single SQLite database (`node:sqlite`) at `$MICE_HOME/mice-memo
 
 - `memories` — one row per item (`id`, `kind`, `scope`, `title`, `text`, `cwd`, `source_session`, `source`, `embedding`, `last_recalled_at`, `consolidated`, `created_at`, `updated_at`)
 - `memories_fts` — FTS5 virtual table (`title`, `text`, `unicode61`) synchronized on insert/update/delete
-- `memory_meta` — key/value metadata such as `last_consolidation_at`
+- `memory_meta` — key/value metadata such as `last_consolidation_at` and the stored harness-knowledge seed version (`mice_harness_knowledge`)
 
 Schema migration adds newer columns to existing databases when opened.
 
@@ -31,9 +31,9 @@ When `MICE_EMBED_MODEL` is set, `save` and episode recording call Ollama `/api/e
 
 - Pending episodes: `kind = 'episode' AND consolidated = 0`.
 - Automatic run triggers when pending count reaches `MICE_CONSOLIDATE_EVERY`, or manually with `/memory consolidate`.
-- Distilled items are matched against existing durable items by normalized text, token Jaccard similarity, embedding cosine similarity, or matching title/kind; matching rows are updated and explicit `user` provenance is preserved.
+- Distilled items are matched against existing durable items by normalized text, token Jaccard similarity, embedding cosine similarity, or matching title/kind; matching rows are updated and explicit `user` source is preserved.
 - Pruning deletes consolidated entries older than `MICE_MEMORY_STALE_DAYS`, consolidated items beyond 200, and old consolidated episodes beyond the latest 30 or older than the stale window.
 
 ## Recalled context
 
-Before each turn, `recallForPrompt` searches the prompt, adds recent profiles and matching procedures, marks chosen rows with `last_recalled_at`, and injects a bounded `<memory_context>` block (default 1,400 chars). Procedure matches include a reminder that they are reusable skills.
+Before each turn, `recallForPrompt` searches the prompt, adds recent profiles and matching procedures, marks chosen rows with `last_recalled_at`, and injects a bounded `<memory_context>` block (default 1,400 chars). Procedure matches include a reminder that they are reusable skills. Built-in `Mice harness:` entries are ordinary user-scope rows seeded at startup; startup writes them once per knowledge version, and entries created without embeddings are backfilled lazily when an embedding model is available.

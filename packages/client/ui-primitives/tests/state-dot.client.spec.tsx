@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { StateDotState } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { StateDot } from '@mice-ai/mice-client-ui-primitives/client'
+import type { StateDotState } from '@mice-ai/mice-client-ui-primitives/client'
 
 afterEach(cleanup)
 afterEach(() => { Reflect.deleteProperty(document, 'timeline') })
 
-const PHASE = '--dsh-state-dot-phase'
+const PHASE = '--mice-state-dot-phase'
 
 /** The phase delay the loader wrote to an element's inline style. */
 function phase(element: HTMLElement): string {
@@ -115,8 +115,8 @@ describe('StateDot', () => {
   it('scales the ring stroke and its inset with the glyph size', () => {
     const { container } = render(<StateDot state="ongoing" size={24} />)
     const spinner = container.firstElementChild as HTMLElement
-    expect(spinner.style.getPropertyValue('--dsh-state-dot-stroke')).toBe('2px')
-    expect(spinner.style.getPropertyValue('--dsh-state-dot-inset')).toBe('1.5px')
+    expect(spinner.style.getPropertyValue('--mice-state-dot-stroke')).toBe('2px')
+    expect(spinner.style.getPropertyValue('--mice-state-dot-inset')).toBe('1.5px')
   })
 
   it('rejects unknown states at the type level', () => {
@@ -718,7 +718,7 @@ describe('StateDot loader phase', () => {
       rerender(<StateDot state="ongoing" size={24} className="other" />)
       expect(phase(root)).toBe('-816.75ms')
       // The component's own inline style still updates.
-      expect(root.style.getPropertyValue('--dsh-state-dot-stroke')).toBe('2px')
+      expect(root.style.getPropertyValue('--mice-state-dot-stroke')).toBe('2px')
       expect(root.style.width).toBe('24px')
       expect(frames.raf).toHaveBeenCalledTimes(1)
     } finally {

@@ -335,7 +335,7 @@ export function Menu({ open, anchor, items = [], children, submenuBackLabel, sel
   submenuEvents.current = submenu
   const close = useRef(onClose)
   close.current = onClose
-  const anchorName = `--dsh-menu-trigger-${menuId.replace(/[^\w-]/g, '')}`
+  const anchorName = `--mice-menu-trigger-${menuId.replace(/[^\w-]/g, '')}`
   const [externalAnchor, setExternalAnchor] = useState<HTMLElement | null>(null)
   const positioned = !portal || anchorRef === undefined || externalAnchor !== null
   // External refs can attach after this component or replace their element
@@ -591,9 +591,9 @@ export function Menu({ open, anchor, items = [], children, submenuBackLabel, sel
   const visible = exiting === undefined && !submenu.page
   // The search view nests its rows in one scroll box, so that box only carries the menu role when a row exists.
   const searchRowsRole = visible && (items.length > 0 || children != null || !!footer?.length) ? 'menu' : undefined
-  const cardStyle: CSSProperties & { '--dsh-menu-visible-rows'?: number } = {
+  const cardStyle: CSSProperties & { '--mice-menu-visible-rows'?: number } = {
     positionAnchor: portal ? anchorName : undefined,
-    ...(maxVisibleRows === undefined ? {} : { '--dsh-menu-visible-rows': maxVisibleRows }),
+    ...(maxVisibleRows === undefined ? {} : { '--mice-menu-visible-rows': maxVisibleRows }),
   }
   const updateSearch = useCallback((value: string): void => {
     if (viewportRef.current !== null) viewportRef.current.scrollTop = 0

@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-10-25-shared-preset-delegation-tools.md
 /agent-note-shared-preset-delegation-tools:
-  en: 2f33b8a19d8291b8
-  zh: 4f49de632ac53d01
+  en: 772570595612d8b7
+  zh: 565ae2cc31c5a4f4
 /agent-note-shared-preset-delegation-tools/problem:
   en: 3150532ae6efd14c
   zh: 3c3d662c5bcb323b
 /agent-note-shared-preset-delegation-tools/decision:
-  en: ccaa0792d54fe79d
-  zh: b2993214c35c1db0
+  en: 29d06f2000d7d9f5
+  zh: 6c1283ff169661da
 /agent-note-shared-preset-delegation-tools/alternatives-considered:
   en: 2f53caf2af750178
   zh: cd4d9b823a9348dc

@@ -1,10 +1,10 @@
 /** Workspace command implementation and stable Remote failure mapping. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
-import type { Workspace } from '@deepseek-ai/dsh-workspace'
+import type { Context } from '@mice-ai/cordis'
+import { brandString } from '@mice-ai/mice-brand'
+import type { SessionId } from '@mice-ai/mice-session/types'
+import type { WorkspaceId } from '@mice-ai/mice-workspace/types'
+import type { Workspace } from '@mice-ai/mice-workspace'
 import {
   WorkspaceActiveSessionError,
   WorkspaceActiveSessionsError,
@@ -12,9 +12,9 @@ import {
   WorkspaceMoveInvalidError,
   WorkspaceOrderInvalidError,
   WorkspaceUnknownSessionError,
-} from '@deepseek-ai/dsh-workspace'
-import { errorMessage } from '@deepseek-ai/dsh-error'
-import { RemoteError, remoteErrorOf } from '@deepseek-ai/dsh-typert-protocol'
+} from '@mice-ai/mice-workspace'
+import { errorMessage } from '@mice-ai/mice-error'
+import { RemoteError, remoteErrorOf } from '@mice-ai/mice-typert-protocol'
 import { workspaceView } from './feed.ts'
 import type {
   WorkspaceArchiveSessionRequest,

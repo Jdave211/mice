@@ -17,7 +17,7 @@
 ### 反例
 
 ```ts
-import type { Agent } from '@deepseek-ai/dsh-agent'
+import type { Agent } from '@mice-ai/mice-agent'
 
 declare function publishSummary(agent: Agent): Promise<void>
 
@@ -42,8 +42,8 @@ export function watchSummaries(agent: Agent): void {
 ### 示例
 
 ```ts
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { Session } from '@deepseek-ai/dsh-session'
+import type { Agent } from '@mice-ai/mice-agent'
+import type { Session } from '@mice-ai/mice-session'
 
 declare function publishSummary(session: Session, turn: number): void
 
@@ -72,7 +72,7 @@ export function watchSummaries(agent: Agent): void {
 ### 例外
 
 - 不重复执行的单次 `await agent.whenIdle()`，例如在测试中。
-- 实现 Agent 空闲状态本身的包，例如 `dsh-agent-loop` 中的 `whenIdle()`。
+- 实现 Agent 空闲状态本身的包，例如 `mice-agent-loop` 中的 `whenIdle()`。
 
 ### 注解
 
@@ -89,13 +89,13 @@ export function watchSummaries(agent: Agent): void {
 
 - bundle 补丁会整体替换一行的 `config`。另一个 bundle 无法添加、覆盖或删除列表中的单个条目，只能重写整个列表；两个 bundle 各自重写时会互相覆盖。
 - `disabled`（包括其上的 `!!js` 条件）作用于整个 Loader 行。`config` 中的条目没有 `disabled` 字段，无法单独禁用。
-- 修改一个条目会重新加载持有该列表的插件，一个无效条目会让所有条目失败。要避免这些问题，插件必须自行实现逐条目的差异比较、校验、诊断和清理，`dsh-llm-pi-ai` 就为 `providers` 实现了这些逻辑。
+- 修改一个条目会重新加载持有该列表的插件，一个无效条目会让所有条目失败。要避免这些问题，插件必须自行实现逐条目的差异比较、校验、诊断和清理，`mice-llm-pi-ai` 就为 `providers` 实现了这些逻辑。
 
 ### 反例
 
 ```yaml
 - id: llm-router
-  name: '@deepseek-ai/dsh-llm-pi-ai'
+  name: '@mice-ai/mice-llm-pi-ai'
   config:
     providers:
       openai:
@@ -113,16 +113,16 @@ export function watchSummaries(agent: Agent): void {
 
 ```yaml
 - id: agent-preset-registry
-  name: '@deepseek-ai/dsh-agent-preset-registry'
+  name: '@mice-ai/mice-agent-preset-registry'
   config:
     default: standard
 - id: preset-standard
-  name: '@deepseek-ai/dsh-agent-preset'
+  name: '@mice-ai/mice-agent-preset'
   config:
     id: standard
     plugins: []
 - id: preset-review
-  name: '@deepseek-ai/dsh-agent-preset'
+  name: '@mice-ai/mice-agent-preset'
   config:
     id: review
     plugins: []

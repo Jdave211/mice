@@ -1,0 +1,35 @@
+# Local endpoint and isolated-path patch over the shipped headless profile.
+- id: headless-startup
+  disabled: true
+
+- id: headless-runner
+  disabled: true
+
+- id: llm-compat
+  config:
+    baseURL: !!js process.env.MICE_SNAPSHOT_BASE_URL
+    thinking: enabled
+    reasoningEffort: low
+    streamIdleTimeoutMs: 150
+
+- id: agent-loop
+  config:
+    agents:
+      - id: main
+        provider: compat-official
+        model: compat-v4-flash
+        cwd: !!js process.cwd()
+
+- id: agent-instructions
+  disabled: true
+
+- id: session-persistence-jsonl
+  config:
+    root: './.sessions'
+    compression: none
+
+- id: sandbox-policy
+  inject: []
+  config:
+    mode: !!js process.env.MICE_PERMISSION_MODE ?? 'workspace-write'
+    workspaceRoot: !!js process.cwd()

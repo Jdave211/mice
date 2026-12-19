@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
-import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
+import { makeTranslate } from '@mice-ai/mice-client-test-runtime'
 import { SidechatConversation, SidechatTab, SidechatTitle, SidechatToast } from '../src/client/views.tsx'
 import { en } from '../src/client/locales.ts'
 
@@ -64,8 +64,8 @@ it.each([
 })
 
 it.each([
-  { address: 'dsh-resource://sidechat/session/child', title: 'Live title', byId: { child: { displayTitle: 'Live title' } } },
-  { address: 'dsh-resource://sidechat/session/child', title: en.title, byId: {} },
+  { address: 'mice-resource://sidechat/session/child', title: 'Live title', byId: { child: { displayTitle: 'Live title' } } },
+  { address: 'mice-resource://sidechat/session/child', title: en.title, byId: {} },
   { address: 'https://example.test', title: en.title, byId: {} },
 ])('shows the child display title with the localized type title as fallback: $title', ({ address, title, byId }) => {
   const props: Partial<Parameters<typeof SidechatTitle>[0]> = {

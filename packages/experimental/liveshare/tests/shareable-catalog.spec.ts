@@ -67,11 +67,11 @@ describe('shareableViewerCatalog', () => {
 
   it('reads the plugin package locale titles', () => {
     const groups = shareableViewerCatalog(registryOf(
-      '@deepseek-ai/dsh-experimental-client-ui-forge', 'forgePanel/follow',
+      '@mice-ai/mice-experimental-client-ui-forge', 'forgePanel/follow',
     ), byNamespace, readPluginMetadata)
     expect(groups[0]).toMatchObject({
       plugin: 'forgePanel',
-      package: '@deepseek-ai/dsh-experimental-client-ui-forge',
+      package: '@mice-ai/mice-experimental-client-ui-forge',
       titles: { zh: '变更请求面板', en: 'Change request panel' },
     })
   })
@@ -106,7 +106,7 @@ describe('shareableViewerCatalog', () => {
     ])
   })
 
-  it('excludes DSH core services and LiveShare management', () => {
+  it('excludes MICE core services and LiveShare management', () => {
     for (const namespace of ['session', 'workspaceFiles', 'settings', 'credentials', 'terminal', 'pluginManager', 'liveshareShares']) {
       expect(EXCLUDED_SHARE_NAMESPACES.has(namespace)).toBe(true)
     }
@@ -129,10 +129,10 @@ describe('shareableViewerCatalog', () => {
   })
 
   it('keeps the package name when the installed package ships no titles', () => {
-    expect(shareableViewerCatalog(registryOf('@deepseek-ai/dsh-brand', 'brand/key'), byNamespace, readPluginMetadata).at(0))
+    expect(shareableViewerCatalog(registryOf('@mice-ai/mice-brand', 'brand/key'), byNamespace, readPluginMetadata).at(0))
       .toEqual({
         plugin: 'brand',
-        package: '@deepseek-ai/dsh-brand',
+        package: '@mice-ai/mice-brand',
         endpoints: ['brand/key'],
       })
   })
@@ -162,7 +162,7 @@ describe('shareableViewerCatalog', () => {
 
   it('omits components mounted by a core profile bundle without reading their metadata', () => {
     const read: string[] = []
-    expect(shareableViewerCatalog(registry('webRuntime/info'), () => ({ bundle: '@deepseek-ai/dsh-web-app', core: true }),
+    expect(shareableViewerCatalog(registry('webRuntime/info'), () => ({ bundle: '@mice-ai/mice-web-app', core: true }),
       (name) => { read.push(name); return { package: name } })).toEqual([])
     expect(read).toEqual([])
   })
@@ -212,7 +212,7 @@ describe('shareableEndpointOffer', () => {
     }
     const groupingOf: PluginGroupingReader = name => name === '@fixture/bundle'
       ? { bundle: '@fixture/bundle' }
-      : name === '@fixture/core' ? { bundle: '@deepseek-ai/dsh-web-app', core: true } : {}
+      : name === '@fixture/core' ? { bundle: '@mice-ai/mice-web-app', core: true } : {}
     const offer = shareableEndpointOffer(local, groupingOf)
     expect(offer).toEqual([
       { plugin: '@fixture/bundle', endpoints: ['forgePanel/follow', 'worktree/create'] },
@@ -290,8 +290,8 @@ describe('packageRoot', () => {
   })
 
   it('uses the resolver search paths when none are supplied', () => {
-    expect(packageRoot('@deepseek-ai/dsh-experimental-client-ui-forge'))
-      .toMatch(/dsh-experimental-client-ui-forge$/u)
+    expect(packageRoot('@mice-ai/mice-experimental-client-ui-forge'))
+      .toMatch(/mice-experimental-client-ui-forge$/u)
     expect(packageRoot('fs')).toBeUndefined()
   })
 })

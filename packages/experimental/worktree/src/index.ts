@@ -4,20 +4,20 @@
  * removed checkout.
  */
 
-import { Context, Service, type Volatile } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-fs'
-import type { SandboxExecutionPolicy } from '@deepseek-ai/dsh-sandbox'
-import type {} from '@deepseek-ai/dsh-sandbox-policy'
-import * as sandboxPolicyGit from '@deepseek-ai/dsh-sandbox-policy-git'
-import type {} from '@deepseek-ai/dsh-settings'
-import { appendPluginRecord } from '@deepseek-ai/dsh-session-store'
-import type { Session, SessionId } from '@deepseek-ai/dsh-session'
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
-import type {} from '@deepseek-ai/dsh-working-directory'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
+import { Context, Service, type Volatile } from '@mice-ai/cordis'
+import z from '@mice-ai/schemastery'
+import type { Agent } from '@mice-ai/mice-agent'
+import type {} from '@mice-ai/mice-fs'
+import type { SandboxExecutionPolicy } from '@mice-ai/mice-sandbox'
+import type {} from '@mice-ai/mice-sandbox-policy'
+import * as sandboxPolicyGit from '@mice-ai/mice-sandbox-policy-git'
+import type {} from '@mice-ai/mice-settings'
+import { appendPluginRecord } from '@mice-ai/mice-session-store'
+import type { Session, SessionId } from '@mice-ai/mice-session'
+import type { ProjectionHandle } from '@mice-ai/mice-session-projection'
+import type {} from '@mice-ai/mice-working-directory'
+import { HarnessError } from '@mice-ai/mice-error'
+import { MAX_TIMER_DELAY_MS } from '@mice-ai/mice-timeout'
 import { within, WorktreeReclamation } from './archive.ts'
 import { WorktreeError } from './error.ts'
 import { PREPARE_DIRECTORY } from './directory.ts'
@@ -81,7 +81,7 @@ const REMOTE_REFS = 'refs/remotes/'
 /** Runs one confined Git command; output with an exit code outside `allowedExitCodes` throws. */
 type GitRun = (directory: string, args: string[], allowedExitCodes?: number[], env?: NodeJS.ProcessEnv) => ReturnType<typeof runCommand>
 
-declare module '@deepseek-ai/cordis' {
+declare module '@mice-ai/cordis' {
   interface Context {
     worktrees: WorktreeService
   }
@@ -105,7 +105,7 @@ export class WorktreeService extends Service {
   static Config = z.object({
     retainOnArchive: z.boolean().default(false).volatile(),
     directory: z.string().default('.agents/worktrees'),
-    namePrefix: z.string().default('dsh-'),
+    namePrefix: z.string().default('mice-'),
     gitCommand: z.string().default('git'),
     nodeCommand: z.string().default('node'),
     timeoutMs: z.number().default(300_000),

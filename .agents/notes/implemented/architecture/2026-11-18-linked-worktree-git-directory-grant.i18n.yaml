@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-18-linked-worktree-git-directory-grant.md
 /agent-note-linked-worktrees-get-a-validated-grant-of-the-repository-git-directory:
-  en: 1d8614c24434ab6e
-  zh: a635c9c615796ea0
+  en: f3fc8f616fff0da8
+  zh: 82a041727c63d4b5
 /agent-note-linked-worktrees-get-a-validated-grant-of-the-repository-git-directory/problem:
-  en: c3c2bfc6e4536d21
-  zh: ea8f8ad641bcc2db
+  en: 9ff17879f4519a5c
+  zh: 8fac321d7bf28ed9
 /agent-note-linked-worktrees-get-a-validated-grant-of-the-repository-git-directory/decision:
-  en: 2b2ca5a775bae2a4
-  zh: af6d45549e434672
+  en: 37af2e3ba3aea3ef
+  zh: d68b66a03aa4c439
 /agent-note-linked-worktrees-get-a-validated-grant-of-the-repository-git-directory/alternatives-considered:
-  en: 1c5640cc6b10c251
-  zh: 73102db4ea8a3086
+  en: 5d1056f8671eeb62
+  zh: 1c3955e005a71ab6
 /agent-note-linked-worktrees-get-a-validated-grant-of-the-repository-git-directory/consequences:
   en: 0d72487a0b23a853
   zh: 2c6a7041ceb3e259

@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 /** The slot entries render each registrant's display from the Host with the shared copy, and buttons call the Host callbacks. */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import type { PluginsSubject } from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
-import type { LocalizedText } from '@deepseek-ai/dsh-package-manifest'
-import { RemoteError, type RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
+import { makeTranslate } from '@mice-ai/mice-client-test-runtime'
+import type { PluginsSubject } from '@mice-ai/mice-client-ui-plugin-manager/client'
+import type { LocalizedText } from '@mice-ai/mice-package-manifest'
+import { RemoteError, type RemoteResult } from '@mice-ai/mice-typert-protocol'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import {
   ConnectorAccountActivationEntry, ConnectorAccountBadgeEntry, ConnectorAccountFactory, ConnectorAccountSectionEntry,
@@ -84,7 +84,7 @@ it('disables the buttons while a call is pending or the Host stream is down', as
   expect(disabled()).toEqual([true])
 })
 
-it('asks before a button that changes the account outside DSH and starts it only after the user accepts', async () => {
+it('asks before a button that changes the account outside MICE and starts it only after the user accepts', async () => {
   const props = sectionOf({
     phase: 'connected', status: '已连接', notes: [],
     buttons: [{ label: '退出登录', command: { kind: 'start', operation: 'sign-out' }, confirm: { title: '退出演示？', body: '终端也会退出。', label: '确认退出' } }],

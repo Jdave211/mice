@@ -1,5 +1,5 @@
 // Bounded traversal publishes readable nodes and marks elements that disappear while the tree is read.
-namespace DeepSeek.Cua.Protocol;
+namespace Mice.Cua.Protocol;
 
 /// <summary>
 /// Element reads for one accessibility observation. Every callback may throw an exception that

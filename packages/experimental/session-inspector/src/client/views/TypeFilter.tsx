@@ -1,8 +1,8 @@
 /** Anchored type-filter editor with asynchronous suggestions and explicit confirmation. */
 
 import { useCallback, useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react'
-import { MenuSurface } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { GlobalStandardProps, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { MenuSurface } from '@mice-ai/mice-client-ui-primitives/client'
+import type { GlobalStandardProps, PropsLocale } from '@mice-ai/mice-client-ui-slots/client'
 import css from './inspector.module.css'
 
 /** The application-document portal a mounted Slot component receives from `useDocumentPortal()`. */
@@ -32,7 +32,7 @@ export function TypeFilter({ value, suggest, apply, t, Portal }: InspectorTypeFi
   const input = useRef<HTMLInputElement>(null)
   const id = useId()
   const listId = `${id}-types`
-  const anchorName = `--dsh-type-filter-${id.replace(/[^\w-]/g, '')}`
+  const anchorName = `--mice-type-filter-${id.replace(/[^\w-]/g, '')}`
   const close = useCallback((restoreFocus: boolean) => {
     setOpen(false)
     if (restoreFocus) anchor.current?.focus({ preventScroll: true })

@@ -14,7 +14,7 @@ set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 native_dir=""
-work_dir="${TMPDIR:-/tmp}/dsh-frame-forwarding-fuzz/work"
+work_dir="${TMPDIR:-/tmp}/mice-frame-forwarding-fuzz/work"
 corpus_dir="$here/corpus"
 targets="packet endpoint"
 max_total_time=600

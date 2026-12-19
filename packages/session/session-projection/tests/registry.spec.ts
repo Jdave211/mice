@@ -7,9 +7,9 @@
  * and effect-tied removal of registrations and change listeners (HMR safety).
  */
 
-import { prepareStoredSession, createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { prepareStoredSession, createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@mice-ai/mice-agent-loop-testkit'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@mice-ai/cordis'
 import { z } from 'zod'
 import {
   buildSessionHeader,
@@ -17,22 +17,22 @@ import {
   type SessionId,
   SessionLogOffset,
   SessionSeq,
-} from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import SessionStore, { type Session } from '@deepseek-ai/dsh-session-store'
-import type { SessionEvent, SessionHeader } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { ProjectionDefinition } from '@deepseek-ai/dsh-session-projection'
-import { brandString } from '@deepseek-ai/dsh-brand'
+} from '@mice-ai/mice-session'
+import type { Session as SessionInterface } from '@mice-ai/mice-session'
+import SessionStore, { type Session } from '@mice-ai/mice-session-store'
+import type { SessionEvent, SessionHeader } from '@mice-ai/mice-session'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import type { ProjectionDefinition } from '@mice-ai/mice-session-projection'
+import { brandString } from '@mice-ai/mice-brand'
 
-declare module '@deepseek-ai/dsh-session-projection/types' {
+declare module '@mice-ai/mice-session-projection/types' {
   interface SessionProjectionMap {
     'test/marks': { marks: string[] }
     'test/stable-view': { marks: string[] }
   }
 }
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@mice-ai/mice-session/types' {
   interface SessionEventMap {
     'test/mark': { marks: string[] }
   }

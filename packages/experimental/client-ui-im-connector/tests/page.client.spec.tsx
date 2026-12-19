@@ -2,7 +2,7 @@
 /** The IM bots page as a user drives it: list states, the row switch and menu, the row dialogs and the notices. */
 import { afterEach, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { bindSnapshotSelector, makeTranslate, RemoteError } from '@deepseek-ai/dsh-client-test-runtime'
+import { bindSnapshotSelector, makeTranslate, RemoteError } from '@mice-ai/mice-client-test-runtime'
 import { botsActions } from '../src/client/actions.ts'
 import { BotsPage, type BotsPageProps } from '../src/client/BotsPage.tsx'
 import { BotsToast, createBotToastSource, type BotsToastProps } from '../src/client/BotsToast.tsx'
@@ -10,7 +10,7 @@ import { BotsIcon } from '../src/client/BotsIcon.tsx'
 import { BundleSummary, type BundleSummaryProps } from '../src/client/BundleSummary.tsx'
 import { en } from '../src/client/locales.ts'
 import { ImBotsModel } from '../src/client/model.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 import type { ImBotId, ImBotView } from '../src/types.ts'
 import { bot, fakeHost, fakeRemote, snapshot, streamOf, workspaceStore } from './fixtures.client.ts'
 
@@ -58,7 +58,7 @@ it('shows the skeleton, then each bot with its platform, state, access and answe
   expect(within(item).getByText(en.productFeishu)).toBeTruthy()
   expect(within(item).getByText(en.stateOnline)).toBeTruthy()
   expect(within(item).getByText(en.accessOwner)).toBeTruthy()
-  expect(within(item).getByText('im answers with deepseek/v4')).toBeTruthy()
+  expect(within(item).getByText('im answers with compat/v4')).toBeTruthy()
   const broken = await row('Broken')
   expect(within(broken).getByText(en.stateFailed)).toBeTruthy()
   expect(within(broken).getByText('Reason: bad secret')).toBeTruthy()

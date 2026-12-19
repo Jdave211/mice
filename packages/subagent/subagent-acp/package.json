@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-subagent-acp",
+  "name": "@mice-ai/mice-subagent-acp",
   "description": "Out-of-process ACP subagent backend: drives a child agent in a spawned subprocess over the Agent Client Protocol",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/subagent/subagent-acp"
   },
   "type": "module",
@@ -32,36 +32,36 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-subagent": "workspace:*",
-    "@deepseek-ai/dsh-subprocess": "workspace:*",
-    "@deepseek-ai/dsh-timeout": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-agent": "workspace:*",
+    "@mice-ai/mice-llm": "workspace:*",
+    "@mice-ai/mice-session": "workspace:*",
+    "@mice-ai/mice-subagent": "workspace:*",
+    "@mice-ai/mice-subprocess": "workspace:*",
+    "@mice-ai/mice-timeout": "workspace:*"
   },
   "dependencies": {
     "@agentclientprotocol/sdk": "1.4.0",
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@mice-ai/mice-brand": "workspace:*",
+    "@mice-ai/schemastery": "workspace:~",
     "zod": "4.6.6"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-app-boot": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-loader-smoke": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-checkpoint-policy": "workspace:*",
-    "@deepseek-ai/dsh-session-persistence-jsonl": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-subagent": "workspace:*",
-    "@deepseek-ai/dsh-subprocess": "workspace:*",
-    "@deepseek-ai/dsh-subprocess-local": "workspace:*",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/dsh-tool-subagent": "workspace:*",
-    "@deepseek-ai/dsh-session-data-persisted": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/cordis-plugin-loader": "workspace:~",
+    "@mice-ai/mice-agent": "workspace:*",
+    "@mice-ai/mice-app-boot": "workspace:*",
+    "@mice-ai/mice-llm": "workspace:*",
+    "@mice-ai/mice-loader-smoke": "workspace:*",
+    "@mice-ai/mice-session": "workspace:*",
+    "@mice-ai/mice-session-checkpoint-policy": "workspace:*",
+    "@mice-ai/mice-session-persistence-jsonl": "workspace:*",
+    "@mice-ai/mice-session-projection": "workspace:*",
+    "@mice-ai/mice-subagent": "workspace:*",
+    "@mice-ai/mice-subprocess": "workspace:*",
+    "@mice-ai/mice-subprocess-local": "workspace:*",
+    "@mice-ai/mice-timeout": "workspace:*",
+    "@mice-ai/mice-tool-subagent": "workspace:*",
+    "@mice-ai/mice-session-data-persisted": "workspace:*"
   }
 }

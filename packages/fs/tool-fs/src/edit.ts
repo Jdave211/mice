@@ -2,13 +2,13 @@
  * Model-facing literal edit, unique-match by default. It obtains an optional guard from the
  * single intent slot, calls `editText` on the files of the call's environment without a
  * separate stat, then records the observed version; no policy means an unconditional atomic edit.
- * @module @deepseek-ai/dsh-tool-fs/src/edit
+ * @module @mice-ai/mice-tool-fs/src/edit
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { ToolArgsError, defineTool } from '@deepseek-ai/dsh-tools'
-import type { DiffCallView, DiffResultView, ToolResult } from '@deepseek-ai/dsh-tools'
-import type {} from '@deepseek-ai/dsh-fs'
+import type { Context } from '@mice-ai/cordis'
+import { ToolArgsError, defineTool } from '@mice-ai/mice-tools'
+import type { DiffCallView, DiffResultView, ToolResult } from '@mice-ai/mice-tools'
+import type {} from '@mice-ai/mice-fs'
 import { computeHunkDiffs, diffsFromMeta } from './diff.ts'
 import { remediateFsError } from './error.ts'
 import { mutationResult } from './mutation-result.ts'

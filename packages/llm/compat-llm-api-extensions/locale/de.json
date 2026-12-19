@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Mice API Erweiterung",
+    "description": "Erlauben Sie anderen Plugins, Erweiterungsfelder zu Mice Modellanfragen hinzuzufügen."
+  }
+}

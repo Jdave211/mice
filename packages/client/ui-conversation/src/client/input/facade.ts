@@ -8,15 +8,15 @@
  * Package-private; the hub alone constructs it and wires the scoped event
  * listeners onto it.
  */
-import type { Context } from '@deepseek-ai/cordis'
-import type { InboxState } from '@deepseek-ai/dsh-agent/types'
-import type { SessionEventLikeEntry, SessionEventSource, SessionSnapshot } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { SessionSeq } from '@deepseek-ai/dsh-session/types'
+import type { Context } from '@mice-ai/cordis'
+import type { InboxState } from '@mice-ai/mice-agent/types'
+import type { SessionEventLikeEntry, SessionEventSource, SessionSnapshot } from '@mice-ai/mice-api-session-controller/client'
+import type { SessionSeq } from '@mice-ai/mice-session/types'
 import {
   createSnapshotStore, type ObservableSnapshot, type SnapshotStore,
-} from '@deepseek-ai/dsh-client-store'
+} from '@mice-ai/mice-client-store'
 import type { LexicalEditor } from 'lexical'
-import type { QuoteSummary } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { QuoteSummary } from '@mice-ai/mice-client-ui-primitives/client'
 import type {
   CommandClaim, ConsumeTokenRequest, DraftAttachmentId, DraftInitializationOptions, DraftInitializationResult,
   InputActions, InputEffect, InputNotice, InputState, InputTriggerController, PickOutcome,

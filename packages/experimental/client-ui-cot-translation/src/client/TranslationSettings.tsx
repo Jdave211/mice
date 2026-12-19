@@ -1,9 +1,9 @@
 /** Provider, language, and external-service disclosure on the Plugins page. */
-import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
+import type {} from '@mice-ai/mice-client-ui-plugin-manager/client'
 import { useCallback, useEffect, useId } from 'react'
-import type { TranslationProvider } from '@deepseek-ai/dsh-experimental-translator/types'
-import { Button, SettingsForm, SettingsValueField, Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { TranslationProvider } from '@mice-ai/mice-experimental-translator/types'
+import { Button, SettingsForm, SettingsValueField, Tag } from '@mice-ai/mice-client-ui-primitives/client'
+import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@mice-ai/mice-client-ui-slots/client'
 import { NS, formLabels } from './locales.ts'
 import type { TranslationFormInjected } from './preferences-form.ts'
 import css from './Translation.module.css'
@@ -21,8 +21,8 @@ function providerLabel(provider: string, t: TranslationSettingsProps['t']): stri
   switch (provider) {
     case 'bing': return t('bing')
     case 'google': return t('google')
-    case 'deepseek-account': return t('deepseekAccount')
-    case 'deepseek-official': return t('deepseekOfficial')
+    case 'compat-account': return t('compatAccount')
+    case 'compat-official': return t('compatOfficial')
     default: return provider
   }
 }
@@ -39,7 +39,7 @@ export function TranslationSettings(props: TranslationSettingsProps) {
   const availableProviders = props.useAvailableProviders(value => value)
   useEffect(() => { props.refreshProviders() }, [props.refreshProviders])
   const missingProvider = state.provider.text !== '' && !availableProviders.some(provider => provider === state.provider.text)
-  const paid = state.provider.text === 'deepseek-account' || state.provider.text === 'deepseek-official'
+  const paid = state.provider.text === 'compat-account' || state.provider.text === 'compat-official'
   const disabled = !state.writable || state.saving
   const onResetProvider = useCallback((): void => { resetField('provider') }, [resetField])
   const onEditLanguage = useCallback((value: string): void => { edit('targetLanguage', value) }, [edit])

@@ -1,11 +1,11 @@
 /**
- * Shared public CLI implementation used by the `dsh` and `mice` entries.
- * @module @deepseek-ai/dsh/cli-run
+ * Shared public CLI implementation used by the `mice` entry.
+ * @module @mice-ai/mice/cli-run
  */
 
-import { getDshRuntimeVersion, loadLayeredEnv, StartupError } from '@deepseek-ai/dsh-app-boot'
-import { resolveDshHome } from '@deepseek-ai/dsh-home-paths'
-import { parseDshArgs } from './args.ts'
+import { getMiceRuntimeVersion, loadLayeredEnv, StartupError } from '@mice-ai/mice-app-boot'
+import { resolveMiceHome } from '@mice-ai/mice-home-paths'
+import { parseMiceArgs } from './args.ts'
 import { reportStartupFailure } from './startup-diagnostics.ts'
 import type { RunProfileOptions } from './profile-boot.ts'
 
@@ -16,15 +16,15 @@ export type RunCliOptions = Pick<RunProfileOptions, 'packageManager'> & {
 }
 
 /**
- * Run the public dsh command-line interface.
+ * Run the public Mice command-line interface.
  * @param options - Package runtime and Desktop profile access supplied by the installation.
  * @param argv - Raw arguments after the executable; defaults to process.argv.slice(2).
  * @returns a promise that settles when the selected command mode finishes.
  */
 export async function runCli(options: RunCliOptions = {}, argv: readonly string[] = process.argv.slice(2)): Promise<void> {
-  const version = getDshRuntimeVersion()
+  const version = getMiceRuntimeVersion()
   const { manageDesktopProfile, ...profileOptions } = options
-  const invocation = parseDshArgs(argv, version, manageDesktopProfile)
+  const invocation = parseMiceArgs(argv, version, manageDesktopProfile)
 
   switch (invocation.mode) {
     case 'exit':
@@ -34,7 +34,7 @@ export async function runCli(options: RunCliOptions = {}, argv: readonly string[
       const { runProfile } = await import('./profile-boot.ts')
       try {
         await runProfile({
-          environment: loadLayeredEnv('dsh'),
+          environment: loadLayeredEnv('mice'),
           profile: invocation.profile,
           fromDefaultProfile: invocation.fromDefaultProfile,
           patchFiles: invocation.patches,
@@ -43,7 +43,7 @@ export async function runCli(options: RunCliOptions = {}, argv: readonly string[
         })
       } catch (error) {
         if (!(error instanceof StartupError)) throw error
-        await reportStartupFailure(error, { home: resolveDshHome(), version, profile: invocation.profile })
+        await reportStartupFailure(error, { home: resolveMiceHome(), version, profile: invocation.profile })
         process.exit(1)
       }
       break
@@ -70,6 +70,6 @@ export async function runCli(options: RunCliOptions = {}, argv: readonly string[
     }
     default:
       invocation satisfies never
-      throw new Error(`dsh: unhandled invocation mode ${JSON.stringify(invocation)}`)
+      throw new Error(`mice: unhandled invocation mode ${JSON.stringify(invocation)}`)
   }
 }

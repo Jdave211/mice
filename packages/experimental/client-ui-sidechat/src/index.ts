@@ -3,18 +3,18 @@
  * its source's latest event, records it on its source Session, and projects
  * the source's list of them, which the Client half lists in the Session panel.
  */
-import { Context, Service } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-api-session-controller'
-import type {} from '@deepseek-ai/dsh-session-projection'
-import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
+import { Context, Service } from '@mice-ai/cordis'
+import type {} from '@mice-ai/mice-agent'
+import type {} from '@mice-ai/mice-api-session-controller'
+import type {} from '@mice-ai/mice-session-projection'
+import { Remote, TypertRemoteService } from '@mice-ai/mice-typert-protocol'
 import { forkSideConversation } from './fork.ts'
 import { recordSideConversation, sideConversationsProjection } from './projection.ts'
 import type { SidechatForkRequest, SidechatForkValue } from './types.ts'
 
 export type {} from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@mice-ai/cordis' {
   interface Context {
     /** Host half of the side conversation plugin; its `fork` is the `sidechat` Remote namespace. */
     sidechat: SidechatController

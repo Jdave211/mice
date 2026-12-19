@@ -5,15 +5,15 @@
  * source is resumed through the Session Controller; a source that cannot be
  * resumed is logged.
  */
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent, SessionStartSource } from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import SessionStore, { pluginRecordOf } from '@deepseek-ai/dsh-session-store'
-import { buildForkSeed, SessionLogOffset, type Session, type SessionId } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@mice-ai/cordis'
+import AgentRegistry from '@mice-ai/mice-agent'
+import type { Agent, SessionStartSource } from '@mice-ai/mice-agent'
+import { brandString } from '@mice-ai/mice-brand'
+import SessionStore, { pluginRecordOf } from '@mice-ai/mice-session-store'
+import { buildForkSeed, SessionLogOffset, type Session, type SessionId } from '@mice-ai/mice-session'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import { createLiveSession } from '@mice-ai/mice-agent-loop-testkit'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import SidechatController from '../src/index.ts'
 import { FORKED_RECORD, sideConversationsProjection } from '../src/projection.ts'
@@ -128,7 +128,7 @@ describe('side conversation Host half', () => {
   it('skips a record naming another source, one an earlier build wrote differently, and a repeated child', async () => {
     const { ctx } = await harness()
     const main = await createLiveSession(ctx, { id: sid('odd-main'), meta: { cwd: '/proj' } })
-    const { appendPluginRecord } = await import('@deepseek-ai/dsh-session-store')
+    const { appendPluginRecord } = await import('@mice-ai/mice-session-store')
     appendPluginRecord(main, FORKED_RECORD, { sourceId: main.id, childId: sid('twice'), childCreatedAt: 1 })
     appendPluginRecord(main, FORKED_RECORD, { sourceId: main.id, childId: sid('twice'), childCreatedAt: 1 })
     appendPluginRecord(main, FORKED_RECORD, { sourceId: sid('elsewhere'), childId: sid('foreign'), childCreatedAt: 1 })

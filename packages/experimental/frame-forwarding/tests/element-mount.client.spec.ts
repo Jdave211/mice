@@ -149,9 +149,9 @@ describe('video mount', () => {
     await tick()
     const other = fixture()
     expect(() => other.channel.mount(f.element, other.failure)).toThrow('frame consumer')
-    expect(f.element.getAttribute('data-dsh-frame-mount')).toBe('video')
+    expect(f.element.getAttribute('data-mice-frame-mount')).toBe('video')
     f.event({ kind: 'state', channel: { state: 'closed', cause: 'lost', reason: 'Host exited' } })
-    expect(f.element.hasAttribute('data-dsh-frame-mount')).toBe(false)
+    expect(f.element.hasAttribute('data-mice-frame-mount')).toBe(false)
     expect(f.failure).toHaveBeenCalledOnce()
   })
   it('creates the video display before a window request sends the first viewport, so its frame is shown', async () => {
@@ -594,7 +594,7 @@ describe('display resource ownership', () => {
   it('requires a live document and an unclaimed element', () => {
     const f = fixture()
     expect(() => directMount(document.implementation.createHTMLDocument().createElement('div'))).toThrow('needs a live document')
-    f.element.setAttribute('data-dsh-frame-mount', 'pending')
+    f.element.setAttribute('data-mice-frame-mount', 'pending')
     expect(() => directMount(f.element)).toThrow('already has a frame consumer')
   })
   it.each(['', 'static', 'absolute'])('restores inline styles and priorities after unmount: %s', (position) => {
@@ -657,7 +657,7 @@ describe('display resource ownership', () => {
       observe() { throw new Error('observe failed') }
     })
     expect(() => f.channel.mount(f.element, f.failure)).toThrow('observe failed')
-    expect(f.element.hasAttribute('data-dsh-frame-mount')).toBe(false)
+    expect(f.element.hasAttribute('data-mice-frame-mount')).toBe(false)
     expect(observerStops.every(stop => stop.mock.calls.length > 0)).toBe(true)
     expect(() => f.channel.consume(vi.fn(), vi.fn())).not.toThrow()
   })
@@ -713,7 +713,7 @@ it('keeps video display after an individual frame failure and reports it through
   f.channel.mount(f.element, f.failure); await tick(); await tick()
   const error = { kind: 'error', connectionId: 1 as FrameConnectionId, source: 'presentation', error: 'invalid-surface' } as const
   f.event(error); await tick()
-  expect(f.element.getAttribute('data-dsh-frame-mount')).toBe('video')
+  expect(f.element.getAttribute('data-mice-frame-mount')).toBe('video')
   expect(trackStops[0]).not.toHaveBeenCalled()
   expect(events).toContainEqual(error)
   expect(f.failure).not.toHaveBeenCalled()
@@ -767,7 +767,7 @@ it('reports video startup failure and releases the mount', async () => {
   const f = fixture()
   f.channel.mount(f.element, f.failure); await tick()
   expect(f.failure).toHaveBeenCalledWith(expect.objectContaining({ source: 'presentation' }))
-  expect(f.element.hasAttribute('data-dsh-frame-mount')).toBe(false)
+  expect(f.element.hasAttribute('data-mice-frame-mount')).toBe(false)
 })
 
 it('ignores a rejected viewport whose display was disposed before the rejection was delivered', async () => {

@@ -3,7 +3,7 @@ description: "基于宿主阅读记录的 Client 会话状态表与 useSessionSt
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-client-ui-session-status
+# @mice-ai/mice-client-ui-session-status
 
 [English](README.md) | 中文
 
@@ -25,7 +25,7 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-Web bundle 中唯一的 `ui-session-status` 行同时加载两个面：宿主阅读服务 `ctx.sessionStatus`，以及在 [`dsh-client-ui-session`](../ui-session/README.zh.md) 之后加载、被 Web 前端列为启动必需入口的前端插件。不加载本包的组合没有状态表，也没有 `useSessionStatus` hook；不含 Web bundle 的 profile 不运行阅读服务。本包没有配置项，也不使用持久化存储。重启宿主或重新加载本插件会丢弃全部记录：历史重新按已读处理，之前的轮次结果不再保留。
+Web bundle 中唯一的 `ui-session-status` 行同时加载两个面：宿主阅读服务 `ctx.sessionStatus`，以及在 [`mice-client-ui-session`](../ui-session/README.zh.md) 之后加载、被 Web 前端列为启动必需入口的前端插件。不加载本包的组合没有状态表，也没有 `useSessionStatus` hook；不含 Web bundle 的 profile 不运行阅读服务。本包没有配置项，也不使用持久化存储。重启宿主或重新加载本插件会丢弃全部记录：历史重新按已读处理，之前的轮次结果不再保留。
 
 通过会话行菜单**标为已读**或**标为未读**，连接同一宿主的前端会共享结果；操作失败时保留原有提醒并报告失败。本轮宿主运行期间结束的轮次都会产生未读提醒，无论正常完成、失败还是取消。失败标记只适用于本轮宿主看到失败的轮次；宿主启动前就结束的失败无法得知。已有历史默认为已读。在可见且聚焦的窗口中打开会话后，主视图会在一个渲染帧之后确认已加载的完成内容。主视图切换到某个会话（包括刷新页面后恢复主视图）时，会在内容到达后清除其已有的手动提醒。窗口聚焦和在已打开会话中的其他操作都会保留手动未读。未读提醒不表示任务成功，与运行和待交互状态分别显示。
 

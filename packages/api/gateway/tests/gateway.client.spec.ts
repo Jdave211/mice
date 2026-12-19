@@ -1,12 +1,12 @@
 import { queryObjects } from 'node:v8'
 import { runInNewContext } from 'node:vm'
-import { RemoteError, typertOwnedValue } from '@deepseek-ai/dsh-typert-protocol'
-import { Context, Service } from '@deepseek-ai/cordis'
-import type { Fiber } from '@deepseek-ai/cordis'
+import { RemoteError, typertOwnedValue } from '@mice-ai/mice-typert-protocol'
+import { Context, Service } from '@mice-ai/cordis'
+import type { Fiber } from '@mice-ai/cordis'
 import { describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { z } from 'zod'
-import { RemoteMock } from '@deepseek-ai/dsh-remote-mock'
-import { openConnectionWebSocket } from '@deepseek-ai/dsh-client-connection/src/client/socket.ts'
+import { RemoteMock } from '@mice-ai/mice-remote-mock'
+import { openConnectionWebSocket } from '@mice-ai/mice-client-connection/src/client/socket.ts'
 import {
   apply as applyConnection,
   installConnection,
@@ -14,7 +14,7 @@ import {
   type ConnectionGeneration,
   type ConnectionGenerationSource,
   type ConnectionHandle,
-} from '@deepseek-ai/dsh-client-connection/client'
+} from '@mice-ai/mice-client-connection/client'
 import type {
   InvocationDescriptor,
   RemoteResult,
@@ -25,8 +25,8 @@ import type {
   TypertLookup,
   TypertRemoteScopeApi,
   TypertRemoteNamespace,
-} from '@deepseek-ai/dsh-typert-protocol'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
+} from '@mice-ai/mice-typert-protocol'
+import TypertRegistry from '@mice-ai/mice-typert-registry'
 import type { ClientRemote } from '../src/client/index.ts'
 import { apply, inject, isRemoteFailure, RemoteStream } from '../src/client/index.ts'
 import {
@@ -51,7 +51,7 @@ interface FixtureAgent {
   readonly agentId: string
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@mice-ai/cordis' {
   interface Events {
     /**
      * Test-only forwarded Host event.
@@ -86,7 +86,7 @@ declare module '@deepseek-ai/cordis' {
   }
 }
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@mice-ai/mice-typert-protocol' {
   interface TypertRemoteEventSelection extends
     Record<'fixture/changed' | 'fixture/idle' | 'fixture/approval', true> {}
 
@@ -2141,13 +2141,13 @@ describe('Client Typert API', () => {
 
   it('publishes injected Host facts after Remote events report ready', async () => {
     const locationDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'location')
-    const transportDescriptor = Object.getOwnPropertyDescriptor(globalThis, '__DSH_TRANSPORT__')
+    const transportDescriptor = Object.getOwnPropertyDescriptor(globalThis, '__MICE_TRANSPORT__')
     const mock = RemoteMock.create({ host: { home: '/home/mock' } })
     Object.defineProperty(globalThis, 'location', {
       configurable: true,
       value: { hostname: '127.0.0.1', search: '' },
     })
-    Object.defineProperty(globalThis, '__DSH_TRANSPORT__', {
+    Object.defineProperty(globalThis, '__MICE_TRANSPORT__', {
       configurable: true,
       value: { rpc: mock.rpc } satisfies ClientTransportHooks,
     })
@@ -2166,8 +2166,8 @@ describe('Client Typert API', () => {
       await ctx.fiber.dispose()
       if (locationDescriptor === undefined) Reflect.deleteProperty(globalThis, 'location')
       else Object.defineProperty(globalThis, 'location', locationDescriptor)
-      if (transportDescriptor === undefined) Reflect.deleteProperty(globalThis, '__DSH_TRANSPORT__')
-      else Object.defineProperty(globalThis, '__DSH_TRANSPORT__', transportDescriptor)
+      if (transportDescriptor === undefined) Reflect.deleteProperty(globalThis, '__MICE_TRANSPORT__')
+      else Object.defineProperty(globalThis, '__MICE_TRANSPORT__', transportDescriptor)
     }
   })
 
@@ -2373,7 +2373,7 @@ describe('Client Typert API', () => {
   it('normalizes worker-local structural stream failures without sharing class identity', async () => {
     const cases = [{
       failure: Object.assign(new Error('fixture Host rejected the stream'), {
-        dshRemoteStreamFailure: {
+        miceRemoteStreamFailure: {
           kind: 'remote' as const,
           code: 'fixture/rejected',
           details: { retry: false },
@@ -2389,7 +2389,7 @@ describe('Client Typert API', () => {
       },
     }, {
       failure: Object.assign(new Error('worker carrier stopped'), {
-        dshRemoteStreamFailure: { kind: 'carrier' as const },
+        miceRemoteStreamFailure: { kind: 'carrier' as const },
       }),
       assert: (error: unknown) => {
         expect(error).toBeInstanceOf(RemoteStreamCarrierError)
@@ -3026,8 +3026,8 @@ describe('Remote stream client carrier lifecycle', () => {
   })
 
   it('connects to the shell-owned Host while the document uses a local asset origin', async () => {
-    await withFakeWebSocket('dsh-app://app', async () => {
-      vi.stubGlobal('__DSH_TRANSPORT__', { streamBaseUrl: 'http://127.0.0.1:43210' })
+    await withFakeWebSocket('mice-app://app', async () => {
+      vi.stubGlobal('__MICE_TRANSPORT__', { streamBaseUrl: 'http://127.0.0.1:43210' })
       const client = new RemoteStreamMuxClient()
       try {
         client.start()

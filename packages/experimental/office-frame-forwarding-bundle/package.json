@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-office-frame-forwarding-bundle",
+  "name": "@mice-ai/mice-office-frame-forwarding-bundle",
   "description": "Experimental native read-only Office preview; disabled by default, renders only in Desktop",
   "version": "0.2.3-alpha.4",
   "icon": "./icon.svg",
@@ -8,7 +8,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/experimental/office-frame-forwarding-bundle"
   },
   "type": "module",
@@ -35,19 +35,19 @@
     "src"
   ],
   "license": "MIT",
-  "dsh": {
+  "mice": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
   },
   "dependencies": {
-    "@deepseek-ai/dsh-client-ui-office-frame-forwarding": "workspace:*",
-    "@deepseek-ai/dsh-frame-forwarding": "workspace:*"
+    "@mice-ai/mice-client-ui-office-frame-forwarding": "workspace:*",
+    "@mice-ai/mice-frame-forwarding": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/cordis": "workspace:~"
   }
 }

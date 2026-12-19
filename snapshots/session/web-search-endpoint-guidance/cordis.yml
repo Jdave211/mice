@@ -1,18 +1,18 @@
-# Live-recording patch for a deterministic failed DeepSeek search request.
+# Live-recording patch for a deterministic failed Mice search request.
 - insert:
     - id: web-search-error-fixture
       name: './web-search-error-fixture.mjs'
 
-- id: web-deepseek-api
-  name: '@deepseek-ai/dsh-web-deepseek-api'
+- id: web-compat-api
+  name: '@mice-ai/mice-web-compat-api'
   config:
-    searchApiKeyEnv: DSH_SNAPSHOT_SEARCH_KEY
+    searchApiKeyEnv: MICE_SNAPSHOT_SEARCH_KEY
     # The fixture maps this recorded authority to its OS-assigned listener.
     searchBaseURL: http://127.0.0.1:43118/api/v1/tools
 
-# The conversation runs on a DeepSeek model route, where an unconfigured search selects Messages search.
+# The conversation runs on a Mice model route, where an unconfigured search selects Messages search.
 - id: web
-  name: '@deepseek-ai/dsh-web'
+  name: '@mice-ai/mice-web'
   config:
-    searchProvider: deepseek-search-api
+    searchProvider: compat-search-api
     fetchProvider: http

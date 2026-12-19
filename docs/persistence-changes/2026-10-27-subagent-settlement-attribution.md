@@ -28,19 +28,19 @@ baseline: false
 changes:
   - root: "event:agent/inbox/spliced"
     previous: "2026-10-13-liveshare-share-viewer-principal"
-    after: "ddce54a3873dc57113b0cd38ad9b23b3c259186139e8847e5e5f415d86f52482"
+    after: "591ae9511179ff4e064730cdc15fa9e386e87b9ec0c6eec966ba77b904fa935c"
     decision: same-version
   - root: "event:developer/message"
     previous: "2026-10-13-liveshare-share-viewer-principal"
-    after: "70ea8e7943c5e2d76905bcc2e694e8c3d5b138aaae3609f3e261b8d369a6e35a"
+    after: "27404bfecf10183fb86213cf01e33206cd38b6330c54a1d07222e053beb538b8"
     decision: same-version
   - root: "event:session/title-llm-request"
     previous: "2026-10-13-liveshare-share-viewer-principal"
-    after: "d95c624eddecdacf1ee74356196c09d2f3fcd625714be5e852a6b643fa12a7ca"
+    after: "5de64a7da6ddf37fc2e2e7db35c41eeb5ebc7cb12a938d7a7ee0d6846fde85c3"
     decision: same-version
   - root: "event:user/message"
     previous: "2026-10-13-liveshare-share-viewer-principal"
-    after: "dcb07e04496586d2664d72dab0e94312917da56927b2a0dc3ee53d6a33e32450"
+    after: "e9ba85376a754ce88376d8138e0bc12b738330834133abaabd1f7230ff172078"
     decision: same-version
 ```
 
@@ -52,7 +52,7 @@ New readers accept historical notices without stopReason and must not infer it f
 <a id="verification"></a>
 ## Verification
 
-Focused Vitest runs passed: continuation-messages.spec.ts (14 tests), external-activation.spec.ts (19 tests), continuation-messages-adapter.spec.ts (1 test), and continuation.spec.ts (166 tests), all under packages/subagent/subagent/tests. Command: node node_modules/vitest/vitest.mjs run followed by the listed owner paths. Coverage includes all five terminal reasons, historical attribution without inference, external cleanup failure retaining the captured execution reason, cold resume, and unchanged DeepSeek Messages wire content. Historical Session generations remain unchanged; affected current-format snapshot expectations include stopReason.
+Focused Vitest runs passed: continuation-messages.spec.ts (14 tests), external-activation.spec.ts (19 tests), continuation-messages-adapter.spec.ts (1 test), and continuation.spec.ts (166 tests), all under packages/subagent/subagent/tests. Command: node node_modules/vitest/vitest.mjs run followed by the listed owner paths. Coverage includes all five terminal reasons, historical attribution without inference, external cleanup failure retaining the captured execution reason, cold resume, and unchanged Mice Messages wire content. Historical Session generations remain unchanged; affected current-format snapshot expectations include stopReason.
 
 <a id="dev-note"></a>
 ## Dev Note

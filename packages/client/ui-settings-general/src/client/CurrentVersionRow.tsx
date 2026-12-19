@@ -1,7 +1,7 @@
 /** Installed release version in General Settings, with hidden 5-click unlock in Desktop. */
 import { useCallback, useState } from 'react'
-import { Button, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { Button, Modal } from '@mice-ai/mice-client-ui-primitives/client'
+import type { InjectFace, PropsLocale, PropsRuntime } from '@mice-ai/mice-client-ui-slots/client'
 import type { DesktopChannelSource } from './desktop-channel-source.ts'
 import css from './CurrentVersionRow.module.css'
 
@@ -35,7 +35,7 @@ export function CurrentVersionRow({ t, useChannel, unlock }: CurrentVersionRowPr
     if (unlock === undefined) return
     void unlock()
   }, [unlock])
-  const version = process.env.DSH_CLIENT_VERSION
+  const version = process.env.MICE_CLIENT_VERSION
   if (version === undefined) return null
   const state = snapshot.state
   const canUnlock = unlock !== undefined

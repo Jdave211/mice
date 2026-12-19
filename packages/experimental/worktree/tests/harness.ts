@@ -3,24 +3,24 @@ import { mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createUnpublishedSession, MemorySessionDataService, unsupportedModel, unsupportedInbox } from '@deepseek-ai/dsh-agent-loop-testkit'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import SandboxProvider from '@deepseek-ai/dsh-sandbox'
-import type { ConfinedArgv, SandboxMode, SandboxPolicy } from '@deepseek-ai/dsh-sandbox'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import LocalSandbox from '@deepseek-ai/dsh-sandbox-local'
-import { type SessionHeader, type SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import WorkingDirectoryService from '@deepseek-ai/dsh-working-directory'
+import { Context } from '@mice-ai/cordis'
+import AgentRegistry from '@mice-ai/mice-agent'
+import type { Agent } from '@mice-ai/mice-agent'
+import { createUnpublishedSession, MemorySessionDataService, unsupportedModel, unsupportedInbox } from '@mice-ai/mice-agent-loop-testkit'
+import LocalFileSystem from '@mice-ai/mice-fs-local'
+import SandboxProvider from '@mice-ai/mice-sandbox'
+import type { ConfinedArgv, SandboxMode, SandboxPolicy } from '@mice-ai/mice-sandbox'
+import SandboxPolicyService from '@mice-ai/mice-sandbox-policy'
+import LocalSandbox from '@mice-ai/mice-sandbox-local'
+import { type SessionHeader, type SessionId, SESSION_FORMAT_VERSION } from '@mice-ai/mice-session'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import LocalSubprocessRuntime from '@mice-ai/mice-subprocess-local'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import WorkingDirectoryService from '@mice-ai/mice-working-directory'
 import WorktreeService from '../src/index.ts'
 import type { Config } from '../src/index.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
 const execute = promisify(execFile)
 
@@ -72,7 +72,7 @@ export async function announcedAgent(ctx: Context, cwd: string, name = 'worktree
 }
 
 export async function repository(parent = tmpdir()): Promise<string> {
-  const path = await realpath(await mkdtemp(join(parent, 'dsh-worktree-')))
+  const path = await realpath(await mkdtemp(join(parent, 'mice-worktree-')))
   try {
     await git(path, 'init', '-b', 'main')
     await git(path, 'config', 'core.autocrlf', 'false')

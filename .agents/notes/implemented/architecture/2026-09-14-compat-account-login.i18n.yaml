@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for 2026-09-14-compat-account-login.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-14-compat-account-login.md
+/agent-note-mice-account-browser-login:
+  en: 21d9ab9faae582ca
+  zh: 8333ad0f1a361450
+/agent-note-mice-account-browser-login/problem:
+  en: 67c00444d9dcf06d
+  zh: ef294910952ba052
+/agent-note-mice-account-browser-login/decision:
+  en: 615c4e0620f2e77d
+  zh: e72024c4aa209a78
+/agent-note-mice-account-browser-login/alternatives-considered:
+  en: 024000b36fdc81cb
+  zh: 98db89d4a76ed8c4
+/agent-note-mice-account-browser-login/consequences:
+  en: 354b634499497648
+  zh: 28c33c56c3aa0041
+/agent-note-mice-account-browser-login/verification:
+  en: 881edcb454b941a6
+  zh: 7dc5a9b7a066f623
+/agent-note-mice-account-browser-login/related:
+  en: 55f7d6b725c75410
+  zh: 49a63691719956c0

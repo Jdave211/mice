@@ -1,15 +1,15 @@
 /** Optional Remote contribution and reasoning-slot registration lifecycle. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
-import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
-import type {} from '@deepseek-ai/dsh-experimental-client-ui-cot-translation/remote'
-import type { RemoteResult, TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+import type { Context } from '@mice-ai/cordis'
+import type { SessionId } from '@mice-ai/mice-session/types'
+import type {} from '@mice-ai/mice-api-remotes/client'
+import type {} from '@mice-ai/mice-client-locale/client'
+import type {} from '@mice-ai/mice-client-ui-chat/client'
+import type {} from '@mice-ai/mice-client-ui-renderer/client'
+import type {} from '@mice-ai/mice-client-ui-settings/client'
+import type {} from '@mice-ai/mice-client-ui-plugin-manager/client'
+import type {} from '@mice-ai/mice-experimental-client-ui-cot-translation/remote'
+import type { RemoteResult, TypertRemoteContribution } from '@mice-ai/mice-typert-protocol'
+import { createSnapshotStore } from '@mice-ai/mice-client-store'
 import type { CotTranslationPreferences, CotTranslationSnapshot } from '../preferences.ts'
 import { TranslationBody, type TranslationBodyInjected } from './TranslationBody.tsx'
 import { TranslationSettings } from './TranslationSettings.tsx'
@@ -32,8 +32,8 @@ async function registerUi(ctx: Context, lifetime: AbortController): Promise<void
   ctx.effect(() => [
     ctx.remote.$on('settings/document-updated', invalidate),
     ctx.remote.$on('llm/adapters-updated', invalidate),
-    ctx.remote.$on('deepseek-account/session-expired', invalidate),
-    ctx.remote.$on('deepseek-account/model-sign-in-required', invalidate),
+    ctx.remote.$on('compat-account/session-expired', invalidate),
+    ctx.remote.$on('compat-account/model-sign-in-required', invalidate),
     ctx.remote.$on('credentials/record-updated', invalidate),
     ctx.remote.$on('credentials/reference-updated', invalidate),
   ])
@@ -103,7 +103,7 @@ async function registerUi(ctx: Context, lifetime: AbortController): Promise<void
     inject: injected,
   }, TranslationBody))
   ctx.slots.inject('plugins.bundle.config', () => ctx.slots.register({
-    name: 'plugins.bundle.config', key: '@deepseek-ai/dsh-experimental-cot-translation-bundle', locale: NS,
+    name: 'plugins.bundle.config', key: '@mice-ai/mice-experimental-cot-translation-bundle', locale: NS,
     inject: () => {
       const face = form.inject()
       return { ...face, hooks: { ...face.hooks, availableProviders }, refreshProviders: invalidate }

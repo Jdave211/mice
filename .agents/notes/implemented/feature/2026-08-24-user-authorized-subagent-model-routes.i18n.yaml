@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-08-24-user-authorized-subagent-model-routes.md
 /agent-note-user-authorized-subagent-model-routes:
-  en: 572df418f108d72b
-  zh: d17c31e1c4150155
+  en: 666d975abe87f908
+  zh: 347d086cd8c0f32b
 /agent-note-user-authorized-subagent-model-routes/problem:
   en: 3238dfb7db7dfdd8
   zh: ec3bdd9a9da0a321
 /agent-note-user-authorized-subagent-model-routes/decision:
-  en: e0481c0e650f9e96
-  zh: d2fbdc87bc6798e4
+  en: 9347d3964a1bc6cb
+  zh: 4ff80a528ae078ae
 /agent-note-user-authorized-subagent-model-routes/alternatives-considered:
-  en: 72a41079e819f693
-  zh: 0e6c673374932555
+  en: 3cb67af1650ebbc0
+  zh: b377e19a482a8152
 /agent-note-user-authorized-subagent-model-routes/consequences:
   en: 856c751fcf2326d9
   zh: 3f3ee671b0dfd2e3
 /agent-note-user-authorized-subagent-model-routes/related-decisions:
-  en: 0eead87ec1172d81
-  zh: 4e776a583f5a00a5
+  en: 5201c72220eb406d
+  zh: de74a9770da34193

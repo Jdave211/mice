@@ -3,7 +3,7 @@ description: "Named experimental transcription providers and cancellation owners
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-experimental-speech-to-text
+# @mice-ai/mice-experimental-speech-to-text
 
 English | [中文](README.zh.md)
 
@@ -25,11 +25,11 @@ This Service Definition selects named speech recognizers through `ctx.speechToTe
 <a id="use-this-package"></a>
 ## Use this package
 
-Load through the [voice input bundle](../voice-input-bundle/README.md), or compose the service with a provider and consumer. `defaultProvider` is required and selects an exact registered id, or `auto`; the bundle supplies `auto` with `autoOrder: [deepseek-asr, sensevoice-local]`. Automatic selection takes the first registered `autoOrder` provider that records without preparation (`ready`, `standby` or `waking`), otherwise the first one that is neither `unavailable` nor `failed`, otherwise the first registered one so that its state explains the refusal; the choice is made before recording and never replaces a provider after a failure. `language` supplies the omitted language hint, and a provider that does not list it receives `auto`, so one saved hint serves every provider. A requested hint must be listed by at least one registered provider; a saved hint that no registered provider lists, as after its provider is removed, is reported and used as `auto`. Every provider must list `auto`. A missing or duplicate provider, an `auto` preference without `autoOrder`, and a provider registering the reserved id `auto` fail explicitly.
+Load through the [voice input bundle](../voice-input-bundle/README.md), or compose the service with a provider and consumer. `defaultProvider` is required and selects an exact registered id, or `auto`; the bundle supplies `auto` with `autoOrder: [compat-asr, sensevoice-local]`. Automatic selection takes the first registered `autoOrder` provider that records without preparation (`ready`, `standby` or `waking`), otherwise the first one that is neither `unavailable` nor `failed`, otherwise the first registered one so that its state explains the refusal; the choice is made before recording and never replaces a provider after a failure. `language` supplies the omitted language hint, and a provider that does not list it receives `auto`, so one saved hint serves every provider. A requested hint must be listed by at least one registered provider; a saved hint that no registered provider lists, as after its provider is removed, is reported and used as `auto`. Every provider must list `auto`. A missing or duplicate provider, an `auto` preference without `autoOrder`, and a provider registering the reserved id `auto` fail explicitly.
 
 Providers advertise preparation origins through `downloadSources`. `prepare(id, options)` forwards an optional `downloadSource` for one task; the provider validates the choice and refuses source changes during active preparation. Omission retains provider policy. Source choices are not persisted recognition preferences.
 
-Providers publish readiness as `SpeechPreparationState`; `unavailable` with `sign-in-required` marks a provider that refuses recordings until the user signs in to DeepSeek or configures a DeepSeek API key. Expected recognition failures throw `SpeechTranscriptionError`, whose `SpeechFailureCode` Consumers localize; its message stays a Host diagnostic.
+Providers publish readiness as `SpeechPreparationState`; `unavailable` with `sign-in-required` marks a provider that refuses recordings until the user signs in to Mice or configures a Mice API key. Expected recognition failures throw `SpeechTranscriptionError`, whose `SpeechFailureCode` Consumers localize; its message stays a Host diagnostic.
 
 -----
 

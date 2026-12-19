@@ -3,13 +3,13 @@ description: "Web boot kernel for the web GUI: two-stage boot of the client plug
 kind: "package-library"
 ---
 
-# @deepseek-ai/dsh-client-web
+# @mice-ai/mice-client-web
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-client-web` boots the web GUI: it loads the client module system from the Host-provided boot graph, then activates the client plugins before the application mounts. The UI mounts once every required plugin and every plugin a required one waits on is up; any other plugin that fails is reported in the console and left out. A framework-free boot page keeps a required-plugin failure visible instead of a blank screen. It also defines the shared module table (`PLATFORM_MODULES`) that every dynamic bundle resolves its externals against. The model never sees this package.
+`mice-client-web` boots the web GUI: it loads the client module system from the Host-provided boot graph, then activates the client plugins before the application mounts. The UI mounts once every required plugin and every plugin a required one waits on is up; any other plugin that fails is reported in the console and left out. A framework-free boot page keeps a required-plugin failure visible instead of a blank screen. It also defines the shared module table (`PLATFORM_MODULES`) that every dynamic bundle resolves its externals against. The model never sees this package.
 
 ## Table of Contents
 
@@ -25,9 +25,9 @@ English | [中文](README.zh.md)
 <a id="use-this-package"></a>
 ## Use this package
 
-Use it when you assemble the browser application: `apps/web`'s Vite entry runs `new AppWebEntry(container).run()` against the mount point, and the boot page carries the user through activation. Ordinary browser callers pass no options. A pre-injected page transport is the default ahead of the `seams` override: when `globalThis.__DSH_TRANSPORT__` carries `loadBundle`, the module stage adopts it as the bundle transport and retains the immediate-tier prefetch through that carrier; when it carries `resolveAsset`, the module stage adopts it as the resolver that maps each `require.asset` package-asset reference to a URL the page can load; while explicit `seams` still win (for example jsdom tests, where external `<script>` execution cannot reach the page context).
+Use it when you assemble the browser application: `apps/web`'s Vite entry runs `new AppWebEntry(container).run()` against the mount point, and the boot page carries the user through activation. Ordinary browser callers pass no options. A pre-injected page transport is the default ahead of the `seams` override: when `globalThis.__MICE_TRANSPORT__` carries `loadBundle`, the module stage adopts it as the bundle transport and retains the immediate-tier prefetch through that carrier; when it carries `resolveAsset`, the module stage adopts it as the resolver that maps each `require.asset` package-asset reference to a URL the page can load; while explicit `seams` still win (for example jsdom tests, where external `<script>` execution cannot reach the page context).
 
-Static application pages install `__DSH_BOOT_READY__` before the entry runs. The boot page renders immediately while `run()` waits; the page owner applies the Host rows with `applyIndexInjections` and resolves the deferred after all scripts finish. A rejected deferred renders a boot failure unless the caller supplies `run(onFailure)` to present the error externally while retaining the loading page. Desktop uses this callback to request native recovery. Desktop and WebWorker share the injection interpreter; server-side `tapIndex` HTML transforms apply only to served documents.
+Static application pages install `__MICE_BOOT_READY__` before the entry runs. The boot page renders immediately while `run()` waits; the page owner applies the Host rows with `applyIndexInjections` and resolves the deferred after all scripts finish. A rejected deferred renders a boot failure unless the caller supplies `run(onFailure)` to present the error externally while retaining the loading page. Desktop uses this callback to request native recovery. Desktop and WebWorker share the injection interpreter; server-side `tapIndex` HTML transforms apply only to served documents.
 
 The shell base styles preserve authored text sizes when mobile browsers rotate or unfold. Browser zoom and the appearance font-size setting remain available. They also apply automatic CJK/Latin spacing to ordinary content in supporting browsers. Semantic code and terminal, diff, read, and search output containers retain literal source spacing and column alignment; browsers without `text-autospace` support ignore both declarations.
 
@@ -44,11 +44,11 @@ The boot page uses plain DOM and local CSS, so bundle and plugin-activation fail
 <a id="the-shared-module-table"></a>
 ### The shared module table
 
-`PLATFORM_MODULES` (in `src/platform.ts`) lists the specifiers every dynamic bundle leaves to the module table by default — the shell-seeded Cordis, Zod (`zod`), and static Client library `client/store`; React, React DOM, and TanStack Virtual (`@tanstack/react-virtual`), which the `immediately` row `ui-react` provides; and `ui-slots`, `ui-primitives`, and `ui-dockkit`, whose `immediately` rows answer their names — and together with `PRELOADED_CLIENT_EXTERNALS` (the parser-preloaded runtime row) defines the implicit external baseline every dynamic bundle resolves against. `dsh.client.external` adds only exact non-baseline requests; see [shared modules and the module graph](../AGENTS.md#shared-modules-and-the-module-graph).
+`PLATFORM_MODULES` (in `src/platform.ts`) lists the specifiers every dynamic bundle leaves to the module table by default — the shell-seeded Cordis, Zod (`zod`), and static Client library `client/store`; React, React DOM, and TanStack Virtual (`@tanstack/react-virtual`), which the `immediately` row `ui-react` provides; and `ui-slots`, `ui-primitives`, and `ui-dockkit`, whose `immediately` rows answer their names — and together with `PRELOADED_CLIENT_EXTERNALS` (the parser-preloaded runtime row) defines the implicit external baseline every dynamic bundle resolves against. `mice.client.external` adds only exact non-baseline requests; see [shared modules and the module graph](../AGENTS.md#shared-modules-and-the-module-graph).
 
 Built-in and installed browser plugins in the same page receive the same module instances. Each supplier provides the versions its own `package.json` declares, this package for Cordis and Zod and `ui-react` for the modules it provides; the module table does not negotiate versions per plugin. External plugins that use these modules must target a host that provides the required specifiers and APIs, and keep those imports external when building their client bundle. Inlined dependencies remain private to their bundle; Host code and Workers resolve their dependencies separately.
 
-The workspace static library `client-store` delivers `lib/index.js` as ordinary ESM with one more export, `__$dsh_client_module_manifest`. The shell registers that manifest; its factory returns the library's own exports without the manifest, so business imports through the module loader and native imports see the same values. `ui-slots`, `ui-primitives`, and `ui-dockkit` are `immediately` rows of the Web composition whose `lib/client.js` registers the module under its package name, so a bundle that requires the name receives that row's exports; `seed.ts` registers only the shell-seeded modules. The entry registration of the `ui-react` row [provides](../modules/README.md#provided-module-ids) `react`, `react/jsx-runtime`, `react-dom`, `react-dom/client`, and `@tanstack/react-virtual`, each answered by a chunk of that row on its first request. A composition replaces the React runtime by replacing that row; without it, the plugins that require these ids fail to import and the boot page lists them. `clientShell()` builds this boot package as ordinary ESM so its startup code and loading-page CSS do not depend on the module renderer.
+The workspace static library `client-store` delivers `lib/index.js` as ordinary ESM with one more export, `__$mice_client_module_manifest`. The shell registers that manifest; its factory returns the library's own exports without the manifest, so business imports through the module loader and native imports see the same values. `ui-slots`, `ui-primitives`, and `ui-dockkit` are `immediately` rows of the Web composition whose `lib/client.js` registers the module under its package name, so a bundle that requires the name receives that row's exports; `seed.ts` registers only the shell-seeded modules. The entry registration of the `ui-react` row [provides](../modules/README.md#provided-module-ids) `react`, `react/jsx-runtime`, `react-dom`, `react-dom/client`, and `@tanstack/react-virtual`, each answered by a chunk of that row on its first request. A composition replaces the React runtime by replacing that row; without it, the plugins that require these ids fail to import and the boot page lists them. `clientShell()` builds this boot package as ordinary ESM so its startup code and loading-page CSS do not depend on the module renderer.
 
 ### Configuration
 
@@ -109,7 +109,7 @@ Read these when the boot contract is not enough: the module system it boots, the
 - [Client module system](../modules/README.md) — the lazy module table and boot graph this kernel consumes.
 - [UI renderer](../ui-renderer/README.md) — receives the mount point and binds slot data to React.
 - [Client modules subsystem](../../../docs/subsystems/client-modules.md) — the web plugin table, boot graph wire, and bundle route.
-- [Client authoring rules](../AGENTS.md#shared-modules-and-the-module-graph) — the shared-module baseline and `dsh.client.external` semantics.
+- [Client authoring rules](../AGENTS.md#shared-modules-and-the-module-graph) — the shared-module baseline and `mice.client.external` semantics.
 - [Client group map](../README.md) — the browser half this package belongs to.
 
 -----

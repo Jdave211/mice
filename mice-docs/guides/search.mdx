@@ -27,6 +27,8 @@ MICE_SEARCH_ENGINE=startpage mice
 - Empty or challenged pages fall through to the next engine; when fallback is used, the returned content starts with a visible note naming the primary and actual engines.
 - Result content combines leading context/score widgets with clean result digests and a host-diverse source list.
 
+`web_fetch` converts up to 1,000,000 source characters of raw HTML to Markdown (with a 1,000,000-character raw body cap in the local profile) before applying the local profile's 12,000-character output cap. It strips scripts, styles, hidden elements, navigation, footers, asides, and site headers so script-heavy pages expose their readable forecast or article text instead of only a page title. Truncation, 403s, and provider failures are reported in the tool result; use at most two fetched pages per question and report what the sources say when a detail is still missing.
+
 ## SearXNG
 
 For a controlled endpoint, run SearXNG with the JSON format enabled and set:
@@ -44,11 +46,8 @@ fallbacks   Startpage → Yahoo → Bing → Brave; Google is captcha-blocked on
 searxng     not configured; set MICE_SEARXNG_URL to a SearXNG instance with json enabled
 
 › /search json
-Add to your profile cordis.patch.yml and set MICE_SEARXNG_URL:
-- id: web-search-searxng
-  name: '@deepseek-ai/dsh-web-search-searxng'
-  config:
-    baseURL: http://127.0.0.1:8080
+The local profile already composes the SearXNG provider; start SearXNG with json enabled and set MICE_SEARXNG_URL:
+MICE_SEARXNG_URL=http://127.0.0.1:8080 mice
 ```
 
 ## Citation checks

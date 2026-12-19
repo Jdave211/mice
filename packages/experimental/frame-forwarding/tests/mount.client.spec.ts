@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 /** The Client plugin mounts its Remote, provides the renderer-side service in the Desktop document, and relays channel states. */
-import { Context } from '@deepseek-ai/cordis'
-import type { TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
-import type { SharedTextureClientExport, SharedTextureLease } from '@deepseek-ai/dsh-shared-texture/client'
+import { Context } from '@mice-ai/cordis'
+import type { TypertRemoteContribution } from '@mice-ai/mice-typert-protocol'
+import type { SharedTextureClientExport, SharedTextureLease } from '@mice-ai/mice-shared-texture/client'
 import { afterEach, expect, test, vi } from 'vitest'
 import * as plugin from '../src/client/mount.ts'
 import type { FrameRxEvent } from '../src/client/api.ts'
@@ -10,7 +10,7 @@ import type { FrameRxId } from '../src/types.ts'
 
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); Reflect.deleteProperty(document, 'fullscreenElement') })
 
-const contribution: TypertRemoteContribution = { package: '@deepseek-ai/dsh-frame-forwarding', descriptors: [] }
+const contribution: TypertRemoteContribution = { package: '@mice-ai/mice-frame-forwarding', descriptors: [] }
 const rx = 'rx-1' as FrameRxId
 
 test('exports the mount, its injections, and the renderer-side classes at runtime', () => {
@@ -124,13 +124,13 @@ test('a terminal event stream failure fails every channel and every later connec
   document.body.append(element)
   const mountFailure = vi.fn()
   channel.mount(element, mountFailure)
-  expect(element.getAttribute('data-dsh-frame-mount')).toBe('video')
+  expect(element.getAttribute('data-mice-frame-mount')).toBe('video')
   broken.resolve(undefined)
   const message = 'Frame-forwarding channel events failed: stream broke'
   expect(await channel.closed).toBe('failed')
   expect(f.warn).toHaveBeenCalledWith(expect.objectContaining({ message: 'stream broke' }))
   expect(events.at(-1)).toEqual({ kind: 'failure', error: message })
-  expect(element.hasAttribute('data-dsh-frame-mount')).toBe(false)
+  expect(element.hasAttribute('data-mice-frame-mount')).toBe(false)
   expect(mountFailure).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ message }))
   const lease = { frame: {} as VideoFrame, metadata: { rx, connectionId: 1, requestId: 'tile', frameId: 1, generation: 0, revision: 0, width: 4, height: 2 }, release: vi.fn() }
   f.deliver(lease)

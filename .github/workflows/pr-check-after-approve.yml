@@ -1,7 +1,7 @@
 name: Policy
 on:
   pull_request_target:
-    branches: [master, 'release/dsh-[0-9]+.[0-9]+.[0-9]+']
+    branches: [master, 'release/mice-[0-9]+.[0-9]+.[0-9]+']
     types: [opened, synchronize, reopened, ready_for_review]
   pull_request_review:
     types: [submitted, dismissed]
@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 env:
   # Experimental TypeScript compiler switch (docs/development.md#typescript-project-layout).
-  DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
+  MICE_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.MICE_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
 jobs:
   approve:
     name: Approve Check
@@ -47,13 +47,13 @@ jobs:
         continue-on-error: true
         uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1
         with:
-          client-id: ${{ vars.DSH_APPROVAL_APP_CLIENT_ID }}
-          private-key: ${{ secrets.DSH_APPROVAL_APP_PRIVATE_KEY }}
-          owner: deepseek-harness
-          repositories: deepseek-harness
+          client-id: ${{ vars.MICE_APPROVAL_APP_CLIENT_ID }}
+          private-key: ${{ secrets.MICE_APPROVAL_APP_PRIVATE_KEY }}
+          owner: mice
+          repositories: mice
           permission-checks: write
 
-      - uses: deepseek-harness/deepseek-harness-check@master
+      - uses: Jdave211/mice-check@master
         env:
           CHECK_MODE: ${{ vars.MERGE_POLICY_HEAD_DIFF }}
           CHECK_TOKEN: ${{ steps.token.outputs.token }}

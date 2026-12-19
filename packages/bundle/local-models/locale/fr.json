@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Gestionnaire de modèles locaux",
+    "description": "Gestionnaire local de modèles Ollama pour Mice : lister, télécharger, basculer, profiler, guider, recommander, évaluer et supprimer les modèles installés."
+  }
+}

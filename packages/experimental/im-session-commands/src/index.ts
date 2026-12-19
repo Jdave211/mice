@@ -1,5 +1,5 @@
 /**
- * `/stop`, `/clear`, `/new`, `/status`, `/help` and dsh command passthrough (`/compact` …) for IM chats.
+ * `/stop`, `/clear`, `/new`, `/status`, `/help` and mice command passthrough (`/compact` …) for IM chats.
  *
  * The plugin sits at the head of the `im/message` waterfall (`prepend: true`) and acts only on a parsed
  * `message.command` of an addressed message — the intake parses commands in groups regardless of addressing, so
@@ -7,11 +7,11 @@
  * the text as model input. Every reply goes through `event.reply`; the first reply and outcome of each handled
  * message are persisted in `im_session_commands`, so a redelivery replays the recorded answer without recomputing.
  *
- * @module @deepseek-ai/dsh-im-session-commands
+ * @module @mice-ai/mice-im-session-commands
  */
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-storage-domain'
-import type { ImMessageEvent, ImOutcome } from '@deepseek-ai/dsh-im'
+import type { Context } from '@mice-ai/cordis'
+import type {} from '@mice-ai/mice-storage-domain'
+import type { ImMessageEvent, ImOutcome } from '@mice-ai/mice-im'
 import { SessionCommands } from './commands.ts'
 import type { SessionCommandsConfig } from './config.ts'
 
@@ -20,7 +20,7 @@ export type { ImSessionCommandsDomain, StoredCommandReceipt } from './commands.t
 export type { SessionCommandStrings, SessionCommandsLocale } from './locale.ts'
 
 export const name = 'session-commands'
-/** The IM host, the dsh command registry, the agent registry, and durable receipt storage. */
+/** The IM host, the mice command registry, the agent registry, and durable receipt storage. */
 export const inject = ['im', 'commands', 'agents', 'storageDomain']
 
 /**

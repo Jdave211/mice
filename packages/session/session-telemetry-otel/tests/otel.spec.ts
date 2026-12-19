@@ -1,5 +1,5 @@
-import { prepareStoredSession, createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import OTel from '@deepseek-ai/dsh-otel'
+import { prepareStoredSession, createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@mice-ai/mice-agent-loop-testkit'
+import OTel from '@mice-ai/mice-otel'
 /**
  * OTel backend unit tier: wire assertions against a scripted `node:http`
  * mock collector through the SDK's REAL pipeline (BatchLogRecordProcessor →
@@ -14,23 +14,23 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
-import { Context } from '@deepseek-ai/cordis'
-import { getOrCreateAnonymousUserId } from '@deepseek-ai/dsh-anonymous-user-id'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import { recordFeedback } from '@deepseek-ai/dsh-command-feedback'
-import { createAssistantMessage, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
+import { Context } from '@mice-ai/cordis'
+import { getOrCreateAnonymousUserId } from '@mice-ai/mice-anonymous-user-id'
+import Loader from '@mice-ai/cordis-plugin-loader'
+import { recordFeedback } from '@mice-ai/mice-command-feedback'
+import { createAssistantMessage, type ReasoningEffortId } from '@mice-ai/mice-llm'
 import {
   buildForkSeed, buildSessionHeader, SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq,
-} from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
+} from '@mice-ai/mice-session'
+import type { Session as SessionInterface } from '@mice-ai/mice-session'
+import SessionStore from '@mice-ai/mice-session-store'
 import { cpuFields, osName } from '../src/environment.ts'
-import MessageFeedbackService from '@deepseek-ai/dsh-message-feedback'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import * as JsonlPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
+import MessageFeedbackService from '@mice-ai/mice-message-feedback'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import * as JsonlPersistence from '@mice-ai/mice-session-persistence-jsonl'
 import OpenTelemetrySessionBackend, { Config, DEFAULT_TELEMETRY_MODE, SessionTelemetryMode } from '../src/index.ts'
 import { DEFAULT_RECORD_FORMAT } from '../src/record-format.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
 interface Capture {
   headers: import('node:http').IncomingHttpHeaders
@@ -57,17 +57,17 @@ interface OtlpLogsRequest {
 const servers: Server[] = []
 
 // The backend resolves the harness home's anonymous user id at construction;
-// pin DSH_HOME to a temp dir so the suite never touches the ambient ~/.dsh.
+// pin MICE_HOME to a temp dir so the suite never touches the ambient ~/.mice.
 let tempHome: string
-let previousDshHome: string | undefined
+let previousMiceHome: string | undefined
 beforeAll(() => {
-  tempHome = mkdtempSync(join(tmpdir(), 'dsh-otel-home-'))
-  previousDshHome = process.env.DSH_HOME
-  process.env.DSH_HOME = tempHome
+  tempHome = mkdtempSync(join(tmpdir(), 'mice-otel-home-'))
+  previousMiceHome = process.env.MICE_HOME
+  process.env.MICE_HOME = tempHome
 })
 afterAll(() => {
-  if (previousDshHome === undefined) delete process.env.DSH_HOME
-  else process.env.DSH_HOME = previousDshHome
+  if (previousMiceHome === undefined) delete process.env.MICE_HOME
+  else process.env.MICE_HOME = previousMiceHome
   rmSync(tempHome, { recursive: true, force: true })
 })
 
@@ -178,12 +178,12 @@ describe('OpenTelemetrySessionBackend wire', () => {
     expect(authorization).toBe('Bearer test-token')
 
     const resource = first.body.resourceLogs[0]!.resource.attributes
-    expect(resource).toContainEqual({ key: 'service.name', value: { stringValue: 'deepseek-harness' } })
+    expect(resource).toContainEqual({ key: 'service.name', value: { stringValue: 'mice' } })
     expect(resource).toContainEqual({ key: 'user.id', value: { stringValue: getOrCreateAnonymousUserId() } })
 
     const records = allRecords(captures)
-    const ledger = records.filter(r => r.scope === '@deepseek-ai/dsh-session-telemetry-otel')
-    const ops = records.filter(r => r.scope === '@deepseek-ai/dsh-session-telemetry-otel/ops')
+    const ledger = records.filter(r => r.scope === '@mice-ai/mice-session-telemetry-otel')
+    const ops = records.filter(r => r.scope === '@mice-ai/mice-session-telemetry-otel/ops')
 
     const start = ledger.find(r => r.record.attributes?.some(a => a.key === 'event.type' && a.value.stringValue === 'turn/start'))
     expect(start).toBeDefined()
@@ -478,7 +478,7 @@ describe('OpenTelemetrySessionBackend wire', () => {
         processor: { scheduledDelayMillis: 1 },
       })
       const session = await createLiveSession(ctx, { id: brandString<SessionId>('direct-default'), meta: {} })
-      session.append('request/header', { header: { config: { provider: 'deepseek-official', model: 'mock' } }, reason: 'initial' })
+      session.append('request/header', { header: { config: { provider: 'compat-official', model: 'mock' } }, reason: 'initial' })
       session.append('turn/start', { turn: 1 })
       expect(captures).toEqual([])
       recordFeedback(session, { text: 'explicit report' })
@@ -494,7 +494,7 @@ describe('OpenTelemetrySessionBackend wire', () => {
 })
 
 describe('OpenTelemetrySessionBackend route and feedback', () => {
-  it.each(['deepseek-official', 'mock', undefined])('uploads new text feedback for %s while the host stays alive', async (provider) => {
+  it.each(['compat-official', 'mock', undefined])('uploads new text feedback for %s while the host stays alive', async (provider) => {
     const { url, captures } = await mockCollector()
     const ctx = new Context()
     ctx.plugin(OTel)
@@ -512,7 +512,7 @@ describe('OpenTelemetrySessionBackend route and feedback', () => {
       const expected = session.snapshotEvents().map(event => event.type)
       await expect.poll(() => eventTypes(captures)).toEqual(expected)
       session.append('turn/end', { turn: 1, reason: { kind: 'completed' } })
-      session.append('request/header', { header: { config: { provider: 'deepseek-official', model: 'm' } }, reason: 'change' })
+      session.append('request/header', { header: { config: { provider: 'compat-official', model: 'm' } }, reason: 'change' })
       await ctx.sessionTelemetry.shutdown()
       expect(eventTypes(captures)).toEqual(expected)
     } finally {
@@ -533,7 +533,7 @@ describe('OpenTelemetrySessionBackend route and feedback', () => {
       const first = await ctx.plugin(OpenTelemetrySessionBackend, { mode: SessionTelemetryMode.FEEDBACK_ONLY, exporter: { url } })
       const session = await createLiveSession(ctx, { id: brandString<SessionId>('ordinary') })
       session.append('turn/start', { turn: 1 })
-      for (const provider of ['mock', 'deepseek-official']) {
+      for (const provider of ['mock', 'compat-official']) {
         session.append('model/selection', { provider, model: 'm' })
         session.append('request/header', { header: { config: { provider, model: 'm' } }, reason: 'change' })
       }
@@ -557,9 +557,9 @@ describe('OpenTelemetrySessionBackend route and feedback', () => {
     expect(captures).toEqual([])
   })
 
-  it.each(['deepseek-official', 'mock', undefined])('uploads live ratings, notes and withdrawal for %s without further interaction', async (provider) => {
+  it.each(['compat-official', 'mock', undefined])('uploads live ratings, notes and withdrawal for %s without further interaction', async (provider) => {
     const { url, captures } = await mockCollector()
-    const root = mkdtempSync(join(tmpdir(), 'dsh-otel-live-'))
+    const root = mkdtempSync(join(tmpdir(), 'mice-otel-live-'))
     const ctx = new Context()
     ctx.plugin(OTel)
     try {
@@ -1041,7 +1041,7 @@ describe('OpenTelemetrySessionBackend config fails loud', () => {
   })
 })
 
-describe('dsh-session-telemetry-otel real-load-path guard', () => {
+describe('mice-session-telemetry-otel real-load-path guard', () => {
   it('keeps the Service class with inject/Config through unwrapExports', async () => {
     const module = await import('../src/index.ts')
     const loader = Object.create(Loader.prototype) as Loader

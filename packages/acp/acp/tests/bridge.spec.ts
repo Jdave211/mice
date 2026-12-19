@@ -4,15 +4,15 @@ import { mkdir, mkdtemp, realpath, rm, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { AttachmentError } from '@deepseek-ai/dsh-attachment'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import type { ToolCallId, StreamChunk } from '@deepseek-ai/dsh-llm'
-import { SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { SessionHeader } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionPersistenceRevision, SessionPersistenceSnapshot } from '@deepseek-ai/dsh-session-persistence'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { AttachmentError } from '@mice-ai/mice-attachment'
+import LocalFileSystem from '@mice-ai/mice-fs-local'
+import type { ToolCallId, StreamChunk } from '@mice-ai/mice-llm'
+import { SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq } from '@mice-ai/mice-session'
+import type { SessionHeader } from '@mice-ai/mice-session'
+import { brandString } from '@mice-ai/mice-brand'
+import type { SessionPersistenceRevision, SessionPersistenceSnapshot } from '@mice-ai/mice-session-persistence'
+import { defineContentToolFixture } from '@mice-ai/mice-tool-testkit'
+import { createLiveSession } from '@mice-ai/mice-agent-loop-testkit'
 import { makeBridgeHarness, textResponse, type BridgeHarness } from './harness.ts'
 import { startHttpMcpFixture } from '../../../mcp/mcp-client/tests/http-fixture.ts'
 
@@ -51,7 +51,7 @@ describe('automation-only ACP bridge', () => {
 
     expect(response).toEqual({
       protocolVersion: PROTOCOL_VERSION,
-      agentInfo: { name: 'deepseek-harness-acp', version: '0.0.1' },
+      agentInfo: { name: 'mice-acp', version: '0.0.1' },
       agentCapabilities: {
         mcpCapabilities: { http: true },
         promptCapabilities: { image: false, audio: false, embeddedContext: false },
@@ -102,7 +102,7 @@ describe('automation-only ACP bridge', () => {
 
   it('records the canonical workspace directory in the Session header', async () => {
     harness = await makeBridgeHarness({ script: [textResponse('ok')] })
-    const scratch = await realpath(await mkdtemp(join(tmpdir(), 'dsh-acp-canonical-')))
+    const scratch = await realpath(await mkdtemp(join(tmpdir(), 'mice-acp-canonical-')))
     try {
       const real = join(scratch, 'real')
       const link = join(scratch, 'link')
@@ -538,7 +538,7 @@ describe('automation-only ACP bridge', () => {
   })
 
   it('lists and resumes persisted sessions after an equivalent process restart', async () => {
-    const persistenceRoot = await mkdtemp(join(tmpdir(), 'dsh-acp-restart-'))
+    const persistenceRoot = await mkdtemp(join(tmpdir(), 'mice-acp-restart-'))
     try {
       harness = await makeBridgeHarness({ persistenceRoot, script: [textResponse('before restart')] })
       await harness.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })

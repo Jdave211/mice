@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { Context } from '@deepseek-ai/cordis'
-import WebRuntime, { WebError } from '@deepseek-ai/dsh-web'
-import * as plugin from '@deepseek-ai/dsh-web-search-searxng'
+import { Context } from '@mice-ai/cordis'
+import WebRuntime, { WebError } from '@mice-ai/mice-web'
+import * as plugin from '@mice-ai/mice-web-search-searxng'
 import {
   SEARXNG_DEFAULT_BASE_URL,
   SEARXNG_DEFAULT_TIMEOUT_MS,
@@ -11,7 +11,7 @@ import {
   SearxngSearchProvider,
   mapSearxngResponse,
   parseSearxngBaseURL,
-} from '@deepseek-ai/dsh-web-search-searxng'
+} from '@mice-ai/mice-web-search-searxng'
 
 let server: Server
 let base: string
@@ -139,8 +139,8 @@ describe('SearXNG search provider', () => {
     expect(listed.search.map(entry => entry.id)).toEqual(['searxng'])
     expect(listed.search[0]?.title).toBe('SearXNG')
 
-    const previous = process.env.DSH_SEARXNG_URL
-    process.env.DSH_SEARXNG_URL = base
+    const previous = process.env.MICE_SEARXNG_URL
+    process.env.MICE_SEARXNG_URL = base
     let ctx2: Context | undefined
     try {
       ctx2 = new Context()
@@ -149,8 +149,8 @@ describe('SearXNG search provider', () => {
       const result = await ctx2.web.search({ query: 'hello' })
       expect(result.sources).toEqual([])
     } finally {
-      if (previous === undefined) delete process.env.DSH_SEARXNG_URL
-      else process.env.DSH_SEARXNG_URL = previous
+      if (previous === undefined) delete process.env.MICE_SEARXNG_URL
+      else process.env.MICE_SEARXNG_URL = previous
       await ctx.fiber.dispose()
       await ctx2?.fiber.dispose()
     }

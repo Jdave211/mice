@@ -23,9 +23,9 @@
      siblings of this box and are handled where they are styled. Resetting
      them here keeps a measurement or a docking request from restyling the
      transcript. */
-  --dsh-composer-height: initial;
-  --dsh-conversation-viewport-height: initial;
-  --dsh-chat-end-inset: initial;
+  --mice-composer-height: initial;
+  --mice-conversation-viewport-height: initial;
+  --mice-chat-end-inset: initial;
 }
 
 .scroll {
@@ -38,7 +38,7 @@
   overflow-y: auto;
   /* Sides = composer clearance + 16px: on narrow viewports the transcript
      stays exactly 32px narrower than the input card (the shared width rule). */
-  padding: 16px calc(var(--dsh-composer-side-clearance) + 16px);
+  padding: 16px calc(var(--mice-composer-side-clearance) + 16px);
   /* Inline-size query container: wide markdown tables size their breakout
      against this box's content width (100cqw in AssistantMarkdown's
      md-table-wide rule) — the CSS stand-in for deepsuite chat's JS-measured
@@ -73,12 +73,12 @@
   min-height: auto;
 }
 
-/* Message column: shared chat width (ConversationRoot --dsh-chat-content-width),
+/* Message column: shared chat width (ConversationRoot --mice-chat-content-width),
    centered on the same axis as the input box (which caps at chat + 16px); the
    scroller itself stays full-bleed. */
 .column {
   position: relative;
-  max-width: var(--dsh-chat-content-width);
+  max-width: var(--mice-chat-content-width);
   width: 100%;
   margin: 0 auto;
   display: flex;
@@ -89,7 +89,7 @@
    margin-top that reads it apply to the same row, so it is registered without
    inheritance: when a neighbour's state changes the gap, only that row is
    restyled, never its subtree. */
-@property --dsh-chat-flow-gap {
+@property --mice-chat-flow-gap {
   syntax: '<length>';
   inherits: false;
   initial-value: 4px;
@@ -103,18 +103,18 @@
   ~ :not([hidden]):not(.textInteraction):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty))),
 .column > .older + :global([data-slot="conversation.chat.flow"])
   > :not([hidden]):not(.textInteraction):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty))) {
-  margin-top: var(--dsh-chat-flow-gap, 4px);
+  margin-top: var(--mice-chat-flow-gap, 4px);
 }
 
 /* Process rows sit 4px apart; an Assistant response is separated from its
    neighbours by 12px. */
 .flowItem[data-chat-group-part="response"] {
-  --dsh-chat-flow-gap: 12px;
+  --mice-chat-flow-gap: 12px;
 }
 
 :is(.column, :global([data-slot="conversation.chat.flow"])) > [data-chat-group-part="response"]:not([hidden]):not(:empty)
   + :not([hidden]):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty))):not(.running):not(:has(> [data-slot="conversation.chat.node"] > [data-chat-steering-batch])) {
-  --dsh-chat-flow-gap: 12px;
+  --mice-chat-flow-gap: 12px;
 }
 
 /* A message bubble below a process row takes the 12px response gap. The
@@ -123,7 +123,7 @@
 .flowItem[data-chat-flow-kind="question-reply"],
 :is(.column, :global([data-slot="conversation.chat.flow"])) > :is([data-chat-group-key], .flowItem:is([data-chat-flow-kind="compaction"], [data-chat-flow-kind="manual-compaction"], [data-chat-flow-kind="command"], [data-chat-flow-kind="context"], [data-chat-flow-kind="model-retry"], [data-chat-flow-kind="turn-error"], [data-chat-flow-kind="turn-max-tokens"])):not([hidden])
   + .flowItem[data-chat-flow-kind="user"] {
-  --dsh-chat-flow-gap: 12px;
+  --mice-chat-flow-gap: 12px;
 }
 
 /* Below a message's actions row, whose 28px height separates the two, the
@@ -134,7 +134,7 @@
 :is(.column, :global([data-slot="conversation.chat.flow"])) > :is([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"], [data-chat-flow-kind="question-reply"]) + [hidden] + .flowItem[data-chat-flow-kind="question-reply"],
 :is(.column, :global([data-slot="conversation.chat.flow"])) > [data-chat-flow-kind="question-reply"] + .flowItem[data-chat-group-part="response"],
 :is(.column, :global([data-slot="conversation.chat.flow"])) > [data-chat-flow-kind="question-reply"] + [hidden] + .flowItem[data-chat-group-part="response"] {
-  --dsh-chat-flow-gap: 4px;
+  --mice-chat-flow-gap: 4px;
 }
 
 /* Settled-flow identity boundary. It is neutral until it becomes the natural
@@ -180,7 +180,7 @@
 .flowItem[data-chat-flow-kind="turn-process"],
 :is(.column, :global([data-slot="conversation.chat.flow"])) > [data-chat-flow-kind="turn-process"]:not(:empty, :has(> [data-slot="conversation.chat.node"]:empty)) + :not([hidden]):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty))):not(.running):not(:has(> [data-slot="conversation.chat.node"] > [data-chat-steering-batch])),
 :is(.column, :global([data-slot="conversation.chat.flow"])) > [data-chat-flow-kind="turn-process"] + :not([hidden]):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty))):not(.running):not([data-submission-echo], [data-pending-steering]):not(:has(> [data-slot="conversation.chat.node"] > [data-chat-steering-batch])) {
-  --dsh-chat-flow-gap: 16px;
+  --mice-chat-flow-gap: 16px;
 }
 
 /* Tail slot: the running status and a completed Turn's actions row both take
@@ -193,11 +193,11 @@
    without moving any bubble. Neighbour gap rules exclude the batch start so
    this slot always applies. */
 :is(.column, :global([data-slot="conversation.chat.flow"])) > .flowItem:has(> [data-slot="conversation.chat.node"] > [data-chat-steering-batch="start"]) {
-  --dsh-chat-flow-gap: calc(44px + var(--dsh-content-font-delta, 0px));
+  --mice-chat-flow-gap: calc(44px + var(--mice-content-font-delta, 0px));
 }
 
 .running + [data-pending-steering] {
-  --dsh-chat-flow-gap: 0px;
+  --mice-chat-flow-gap: 0px;
 }
 
 /* A completed Turn's actions row owns the tail slot; the status can trail it
@@ -229,7 +229,7 @@
 @keyframes running-enters-slot {
   from {
     opacity: 0;
-    translate: 0 calc(-44px - var(--dsh-content-font-delta, 0px));
+    translate: 0 calc(-44px - var(--mice-content-font-delta, 0px));
   }
   40% {
     opacity: 1;
@@ -251,8 +251,8 @@
 
 .hint {
   color: var(--dsw-alias-label-tertiary);
-  font-size: var(--dsh-content-font-size-secondary, 13px);
-  line-height: calc(18px + var(--dsh-content-font-delta-secondary, 0px));
+  font-size: var(--mice-content-font-size-secondary, 13px);
+  line-height: calc(18px + var(--mice-content-font-delta-secondary, 0px));
 }
 
 .running {
@@ -260,11 +260,11 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  --dsh-chat-flow-gap: 12px;
+  --mice-chat-flow-gap: 12px;
   --dsw-alias-label-shimmer: var(--dsw-alias-label-deep-diving-shimmer);
   color: var(--dsw-alias-label-deep-diving);
-  font-size: calc(var(--dsh-content-font-size, 14px) - 2px);
-  line-height: calc(22px + var(--dsh-content-font-delta, 0px));
+  font-size: calc(var(--mice-content-font-size, 14px) - 2px);
+  line-height: calc(22px + var(--mice-content-font-delta, 0px));
   -webkit-user-select: none;
   user-select: none;
 }
@@ -312,7 +312,7 @@
   min-width: 0;
   gap: 6px;
   margin-top: 4px;
-  height: calc(28px + var(--dsh-content-font-delta, 0px));
+  height: calc(28px + var(--mice-content-font-delta, 0px));
 }
 
 .runningText {
@@ -324,8 +324,8 @@
   position: relative;
   display: inline-flex;
   flex: none;
-  width: calc(14px + var(--dsh-content-font-delta, 0px));
-  height: calc(14px + var(--dsh-content-font-delta, 0px));
+  width: calc(14px + var(--mice-content-font-delta, 0px));
+  height: calc(14px + var(--mice-content-font-delta, 0px));
   /* The fixed footprint contains the animation's layout and paint. */
   contain: strict;
   overflow: hidden;
@@ -360,8 +360,8 @@
 
 .openError {
   color: var(--dsw-alias-state-error-primary);
-  font-size: var(--dsh-content-font-size-secondary, 13px);
-  line-height: calc(18px + var(--dsh-content-font-delta-secondary, 0px));
+  font-size: var(--mice-content-font-size-secondary, 13px);
+  line-height: calc(18px + var(--mice-content-font-delta-secondary, 0px));
 }
 
 .older {
@@ -400,14 +400,14 @@
    anchors them to its frame; the shared host supplies the sticky scrollport. */
 /* The aside layer: zero height at the frame's top, sticky in a shared
    scrollport so its occupant stays put while the transcript scrolls and
-   inherits the scrollport's --dsh-composer-height and
-   --dsh-conversation-viewport-height. Above the turn rail (7) and the
+   inherits the scrollport's --mice-composer-height and
+   --mice-conversation-viewport-height. Above the turn rail (7) and the
    back-to-bottom control (8). It publishes the end gutter, the inline space
    between the transcript column and the frame's end edge, for the
    occupant's inline sizes: the percentage resolves against the layer in an
    element whose containing block is the layer, as it does in the
    back-to-bottom control's padding below. The Conversation body's end
-   reserve narrows the frame by --dsh-chat-end-inset; the layer reaches back
+   reserve narrows the frame by --mice-chat-end-inset; the layer reaches back
    across it to the scrollport's end edge, and the gutter counts it. While
    the Session panel's entrance or exit plays, the probe inside this layer
    carries the moving mark and the margin follows it, as the scrollport's
@@ -426,12 +426,12 @@
   left: 0;
   z-index: 9;
   height: 0;
-  margin-inline-end: calc(-1 * var(--dsh-chat-end-inset, 0px));
+  margin-inline-end: calc(-1 * var(--mice-chat-end-inset, 0px));
   pointer-events: none;
   container-type: inline-size;
-  --dsh-chat-aside-gutter: calc(
-    var(--dsh-chat-end-inset, 0px)
-    + max(0px, (100% - var(--dsh-chat-end-inset, 0px) - var(--dsh-chat-content-width, 100%)) / 2)
+  --mice-chat-aside-gutter: calc(
+    var(--mice-chat-end-inset, 0px)
+    + max(0px, (100% - var(--mice-chat-end-inset, 0px) - var(--mice-chat-content-width, 100%)) / 2)
   );
 }
 
@@ -457,8 +457,8 @@
   display: flex;
   justify-content: flex-end;
   padding-right: max(
-    calc(var(--dsh-composer-side-clearance) + 16px),
-    calc((100% - var(--dsh-chat-content-width)) / 2)
+    calc(var(--mice-composer-side-clearance) + 16px),
+    calc((100% - var(--mice-chat-content-width)) / 2)
   );
   pointer-events: none;
 }
@@ -466,10 +466,10 @@
 .toBottomSlot:is(:global([data-conversation-scroll]) *) {
   position: sticky;
   /* Clears the sticky composer stack (docks + input card + stats): the live
-     height rides --dsh-composer-height (ConversationRoot's seat observer) so
+     height rides --mice-composer-height (ConversationRoot's seat observer) so
      the control follows a growing textarea; the fallback covers the first
      paint before the observer fires. */
-  bottom: calc(var(--dsh-composer-height, 152px) + 16px);
+  bottom: calc(var(--mice-composer-height, 152px) + 16px);
 }
 
 .toBottom {

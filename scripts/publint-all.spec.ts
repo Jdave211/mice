@@ -28,12 +28,12 @@ function fixture(options: {
   indexSource?: string
   files?: Record<string, string>
 } = {}): string {
-  const root = mkdtempSync(join(tmpdir(), 'dsh-publint-all-'))
+  const root = mkdtempSync(join(tmpdir(), 'mice-publint-all-'))
   roots.push(root)
   const packageDir = join(root, 'packages/core/probe')
   mkdirSync(join(packageDir, 'lib'), { recursive: true })
   writeFileSync(join(packageDir, 'package.json'), `${JSON.stringify({
-    name: '@deepseek-ai/dsh-probe',
+    name: '@mice-ai/mice-probe',
     version: '0.0.1',
     type: 'module',
     license: 'MIT',
@@ -247,5 +247,5 @@ describe('publint package runner', () => {
 
 /** One Client module registration in the minified form the dynamic build emits; `trailing` follows the factory. */
 function clientRegistration(fields: string, body: string, trailing?: string): string {
-  return `window.__ModuleLoader__.load({id:\`@deepseek-ai/dsh-probe\`,${fields}factory:require=>{${body}}${trailing === undefined ? '' : `,${trailing}`}});`
+  return `window.__ModuleLoader__.load({id:\`@mice-ai/mice-probe\`,${fields}factory:require=>{${body}}${trailing === undefined ? '' : `,${trailing}`}});`
 }

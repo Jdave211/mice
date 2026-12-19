@@ -6,7 +6,7 @@
 import {
   InsufficientScopeError, OAuthError, OAuthErrorCode, ProtocolError, SdkError, SdkErrorCode, SdkHttpError, UnauthorizedError,
 } from '@modelcontextprotocol/client'
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { HarnessError } from '@mice-ai/mice-error'
 import type { McpAuthorizationReason } from './types.ts'
 
 /**
@@ -116,7 +116,10 @@ export function mcpRequestError(
   let code: McpToolErrorCode = 'MCP_REQUEST_FAILED'
   let detail = describeError(error)
   if (ProtocolError.isInstance(error)) detail = `JSON-RPC error ${error.code}: ${error.message}`
-  else if (SdkError.isInstance(error)) {
+  else if (error instanceof SdkHttpError) {
+    code = SDK_ERROR_CODES[error.code] ?? code
+    detail = `${error.code}: ${httpErrorSummary(error)}`
+  } else if (SdkError.isInstance(error)) {
     code = SDK_ERROR_CODES[error.code] ?? code
     detail = `${error.code}: ${error.message}`
   }
@@ -195,8 +198,117 @@ export function redactSecrets(text: string, secrets: Iterable<string>): string {
   return out
 }
 
+/** Readable text for common HTTP statuses when the SDK error has no statusText. */
+const HTTP_STATUS_TEXT: Readonly<Record<number, string>> = {
+  400: 'Bad Request',
+  401: 'Unauthorized',
+  403: 'Forbidden',
+  404: 'Not Found',
+  405: 'Method Not Allowed',
+  408: 'Request Timeout',
+  409: 'Conflict',
+  410: 'Gone',
+  413: 'Payload Too Large',
+  415: 'Unsupported Media Type',
+  422: 'Unprocessable Content',
+  429: 'Too Many Requests',
+  500: 'Internal Server Error',
+  502: 'Bad Gateway',
+  503: 'Service Unavailable',
+  504: 'Gateway Timeout',
+}
+
+/** Maximum characters of an HTTP error body retained in a diagnostic summary. */
+const MAX_HTTP_ERROR_DETAIL_CHARS = 240
+
+/** Collapse whitespace and bound an upstream detail line. */
+function boundedHttpDetail(text: string): string | undefined {
+  const compact = text.replace(/\s+/gu, ' ').trim()
+  if (compact === '') return undefined
+  return compact.length <= MAX_HTTP_ERROR_DETAIL_CHARS
+    ? compact
+    : `${compact.slice(0, MAX_HTTP_ERROR_DETAIL_CHARS - 1)}…`
+}
+
+/** Read the response body the SDK recorded on an HTTP error. */
+function httpErrorBody(error: SdkHttpError): string {
+  const text = error.data.text
+  if (typeof text === 'string') return text
+  const prefix = 'Error POSTing to endpoint: '
+  return error.message.startsWith(prefix) ? error.message.slice(prefix.length) : ''
+}
+
+/** Extract a concise message from a JSON error body without exposing payload-heavy protocol results. */
+function jsonHttpErrorDetail(body: string): string | undefined {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(body)
+  } catch (_notJson) {
+    return undefined
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return undefined
+  const record = parsed as Record<string, unknown>
+  const description = typeof record.error_description === 'string' ? record.error_description : undefined
+  if (typeof record.error === 'string') {
+    return description === undefined || description === '' ? record.error : `${record.error}: ${description}`
+  }
+  if (typeof record.error === 'object' && record.error !== null && !Array.isArray(record.error)) {
+    const nested = record.error as Record<string, unknown>
+    if (typeof nested.message === 'string') {
+      const code = typeof nested.code === 'string' || typeof nested.code === 'number' ? String(nested.code) : undefined
+      return code === undefined ? nested.message : `${code}: ${nested.message}`
+    }
+  }
+  if (typeof record.message === 'string') return record.message
+  return description
+}
+
+/** Concise diagnostic detail for an HTTP error, omitting large protocol result bodies. */
+function httpErrorDetail(error: SdkHttpError): string | undefined {
+  const body = httpErrorBody(error)
+  if (body.trim() === '') return undefined
+  const json = jsonHttpErrorDetail(body)
+  if (json !== undefined) return boundedHttpDetail(json)
+  const trimmed = body.trim()
+  if (trimmed.startsWith('{') || trimmed.startsWith('[')) return undefined
+  return boundedHttpDetail(body)
+}
+
+/**
+ * Summarize an SDK HTTP error as status plus meaningful error text, never as the
+ * raw response body (which may be a large JSON-RPC tool list or HTML page).
+ * @param error - SDK HTTP failure.
+ * @returns concise status and bounded detail.
+ */
+function httpErrorSummary(error: SdkHttpError): string {
+  const status = error.status
+  const statusText = typeof error.statusText === 'string' && error.statusText.trim() !== ''
+    ? error.statusText.trim()
+    : HTTP_STATUS_TEXT[status]
+  let summary = statusText === undefined ? `HTTP ${status}` : `HTTP ${status} ${statusText}`
+  const detail = httpErrorDetail(error)
+  if (detail !== undefined) summary += `: ${detail}`
+  else if (status === 403) {
+    summary += ' (access denied; verify that the service/API is enabled, required scopes are granted, and the OAuth client is authorized)'
+  }
+  return summary
+}
+
+/**
+ * Whether an HTTP failure is a permanent client error that retrying the same
+ * connection cannot recover. Timeouts and rate limits remain retryable.
+ * @param error - connection or probe failure.
+ * @returns true for an SdkHttpError with a 4xx status other than 408 or 429.
+ */
+export function isPermanentStartupFailure(error: unknown): boolean {
+  if (!(error instanceof SdkHttpError)) return false
+  const status = error.status
+  return status >= 400 && status < 500 && status !== 408 && status !== 429
+}
+
 /** One readable segment of the chain; generic `Error` names are noise and dropped. */
 function segmentOf(value: unknown): string {
+  if (value instanceof SdkHttpError) return `SdkHttpError: ${httpErrorSummary(value)}`
   if (!(value instanceof Error)) return String(value)
   const base = value.name === 'Error' || value.message === ''
     ? (value.message === '' ? value.name : value.message)
@@ -218,8 +330,11 @@ export function describeError(error: unknown): string {
   let current: unknown = error
   while (current !== undefined && current !== null && !seen.has(current)) {
     seen.add(current)
-    // The outer segment keeps its error name (`TypeError: fetch failed`).
-    segments.push(segments.length === 0 && current instanceof Error ? String(current) : segmentOf(current))
+    // The outer segment keeps its error name (`TypeError: fetch failed`); HTTP
+    // errors use a bounded status summary instead of their potentially huge body.
+    segments.push(segments.length === 0 && current instanceof Error && !(current instanceof SdkHttpError)
+      ? String(current)
+      : segmentOf(current))
     current = current instanceof Error ? current.cause : undefined
   }
   const head = segments[0]

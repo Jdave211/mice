@@ -1,0 +1,28 @@
+# Bilingual-pair consistency record for 2026-10-13-compat-search-thinking.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/persistence-changes/2026-10-13-compat-search-thinking.md
+/:
+  en: 3d5a424ae7d7e46b
+  zh: c22a8e4a62d8cc1a
+/2026-10-13-compat-search-thinking:
+  en: 86e60b53039e881e
+  zh: fc082a6df2223415
+/2026-10-13-compat-search-thinking/summary:
+  en: e43cce7d7904f590
+  zh: 805d4fbb953ca0c5
+/2026-10-13-compat-search-thinking/table-of-contents:
+  en: 6cf314a069ceb451
+  zh: 9adff678e9ecab3b
+/2026-10-13-compat-search-thinking/declaration:
+  en: 6907136f28e48c90
+  zh: 02f8298485f3d8e7
+/2026-10-13-compat-search-thinking/compatibility:
+  en: e40a2a7ed41d99ef
+  zh: a855d50d19d8a63b
+/2026-10-13-compat-search-thinking/verification:
+  en: 1af51e4f8d849bac
+  zh: 9905d3ccd09914e2
+/2026-10-13-compat-search-thinking/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

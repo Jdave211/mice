@@ -1,0 +1,353 @@
+---
+title: "Models"
+description: "Local Ollama model library: 239 model families with downloadable variants up to 40 GB, grouped by entry download size."
+---
+
+This catalog is generated from the [Ollama library](https://ollama.com/library) snapshot on 2026-12-17. It includes every model family with at least one downloadable local variant up to **40 GB** — models reasonable for consumer hardware up to roughly 64 GB unified memory or VRAM.
+
+- **239 model families included** (15 embedding models, 224 generation models)
+- **20 cloud-only families excluded** — Ollama lists them as `:cloud` tags with no local download
+- **24 families excluded** because every local tag is larger than 40 GB
+
+<Note>
+  Downloading is always explicit. Mice never pulls a model on its own; run `mice models use <tag>` or `mice models pull <tag>`. Mice starts a locally installed Ollama server automatically, and uses an already-installed local model when no selection exists. Use `mice models recommend` to check fit against this machine's RAM and disk.
+</Note>
+
+## Recommended picks
+
+These curated cards are grouped by use case; every pull is explicit.
+
+<CardGroup cols={2}>
+  <Card title="qwen3.5:4b · 3.3 GB–4.0 GB" href="https://ollama.com/library/qwen3.5">
+    `256K context` · Fast default for 8 GB class machines; vision, tools, and thinking · run `mice models use qwen3.5:4b`
+  </Card>
+  <Card title="qwen3.5:2b · 2.7 GB–3.1 GB" href="https://ollama.com/library/qwen3.5">
+    `256K context` · Smallest Qwen3.5 with vision and tools · run `mice models use qwen3.5:2b`
+  </Card>
+  <Card title="qwen3.5:9b · 6.6 GB–7.6 GB" href="https://ollama.com/library/qwen3.5">
+    `256K context` · General all-rounder baseline for 12–16 GB machines · run `mice models use qwen3.5:9b`
+  </Card>
+  <Card title="mimo-v2.6:9b · 6.6 GB–8.7 GB" href="https://ollama.com/library/mimo-v2.6">
+    `256K context` · Coding and agent-focused 9B distill; vision, tools, thinking · run `mice models use mimo-v2.6:9b`
+  </Card>
+  <Card title="ornith-1.5:9b · 6.6 GB" href="https://ollama.com/library/ornith-1.5">
+    `256K context` · Agentic coding alternative to MiMo · run `mice models use ornith-1.5:9b`
+  </Card>
+  <Card title="gemma4:12b · 7.7 GB–8.0 GB" href="https://ollama.com/library/gemma4">
+    `256K context` · Multimodal document and screenshot work; vision, tools, thinking, audio · run `mice models use gemma4:12b`
+  </Card>
+  <Card title="gemma4:26b · 16 GB–19 GB" href="https://ollama.com/library/gemma4">
+    `256K context` · Higher-quality multimodal model for 32 GB+ machines · run `mice models use gemma4:26b`
+  </Card>
+  <Card title="qwen3.5:27b · 17 GB–20 GB" href="https://ollama.com/library/qwen3.5">
+    `256K context` · Higher-quality coding and agent model when memory allows · run `mice models use qwen3.5:27b`
+  </Card>
+  <Card title="qwen4:35b-a3b · 37 GB" href="https://ollama.com/library/qwen4">
+    `1M context` · Large-context MoE (3B active) for 64 GB+ machines · run `mice models use qwen4:35b-a3b`
+  </Card>
+  <Card title="nemotron-3-nano:4b · 2.8 GB–2.9 GB" href="https://ollama.com/library/nemotron-3-nano">
+    `256K context` · Tiny text-only agentic model with tools and thinking · run `mice models use nemotron-3-nano:4b`
+  </Card>
+  <Card title="lfm3:1.7b · 1.1 GB–1.7 GB" href="https://ollama.com/library/lfm3">
+    `256K context` · Ultra-light tool calling; not for long reasoning · run `mice models use lfm3:1.7b`
+  </Card>
+  <Card title="nomic-embed-text:latest · 274 MB" href="https://ollama.com/library/nomic-embed-text">
+    `2K context` · Lightweight local embeddings for hybrid memory (FTS fallback when absent) · run `mice models use nomic-embed-text:latest`
+  </Card>
+</CardGroup>
+
+## Embedding models
+
+These 15 local embedding models are useful for Mice hybrid memory (`MICE_EMBED_MODEL`). Mice falls back to SQLite FTS5 when no embedding model is installed.
+
+| Model | Capabilities | Local variants (≤40 GB) | Context / input | Pulls |
+| --- | --- | --- | --- | --- |
+| [all-minilm](https://ollama.com/library/all-minilm) | embedding | `all-minilm:latest` 46 MB, `all-minilm:22m` 46 MB, `all-minilm:33m` 67 MB | 512 · Text | 4.1M |
+| [bge-large](https://ollama.com/library/bge-large) | embedding | `bge-large:latest` 671 MB, `bge-large:335m` 671 MB | 512 · Text | 326.1K |
+| [bge-m3](https://ollama.com/library/bge-m3) | embedding | `bge-m3:latest` 1.2 GB, `bge-m3:567m` 1.2 GB | 8K · Text | 9.7M |
+| [embeddinggemma](https://ollama.com/library/embeddinggemma) | embedding | `embeddinggemma:latest` 622 MB, `embeddinggemma:300m` 622 MB | 2K · Text | 3.2M |
+| [embeddinggemma-2](https://ollama.com/library/embeddinggemma-2) | vision, embedding, audio | `embeddinggemma-2:latest` 1.3 GB, `embeddinggemma-2:270m` 304 MB–378 MB, `embeddinggemma-2:440m` 671 MB–714 MB, `embeddinggemma-2:570m` 918 MB–990 MB, `embeddinggemma-2:740m` 1.3 GB | 256K · Text, Image | 354.3K |
+| [embeddinggemma-biomed](https://ollama.com/library/embeddinggemma-biomed) | vision, embedding, audio | `embeddinggemma-biomed:latest` 1.3 GB–1.4 GB, `embeddinggemma-biomed:740m` 1.3 GB–1.4 GB | 256K · Text, Image | 932 |
+| [granite-embedding](https://ollama.com/library/granite-embedding) | embedding | `granite-embedding:latest` 63 MB, `granite-embedding:30m` 63 MB, `granite-embedding:278m` 563 MB | 512 · Text | 475.7K |
+| [laya](https://ollama.com/library/laya) | embedding, decision | `laya:latest` 844 MB–846 MB, +6 more tags | 8K, 1K, 512 · Text | 75.5K |
+| [mxbai-embed-large](https://ollama.com/library/mxbai-embed-large) | embedding | `mxbai-embed-large:latest` 670 MB, `mxbai-embed-large:335m` 670 MB | 512 · Text | 18.2M |
+| [nomic-embed-text](https://ollama.com/library/nomic-embed-text) | embedding | `nomic-embed-text:latest` 274 MB, +2 more tags | 2K · Text | 101.2M |
+| [nomic-embed-text-v2-moe](https://ollama.com/library/nomic-embed-text-v2-moe) | embedding | `nomic-embed-text-v2-moe:latest` 958 MB | 512 · Text | 1.5M |
+| [paraphrase-multilingual](https://ollama.com/library/paraphrase-multilingual) | embedding | `paraphrase-multilingual:latest` 563 MB, `paraphrase-multilingual:278m` 563 MB | 512 · Text | 992.5K |
+| [qwen3-embedding](https://ollama.com/library/qwen3-embedding) | embedding | `qwen3-embedding:latest` 4.7 GB, `qwen3-embedding:0.6b` 639 MB, `qwen3-embedding:4b` 2.5 GB, `qwen3-embedding:8b` 4.7 GB | 40K, 32K · Text | 5.3M |
+| [snowflake-arctic-embed](https://ollama.com/library/snowflake-arctic-embed) | embedding | `snowflake-arctic-embed:latest` 669 MB, `snowflake-arctic-embed:22m` 46 MB, `snowflake-arctic-embed:33m` 67 MB, `snowflake-arctic-embed:110m` 219 MB, `snowflake-arctic-embed:137m` 274 MB, `snowflake-arctic-embed:335m` 669 MB | 2K, 512 · Text | 3.3M |
+| [snowflake-arctic-embed2](https://ollama.com/library/snowflake-arctic-embed2) | embedding | `snowflake-arctic-embed2:latest` 1.2 GB, `snowflake-arctic-embed2:568m` 1.2 GB | 8K · Text | 537.1K |
+
+## Generation models by entry size
+
+Each family is grouped by its smallest downloadable local variant. The variant column lists representative local tags; follow the model link for the complete tag list on Ollama.
+
+### Under 2 GB (57 models)
+
+Small machines, fast classification, extraction, and lightweight tools.
+
+| Model | Capabilities | Local variants (≤40 GB) | Context / input | Pulls |
+| --- | --- | --- | --- | --- |
+| [bonsai-2](https://ollama.com/library/bonsai-2) | vision, tools, thinking | `bonsai-2:latest` 3.2 GB, `bonsai-2:2b` 911 MB, `bonsai-2:4b` 1.6 GB, `bonsai-2:9b` 3.2 GB, `bonsai-2:27b` 8.3 GB | 256K · Text, Image | 306.5K |
+| [codegemma](https://ollama.com/library/codegemma) | — | `codegemma:latest` 5.0 GB, `codegemma:2b` 1.6 GB, `codegemma:7b` 5.0 GB | 8K · Text | 3.4M |
+| [d1-omni](https://ollama.com/library/d1-omni) | vision, audio, decision | `d1-omni:latest` 850 MB, `d1-omni:600m` 850 MB, `d1-omni:2b` 4.4 GB | 125K · Text, Image | 129.4K |
+| [deepcoder](https://ollama.com/library/deepcoder) | — | `deepcoder:latest` 9.0 GB, `deepcoder:1.5b` 1.1 GB, `deepcoder:14b` 9.0 GB | 128K · Text | 1M |
+| [compat-coder](https://ollama.com/library/compat-coder) | — | `compat-coder:latest` 776 MB, `compat-coder:1.3b` 776 MB, `compat-coder:6.7b` 3.8 GB, `compat-coder:33b` 19 GB | 16K · Text | 5.1M |
+| [compat-r1](https://ollama.com/library/compat-r1) | tools, thinking | `compat-r1:latest` 5.2 GB, `compat-r1:1.5b` 1.1 GB, `compat-r1:7b` 4.7 GB, `compat-r1:8b` 5.2 GB, `compat-r1:14b` 9.0 GB, `compat-r1:32b` 20 GB, +2 more tags | 128K · Text | 96.1M |
+| [dolphin-phi](https://ollama.com/library/dolphin-phi) | — | `dolphin-phi:latest` 1.6 GB, `dolphin-phi:2.7b` 1.6 GB | 2K · Text | 1.7M |
+| [exaone-deep](https://ollama.com/library/exaone-deep) | — | `exaone-deep:latest` 4.8 GB, `exaone-deep:2.4b` 1.6 GB, `exaone-deep:7.8b` 4.8 GB, `exaone-deep:32b` 19 GB | 32K · Text | 819.8K |
+| [exaone3.5](https://ollama.com/library/exaone3.5) | — | `exaone3.5:latest` 4.8 GB, `exaone3.5:2.4b` 1.6 GB, `exaone3.5:7.8b` 4.8 GB, `exaone3.5:32b` 19 GB | 32K · Text | 656.6K |
+| [falcon3](https://ollama.com/library/falcon3) | — | `falcon3:latest` 4.6 GB, `falcon3:1b` 1.8 GB, `falcon3:3b` 2.0 GB, `falcon3:7b` 4.6 GB, `falcon3:10b` 6.3 GB | 32K, 8K · Text | 2.7M |
+| [functiongemma](https://ollama.com/library/functiongemma) | tools | `functiongemma:latest` 301 MB, `functiongemma:270m` 301 MB | 32K · Text | 254.1K |
+| [gemma](https://ollama.com/library/gemma) | — | `gemma:latest` 5.0 GB, `gemma:2b` 1.7 GB, `gemma:7b` 5.0 GB | 8K · Text | 8.6M |
+| [gemma2](https://ollama.com/library/gemma2) | — | `gemma2:latest` 5.4 GB, `gemma2:2b` 1.6 GB, `gemma2:9b` 5.4 GB, `gemma2:27b` 16 GB | 8K · Text | 38.3M |
+| [gemma3](https://ollama.com/library/gemma3) | vision | `gemma3:latest` 3.4 GB, `gemma3:270m` 292 MB, `gemma3:1b` 806 MB, `gemma3:4b` 3.4 GB, `gemma3:12b` 8.2 GB, `gemma3:27b` 17 GB | 128K, 32K · Text, Image | 42.7M |
+| [glm-ocr](https://ollama.com/library/glm-ocr) | vision, tools | `glm-ocr:latest` 2.7 GB, +2 more tags | 128K · Text, Image | 9.7M |
+| [granite3-dense](https://ollama.com/library/granite3-dense) | tools | `granite3-dense:latest` 1.6 GB, `granite3-dense:2b` 1.6 GB, `granite3-dense:8b` 4.9 GB | 4K · Text | 1.1M |
+| [granite3-moe](https://ollama.com/library/granite3-moe) | tools | `granite3-moe:latest` 822 MB, `granite3-moe:1b` 822 MB, `granite3-moe:3b` 2.1 GB | 4K · Text | 1M |
+| [granite3.1-dense](https://ollama.com/library/granite3.1-dense) | tools | `granite3.1-dense:latest` 5.0 GB, `granite3.1-dense:2b` 1.6 GB, `granite3.1-dense:8b` 5.0 GB | 128K · Text | 1.1M |
+| [granite3.1-moe](https://ollama.com/library/granite3.1-moe) | tools | `granite3.1-moe:latest` 2.0 GB, `granite3.1-moe:1b` 1.4 GB, `granite3.1-moe:3b` 2.0 GB | 128K · Text | 3.1M |
+| [granite3.2](https://ollama.com/library/granite3.2) | tools | `granite3.2:latest` 4.9 GB, `granite3.2:2b` 1.5 GB, `granite3.2:8b` 4.9 GB | 128K · Text | 505.1K |
+| [granite3.3](https://ollama.com/library/granite3.3) | tools | `granite3.3:latest` 4.9 GB, `granite3.3:2b` 1.5 GB, `granite3.3:8b` 4.9 GB | 128K · Text | 1.2M |
+| [granite4](https://ollama.com/library/granite4) | tools | `granite4:latest` 2.1 GB, `granite4:350m` 708 MB, `granite4:3b` 2.1 GB, `granite4:1b` 3.3 GB | 128K, 32K · Text | 1.7M |
+| [internlm2](https://ollama.com/library/internlm2) | — | `internlm2:latest` 4.5 GB, `internlm2:1.8b` 1.1 GB, `internlm2:1m` 4.5 GB, `internlm2:7b` 4.5 GB, `internlm2:20b` 11 GB | 256K, 32K · Text | 1.2M |
+| [kev](https://ollama.com/library/kev) | decision | `kev:latest` 5.6 GB–6.7 GB, +15 more tags | 256K · Text | 76.3K |
+| [lfm2.5-thinking](https://ollama.com/library/lfm2.5-thinking) | tools, thinking | `lfm2.5-thinking:latest` 731 MB, `lfm2.5-thinking:1.2b` 731 MB | 125K · Text | 1.3M |
+| [lfm3](https://ollama.com/library/lfm3) | tools, thinking | `lfm3:latest` 1.1 GB–1.7 GB, `lfm3:1.7b` 1.1 GB–1.7 GB | 256K · Text | 180.5K |
+| [lfm3-audio](https://ollama.com/library/lfm3-audio) | vision, tools, audio | `lfm3-audio:latest` 1.7 GB–2.1 GB, `lfm3-audio:2b` 1.7 GB–2.1 GB | 125K · Text | 88.4K |
+| [lfm3-vl](https://ollama.com/library/lfm3-vl) | vision, tools, thinking | `lfm3-vl:latest` 1.5 GB–1.7 GB, `lfm3-vl:2b` 1.5 GB–1.7 GB | 125K · Text, Image | 106K |
+| [llama-guard3](https://ollama.com/library/llama-guard3) | — | `llama-guard3:latest` 4.9 GB, `llama-guard3:1b` 1.6 GB, `llama-guard3:8b` 4.9 GB | 128K · Text | 1.2M |
+| [llama3.2](https://ollama.com/library/llama3.2) | tools | `llama3.2:latest` 2.0 GB, `llama3.2:1b` 1.3 GB, `llama3.2:3b` 2.0 GB | 128K · Text | 89.9M |
+| [minicpm-v4.6](https://ollama.com/library/minicpm-v4.6) | vision | `minicpm-v4.6:latest` 1.6 GB, `minicpm-v4.6:1b` 1.6 GB | 256K · Text, Image | 137.5K |
+| [moondream](https://ollama.com/library/moondream) | vision | `moondream:latest` 1.7 GB, `moondream:1.8b` 1.7 GB | 2K · Text, Image | 2.4M |
+| [opencoder](https://ollama.com/library/opencoder) | — | `opencoder:latest` 4.7 GB, `opencoder:1.5b` 1.4 GB, `opencoder:8b` 4.7 GB | 8K, 4K · Text | 726K |
+| [phi](https://ollama.com/library/phi) | — | `phi:latest` 1.6 GB, `phi:2.7b` 1.6 GB | 2K · Text | 1.6M |
+| [phonon](https://ollama.com/library/phonon) | — | `phonon:latest` 113 MB, +13 more tags | 8K · Text | 212.1K |
+| [qwen](https://ollama.com/library/qwen) | — | `qwen:latest` 2.3 GB, `qwen:0.5b` 395 MB, `qwen:1.8b` 1.1 GB, `qwen:4b` 2.3 GB, `qwen:7b` 4.5 GB, `qwen:14b` 8.2 GB, `qwen:32b` 18 GB, +2 more tags | 32K · Text | 8.6M |
+| [qwen2](https://ollama.com/library/qwen2) | tools | `qwen2:latest` 4.4 GB, `qwen2:0.5b` 352 MB, `qwen2:1.5b` 935 MB, `qwen2:7b` 4.4 GB, +1 more tags | 32K · Text | 6.5M |
+| [qwen2-math](https://ollama.com/library/qwen2-math) | — | `qwen2-math:latest` 4.4 GB, `qwen2-math:1.5b` 935 MB, `qwen2-math:7b` 4.4 GB, +1 more tags | 4K · Text | 1.2M |
+| [qwen2.5](https://ollama.com/library/qwen2.5) | tools | `qwen2.5:latest` 4.7 GB, `qwen2.5:0.5b` 398 MB, `qwen2.5:1.5b` 986 MB, `qwen2.5:3b` 1.9 GB, `qwen2.5:7b` 4.7 GB, `qwen2.5:14b` 9.0 GB, `qwen2.5:32b` 20 GB, +1 more tags | 32K · Text | 51.4M |
+| [qwen2.5-coder](https://ollama.com/library/qwen2.5-coder) | tools | `qwen2.5-coder:latest` 4.7 GB, `qwen2.5-coder:0.5b` 398 MB, `qwen2.5-coder:1.5b` 986 MB, `qwen2.5-coder:3b` 1.9 GB, `qwen2.5-coder:7b` 4.7 GB, `qwen2.5-coder:14b` 9.0 GB, `qwen2.5-coder:32b` 20 GB | 32K · Text | 25.3M |
+| [qwen3](https://ollama.com/library/qwen3) | tools, thinking | `qwen3:latest` 5.2 GB, `qwen3:0.6b` 523 MB, `qwen3:1.7b` 1.4 GB, `qwen3:4b` 2.5 GB, `qwen3:8b` 5.2 GB, `qwen3:14b` 9.3 GB, `qwen3:30b` 19 GB, `qwen3:32b` 20 GB, +1 more tags | 256K, 40K · Text | 47.9M |
+| [qwen3-vl](https://ollama.com/library/qwen3-vl) | vision, tools, thinking | `qwen3-vl:latest` 6.2 GB, `qwen3-vl:2b` 1.9 GB, `qwen3-vl:4b` 3.3 GB, `qwen3-vl:8b` 6.2 GB, `qwen3-vl:30b` 20 GB, `qwen3-vl:32b` 21 GB, +1 more tags | 256K · Text, Image | 8.1M |
+| [qwen3.5](https://ollama.com/library/qwen3.5) | vision, tools, thinking | `qwen3.5:latest` 6.6 GB–7.6 GB, `qwen3.5:0.8b` 1.2 GB–1.3 GB, `qwen3.5:2b` 2.7 GB–3.1 GB, `qwen3.5:4b` 3.3 GB–4.0 GB, `qwen3.5:9b` 6.6 GB–7.6 GB, `qwen3.5:27b` 17 GB–20 GB, `qwen3.5:35b` 22 GB, +7 more tags | 256K · Text, Image | 30.2M |
+| [reader-lm](https://ollama.com/library/reader-lm) | — | `reader-lm:latest` 935 MB, `reader-lm:0.5b` 352 MB, `reader-lm:1.5b` 935 MB | 250K · Text | 1M |
+| [sailor2](https://ollama.com/library/sailor2) | — | `sailor2:latest` 5.2 GB, `sailor2:1b` 1.1 GB, `sailor2:8b` 5.2 GB, `sailor2:20b` 12 GB | 32K · Text | 460.2K |
+| [shieldgemma](https://ollama.com/library/shieldgemma) | — | `shieldgemma:latest` 5.8 GB, `shieldgemma:2b` 1.7 GB, `shieldgemma:9b` 5.8 GB, `shieldgemma:27b` 17 GB | 8K · Text | 1M |
+| [smollm](https://ollama.com/library/smollm) | — | `smollm:latest` 991 MB, `smollm:135m` 92 MB, `smollm:360m` 229 MB, `smollm:1.7b` 991 MB | 2K · Text | 2.7M |
+| [smollm2](https://ollama.com/library/smollm2) | tools | `smollm2:latest` 1.8 GB, `smollm2:135m` 271 MB, `smollm2:360m` 726 MB, `smollm2:1.7b` 1.8 GB | 8K · Text | 4.3M |
+| [stable-code](https://ollama.com/library/stable-code) | — | `stable-code:latest` 1.6 GB, `stable-code:3b` 1.6 GB | 16K · Text | 1.2M |
+| [stablelm-zephyr](https://ollama.com/library/stablelm-zephyr) | — | `stablelm-zephyr:latest` 1.6 GB, `stablelm-zephyr:3b` 1.6 GB | 4K · Text | 587.6K |
+| [stablelm2](https://ollama.com/library/stablelm2) | — | `stablelm2:latest` 983 MB, `stablelm2:1.6b` 983 MB, `stablelm2:12b` 7.0 GB | 4K · Text | 1.2M |
+| [starcoder](https://ollama.com/library/starcoder) | — | `starcoder:latest` 1.8 GB, `starcoder:1b` 726 MB, `starcoder:3b` 1.8 GB, `starcoder:7b` 4.3 GB, `starcoder:15b` 9.0 GB | 8K · Text | 2.3M |
+| [starcoder2](https://ollama.com/library/starcoder2) | — | `starcoder2:latest` 1.7 GB, `starcoder2:3b` 1.7 GB, `starcoder2:7b` 4.0 GB, `starcoder2:15b` 9.1 GB | 16K · Text | 3.2M |
+| [tev1](https://ollama.com/library/tev1) | tools, thinking, decision | `tev1:latest` 4.4 GB–4.6 GB, `tev1:0.8b` 834 MB–1.5 GB, `tev1:4b` 4.4 GB–4.6 GB | 256K · Text | 249.6K |
+| [tinydolphin](https://ollama.com/library/tinydolphin) | — | `tinydolphin:latest` 637 MB, `tinydolphin:1.1b` 637 MB | 4K · Text | 778.6K |
+| [tinyllama](https://ollama.com/library/tinyllama) | — | `tinyllama:latest` 638 MB, `tinyllama:1.1b` 638 MB | 2K · Text | 7.1M |
+| [yi-coder](https://ollama.com/library/yi-coder) | — | `yi-coder:latest` 5.0 GB, `yi-coder:1.5b` 866 MB, `yi-coder:9b` 5.0 GB | 128K · Text | 1.2M |
+
+### 2–6 GB (98 models)
+
+8–12 GB RAM class: everyday chat, small coding models, and tiny multimodal models.
+
+| Model | Capabilities | Local variants (≤40 GB) | Context / input | Pulls |
+| --- | --- | --- | --- | --- |
+| [aya](https://ollama.com/library/aya) | — | `aya:latest` 4.8 GB, `aya:8b` 4.8 GB, `aya:35b` 20 GB | 8K · Text | 1.2M |
+| [aya-expanse](https://ollama.com/library/aya-expanse) | tools | `aya-expanse:latest` 5.1 GB, `aya-expanse:8b` 5.1 GB, `aya-expanse:32b` 20 GB | 8K · Text | 1.2M |
+| [bakllava](https://ollama.com/library/bakllava) | vision | `bakllava:latest` 4.7 GB, `bakllava:7b` 4.7 GB | 32K · Text, Image | 952.5K |
+| [bespoke-minicheck](https://ollama.com/library/bespoke-minicheck) | — | `bespoke-minicheck:latest` 4.7 GB, `bespoke-minicheck:7b` 4.7 GB | 32K · Text | 577.6K |
+| [codegeex4](https://ollama.com/library/codegeex4) | — | `codegeex4:latest` 5.5 GB, `codegeex4:9b` 5.5 GB | 128K · Text | 740.3K |
+| [codellama](https://ollama.com/library/codellama) | — | `codellama:latest` 3.8 GB, `codellama:7b` 3.8 GB, `codellama:13b` 7.4 GB, `codellama:34b` 19 GB, `codellama:70b` 39 GB | 16K, 2K · Text | 8.9M |
+| [codeqwen](https://ollama.com/library/codeqwen) | — | `codeqwen:latest` 4.2 GB, `codeqwen:7b` 4.2 GB | 64K · Text | 1.2M |
+| [cogito](https://ollama.com/library/cogito) | tools | `cogito:latest` 4.9 GB, `cogito:3b` 2.2 GB, `cogito:8b` 4.9 GB, `cogito:14b` 9.0 GB, `cogito:32b` 20 GB, +1 more tags | 128K · Text | 2.2M |
+| [command-r7b](https://ollama.com/library/command-r7b) | tools | `command-r7b:latest` 5.1 GB, `command-r7b:7b` 5.1 GB | 8K · Text | 378.7K |
+| [command-r7b-arabic](https://ollama.com/library/command-r7b-arabic) | tools | `command-r7b-arabic:latest` 5.1 GB, `command-r7b-arabic:7b` 5.1 GB | 16K · Text | 226.4K |
+| [d1](https://ollama.com/library/d1) | vision, decision | `d1:latest` 3.7 GB, `d1:3b` 3.7 GB, `d1:2b` 3.9 GB | 125K, 32K · Text, Image | 161K |
+| [d3](https://ollama.com/library/d3) | vision, decision | `d3:latest` 5.6 GB–5.8 GB, `d3:2b` 3.1 GB–3.2 GB, `d3:4b` 5.6 GB–5.8 GB, `d3:9b` 10 GB, `d3:27b` 29 GB–30 GB | 256K · Text, Image | 231.7K |
+| [d3.1-nano](https://ollama.com/library/d3.1-nano) | vision, decision | `d3.1-nano:latest` 2.6 GB, `d3.1-nano:2b` 2.6 GB | 256K · Text, Image | 1,785 |
+| [deepscaler](https://ollama.com/library/deepscaler) | — | `deepscaler:latest` 3.6 GB, `deepscaler:1.5b` 3.6 GB | 128K · Text | 1.3M |
+| [compat-llm](https://ollama.com/library/compat-llm) | — | `compat-llm:latest` 4.0 GB, `compat-llm:7b` 4.0 GB, `compat-llm:67b` 38 GB | 4K · Text | 1.4M |
+| [dolphin-llama3](https://ollama.com/library/dolphin-llama3) | — | `dolphin-llama3:latest` 4.7 GB, `dolphin-llama3:8b` 4.7 GB, `dolphin-llama3:70b` 40 GB | 8K · Text | 2.3M |
+| [dolphin-mistral](https://ollama.com/library/dolphin-mistral) | — | `dolphin-mistral:latest` 4.1 GB, `dolphin-mistral:7b` 4.1 GB | 32K · Text | 2M |
+| [dolphin3](https://ollama.com/library/dolphin3) | — | `dolphin3:latest` 4.9 GB, `dolphin3:8b` 4.9 GB | 128K · Text | 4.3M |
+| [dolphincoder](https://ollama.com/library/dolphincoder) | — | `dolphincoder:latest` 4.2 GB, `dolphincoder:7b` 4.2 GB, `dolphincoder:15b` 9.1 GB | 16K · Text | 1.1M |
+| [duckdb-nsql](https://ollama.com/library/duckdb-nsql) | — | `duckdb-nsql:latest` 3.8 GB, `duckdb-nsql:7b` 3.8 GB | 16K · Text | 571.5K |
+| [falcon](https://ollama.com/library/falcon) | — | `falcon:latest` 4.2 GB, `falcon:7b` 4.2 GB, `falcon:40b` 24 GB, +1 more tags | 2K · Text | 1.4M |
+| [gemma4](https://ollama.com/library/gemma4) | vision, tools, thinking, audio | `gemma4:latest` 6.6 GB–9.5 GB, `gemma4:e2b` 4.6 GB–7.5 GB, `gemma4:e4b` 6.6 GB–9.5 GB, `gemma4:12b` 7.7 GB–8.0 GB, `gemma4:26b` 16 GB–19 GB, `gemma4:31b` 19 GB–20 GB, +5 more tags | 256K, 128K · Text, Image | 31.5M |
+| [glm4](https://ollama.com/library/glm4) | — | `glm4:latest` 5.5 GB, `glm4:9b` 5.5 GB | 128K · Text | 1.3M |
+| [granite-code](https://ollama.com/library/granite-code) | — | `granite-code:latest` 2.0 GB, `granite-code:3b` 2.0 GB, `granite-code:8b` 4.6 GB, `granite-code:20b` 12 GB, `granite-code:34b` 19 GB | 125K, 8K · Text | 1.8M |
+| [granite3-guardian](https://ollama.com/library/granite3-guardian) | — | `granite3-guardian:latest` 2.7 GB, `granite3-guardian:2b` 2.7 GB, `granite3-guardian:8b` 5.8 GB | 8K · Text | 371.9K |
+| [granite3.2-vision](https://ollama.com/library/granite3.2-vision) | vision, tools | `granite3.2-vision:latest` 2.4 GB, `granite3.2-vision:2b` 2.4 GB | 16K · Text, Image | 1.1M |
+| [granite4.1](https://ollama.com/library/granite4.1) | tools | `granite4.1:3b` 2.1 GB, `granite4.1:8b` 5.3 GB, `granite4.1:30b` 17 GB | 128K · Text | 779.6K |
+| [granite4.2](https://ollama.com/library/granite4.2) | — | `granite4.2:latest` 5.3 GB, `granite4.2:3b` 2.2 GB, `granite4.2:8b` 5.3 GB, `granite4.2:30b` 18 GB | 128K · Text | 417.7K |
+| [hermes3](https://ollama.com/library/hermes3) | tools | `hermes3:latest` 4.7 GB, `hermes3:3b` 2.0 GB, `hermes3:8b` 4.7 GB, `hermes3:70b` 40 GB, +1 more tags | 128K · Text | 1.9M |
+| [lfm2.5](https://ollama.com/library/lfm2.5) | tools, thinking | `lfm2.5:latest` 5.2 GB, `lfm2.5:8b` 5.2 GB, `lfm2.5:24b` 15 GB | 128K, 125K · Text | 462.4K |
+| [lfm3-omni](https://ollama.com/library/lfm3-omni) | vision, tools, audio | `lfm3-omni:latest` 2.0 GB–2.4 GB, `lfm3-omni:2b` 2.0 GB–2.4 GB | 125K · Text, Image | 125.3K |
+| [llama-pro](https://ollama.com/library/llama-pro) | — | `llama-pro:latest` 4.7 GB, +32 more tags | 4K · Text | 988.3K |
+| [llama2](https://ollama.com/library/llama2) | — | `llama2:latest` 3.8 GB, `llama2:7b` 3.8 GB, `llama2:13b` 7.4 GB, `llama2:70b` 39 GB | 4K · Text | 7.7M |
+| [llama2-chinese](https://ollama.com/library/llama2-chinese) | — | `llama2-chinese:latest` 3.8 GB, `llama2-chinese:7b` 3.8 GB, `llama2-chinese:13b` 7.4 GB | 4K · Text | 1.2M |
+| [llama2-uncensored](https://ollama.com/library/llama2-uncensored) | — | `llama2-uncensored:latest` 3.8 GB, `llama2-uncensored:7b` 3.8 GB, `llama2-uncensored:70b` 39 GB | 2K · Text | 2.8M |
+| [llama3](https://ollama.com/library/llama3) | — | `llama3:latest` 4.7 GB, `llama3:8b` 4.7 GB, `llama3:70b` 40 GB | 8K · Text | 26.1M |
+| [llama3-chatqa](https://ollama.com/library/llama3-chatqa) | — | `llama3-chatqa:latest` 4.7 GB, `llama3-chatqa:8b` 4.7 GB, `llama3-chatqa:70b` 40 GB | 8K · Text | 1.1M |
+| [llama3-gradient](https://ollama.com/library/llama3-gradient) | — | `llama3-gradient:latest` 4.7 GB, `llama3-gradient:8b` 4.7 GB, `llama3-gradient:70b` 40 GB | 1M · Text | 1.1M |
+| [llama3-groq-tool-use](https://ollama.com/library/llama3-groq-tool-use) | tools | `llama3-groq-tool-use:latest` 4.7 GB, `llama3-groq-tool-use:8b` 4.7 GB, `llama3-groq-tool-use:70b` 40 GB | 8K · Text | 1.1M |
+| [llama3.1](https://ollama.com/library/llama3.1) | tools | `llama3.1:latest` 4.9 GB, `llama3.1:8b` 4.9 GB, +2 more tags | 128K · Text | 121.9M |
+| [llava](https://ollama.com/library/llava) | vision | `llava:latest` 4.7 GB, `llava:7b` 4.7 GB, `llava:13b` 8.0 GB, `llava:34b` 20 GB | 32K, 4K · Text, Image | 15.6M |
+| [llava-llama3](https://ollama.com/library/llava-llama3) | vision | `llava-llama3:latest` 5.5 GB, `llava-llama3:8b` 5.5 GB | 8K · Text, Image | 2.4M |
+| [llava-phi3](https://ollama.com/library/llava-phi3) | vision | `llava-phi3:latest` 2.9 GB, `llava-phi3:3.8b` 2.9 GB | 4K · Text, Image | 1.3M |
+| [magicoder](https://ollama.com/library/magicoder) | — | `magicoder:latest` 3.8 GB, `magicoder:7b` 3.8 GB | 16K · Text | 599.8K |
+| [marco-o1](https://ollama.com/library/marco-o1) | — | `marco-o1:latest` 4.7 GB, `marco-o1:7b` 4.7 GB | 32K · Text | 244.1K |
+| [mathstral](https://ollama.com/library/mathstral) | — | `mathstral:latest` 4.1 GB, `mathstral:7b` 4.1 GB | 32K · Text | 609.1K |
+| [medgemma](https://ollama.com/library/medgemma) | vision | `medgemma:latest` 3.3 GB, `medgemma:4b` 3.3 GB, `medgemma:27b` 17 GB | 128K · Text, Image | 534.5K |
+| [medgemma1.5](https://ollama.com/library/medgemma1.5) | vision | `medgemma1.5:latest` 3.3 GB, `medgemma1.5:4b` 3.3 GB | 128K · Text, Image | 265.6K |
+| [meditron](https://ollama.com/library/meditron) | — | `meditron:latest` 3.8 GB, `meditron:7b` 3.8 GB, `meditron:70b` 39 GB | 4K, 2K · Text | 981.7K |
+| [medllama2](https://ollama.com/library/medllama2) | — | `medllama2:latest` 3.8 GB, `medllama2:7b` 3.8 GB | 4K · Text | 777.3K |
+| [minicpm-v](https://ollama.com/library/minicpm-v) | vision | `minicpm-v:latest` 5.5 GB, `minicpm-v:8b` 5.5 GB | 32K · Text, Image | 5.9M |
+| [ministral-3](https://ollama.com/library/ministral-3) | vision, tools | `ministral-3:latest` 6.0 GB, `ministral-3:3b` 3.0 GB, `ministral-3:8b` 6.0 GB, `ministral-3:14b` 9.1 GB | 256K · Text, Image | 1.8M |
+| [mistral](https://ollama.com/library/mistral) | tools | `mistral:latest` 4.4 GB, `mistral:7b` 4.4 GB | 32K · Text | 34.5M |
+| [mistral-openorca](https://ollama.com/library/mistral-openorca) | — | `mistral-openorca:latest` 4.1 GB, `mistral-openorca:7b` 4.1 GB | 32K · Text | 1.6M |
+| [mistrallite](https://ollama.com/library/mistrallite) | — | `mistrallite:latest` 4.1 GB, `mistrallite:7b` 4.1 GB | 32K · Text | 565K |
+| [molmo3](https://ollama.com/library/molmo3) | vision | `molmo3:latest` 4.5 GB, `molmo3:4b` 4.5 GB, `molmo3:8b` 7.4 GB | 16K · Text, Image | 99.4K |
+| [molmoweb2](https://ollama.com/library/molmoweb2) | vision | `molmoweb2:latest` 3.4 GB–4.4 GB, `molmoweb2:2b` 2.0 GB–2.6 GB, `molmoweb2:4b` 3.4 GB–4.4 GB, `molmoweb2:9b` 6.6 GB–9.8 GB, `molmoweb2:27b` 18 GB–23 GB | 256K · Text, Image | 616 |
+| [nemotron-3-nano](https://ollama.com/library/nemotron-3-nano) | tools, thinking | `nemotron-3-nano:latest` 18 GB–24 GB, `nemotron-3-nano:4b` 2.8 GB–2.9 GB, `nemotron-3-nano:30b` 18 GB–24 GB, +2 more tags | 1M, 256K · Text | 1.1M |
+| [nemotron-3.5-bolt](https://ollama.com/library/nemotron-3.5-bolt) | vision, tools, thinking, audio | `nemotron-3.5-bolt:latest` 25 GB, `nemotron-3.5-bolt:e2b` 4.0 GB–4.1 GB, `nemotron-3.5-bolt:e4b` 7.2 GB–7.9 GB | 256K, 128K · Text, Image | 146.7K |
+| [nemotron-mini](https://ollama.com/library/nemotron-mini) | tools | `nemotron-mini:latest` 2.7 GB, `nemotron-mini:4b` 2.7 GB | 4K · Text | 768.6K |
+| [neural-chat](https://ollama.com/library/neural-chat) | — | `neural-chat:latest` 4.1 GB, `neural-chat:7b` 4.1 GB | 32K · Text | 1.3M |
+| [notus](https://ollama.com/library/notus) | — | `notus:latest` 4.1 GB, `notus:7b` 4.1 GB | 32K · Text | 587.1K |
+| [nous-hermes](https://ollama.com/library/nous-hermes) | — | `nous-hermes:latest` 3.8 GB, `nous-hermes:7b` 3.8 GB, `nous-hermes:13b` 7.4 GB | 4K · Text | 1.3M |
+| [nuextract](https://ollama.com/library/nuextract) | — | `nuextract:latest` 2.2 GB, `nuextract:3.8b` 2.2 GB | 4K · Text | 615.1K |
+| [olmo-3](https://ollama.com/library/olmo-3) | tools, thinking | `olmo-3:latest` 4.5 GB, `olmo-3:7b` 4.5 GB, `olmo-3:32b` 19 GB | 64K · Text | 518K |
+| [olmo2](https://ollama.com/library/olmo2) | — | `olmo2:latest` 4.5 GB, `olmo2:7b` 4.5 GB, `olmo2:13b` 8.4 GB | 4K · Text | 3.8M |
+| [openchat](https://ollama.com/library/openchat) | — | `openchat:latest` 4.1 GB, `openchat:7b` 4.1 GB | 8K · Text | 1.4M |
+| [openhermes](https://ollama.com/library/openhermes) | — | `openhermes:latest` 4.1 GB, +34 more tags | 32K · Text | 2.1M |
+| [openthinker](https://ollama.com/library/openthinker) | — | `openthinker:latest` 4.7 GB, `openthinker:7b` 4.7 GB, `openthinker:32b` 20 GB | 32K · Text | 1.2M |
+| [orca-mini](https://ollama.com/library/orca-mini) | — | `orca-mini:latest` 2.0 GB, `orca-mini:3b` 2.0 GB, `orca-mini:7b` 3.8 GB, `orca-mini:13b` 7.4 GB, `orca-mini:70b` 39 GB | 4K, 2K · Text | 3.3M |
+| [orca2](https://ollama.com/library/orca2) | — | `orca2:latest` 3.8 GB, `orca2:7b` 3.8 GB, `orca2:13b` 7.4 GB | 4K · Text | 1M |
+| [ornith](https://ollama.com/library/ornith) | tools, thinking | `ornith:latest` 5.6 GB, `ornith:9b` 5.6 GB, `ornith:35b` 21 GB | 256K · Text | 875.2K |
+| [phi3](https://ollama.com/library/phi3) | — | `phi3:latest` 2.2 GB, `phi3:3.8b` 2.2 GB, `phi3:14b` 7.9 GB | 128K · Text | 18.5M |
+| [phi3.5](https://ollama.com/library/phi3.5) | — | `phi3.5:latest` 2.2 GB, `phi3.5:3.8b` 2.2 GB | 128K · Text | 1.1M |
+| [phi4-mini](https://ollama.com/library/phi4-mini) | tools | `phi4-mini:latest` 2.5 GB, `phi4-mini:3.8b` 2.5 GB | 128K · Text | 2M |
+| [phi4-mini-reasoning](https://ollama.com/library/phi4-mini-reasoning) | — | `phi4-mini-reasoning:latest` 3.2 GB, `phi4-mini-reasoning:3.8b` 3.2 GB | 128K · Text | 350K |
+| [pplx-decider-flash](https://ollama.com/library/pplx-decider-flash) | vision, decision | `pplx-decider-flash:latest` 5.6 GB, `pplx-decider-flash:4b` 5.6 GB | 256K · Text, Image | 89.1K |
+| [qwen2.5vl](https://ollama.com/library/qwen2.5vl) | vision | `qwen2.5vl:latest` 6.0 GB, `qwen2.5vl:3b` 3.2 GB, `qwen2.5vl:7b` 6.0 GB, `qwen2.5vl:32b` 21 GB, +1 more tags | 125K · Text, Image | 7.1M |
+| [rnj-1](https://ollama.com/library/rnj-1) | tools | `rnj-1:latest` 5.1 GB, `rnj-1:8b` 5.1 GB | 32K · Text | 560K |
+| [samantha-mistral](https://ollama.com/library/samantha-mistral) | — | `samantha-mistral:latest` 4.1 GB, `samantha-mistral:7b` 4.1 GB | 32K · Text | 1.1M |
+| [smallthinker](https://ollama.com/library/smallthinker) | — | `smallthinker:latest` 3.6 GB, `smallthinker:3b` 3.6 GB | 32K · Text | 293.7K |
+| [sqlcoder](https://ollama.com/library/sqlcoder) | — | `sqlcoder:latest` 4.1 GB, `sqlcoder:7b` 4.1 GB, `sqlcoder:15b` 9.0 GB | 32K, 8K · Text | 2.6M |
+| [stable-beluga](https://ollama.com/library/stable-beluga) | — | `stable-beluga:latest` 3.8 GB, `stable-beluga:7b` 3.8 GB, `stable-beluga:13b` 7.4 GB, `stable-beluga:70b` 39 GB | 4K · Text | 1M |
+| [starling-lm](https://ollama.com/library/starling-lm) | — | `starling-lm:latest` 4.1 GB, `starling-lm:7b` 4.1 GB | 8K · Text | 1.1M |
+| [strands-decider](https://ollama.com/library/strands-decider) | decision | `strands-decider:latest` 2.0 GB, `strands-decider:2b` 2.0 GB | 4K · Text | 154.1K |
+| [translategemma](https://ollama.com/library/translategemma) | vision | `translategemma:latest` 3.3 GB, `translategemma:4b` 3.3 GB, `translategemma:12b` 8.1 GB, `translategemma:27b` 17 GB | 128K · Text, Image | 3.1M |
+| [tulu3](https://ollama.com/library/tulu3) | — | `tulu3:latest` 4.9 GB, `tulu3:8b` 4.9 GB, +1 more tags | 128K · Text | 447.6K |
+| [vicuna](https://ollama.com/library/vicuna) | — | `vicuna:latest` 3.8 GB, `vicuna:7b` 3.8 GB, `vicuna:13b` 7.4 GB, `vicuna:33b` 18 GB | 4K, 2K · Text | 1.4M |
+| [wizard-math](https://ollama.com/library/wizard-math) | — | `wizard-math:latest` 4.1 GB, `wizard-math:7b` 4.1 GB, `wizard-math:13b` 7.4 GB, `wizard-math:70b` 39 GB | 32K, 4K, 2K · Text | 1.2M |
+| [wizard-vicuna-uncensored](https://ollama.com/library/wizard-vicuna-uncensored) | — | `wizard-vicuna-uncensored:latest` 3.8 GB, `wizard-vicuna-uncensored:7b` 3.8 GB, `wizard-vicuna-uncensored:13b` 7.4 GB, `wizard-vicuna-uncensored:30b` 18 GB | 2K · Text | 1.4M |
+| [wizardcoder](https://ollama.com/library/wizardcoder) | — | `wizardcoder:latest` 3.8 GB, `wizardcoder:33b` 19 GB | 16K · Text | 2.2M |
+| [wizardlm](https://ollama.com/library/wizardlm) | — | `wizardlm:7b-q2_K` 2.8 GB, `wizardlm:7b-q3_K_S` 2.9 GB, `wizardlm:7b-q3_K_M` 3.3 GB, `wizardlm:7b-q3_K_L` 3.6 GB, `wizardlm:7b-q4_0` 3.8 GB, `wizardlm:7b-q4_K_S` 3.9 GB, `wizardlm:7b-q4_K_M` 4.1 GB, `wizardlm:7b-q4_1` 4.2 GB, +65 more tags | 4K, 2K · Text | 1M |
+| [wizardlm2](https://ollama.com/library/wizardlm2) | — | `wizardlm2:latest` 4.1 GB, `wizardlm2:7b` 4.1 GB, +1 more tags | 32K · Text | 1.3M |
+| [xwinlm](https://ollama.com/library/xwinlm) | — | `xwinlm:latest` 3.8 GB, `xwinlm:7b` 3.8 GB, `xwinlm:13b` 7.4 GB | 4K · Text | 1.1M |
+| [yarn-llama2](https://ollama.com/library/yarn-llama2) | — | `yarn-llama2:latest` 3.8 GB, `yarn-llama2:7b` 3.8 GB, `yarn-llama2:13b` 7.4 GB | 64K · Text | 1.1M |
+| [yarn-mistral](https://ollama.com/library/yarn-mistral) | — | `yarn-mistral:latest` 4.1 GB, `yarn-mistral:7b` 4.1 GB | 32K · Text | 970.6K |
+| [yi](https://ollama.com/library/yi) | — | `yi:latest` 3.5 GB, `yi:6b` 3.5 GB, `yi:9b` 5.0 GB, `yi:34b` 19 GB | 4K · Text | 1.7M |
+| [zephyr](https://ollama.com/library/zephyr) | — | `zephyr:latest` 4.1 GB, `zephyr:7b` 4.1 GB, +1 more tags | 32K · Text | 1.3M |
+
+### 6–12 GB (27 models)
+
+12–16 GB RAM class: capable 7B–12B agents, coding models, and multimodal work.
+
+| Model | Capabilities | Local variants (≤40 GB) | Context / input | Pulls |
+| --- | --- | --- | --- | --- |
+| [autotrust-jev](https://ollama.com/library/autotrust-jev) | vision, decision | `autotrust-jev:latest` 11 GB, `autotrust-jev:9b` 11 GB, `autotrust-jev:35b` 26 GB | 256K · Text, Image | 128.7K |
+| [clef-flash](https://ollama.com/library/clef-flash) | vision, decision | `clef-flash:latest` 11 GB–12 GB, `clef-flash:9b` 11 GB–12 GB | 256K · Text, Image | 149.1K |
+| [codeup](https://ollama.com/library/codeup) | — | `codeup:latest` 7.4 GB, `codeup:13b` 7.4 GB | 4K · Text | 642.8K |
+| [compat-coder-v2](https://ollama.com/library/compat-coder-v2) | — | `compat-coder-v2:latest` 8.9 GB, `compat-coder-v2:16b` 8.9 GB, +1 more tags | 160K · Text | 3.5M |
+| [compat-ocr](https://ollama.com/library/compat-ocr) | vision | `compat-ocr:latest` 6.7 GB, `compat-ocr:3b` 6.7 GB | 8K · Text, Image | 751.8K |
+| [compat-v2](https://ollama.com/library/compat-v2) | — | `compat-v2:latest` 8.9 GB, `compat-v2:16b` 8.9 GB, +1 more tags | 160K · Text | 1.3M |
+| [everythinglm](https://ollama.com/library/everythinglm) | — | `everythinglm:latest` 7.4 GB, `everythinglm:13b` 7.4 GB | 16K · Text | 613.9K |
+| [falcon2](https://ollama.com/library/falcon2) | — | `falcon2:latest` 6.4 GB, `falcon2:11b` 6.4 GB | 2K · Text | 583K |
+| [gemma3n](https://ollama.com/library/gemma3n) | vision | `gemma3n:latest` 9.8 GB, `gemma3n:e2b` 7.8 GB, `gemma3n:e4b` 9.8 GB | 32K · Text, Image | 2.7M |
+| [granite4.1-guardian](https://ollama.com/library/granite4.1-guardian) | tools, thinking | `granite4.1-guardian:8b` 6.9 GB | 128K · Text | 72.3K |
+| [llama3.2-vision](https://ollama.com/library/llama3.2-vision) | vision | `llama3.2-vision:latest` 7.8 GB, `llama3.2-vision:11b` 7.8 GB, +1 more tags | 128K · Text, Image | 5.7M |
+| [medgemma2](https://ollama.com/library/medgemma2) | vision, tools, thinking, audio | `medgemma2:latest` 6.6 GB–7.5 GB, `medgemma2:e4b` 6.6 GB–7.5 GB, `medgemma2:26b` 18 GB–19 GB | 256K, 128K · Text, Image | 67.5K |
+| [mimo-v2.6](https://ollama.com/library/mimo-v2.6) | vision, tools, thinking | `mimo-v2.6:latest` 6.6 GB–8.7 GB, `mimo-v2.6:9b` 6.6 GB–8.7 GB | 256K · Text, Image | 251.5K |
+| [minicpm-v4.5](https://ollama.com/library/minicpm-v4.5) | vision | `minicpm-v4.5:latest` 6.1 GB, `minicpm-v4.5:8b` 6.1 GB | 40K · Text, Image | 105.1K |
+| [mistral-nemo](https://ollama.com/library/mistral-nemo) | tools | `mistral-nemo:latest` 7.1 GB, `mistral-nemo:12b` 7.1 GB | 1000K · Text | 5.9M |
+| [nemotron-3.5-decision](https://ollama.com/library/nemotron-3.5-decision) | decision | `nemotron-3.5-decision:latest` 7.2 GB–8.9 GB, `nemotron-3.5-decision:8b` 7.2 GB–8.9 GB | 128K · Text | 10.4K |
+| [nexusraven](https://ollama.com/library/nexusraven) | — | `nexusraven:latest` 7.4 GB, `nexusraven:13b` 7.4 GB | 16K · Text | 964.5K |
+| [nimble](https://ollama.com/library/nimble) | tools, thinking, decision | `nimble:latest` 9.3 GB–9.5 GB, `nimble:9b` 9.3 GB–9.5 GB | 256K · Text | 158.7K |
+| [nimble-v3](https://ollama.com/library/nimble-v3) | tools, thinking, decision | `nimble-v3:latest` 9.3 GB–9.5 GB, `nimble-v3:9b` 9.3 GB–9.5 GB | 32K · Text | 62K |
+| [nous-hermes2](https://ollama.com/library/nous-hermes2) | — | `nous-hermes2:latest` 6.1 GB, `nous-hermes2:10.7b` 6.1 GB, `nous-hermes2:34b` 19 GB | 4K · Text | 1.2M |
+| [open-orca-platypus2](https://ollama.com/library/open-orca-platypus2) | — | `open-orca-platypus2:latest` 7.4 GB, `open-orca-platypus2:13b` 7.4 GB | 4K · Text | 550.6K |
+| [ornith-1.5](https://ollama.com/library/ornith-1.5) | vision, tools, thinking | `ornith-1.5:9b` 6.6 GB, `ornith-1.5:35b` 23 GB, +2 more tags | 256K · Text, Image | 605.3K |
+| [phi4](https://ollama.com/library/phi4) | — | `phi4:latest` 9.1 GB, `phi4:14b` 9.1 GB | 16K · Text | 7.9M |
+| [phi4-reasoning](https://ollama.com/library/phi4-reasoning) | — | `phi4-reasoning:latest` 11 GB, `phi4-reasoning:14b` 11 GB | 32K · Text | 1.8M |
+| [solar](https://ollama.com/library/solar) | — | `solar:latest` 6.1 GB, `solar:10.7b` 6.1 GB | 4K · Text | 1.1M |
+| [wizard-vicuna](https://ollama.com/library/wizard-vicuna) | — | `wizard-vicuna:latest` 7.4 GB, `wizard-vicuna:13b` 7.4 GB | 2K · Text | 558.1K |
+| [wizardlm-uncensored](https://ollama.com/library/wizardlm-uncensored) | — | `wizardlm-uncensored:latest` 7.4 GB, `wizardlm-uncensored:13b` 7.4 GB | 4K · Text | 693.3K |
+
+### 12–24 GB (31 models)
+
+24–32 GB RAM class: stronger 20B–35B models and larger MoE variants.
+
+| Model | Capabilities | Local variants (≤40 GB) | Context / input | Pulls |
+| --- | --- | --- | --- | --- |
+| [clef](https://ollama.com/library/clef) | vision, decision | `clef:latest` 18 GB–20 GB, `clef:27b` 18 GB–20 GB | 256K · Text, Image | 185.7K |
+| [codebooga](https://ollama.com/library/codebooga) | — | `codebooga:latest` 19 GB, `codebooga:34b` 19 GB | 16K · Text | 545K |
+| [codestral](https://ollama.com/library/codestral) | — | `codestral:latest` 13 GB, `codestral:22b` 13 GB | 32K · Text | 1.4M |
+| [command-r](https://ollama.com/library/command-r) | tools | `command-r:latest` 19 GB, `command-r:35b` 19 GB | 128K · Text | 1.6M |
+| [devstral](https://ollama.com/library/devstral) | tools | `devstral:latest` 14 GB, `devstral:24b` 14 GB | 128K · Text | 1.2M |
+| [devstral-small-2](https://ollama.com/library/devstral-small-2) | vision, tools | `devstral-small-2:latest` 15 GB, `devstral-small-2:24b` 15 GB | 384K · Text, Image | 3M |
+| [flint](https://ollama.com/library/flint) | tools, thinking | `flint:latest` 23 GB, `flint:40b` 23 GB | 256K · Text | 156.1K |
+| [glm-4.7-flash](https://ollama.com/library/glm-4.7-flash) | tools, thinking | `glm-4.7-flash:latest` 19 GB, +3 more tags | 198K · Text | 2.3M |
+| [gpt-oss](https://ollama.com/library/gpt-oss) | tools, thinking | `gpt-oss:latest` 14 GB, `gpt-oss:20b` 14 GB, +1 more tags | 128K · Text | 16.6M |
+| [gpt-oss-safeguard](https://ollama.com/library/gpt-oss-safeguard) | tools, thinking | `gpt-oss-safeguard:latest` 14 GB, `gpt-oss-safeguard:20b` 14 GB, +1 more tags | 128K · Text | 197.1K |
+| [inkling-2-mini](https://ollama.com/library/inkling-2-mini) | vision, tools, thinking | `inkling-2-mini:latest` 19 GB–20 GB, `inkling-2-mini:26b-a5b` 19 GB–20 GB, +3 more tags | 1M · Text, Image | 550.1K |
+| [laguna-xs-2.1](https://ollama.com/library/laguna-xs-2.1) | tools, thinking | `laguna-xs-2.1:latest` 20 GB, +6 more tags | 256K · Text | 197K |
+| [laguna-xs.2](https://ollama.com/library/laguna-xs.2) | tools, thinking | `laguna-xs.2:latest` 23 GB, +6 more tags | 256K, 128K · Text | 68.5K |
+| [lfm2](https://ollama.com/library/lfm2) | tools | `lfm2:latest` 14 GB, `lfm2:24b` 14 GB | 32K · Text | 1.2M |
+| [magistral](https://ollama.com/library/magistral) | tools, thinking | `magistral:latest` 14 GB, `magistral:24b` 14 GB | 39K · Text | 1.5M |
+| [mistral-small](https://ollama.com/library/mistral-small) | tools | `mistral-small:latest` 14 GB, `mistral-small:22b` 13 GB, `mistral-small:24b` 14 GB | 128K, 32K · Text | 3.2M |
+| [mistral-small3.1](https://ollama.com/library/mistral-small3.1) | vision, tools | `mistral-small3.1:latest` 15 GB, `mistral-small3.1:24b` 15 GB | 128K · Text, Image | 1.1M |
+| [mistral-small3.2](https://ollama.com/library/mistral-small3.2) | vision, tools | `mistral-small3.2:latest` 15 GB, `mistral-small3.2:24b` 15 GB | 128K · Text, Image | 2.6M |
+| [muse-glimmer](https://ollama.com/library/muse-glimmer) | vision, tools, thinking | `muse-glimmer:latest` 18 GB, `muse-glimmer:30b` 18 GB, +1 more tags | 128K · Text, Image | 535.8K |
+| [nemotron-3.5-lightning](https://ollama.com/library/nemotron-3.5-lightning) | tools, thinking | `nemotron-3.5-lightning:latest` 19 GB–25 GB, `nemotron-3.5-lightning:30b` 19 GB–25 GB, +1 more tags | 1M, 256K · Text | 1M |
+| [nemotron-cascade-2](https://ollama.com/library/nemotron-cascade-2) | tools, thinking | `nemotron-cascade-2:latest` 18 GB–24 GB, `nemotron-cascade-2:30b` 18 GB–24 GB, +1 more tags | 256K · Text | 215.3K |
+| [nemotron3](https://ollama.com/library/nemotron3) | vision, tools, thinking, audio | `nemotron3:latest` 21 GB–28 GB, `nemotron3:33b` 21 GB–28 GB, +1 more tags | 128K · Text, Image | 806.4K |
+| [north-mini-code-1.0](https://ollama.com/library/north-mini-code-1.0) | tools, thinking | `north-mini-code-1.0:latest` 19 GB, +6 more tags | 488K · Text | 116.7K |
+| [olmo-3.1](https://ollama.com/library/olmo-3.1) | tools, thinking | `olmo-3.1:latest` 19 GB, `olmo-3.1:32b` 19 GB | 64K · Text | 342.2K |
+| [phind-codellama](https://ollama.com/library/phind-codellama) | — | `phind-codellama:latest` 19 GB, `phind-codellama:34b` 19 GB | 16K · Text | 1.1M |
+| [pplx-decider](https://ollama.com/library/pplx-decider) | vision, decision | `pplx-decider:latest` 17 GB, `pplx-decider:27b` 17 GB | 256K · Text, Image | 92.3K |
+| [qwen3-coder](https://ollama.com/library/qwen3-coder) | tools | `qwen3-coder:latest` 19 GB, `qwen3-coder:30b` 19 GB, +1 more tags | 256K · Text | 12.1M |
+| [qwen3.6](https://ollama.com/library/qwen3.6) | vision, tools, thinking | `qwen3.6:latest` 23 GB, `qwen3.6:27b` 18 GB–19 GB, `qwen3.6:35b` 23 GB, +2 more tags | 256K · Text, Image | 8.2M |
+| [qwen3.8](https://ollama.com/library/qwen3.8) | vision, tools, thinking | `qwen3.8:latest` 18 GB–19 GB, `qwen3.8:27b` 18 GB–19 GB, +1 more tags | 256K · Text, Image | 9.2M |
+| [qwq](https://ollama.com/library/qwq) | tools | `qwq:latest` 20 GB, `qwq:32b` 20 GB | 40K · Text | 2.3M |
+| [solar-pro](https://ollama.com/library/solar-pro) | — | `solar-pro:latest` 13 GB, `solar-pro:22b` 13 GB | 4K · Text | 604.4K |
+
+### 24–40 GB (11 models)
+
+48–64 GB RAM/VRAM class: large dense or MoE models; slower on CPU-only machines.
+
+| Model | Capabilities | Local variants (≤40 GB) | Context / input | Pulls |
+| --- | --- | --- | --- | --- |
+| [alfred](https://ollama.com/library/alfred) | — | `alfred:latest` 24 GB, `alfred:40b` 24 GB | 2K · Text | 377.8K |
+| [clef-2](https://ollama.com/library/clef-2) | vision, decision | `clef-2:latest` 34 GB–35 GB, `clef-2:35b-a3b` 34 GB–35 GB, +5 more tags | 1M, 64K · Text, Image | 2,816 |
+| [dolphin-mixtral](https://ollama.com/library/dolphin-mixtral) | — | `dolphin-mixtral:latest` 26 GB, +2 more tags | 32K · Text | 2.1M |
+| [firefunction-v2](https://ollama.com/library/firefunction-v2) | tools | `firefunction-v2:latest` 40 GB, `firefunction-v2:70b` 40 GB | 8K · Text | 566.3K |
+| [flint-1.1](https://ollama.com/library/flint-1.1) | tools, thinking | `flint-1.1:latest` 24 GB, `flint-1.1:40b-a2b` 24 GB, +5 more tags | 256K · Text | 38.1K |
+| [mixtral](https://ollama.com/library/mixtral) | tools | `mixtral:latest` 26 GB, +2 more tags | 32K · Text | 3M |
+| [notux](https://ollama.com/library/notux) | — | `notux:latest` 26 GB, +1 more tags | 32K · Text | 582K |
+| [nous-hermes2-mixtral](https://ollama.com/library/nous-hermes2-mixtral) | — | `nous-hermes2-mixtral:latest` 26 GB, +1 more tags | 32K · Text | 633.6K |
+| [qwen4](https://ollama.com/library/qwen4) | vision, tools, thinking | `qwen4:latest` 37 GB, `qwen4:35b-a3b` 37 GB, +6 more tags | 1M · Text, Image | 1.6M |
+| [reflection](https://ollama.com/library/reflection) | — | `reflection:latest` 40 GB, `reflection:70b` 40 GB | 128K · Text | 656.7K |
+| [ripple-preview](https://ollama.com/library/ripple-preview) | tools, thinking | `ripple-preview:latest` 39 GB–46 GB, `ripple-preview:65b` 39 GB–46 GB | 2M · Text | 234.5K |
+
+## Pull and run
+
+```sh
+mice models use qwen3.5:4b   # downloads if needed, then selects
+mice models pull qwen3.5:4b  # downloads only
+mice models info qwen3.5:4b
+mice
+```
+
+See [Models and Ollama](/guides/models) for derived profiles, context budgets, thinking controls, and evals.

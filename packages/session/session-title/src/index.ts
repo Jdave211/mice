@@ -1,25 +1,25 @@
 /**
  * Log-backed session title service, deterministic fallback, and provider contract.
- * @module @deepseek-ai/dsh-session-title
+ * @module @mice-ai/mice-session-title
  */
 
-import { Context, FiberState, Service, type Fiber } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
+import { Context, FiberState, Service, type Fiber } from '@mice-ai/cordis'
+import z from '@mice-ai/schemastery'
 import { z as zod } from 'zod'
 import type { ZodType } from 'zod'
-import type { Branded } from '@deepseek-ai/dsh-brand'
-import { extractTextContent } from '@deepseek-ai/dsh-llm/message'
-import { isAgentLoopRequest } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions } from '@deepseek-ai/dsh-llm'
-import { assertNever, deepFreeze } from '@deepseek-ai/dsh-util-values'
+import type { Branded } from '@mice-ai/mice-brand'
+import { extractTextContent } from '@mice-ai/mice-llm/message'
+import { isAgentLoopRequest } from '@mice-ai/mice-llm'
+import type { GenerateOptions } from '@mice-ai/mice-llm'
+import { assertNever, deepFreeze } from '@mice-ai/mice-util-values'
 import type {
   Session,
   SessionEvent,
-} from '@deepseek-ai/dsh-session'
-import { SessionSeq } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-session-projection'
-import type { ProjectionDefinition, ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
-import type {} from '@deepseek-ai/dsh-agent'
+} from '@mice-ai/mice-session'
+import { SessionSeq } from '@mice-ai/mice-session'
+import type {} from '@mice-ai/mice-session-projection'
+import type { ProjectionDefinition, ProjectionHandle } from '@mice-ai/mice-session-projection'
+import type {} from '@mice-ai/mice-agent'
 export type {
   SessionTitleEventData,
   SessionTitleModelIdentity,
@@ -63,13 +63,13 @@ export interface Config {
   readonly maxTitleBytes: number
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@mice-ai/cordis' {
   interface Context {
     sessionTitle: SessionTitleService
   }
 }
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@mice-ai/mice-session/types' {
   interface SessionEventMap {
     /**
      * Latest-wins session title snapshot. Log-only: it never enters the model

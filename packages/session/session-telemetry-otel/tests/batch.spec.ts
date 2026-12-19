@@ -1,9 +1,9 @@
 import { Buffer } from 'node:buffer'
-import { SessionSeq, type SessionId } from '@deepseek-ai/dsh-session'
+import { SessionSeq, type SessionId } from '@mice-ai/mice-session'
 import { SeverityNumber } from '@opentelemetry/api-logs'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 import { afterEach, expect, it, vi } from 'vitest'
-import type { SessionLogBatch } from '@deepseek-ai/dsh-otel'
+import type { SessionLogBatch } from '@mice-ai/mice-otel'
 import {
   DEFAULT_BATCH_DELAY_MILLIS,
   DEFAULT_MAX_BATCH_BYTES,

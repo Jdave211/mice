@@ -2,7 +2,7 @@
  * Local Ollama wake-up probe for the Mice terminal. Queries `/api/ps` to tell
  * whether the selected model is already loaded in memory so the UI can show a
  * separate "Waking …" phase instead of counting model load time as thinking.
- * @module @deepseek-ai/dsh-local-tui/model-wake
+ * @module @mice-ai/mice-local-tui/model-wake
  */
 
 /** Probe result: loaded, cold, or unknown when Ollama cannot be queried. */
@@ -83,9 +83,7 @@ export function createOllamaModelWake(options: OllamaModelWakeOptions): ModelWak
  */
 export function createModelWakeFromEnv(env: NodeJS.ProcessEnv = process.env): ModelWakeProbe {
   const baseURL = env.MICE_OLLAMA_URL
-    ?? env.DSH_OLLAMA_URL
     ?? env.MICE_LOCAL_BASE_URL
-    ?? env.DSH_LOCAL_BASE_URL
     ?? 'http://127.0.0.1:11434'
   return createOllamaModelWake({ baseURL })
 }

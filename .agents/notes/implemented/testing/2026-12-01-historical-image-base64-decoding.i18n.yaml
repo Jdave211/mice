@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/testing/2026-12-01-historical-image-base64-decoding.md
 /agent-note-base64-decoding-of-historical-images-and-its-performance-gate:
-  en: 66840ca8fa4155e9
-  zh: 91a36ea75c036a7c
+  en: 950a46fc45528cdb
+  zh: 161fb2eaf5046690
 /agent-note-base64-decoding-of-historical-images-and-its-performance-gate/problem:
-  en: 8ca0c0a10bd45e2e
-  zh: 2855647afd299d21
+  en: 982f147dbd1dbcad
+  zh: 13ed8ea8b70b199e
 /agent-note-base64-decoding-of-historical-images-and-its-performance-gate/decision:
-  en: 63bb3e6ed562de39
-  zh: 003fa1bbec15a810
+  en: 09d845adb92b84d9
+  zh: ccd5f365650d51d9
 /agent-note-base64-decoding-of-historical-images-and-its-performance-gate/decision/performance-gate:
-  en: 515ba7425056e959
-  zh: 2b08f5c3d2b7806f
+  en: b3e163a3da381985
+  zh: 7c975c8e9eef155a
 /agent-note-base64-decoding-of-historical-images-and-its-performance-gate/calibration:
   en: f7a88eccca3bd521
   zh: 82ebcd12006d0664

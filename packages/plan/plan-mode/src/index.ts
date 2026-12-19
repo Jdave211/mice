@@ -21,27 +21,27 @@
  *
  * See packages/plan/plan-mode/README.md.
  *
- * @module @deepseek-ai/dsh-plan-mode
+ * @module @mice-ai/mice-plan-mode
  */
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context, Service } from '@mice-ai/cordis'
+import { brandString } from '@mice-ai/mice-brand'
 import { z as zod } from 'zod'
 import type { ZodType } from 'zod'
-import type { Agent, PreStepDecision } from '@deepseek-ai/dsh-agent'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import type { Session, UserMessage } from '@deepseek-ai/dsh-session'
-import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
-import { AgentToolRegistry } from '@deepseek-ai/dsh-tools/pipeline'
-import { UserQuestionError, type AskUserQuestionAnswer } from '@deepseek-ai/dsh-user-questions'
-import type { CommandDefinitionId, CommandId } from '@deepseek-ai/dsh-commands'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
-import type {} from '@deepseek-ai/dsh-session-projection'
-import type { ProjectionDefinition, ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
+import type { Agent, PreStepDecision } from '@mice-ai/mice-agent'
+import { createUserMessage } from '@mice-ai/mice-llm'
+import type { ContextFormed } from '@mice-ai/mice-llm'
+import type { Session, UserMessage } from '@mice-ai/mice-session'
+import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@mice-ai/mice-tools'
+import { AgentToolRegistry } from '@mice-ai/mice-tools/pipeline'
+import { UserQuestionError, type AskUserQuestionAnswer } from '@mice-ai/mice-user-questions'
+import type { CommandDefinitionId, CommandId } from '@mice-ai/mice-commands'
+import type {} from '@mice-ai/mice-agent-preset-registry'
+import type {} from '@mice-ai/mice-session-projection'
+import type { ProjectionDefinition, ProjectionHandle } from '@mice-ai/mice-session-projection'
 import type { PlanProjection, PlanUnitState } from './types.ts'
 import { PlanModeError } from './error.ts'
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@mice-ai/mice-llm' {
   interface MessageSourceMap {
     'plan-mode': { kind: 'plan-mode' } & ContextFormed
   }
@@ -49,7 +49,7 @@ declare module '@deepseek-ai/dsh-llm' {
 export type * from './types.ts'
 export { PlanModeError, type PlanModeErrorCode } from './error.ts'
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@mice-ai/mice-session/types' {
   interface SessionEventMap {
     /**
      * Whether plan mode is in force from this point on: log-only, non-surface,
@@ -60,7 +60,7 @@ declare module '@deepseek-ai/dsh-session/types' {
   }
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@mice-ai/cordis' {
   interface Context {
     planMode: PlanModeController
   }
@@ -243,7 +243,7 @@ export class PlanModeController extends Service {
       try {
         narration = this.onBoundary(agent.session)
       } catch (error) {
-        ctx.logger.warn('dsh-plan-mode: failed to append selected plan mode at step start: %o', error)
+        ctx.logger.warn('mice-plan-mode: failed to append selected plan mode at step start: %o', error)
         return decision
       }
       this.offerExit(agent)
@@ -251,7 +251,7 @@ export class PlanModeController extends Service {
         ? decision
         : { ...decision, messages: [...decision.messages, narration] }
     })
-    ctx.effect(() => () => { disposed = true }, 'dsh-plan-mode: close service lifetime')
+    ctx.effect(() => () => { disposed = true }, 'mice-plan-mode: close service lifetime')
     ctx.on('agent/created', ({ agent }) => { this.offerExit(agent) })
     // A blank Session's preset change moves its live Agent into this service's scope without a creation event.
     ctx.on('session/event', (session, event) => {
@@ -263,7 +263,7 @@ export class PlanModeController extends Service {
     // The command child activates only when a command registry is composed.
     ctx.inject(['commands'], (commandCtx) => {
       commandCtx.commands.register({
-        definitionId: brandString<CommandDefinitionId>('@deepseek-ai/dsh-plan-mode'),
+        definitionId: brandString<CommandDefinitionId>('@mice-ai/mice-plan-mode'),
         name: 'plan',
         description: 'Enter or leave plan mode',
         input: { hint: '[off|message]', attachments: true },
@@ -414,7 +414,7 @@ export class PlanModeController extends Service {
         title: 'Plan review',
         content: result.content,
       }),
-    })), 'dsh-plan-mode: exit tool')
+    })), 'mice-plan-mode: exit tool')
     // Including after registration lets a name conflict fail this service at load.
     ctx.tools.include(this.exitTool)
     // Agents created before this service loaded receive no creation event.

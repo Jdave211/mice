@@ -1,15 +1,15 @@
 /** Authenticated, cancellation-aware Client access to the speech capability. */
-import { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { Remote, RemoteError, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
-import { SpeechTranscriptionError } from '@deepseek-ai/dsh-experimental-speech-to-text'
-import type { SpeechPreparationOptions, SpeechProviderId, SpeechSelectionPatch, Transcript } from '@deepseek-ai/dsh-experimental-speech-to-text/types'
+import { Context } from '@mice-ai/cordis'
+import z from '@mice-ai/schemastery'
+import { Remote, RemoteError, TypertRemoteService } from '@mice-ai/mice-typert-protocol'
+import { SpeechTranscriptionError } from '@mice-ai/mice-experimental-speech-to-text'
+import type { SpeechPreparationOptions, SpeechProviderId, SpeechSelectionPatch, Transcript } from '@mice-ai/mice-experimental-speech-to-text/types'
 import type { SpeechCatalog, TranscriptionRequest } from './types.ts'
-import { validateWave } from '@deepseek-ai/dsh-experimental-speech-to-text/wave'
+import { validateWave } from '@mice-ai/mice-experimental-speech-to-text/wave'
 
 export type * from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@mice-ai/cordis' {
   interface Context {
     /** Experimental speech Remote controller. */
     speechController: SpeechController

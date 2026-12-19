@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-23-environment-transport-process-ownership.md
 /agent-note-environment-transports-own-execution-processes:
-  en: e750adedc4cf2ef2
-  zh: 5eeec03e2bef6556
+  en: a083b5906989139a
+  zh: f18d0b7298d0bf3e
 /agent-note-environment-transports-own-execution-processes/problem:
   en: 31dd9b24bf6b2458
   zh: 93934b1e3f3da549
 /agent-note-environment-transports-own-execution-processes/decision:
-  en: b4a7862439704a02
-  zh: d2deeb7b7413cdb1
+  en: 2086468f0ab1d80d
+  zh: 0bcddacaed1d257d
 /agent-note-environment-transports-own-execution-processes/alternatives-considered:
-  en: bacce79496b64d28
-  zh: f2f646257896f4fc
+  en: 4c6073b5923d3560
+  zh: 32ed670986e82780
 /agent-note-environment-transports-own-execution-processes/consequences:
-  en: 0e3b8c6d11db9410
-  zh: af023ccf7568b864
+  en: 92ba58afb2377112
+  zh: bbad29890ea10212

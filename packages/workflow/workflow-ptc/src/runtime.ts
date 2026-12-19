@@ -2,22 +2,22 @@
  * Workflow VM hooks, child callbacks, ordinary concurrency limits and result serialization.
  * PTC owns process confinement and cancellation. Fatal hook and provider failures propagate
  * through combinators; ordinary child failures and stage errors become per-item nulls.
- * @module @deepseek-ai/dsh-workflow-ptc/runtime
+ * @module @mice-ai/mice-workflow-ptc/runtime
  */
 
 import * as vm from 'node:vm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { extractTextContent } from '@deepseek-ai/dsh-llm/message'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { assertObjectJsonSchema, JsonSchemaError } from '@deepseek-ai/dsh-tools'
-import type { ObjectJsonSchema } from '@deepseek-ai/dsh-tools'
-import { isFatalWorkflowError, WorkflowError } from '@deepseek-ai/dsh-workflow'
+import { brandString } from '@mice-ai/mice-brand'
+import { extractTextContent } from '@mice-ai/mice-llm/message'
+import type { SessionId } from '@mice-ai/mice-session'
+import { assertObjectJsonSchema, JsonSchemaError } from '@mice-ai/mice-tools'
+import type { ObjectJsonSchema } from '@mice-ai/mice-tools'
+import { isFatalWorkflowError, WorkflowError } from '@mice-ai/mice-workflow'
 import type {
   WorkflowAgentEndInfo,
   WorkflowAgentInfo,
   WorkflowMeta,
   WorkflowResult,
-} from '@deepseek-ai/dsh-workflow'
+} from '@mice-ai/mice-workflow'
 import { materializeFromRealm, MaterializeError, renderThrown } from './realm.ts'
 import type { ChildHandle, ChildPort, WorkerLimits } from './types.ts'
 

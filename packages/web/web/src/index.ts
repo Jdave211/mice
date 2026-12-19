@@ -2,14 +2,14 @@
  * Service Definition for the web access capability seam (`ctx.web`): registries and provider-selecting execution for search and
  * fetch. Duplicate ids are rejected. At execution time, a configured provider must exist and
  * be usable; without one, exactly one usable provider is required, except that a search prefers the
- * usable DeepSeek provider assigned to the route of the model request it serves, so selection never
+ * usable Mice provider assigned to the route of the model request it serves, so selection never
  * depends on registration order.
- * @module @deepseek-ai/dsh-web
+ * @module @mice-ai/mice-web
  */
 
-import { Context, type Volatile } from '@deepseek-ai/cordis'
-import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
-import z from '@deepseek-ai/schemastery'
+import { Context, type Volatile } from '@mice-ai/cordis'
+import { Remote, TypertRemoteService } from '@mice-ai/mice-typert-protocol'
+import z from '@mice-ai/schemastery'
 import type {
   WebFetchProvider,
   WebFetchRequest,
@@ -38,7 +38,7 @@ export type {
   WebSearchSource,
 } from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@mice-ai/cordis' {
   interface Context {
     web: WebRuntime
   }
@@ -54,17 +54,17 @@ interface Selection<P> {
   readonly preferredId?: string
 }
 
-/** Provider routes of the DeepSeek API-key and account models. */
-const DEEPSEEK_MODEL_ROUTES: ReadonlySet<string> = new Set(['deepseek-official', 'deepseek-account'])
+/** Provider routes of the Mice API-key and account models. */
+const MICE_MODEL_ROUTES: ReadonlySet<string> = new Set(['compat-official', 'compat-account'])
 
 /**
- * Search provider preferred for a model request on a DeepSeek model route while none is configured: DeepSeek
- * Messages search, which DeepSeek serves without a per-search charge.
+ * Search provider preferred for a model request on a Mice model route while none is configured: Mice
+ * Messages search, which Mice serves without a per-search charge.
  */
-const DEEPSEEK_ROUTE_SEARCH_PROVIDER = 'deepseek-official'
+const MICE_ROUTE_SEARCH_PROVIDER = 'compat-official'
 
 /** Search provider preferred on every other route and outside a model request while none is configured. */
-const OTHER_ROUTE_SEARCH_PROVIDER = 'deepseek-search-api'
+const OTHER_ROUTE_SEARCH_PROVIDER = 'compat-search-api'
 
 /**
  * Config for the web seam. `searchProvider` / `fetchProvider` pin which provider
@@ -76,7 +76,7 @@ const OTHER_ROUTE_SEARCH_PROVIDER = 'deepseek-search-api'
  */
 export interface WebRuntimeConfig {
   /**
-   * Explicit search provider id. Omitted = the usable DeepSeek provider assigned to the route of the model
+   * Explicit search provider id. Omitted = the usable Mice provider assigned to the route of the model
    * request, and otherwise auto-select when exactly one usable.
    */
   readonly searchProvider: Volatile<string | undefined>
@@ -94,8 +94,8 @@ export interface WebRuntimeConfig {
  * - A configured id registered but unavailable →
  *   `WEB_PROVIDER_CONFIGURED_UNAVAILABLE`.
  * - No search id configured, and the provider assigned to the route of the model request
- *   the search serves is usable → that provider: `deepseek-official` (Messages search) on the
- *   `deepseek-official` and `deepseek-account` routes, `deepseek-search-api` on every other
+ *   the search serves is usable → that provider: `compat-official` (Messages search) on the
+ *   `compat-official` and `compat-account` routes, `compat-search-api` on every other
  *   route and outside a model request.
  * - No id configured, exactly one registered usable provider → that provider.
  * - No id configured, multiple usable providers → `WEB_PROVIDER_AMBIGUOUS`.
@@ -104,7 +104,7 @@ export interface WebRuntimeConfig {
 export class WebRuntime extends TypertRemoteService {
   /**
    * Provider selection config. Operational env overrides feed the SAME fields:
-   * `$DSH_WEB_SEARCH_PROVIDER` / `$DSH_WEB_FETCH_PROVIDER` are equivalent to
+   * `$MICE_WEB_SEARCH_PROVIDER` / `$MICE_WEB_FETCH_PROVIDER` are equivalent to
    * `searchProvider` / `fetchProvider` and are NOT a hidden priority chain.
    */
   static Config = z.object({
@@ -119,8 +119,8 @@ export class WebRuntime extends TypertRemoteService {
 
   constructor(ctx: Context, private readonly config: WebRuntimeConfig) {
     super(ctx, 'web')
-    this.searchProviderEnv = process.env.DSH_WEB_SEARCH_PROVIDER
-    this.fetchProviderEnv = process.env.DSH_WEB_FETCH_PROVIDER
+    this.searchProviderEnv = process.env.MICE_WEB_SEARCH_PROVIDER
+    this.fetchProviderEnv = process.env.MICE_WEB_FETCH_PROVIDER
   }
 
   /**
@@ -228,8 +228,8 @@ export class WebRuntime extends TypertRemoteService {
    */
   private selectSearchProvider(llmProvider: string | undefined): WebSearchProvider {
     const configuredId = this.config.searchProvider.get() ?? this.searchProviderEnv
-    const preferredId = llmProvider !== undefined && DEEPSEEK_MODEL_ROUTES.has(llmProvider)
-      ? DEEPSEEK_ROUTE_SEARCH_PROVIDER
+    const preferredId = llmProvider !== undefined && MICE_MODEL_ROUTES.has(llmProvider)
+      ? MICE_ROUTE_SEARCH_PROVIDER
       : OTHER_ROUTE_SEARCH_PROVIDER
     return resolveProvider({
       providers: this.searchProviders,

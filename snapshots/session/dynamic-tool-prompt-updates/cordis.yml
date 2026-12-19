@@ -1,7 +1,7 @@
-- id: llm-deepseek
+- id: llm-compat
   config:
     models:
-      - id: deepseek-v4-flash
+      - id: compat-v4-flash
         systemPromptUpdate: in-history
         toolUpdate: in-history
 

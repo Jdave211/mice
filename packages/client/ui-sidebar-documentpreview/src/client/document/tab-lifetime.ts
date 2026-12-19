@@ -1,6 +1,6 @@
 /** Document view state belongs to tab records, including while their bodies are hidden. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
+import type { Context } from '@mice-ai/cordis'
+import type { TabId } from '@mice-ai/mice-client-ui-dockkit/client'
 
 /**
  * Release retained view state on tab closure or plugin disposal.

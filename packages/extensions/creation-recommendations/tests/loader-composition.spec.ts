@@ -3,35 +3,35 @@ import { mkdtemp, mkdir, writeFile, readFile, rename, symlink, rm } from 'node:f
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import Timer from '@deepseek-ai/cordis-plugin-timer'
-import { boot, initProfile, loadProfileDirectory, readProfilePatches, readProfileManifest, type ProfileContext } from '@deepseek-ai/dsh-app-boot'
-import Hmr from '@deepseek-ai/dsh-hmr'
-import PluginManager from '@deepseek-ai/dsh-plugin-manager'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import Sessions from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import Projections from '@deepseek-ai/dsh-session-projection'
-import Agents from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import Llm, { createUserMessage } from '@deepseek-ai/dsh-llm'
-import Skills from '@deepseek-ai/dsh-skill'
-import * as SkillTool from '@deepseek-ai/dsh-tool-skill'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import Tools from '@deepseek-ai/dsh-tools'
-import * as NativeExecutor from '@deepseek-ai/dsh-tool-registry-native'
-import FsLocal from '@deepseek-ai/dsh-fs-local'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
-import Access from '@deepseek-ai/dsh-api-remote-access'
-import * as ActionCards from '@deepseek-ai/dsh-action-cards'
-import type { SubagentActivation, SubagentActivationSpec } from '@deepseek-ai/dsh-subagent'
+import type { Context } from '@mice-ai/cordis'
+import Timer from '@mice-ai/cordis-plugin-timer'
+import { boot, initProfile, loadProfileDirectory, readProfilePatches, readProfileManifest, type ProfileContext } from '@mice-ai/mice-app-boot'
+import Hmr from '@mice-ai/mice-hmr'
+import PluginManager from '@mice-ai/mice-plugin-manager'
+import { type SessionId } from '@mice-ai/mice-session'
+import Sessions from '@mice-ai/mice-session-store'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import Projections from '@mice-ai/mice-session-projection'
+import Agents from '@mice-ai/mice-agent'
+import AgentLoop from '@mice-ai/mice-agent-loop'
+import { brandString } from '@mice-ai/mice-brand'
+import Llm, { createUserMessage } from '@mice-ai/mice-llm'
+import Skills from '@mice-ai/mice-skill'
+import * as SkillTool from '@mice-ai/mice-tool-skill'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import Tools from '@mice-ai/mice-tools'
+import * as NativeExecutor from '@mice-ai/mice-tool-registry-native'
+import FsLocal from '@mice-ai/mice-fs-local'
+import WorkingDirectory from '@mice-ai/mice-working-directory'
+import Access from '@mice-ai/mice-api-remote-access'
+import * as ActionCards from '@mice-ai/mice-action-cards'
+import type { SubagentActivation, SubagentActivationSpec } from '@mice-ai/mice-subagent'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import * as Recommendations from '../src/index.ts'
 import { writeBundle } from './fixture.ts'
 
 it.each(['portable-bundle', 'foreign-nested-row'] as const)('validates and installs through pnpm/HMR: %s', async (scenario) => {
-  const home = await mkdtemp(join(tmpdir(), 'dsh-creation-loader-'))
+  const home = await mkdtemp(join(tmpdir(), 'mice-creation-loader-'))
   let owner: Context | undefined
   onTestFinished(async () => { await owner?.fiber.dispose(); await rm(home, { recursive: true, force: true }) })
   const dir = join(home, 'profiles', 'test')
@@ -40,7 +40,7 @@ it.each(['portable-bundle', 'foreign-nested-row'] as const)('validates and insta
   await mkdir(base)
   await writeFile(anchor, JSON.stringify({ name: 'installation', dependencies: {} }))
   await writeFile(join(base, 'package.json'), JSON.stringify({ name: 'fixture-base', version: '1.0.0',
-    dsh: { bundle: { patch: './cordis.patch.yml' } } }))
+    mice: { bundle: { patch: './cordis.patch.yml' } } }))
   await writeFile(join(base, 'cordis.patch.yml'), JSON.stringify([{ insert: [
     ['session', 'sessions'], ['session-data', 'sessionData'], ['projection', 'projections'], ['llm', 'llm'], ['prompt', 'prompt'], ['tools', 'tools'],
     ['executor', 'executor'], ['fs', 'fs'], ['working-directory', 'workingDirectory'], ['skills', 'skills'], ['tool-skill', 'toolSkill'],
@@ -115,13 +115,13 @@ it.each(['portable-bundle', 'foreign-nested-row'] as const)('validates and insta
     expect([...ctx.loader.entries()].find(entry => entry.options.id === 'access')).toBe(access)
     expect(access?.options.name).toBe('cordis:access')
     expect(access?.fiber).toBeDefined()
-    expect(readProfileManifest('test', dir).dsh?.profile?.bundles).toEqual(['fixture-base'])
+    expect(readProfileManifest('test', dir).mice?.profile?.bundles).toEqual(['fixture-base'])
     return
   }
   await vi.waitFor(() => { expect(receipt()?.phase).toBe('installed') }, { timeout: 20_000 })
   expect(receipt()?.data?.application).toBe('applied')
   expect(starts[0]?.agentPreset).toBe('cordis')
-  expect(starts[0]?.cwd?.startsWith(join(home, '.dsh-created-plugins'))).toBe(true)
+  expect(starts[0]?.cwd?.startsWith(join(home, '.mice-created-plugins'))).toBe(true)
   await rm(starts[0]!.cwd!, { recursive: true })
   const name = receipt()?.data?.bundleName
   if (typeof name !== 'string') throw new Error('the installed card records no bundle name')
@@ -129,11 +129,11 @@ it.each(['portable-bundle', 'foreign-nested-row'] as const)('validates and insta
   expect((await ctx.pluginManager.setBundleEnabled(name, true)).application).toBe('applied')
   const live = () => [...ctx.loader.entries()].find(entry => entry.options.id === name + ':counter')?.fiber
   expect(live()).toBeDefined()
-  expect(readProfileManifest('test', dir).dsh?.profile?.bundles).toContain(name)
+  expect(readProfileManifest('test', dir).mice?.profile?.bundles).toContain(name)
   await ctx.actionCards.act(agent, cardId, 'undo')
   expect(receipt()?.phase).toBe('removed')
   expect(live()).toBeUndefined()
-  expect(readProfileManifest('test', dir).dsh?.profile?.bundles).toEqual(['fixture-base'])
+  expect(readProfileManifest('test', dir).mice?.profile?.bundles).toEqual(['fixture-base'])
   expect((await ctx.pluginManager.listBundles()).find(bundle => bundle.name === name)?.installed).not.toBe(true)
   const feature = [...ctx.loader.entries()].find(entry => entry.options.id === 'recommendations')
   expect(feature?.fiber).toBeDefined()

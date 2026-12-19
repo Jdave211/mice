@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-25-im-architecture-v4.md
 /agent-note-im-architecture-in-v4:
-  en: 6d31353cd74e9432
-  zh: f3371b2adcfd5d94
+  en: 58848637a420ef3e
+  zh: 73291c3b5f2d1c0e
 /agent-note-im-architecture-in-v4/problem:
   en: 024834c385990be7
   zh: 7865b32d373f0484
 /agent-note-im-architecture-in-v4/decision:
-  en: 7d8e9449618a1a9e
-  zh: 666b9aa64640af5c
+  en: 07ffea1bb87e6fb7
+  zh: 756ba3e3d793309d
 /agent-note-im-architecture-in-v4/decision/the-host:
   en: 8701eb21886de73f
   zh: deda28b0c8539216
@@ -27,8 +27,8 @@
   en: 1aec79ab90d94964
   zh: b321c83decc7a8c5
 /agent-note-im-architecture-in-v4/alternatives-considered:
-  en: 58392b3805a29cd4
-  zh: 9715f7c9c5b33e34
+  en: 37a4d219651137ce
+  zh: 7c6ab6664873c279
 /agent-note-im-architecture-in-v4/consequences:
-  en: 66756e0eceb625ba
-  zh: b2d6020d7b017d57
+  en: 85026cc127b0570d
+  zh: 44fe9bb923b04891

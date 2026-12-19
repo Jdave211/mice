@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-10-20-forge-session-list.md
 /agent-note-forge-state-in-the-session-list:
-  en: b5876f7873857921
-  zh: 56fac53370de206d
+  en: 44bc48413eea217a
+  zh: 1e636616ee6d2d5c
 /agent-note-forge-state-in-the-session-list/problem:
-  en: 07ba0c3bf73a2446
-  zh: 2413783a6697133e
+  en: 57d45e5c19c856d0
+  zh: 046d32ec5336cd19
 /agent-note-forge-state-in-the-session-list/decision:
-  en: 51fc671a0c3e682e
-  zh: cec607f46e7dc4b8
+  en: 2ef34382859fef9a
+  zh: 7ebaaddb5e7cedb9
 /agent-note-forge-state-in-the-session-list/alternatives-considered:
   en: 3b08440ee2bf7809
   zh: a90e3fcb89cf3f74

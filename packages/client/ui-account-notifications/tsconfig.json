@@ -33,7 +33,7 @@
       "path": "../ui-settings-account"
     },
     {
-      "path": "../../account/deepseek-account"
+      "path": "../../account/compat-account"
     },
     {
       "path": "../ui-renderer"

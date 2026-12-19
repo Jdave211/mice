@@ -4,9 +4,9 @@ import { spawn, type ChildProcess, type Serializable } from 'node:child_process'
 import { DesktopParentAuthentication } from './parent-authentication.ts'
 import { join } from 'node:path'
 import { z } from 'zod'
-import type { PlatformSession } from '@deepseek-ai/dsh-deepseek-account'
+import type { PlatformSession } from '@mice-ai/mice-compat-account'
 import { desktopNodeEnvironment } from './node-environment.ts'
-import { parsePluginOperationRecord, type PluginOperationRecord, type PluginOperationRunId } from '@deepseek-ai/dsh-plugin-manager/diagnostic'
+import { parsePluginOperationRecord, type PluginOperationRecord, type PluginOperationRunId } from '@mice-ai/mice-plugin-manager/diagnostic'
 
 /** The parts of a spawned Host process a {@link DesktopHostChannel} uses; a `ChildProcess` satisfies it. */
 export interface DesktopHostChild {
@@ -117,7 +117,7 @@ function isDesktopHostEvent(message: unknown): message is DesktopHostEvent {
         || Array.isArray(session.requestHeaders)
         || Object.entries(session.requestHeaders).some(([name, value]) => typeof value !== 'string'
           || name !== name.toLowerCase() || /[\r\n]/.test(value)
-          || ['authorization', 'x-dsh-auth-token', 'host', 'content-length', 'transfer-encoding', 'connection', 'content-type'].includes(name)))) return false
+          || ['authorization', 'x-mice-auth-token', 'host', 'content-length', 'transfer-encoding', 'connection', 'content-type'].includes(name)))) return false
       try {
         const url = new URL(session.origin)
         return url.origin === session.origin && !url.username && !url.password
@@ -196,7 +196,7 @@ export interface DesktopHostProcessOptions {
   readonly inspectPort?: number | undefined
   /** Environment inherited by the Host and its plugin subprocesses. Defaults to the current process environment. */
   readonly environment?: NodeJS.ProcessEnv
-  /** Dependency payload exposed to the profile as `DSH_PRIMARY_RUNTIME`. */
+  /** Dependency payload exposed to the profile as `MICE_PRIMARY_RUNTIME`. */
   readonly primaryRuntime?: string
   /** Bundled pnpm entry and Node launcher directory, scoped to package operations. */
   readonly packageManager?: { readonly pnpm: string; readonly nodeBin: string }
@@ -253,7 +253,7 @@ export class DesktopHostProcess {
    */
   async start(): Promise<DesktopHostReady> {
     if (this.child !== undefined) return this.readyPromise
-    const entry = join(this.runtimeDir, 'node_modules', '@deepseek-ai', 'dsh-desktop-host', 'lib', 'index.js')
+    const entry = join(this.runtimeDir, 'node_modules', '@mice-ai', 'mice-desktop-host', 'lib', 'index.js')
     const { inspectPort, primaryRuntime, packageManager, frameReceiverPath, environment = process.env, channels = [] } = this.options
     const child = spawn(this.node, [
       '--expose-internals',
@@ -292,7 +292,7 @@ export class DesktopHostProcess {
       }
       if (receivers.some(receive => receive(message))) return
       if (!isDesktopHostEvent(message)) {
-        this.fail(new Error('dsh desktop host sent an invalid IPC event'))
+        this.fail(new Error('mice desktop host sent an invalid IPC event'))
         child.kill('SIGTERM')
         return
       }
@@ -317,7 +317,7 @@ export class DesktopHostProcess {
       else if (message.type === 'platform-session') this.options.onPlatformSession?.(message.session)
       else if (message.type === 'shutdown-complete') {
         if (this.stopping) this.shutdownCompleted = true
-        else this.fail(new Error('dsh desktop host acknowledged an unrequested shutdown'))
+        else this.fail(new Error('mice desktop host acknowledged an unrequested shutdown'))
       }
       else if (message.type === 'fatal') this.fail(new DesktopHostFatalError(message.message, message.diagnostic))
       else {
@@ -330,8 +330,8 @@ export class DesktopHostProcess {
     this.exitPromise = new Promise<void>((resolve) => {
       child.once('close', (code) => {
         const suffix = this.stderr.trim() === '' ? '' : `: ${this.stderr.trim()}`
-        if (code !== 0 && code !== null) this.fail(new Error(`dsh desktop host exited with ${String(code)}${suffix}`))
-        else this.fail(new Error(`dsh desktop host stopped${suffix}`))
+        if (code !== 0 && code !== null) this.fail(new Error(`mice desktop host exited with ${String(code)}${suffix}`))
+        else this.fail(new Error(`mice desktop host stopped${suffix}`))
         resolve()
       })
     })
@@ -425,7 +425,7 @@ export class DesktopHostProcess {
     if (!await exitsWithin(exited, 5_000)) {
       child.kill('SIGKILL')
       if (!await exitsWithin(exited, 5_000)) {
-        throw new Error('dsh desktop host did not exit after SIGKILL')
+        throw new Error('mice desktop host did not exit after SIGKILL')
       }
     }
     this.child = undefined

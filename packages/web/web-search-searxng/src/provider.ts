@@ -2,18 +2,18 @@
  * SearXNG JSON-API search provider. Uses the instance's `/search?format=json`
  * endpoint, requires no credential, and maps its result list into the shared
  * citeable source fields.
- * @module @deepseek-ai/dsh-web-search-searxng/provider
+ * @module @mice-ai/mice-web-search-searxng/provider
  */
 
-import { errorMessage } from '@deepseek-ai/dsh-error'
-import { WebError } from '@deepseek-ai/dsh-web'
+import { errorMessage } from '@mice-ai/mice-error'
+import { WebError } from '@mice-ai/mice-web'
 import type {
   WebSearchProvider,
   WebSearchRequest,
   WebSearchResult,
   WebSearchSource,
-} from '@deepseek-ai/dsh-web'
-import type { LocalizedText } from '@deepseek-ai/dsh-package-manifest'
+} from '@mice-ai/mice-web'
+import type { LocalizedText } from '@mice-ai/mice-package-manifest'
 
 /** Stable id this provider registers under. */
 export const SEARXNG_PROVIDER_ID = 'searxng'
@@ -25,7 +25,7 @@ export const SEARXNG_DEFAULT_BASE_URL = 'http://127.0.0.1:8080'
 export const SEARXNG_DEFAULT_TIMEOUT_MS = 15_000
 
 /** User-Agent identifying the harness to a SearXNG instance. */
-export const SEARXNG_USER_AGENT = 'deepseek-harness/0.0.1 (+https://github.com/deepseek-ai)'
+export const SEARXNG_USER_AGENT = 'mice/0.0.1 (+https://github.com/Jdave211/mice)'
 
 /** Resolved provider options after the plugin's config validation. */
 export interface SearxngSearchProviderOptions {

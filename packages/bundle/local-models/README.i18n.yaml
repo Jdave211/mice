@@ -3,32 +3,32 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/bundle/local-models/README.md
 /:
-  en: 367c959f810b4317
-  zh: 9b2b586bd71bac4f
-/deepseek-ai-dsh-local-models:
-  en: 05dd716053da74dc
-  zh: 35ec6634f21e26f1
-/deepseek-ai-dsh-local-models/summary:
-  en: 2b88a1d59b3434ad
-  zh: 060ea16ef68a3c72
-/deepseek-ai-dsh-local-models/table-of-contents:
+  en: 6e648317f9d95e7c
+  zh: 3742bb8184debafa
+/mice-ai-mice-local-models:
+  en: fe4fce4ff555848d
+  zh: f22e6494a432ac3d
+/mice-ai-mice-local-models/summary:
+  en: dc5f8562c010801b
+  zh: 5f8464e7ca336cfb
+/mice-ai-mice-local-models/table-of-contents:
   en: 76368b6b1da79c80
   zh: 52384aee991ac542
-/deepseek-ai-dsh-local-models/use-this-package:
-  en: 354b2c6190f091cc
-  zh: f955f14c93278036
-/deepseek-ai-dsh-local-models/understand-the-implementation:
-  en: b5de1301d02fde7d
-  zh: 44ade4ab00131486
-/deepseek-ai-dsh-local-models/model-experience:
+/mice-ai-mice-local-models/use-this-package:
+  en: 74bdab560d360e00
+  zh: dfc9142a54535586
+/mice-ai-mice-local-models/understand-the-implementation:
+  en: c4e650c067a76039
+  zh: 9ad43756e0985b99
+/mice-ai-mice-local-models/model-experience:
   en: 0acef46b37a0094d
   zh: d8d18a7602d8ce15
-/deepseek-ai-dsh-local-models/model-experience/kv-cache-effect:
+/mice-ai-mice-local-models/model-experience/kv-cache-effect:
   en: b5395ad15fe24965
   zh: 586534847a3ebce9
-/deepseek-ai-dsh-local-models/known-limitations-and-deferred-work:
-  en: 65aa22e6440eb8e5
-  zh: 8808e192960749ca
-/deepseek-ai-dsh-local-models/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-local-models/known-limitations-and-deferred-work:
+  en: 0ba49138573e755a
+  zh: 098741619c7f07b5
+/mice-ai-mice-local-models/known-limitations-and-deferred-work/dev-note:
   en: 0a1253c6f7b5e8b9
   zh: 9f56528562c7c914

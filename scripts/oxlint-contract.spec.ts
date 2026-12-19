@@ -57,7 +57,7 @@ async function copyRepositorySources(target: string): Promise<void> {
 
 // Probes belong to a private copy: repository compiler scans run in other workers and processes.
 beforeAll(async () => {
-  repositoryRoot = await mkdtemp(join(tmpdir(), 'dsh-oxlint-contract-'))
+  repositoryRoot = await mkdtemp(join(tmpdir(), 'mice-oxlint-contract-'))
   repositoryRoot = await realpath(repositoryRoot)
   repositoryCopy = copyRepositorySources(repositoryRoot)
   await repositoryCopy
@@ -323,7 +323,7 @@ export const longProbe = 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 +
       `scripts/oxlint-contract-${suffix}.ts`,
     ]
     const paths = [...testPaths, ...productionPaths]
-    const reads = `import { Session, SessionSeq } from '@deepseek-ai/dsh-session'
+    const reads = `import { Session, SessionSeq } from '@mice-ai/mice-session'
 
 export function reads(session: Session): void {
   session.snapshotEvents()
@@ -331,7 +331,7 @@ export function reads(session: Session): void {
   session.ownEvents()
 }
 `
-    const existing = `import { Session, SessionSeq } from '@deepseek-ai/dsh-session'
+    const existing = `import { Session, SessionSeq } from '@mice-ai/mice-session'
 
 export function reads(session: Session): void {
   // oxlint-disable-next-line typescript/no-deprecated -- Existing Session history read; migration deferred.

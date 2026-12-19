@@ -17,10 +17,10 @@ afterEach(() => {
 })
 
 it.each([
-  ['package root', '@deepseek-ai/dsh-client-ui-slots'],
-  ['/client subpath', '@deepseek-ai/dsh-client-ui-slots/client'],
+  ['package root', '@mice-ai/mice-client-ui-slots'],
+  ['/client subpath', '@mice-ai/mice-client-ui-slots/client'],
 ])('reads a SlotMap merge declared under the %s', (_label, moduleName) => {
-  const root = mkdtempSync(join(tmpdir(), 'dsh-slot-walk-'))
+  const root = mkdtempSync(join(tmpdir(), 'mice-slot-walk-'))
   roots.push(root)
   const files: Record<string, string> = {
     'packages/client/owner/package.json': JSON.stringify({ name: '@fixture/owner' }),

@@ -21,25 +21,25 @@ describe('daemon identity', () => {
   })
 
   it('reads the package version out of the artifact banner it runs', async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dsh-identity-'))
+    directory = await mkdtemp(join(tmpdir(), 'mice-identity-'))
     const artifact = join(directory, 'daemon.js')
-    await writeFile(artifact, `// dsh-environment-daemon ${JSON.stringify({ version: '9.9.9', protocol: { major: 1, minor: 0 } })}\nrest\n`)
+    await writeFile(artifact, `// mice-environment-daemon ${JSON.stringify({ version: '9.9.9', protocol: { major: 1, minor: 0 } })}\nrest\n`)
     expect(daemonIdentity(artifact)).toEqual({
       version: '9.9.9', node: process.versions.node, platform: process.platform, path: artifact,
     })
     // A banner that ends the file states the version just the same.
     const unterminated = join(directory, 'unterminated.js')
-    await writeFile(unterminated, `// dsh-environment-daemon ${JSON.stringify({ version: '8.0.0' })}`)
+    await writeFile(unterminated, `// mice-environment-daemon ${JSON.stringify({ version: '8.0.0' })}`)
     expect(daemonIdentity(unterminated).version).toBe('8.0.0')
   })
 
   it('names no version for an artifact without a usable banner, or a path it cannot read', async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dsh-identity-'))
+    directory = await mkdtemp(join(tmpdir(), 'mice-identity-'))
     for (const [name, contents] of [
       ['plain.js', 'process.exit(0)\n'],
-      ['invalid.js', '// dsh-environment-daemon {\n'],
-      ['versionless.js', `// dsh-environment-daemon ${JSON.stringify({ protocol: { major: 1, minor: 0 } })}\n`],
-      ['empty.js', `// dsh-environment-daemon ${JSON.stringify({ version: '' })}\n`],
+      ['invalid.js', '// mice-environment-daemon {\n'],
+      ['versionless.js', `// mice-environment-daemon ${JSON.stringify({ protocol: { major: 1, minor: 0 } })}\n`],
+      ['empty.js', `// mice-environment-daemon ${JSON.stringify({ version: '' })}\n`],
     ] as const) {
       const artifact = join(directory, name)
       await writeFile(artifact, contents)

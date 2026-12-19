@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-10-02-plugin-market-index-format.md
 /agent-note-plugin-market-index-format:
-  en: ee3515adb22d4af6
-  zh: 5dfd687255f64e95
+  en: 84d6630f66254407
+  zh: affa183b82d2a482
 /agent-note-plugin-market-index-format/problem:
-  en: ce5e4a362f558af6
-  zh: 29d93e0655b99217
+  en: 303959ff43e75c36
+  zh: 224518b24fd251a0
 /agent-note-plugin-market-index-format/decision:
-  en: 906ac925fc53dd87
-  zh: affcc405e186b0d7
+  en: 8607bab3b15c6210
+  zh: 01ea0567942dbfe4
 /agent-note-plugin-market-index-format/decision/example:
-  en: 1b1c960c966cf912
-  zh: 97be87cb14893c26
+  en: c557748d19055fbe
+  zh: 09fd487bde70faeb
 /agent-note-plugin-market-index-format/decision/root-fields:
   en: 1723f6d4f6ff1b67
   zh: 02021e246a8f7d9f
@@ -21,26 +21,26 @@
   en: d083215d5f5f94b8
   zh: e0175c8869be6ff4
 /agent-note-plugin-market-index-format/decision/version-fields:
-  en: d6c0fa99e1cbb068
-  zh: 3d2a7b85299c679a
+  en: 3f2c894c6e841910
+  zh: ddd4af3bbf92926a
 /agent-note-plugin-market-index-format/decision/install-arguments:
-  en: c748cdc4d8ce349a
-  zh: 5740fa0d6106e637
-/agent-note-plugin-market-index-format/decision/dsh-compatibility:
-  en: 00fe507b9b5dfea7
-  zh: 55de6aaeb3865e84
+  en: 8f8708719428de63
+  zh: 19dc317b0d6c7241
+/agent-note-plugin-market-index-format/decision/mice-compatibility:
+  en: 9c6beacaa7ef1814
+  zh: 70f767aa55a53a9f
 /agent-note-plugin-market-index-format/decision/generator-obligations:
-  en: 923849223cb1e70e
-  zh: f3daf398bc06c81a
+  en: ea7542b661625aa3
+  zh: b9822607657d45e5
 /agent-note-plugin-market-index-format/decision/reader-rules:
-  en: d41a2bd38b0e3830
-  zh: 5cdf73d5bda7d596
+  en: 2fa4cb00e439cdc7
+  zh: 2cf7f91da585efd1
 /agent-note-plugin-market-index-format/alternatives-considered:
-  en: 908407ed974101d2
-  zh: b4b7391c513bda60
+  en: 76ac5082b3132a11
+  zh: b4506c46fe9734af
 /agent-note-plugin-market-index-format/consequences:
-  en: 4aee5ff31901049a
-  zh: 8187b6216bb8b06b
+  en: c032dcb84e0048ba
+  zh: 15c21973ed6b5824
 /agent-note-plugin-market-index-format/risks:
-  en: 41170d483b17df80
-  zh: 1bfd8f44e0f09036
+  en: f5e7870d54a1763f
+  zh: a4e20edad6d918da

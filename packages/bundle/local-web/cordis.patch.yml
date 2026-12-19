@@ -1,5 +1,5 @@
-# The dsh-local-web bundle patch: one agent preset for small local models
-# layered over dsh-web-app and dsh-local. It declares the lean serial toolset
+# The mice-local-web bundle patch: one agent preset for small local models
+# layered over mice-web-app and mice-local. It declares the lean serial toolset
 # and sets it as the default preset for the profile.
 
 - id: agent-preset-registry
@@ -8,7 +8,7 @@
 
 - insert:
     - id: preset-local
-      name: '@deepseek-ai/dsh-agent-preset'
+      name: '@mice-ai/mice-agent-preset'
       config:
         id: local
         name: Local model
@@ -16,7 +16,7 @@
         order: 0
         plugins:
           - id: persona
-            name: '@deepseek-ai/dsh-persona'
+            name: '@mice-ai/mice-persona'
             config:
               prefix: >-
                 You are a careful coding agent powered by the {{model}} model. Work in
@@ -45,23 +45,27 @@
                 URL or you copied it verbatim from a search result; never invent URLs,
                 match IDs, or facts, and say when a requested detail is missing instead
                 of guessing.
-                After changing code, run the relevant check or test with bash and fix
-                failures before finishing.
+                On unfamiliar code, call repo_map with task keywords and read its
+                Project profile for detected check commands when available. Load the
+                swe-coding skill for multi-step feature, bug, or test work when
+                available. After changing code, fix edit feedback diagnostics, run the
+                nearest check or test with bash, read structured failure feedback, and
+                fix failures before finishing.
                 Finish with a brief summary of what changed and what you verified.
           - id: tool-bash
-            name: '@deepseek-ai/dsh-tool-bash'
+            name: '@mice-ai/mice-tool-bash'
             disabled: !!js process.platform === 'win32'
             config:
               enableRunInBackground: false
               promoteOnTimeout: false
           - id: tool-pwsh
-            name: '@deepseek-ai/dsh-tool-pwsh'
+            name: '@mice-ai/mice-tool-pwsh'
             disabled: !!js process.platform !== 'win32'
             config:
               enableRunInBackground: false
               promoteOnTimeout: false
           - id: tool-fs
-            name: '@deepseek-ai/dsh-tool-fs'
+            name: '@mice-ai/mice-tool-fs'
             config:
               read: true
               readImage: true
@@ -72,7 +76,7 @@
               readMaxLineLength: 1200
               readMaxBytes: 16384
           - id: tool-fs-search
-            name: '@deepseek-ai/dsh-tool-fs-search'
+            name: '@mice-ai/mice-tool-fs-search'
             config:
               sampleOverCapGlobResults: false
               globMaxResults: 50
@@ -87,25 +91,25 @@
               toolResultPruner: true
             config:
               - id: compaction-basic
-                name: '@deepseek-ai/dsh-compaction-basic'
+                name: '@mice-ai/mice-compaction-basic'
                 config:
                   thresholdRatio: 0.75
                   headroomTokens: 2048
                   retainTokens: 4096
                   maxTokens: 1024
                   auto: true
-                  summarizationProvider: !!js "process.env.MICE_SUMMARY_MODEL || process.env.DSH_SUMMARY_MODEL ? 'local' : undefined"
-                  summarizationModel: !!js "process.env.MICE_SUMMARY_MODEL || process.env.DSH_SUMMARY_MODEL || undefined"
+                  summarizationProvider: !!js "process.env.MICE_SUMMARY_MODEL ? 'local' : undefined"
+                  summarizationModel: !!js "process.env.MICE_SUMMARY_MODEL || undefined"
               - id: command-compact
-                name: '@deepseek-ai/dsh-command-compact'
+                name: '@mice-ai/mice-command-compact'
               - id: tool-result-pruner
-                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                name: '@mice-ai/mice-compaction-tool-result-pruner'
                 config:
                   thresholdChars: 2200
                   headChars: 1000
                   tailChars: 300
           - id: tool-todo
-            name: '@deepseek-ai/dsh-tool-todo'
+            name: '@mice-ai/mice-tool-todo'
             config:
               allowParallelInProgress: false
               reminder:
@@ -113,7 +117,7 @@
                 intervalSteps: 8
                 maxReminderChars: 4096
           - id: tool-web
-            name: '@deepseek-ai/dsh-tool-web'
+            name: '@mice-ai/mice-tool-web'
             config:
               search: true
               fetch: true

@@ -3,14 +3,14 @@
  * read windows, formatting, and observation events, never a concrete provider. An optional
  * event policy supplies mutation guards; without one the tools use unconditional provider calls.
  * A call bound to a non-local execution environment uses that environment's files through the optional
- * `ctx.environments` service instead of `ctx.fs` (`EnvironmentFiles` from `@deepseek-ai/dsh-fs-env`).
- * @module @deepseek-ai/dsh-tool-fs
+ * `ctx.environments` service instead of `ctx.fs` (`EnvironmentFiles` from `@mice-ai/mice-fs-env`).
+ * @module @mice-ai/mice-tool-fs
  */
 
-import type {} from '@deepseek-ai/dsh-working-directory'
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type {} from '@deepseek-ai/dsh-user-approval'
+import type {} from '@mice-ai/mice-working-directory'
+import type { Context } from '@mice-ai/cordis'
+import z from '@mice-ai/schemastery'
+import type {} from '@mice-ai/mice-user-approval'
 import { applyReadTool, READ_LIMIT, STREAM_MIN_SIZE } from './read.ts'
 import { applyWriteTool } from './write.ts'
 import { applyApplyPatchTool } from './apply-patch.ts'

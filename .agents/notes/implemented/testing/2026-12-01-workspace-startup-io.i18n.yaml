@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/testing/2026-12-01-workspace-startup-io.md
 /agent-note-workspace-registry-startup-filesystem-work:
-  en: 2b2a1770e0a2c5a6
-  zh: 8e2219ab9f1d67bb
+  en: 828b76da2ac14b1d
+  zh: 2b5230b98426cd57
 /agent-note-workspace-registry-startup-filesystem-work/problem:
-  en: 0ab2cd4492378034
-  zh: 62eab2ca67bb1d3c
+  en: a3e5416258dda2e3
+  zh: 8ba663cee8919da5
 /agent-note-workspace-registry-startup-filesystem-work/decision:
   en: a15c7c13f167e5ac
   zh: ff261e3705c47ff0
@@ -24,5 +24,5 @@
   en: 790e92e053a29d81
   zh: abe04f3e593db566
 /agent-note-workspace-registry-startup-filesystem-work/consequences:
-  en: 27941c44563ce45c
-  zh: 4277b0f10b159058
+  en: e9016f5db545028c
+  zh: c406ec0dc71e0ed3

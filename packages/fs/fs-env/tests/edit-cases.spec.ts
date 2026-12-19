@@ -8,12 +8,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import EnvironmentRegistry from '@deepseek-ai/dsh-environment'
-import { serveConnection } from '@deepseek-ai/dsh-environment/src/daemon.ts'
-import { FsVersion, type FsEditRequest, type FsErrorCode } from '@deepseek-ai/dsh-fs'
-import { parsePatch, type PatchHunk } from '@deepseek-ai/dsh-fs-patch'
-import { LocalFileSystem } from '@deepseek-ai/dsh-fs-local'
+import { Context } from '@mice-ai/cordis'
+import EnvironmentRegistry from '@mice-ai/mice-environment'
+import { serveConnection } from '@mice-ai/mice-environment/src/daemon.ts'
+import { FsVersion, type FsEditRequest, type FsErrorCode } from '@mice-ai/mice-fs'
+import { parsePatch, type PatchHunk } from '@mice-ai/mice-fs-patch'
+import { LocalFileSystem } from '@mice-ai/mice-fs-local'
 import { EnvironmentFiles, type EnvironmentFileOperations } from '../src/index.ts'
 
 type Files = Pick<EnvironmentFileOperations, 'resolve' | 'stat' | 'editText' | 'patchText' | 'moveFile'>
@@ -105,7 +105,7 @@ describe.each([
   afterAll(async () => { await dispose?.() })
   beforeEach(async (context) => {
     // Only the directory this test created is removed.
-    dir = await realpath(await mkdtemp(join(tmpdir(), 'dsh-fs-env-edit-')))
+    dir = await realpath(await mkdtemp(join(tmpdir(), 'mice-fs-env-edit-')))
     context.onTestFinished(() => rm(dir, { recursive: true, force: true }))
   })
 
@@ -179,7 +179,7 @@ describe.each([
   })
   afterAll(async () => { await dispose?.() })
   beforeEach(async (context) => {
-    dir = await realpath(await mkdtemp(join(tmpdir(), 'dsh-fs-env-change-')))
+    dir = await realpath(await mkdtemp(join(tmpdir(), 'mice-fs-env-change-')))
     context.onTestFinished(() => rm(dir, { recursive: true, force: true }))
   })
 

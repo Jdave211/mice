@@ -1,0 +1,36 @@
+# Keyless replay counterpart: deterministic HTTP remains real; only the model
+# adapter is replaced by replay.
+- id: llm-compat
+  name: '@mice-ai/mice-llm-compat-api-key'
+  disabled: true
+
+- insert:
+    - id: llm-replay
+      name: '@mice-ai/mice-llm-replay'
+      config:
+        providers:
+          - id: compat-official
+            name: Mice
+            models:
+              - id: compat-v4-flash
+              - id: compat-v4-pro
+
+    - id: compat-fetch-fixture
+      name: './compat-fetch-fixture.mjs'
+
+- id: web
+  name: '@mice-ai/mice-web'
+  config:
+    searchProvider: compat-search-api
+    fetchProvider: compat-fetch-api
+
+- id: web-compat-api
+  name: '@mice-ai/mice-web-compat-api'
+  config:
+    fetchApiKeyEnv: MICE_SNAPSHOT_FETCH_KEY
+    fetchBaseURL: http://127.0.0.1:43118/api/v1/tools
+
+- id: tool-web
+  name: '@mice-ai/mice-tool-web'
+  config:
+    search: false

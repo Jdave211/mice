@@ -9,18 +9,18 @@
  * registry, and removes the projection key on unload (HMR safety).
  */
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { Context } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { Session } from '@deepseek-ai/dsh-session'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createScope } from '@deepseek-ai/dsh-scope'
-import CommandRuntime from '@deepseek-ai/dsh-commands'
-import PermissionPresetService from '@deepseek-ai/dsh-permission-presets'
-import { AUTO_PRESET } from '@deepseek-ai/dsh-permission-presets'
-import ApprovalService from '@deepseek-ai/dsh-user-approval'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@mice-ai/mice-agent-loop-testkit'
+import { Context } from '@mice-ai/cordis'
+import type { SessionId } from '@mice-ai/mice-session'
+import type { Session } from '@mice-ai/mice-session'
+import type { Agent } from '@mice-ai/mice-agent'
+import { createScope } from '@mice-ai/mice-scope'
+import CommandRuntime from '@mice-ai/mice-commands'
+import PermissionPresetService from '@mice-ai/mice-permission-presets'
+import { AUTO_PRESET } from '@mice-ai/mice-permission-presets'
+import ApprovalService from '@mice-ai/mice-user-approval'
 import { omitsGeneratedPage } from '../../../settings/settings/tests/live-config.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
 async function harness(options: {
   withPermission?: boolean

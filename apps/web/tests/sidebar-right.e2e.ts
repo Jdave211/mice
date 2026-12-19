@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, ConsoleMessage, Locator, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import { createMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
+import { createMessage, createUserMessage } from '@mice-ai/mice-llm'
 import { acknowledgeReloadConnectionLoss, launchWebScaffold, watchConsole, type WebScaffold } from './scaffold.ts'
 import {
   connectFreshWorkspace, fullscreenBox, newEnglishPage, saveFailureShot, ZH_BROWSER_LOCALE,
@@ -137,7 +137,7 @@ async function ensureExpanded(page: Page, column: Locator): Promise<void> {
 async function resetSidebar(page: Page): Promise<Locator> {
   await page.evaluate(() => {
     for (const key of Object.keys(localStorage)) {
-      if (key.startsWith('dsh.sidebar-right.v1.')) localStorage.removeItem(key)
+      if (key.startsWith('mice.sidebar-right.v1.')) localStorage.removeItem(key)
     }
   })
   await page.reload({ waitUntil: 'load' })
@@ -299,8 +299,8 @@ async function readStrip(root: Locator): Promise<StripReading> {
       clientWidth: box.clientWidth,
       leftGap: chip.left - bounds.left,
       rightGap: bounds.right - chip.right,
-      fadeStart: depth('--dsh-dockkit-strip-fade-start'),
-      fadeEnd: depth('--dsh-dockkit-strip-fade-end'),
+      fadeStart: depth('--mice-dockkit-strip-fade-start'),
+      fadeEnd: depth('--mice-dockkit-strip-fade-end'),
       mask: style.maskImage,
     }
   })
@@ -1287,7 +1287,7 @@ describe('web e2e: shipped right Sidebar', () => {
       // draws inside it.
       const clamped = await panel.evaluate((node) => {
         const element = node as HTMLElement
-        for (const name of ['x', 'y', 'width', 'height']) element.style.setProperty(`--dsh-dockkit-float-${name}`, '5000px')
+        for (const name of ['x', 'y', 'width', 'height']) element.style.setProperty(`--mice-dockkit-float-${name}`, '5000px')
         const box = element.getBoundingClientRect()
         return { left: box.left, top: box.top, right: box.right, bottom: box.bottom }
       })
@@ -1574,7 +1574,7 @@ describe('web e2e: shipped right Sidebar', () => {
         box.scrollTo({ left: 12, behavior: 'instant' })
         await new Promise<void>((resolve) => { requestAnimationFrame(() => { requestAnimationFrame(() => { resolve() }) }) })
         const style = getComputedStyle(box)
-        return [box.scrollLeft, Number.parseFloat(style.getPropertyValue('--dsh-dockkit-strip-fade-start'))]
+        return [box.scrollLeft, Number.parseFloat(style.getPropertyValue('--mice-dockkit-strip-fade-start'))]
       })
       expect(ramp[0]).toBe(12)
       expect(ramp[1]).toBeGreaterThanOrEqual(11)

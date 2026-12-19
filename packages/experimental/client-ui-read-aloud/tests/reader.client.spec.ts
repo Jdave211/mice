@@ -1,7 +1,7 @@
 /** Pacing, stop, failure, and continuation of one reading, and the audition of a voice, driven by a fake audio clock. */
-import type { MessageId } from '@deepseek-ai/dsh-api-remotes/client'
-import type { AudioFrame, ReadingPlan, ReadingTarget, SampleRequest, SegmentRequest } from '@deepseek-ai/dsh-read-aloud/types'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { MessageId } from '@mice-ai/mice-api-remotes/client'
+import type { AudioFrame, ReadingPlan, ReadingTarget, SampleRequest, SegmentRequest } from '@mice-ai/mice-read-aloud/types'
+import type { SessionId } from '@mice-ai/mice-session/types'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { Reader, type PcmPlayer, type ReaderState, type SampleTarget } from '../src/client/reader.ts'
 
@@ -22,7 +22,7 @@ const settle = async (ms = 0): Promise<void> => { await vi.advanceTimersByTimeAs
 
 /** A failure as the Remote face throws it. */
 function remoteFailure(code: string, details: object): Error {
-  return Object.assign(new Error(code), { isDSHRemoteError: true, code, details })
+  return Object.assign(new Error(code), { isMiceRemoteError: true, code, details })
 }
 
 /** One synthesis stream the test feeds by hand; a `deaf` one keeps delivering after its request was cancelled. */

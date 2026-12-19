@@ -6,22 +6,22 @@ import { existsSync, realpathSync } from 'node:fs'
 import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createRenderReport, h, type Fragment, type MembersPage } from '@deepseek-ai/cordis-plugin-im-core'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { FsError } from '@deepseek-ai/dsh-fs'
-import { SandboxedFileSystem } from '@deepseek-ai/dsh-fs-sandbox'
-import { ToolCallId } from '@deepseek-ai/dsh-llm'
-import SandboxPolicyService, { setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt, { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import ToolRuntime, { projectToolSchema, type ToolExecutionMode, type ToolExecutionResult } from '@deepseek-ai/dsh-tools'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@mice-ai/cordis'
+import { createRenderReport, h, type Fragment, type MembersPage } from '@mice-ai/cordis-plugin-im-core'
+import type { Agent } from '@mice-ai/mice-agent'
+import { FsError } from '@mice-ai/mice-fs'
+import { SandboxedFileSystem } from '@mice-ai/mice-fs-sandbox'
+import { ToolCallId } from '@mice-ai/mice-llm'
+import SandboxPolicyService, { setSandboxMode } from '@mice-ai/mice-sandbox-policy'
+import { SessionId } from '@mice-ai/mice-session'
+import SessionStore from '@mice-ai/mice-session-store'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import SystemPrompt, { renderPrompt } from '@mice-ai/mice-system-prompt'
+import * as NativeToolRegistry from '@mice-ai/mice-tool-registry-native'
+import { executeToolFixture } from '@mice-ai/mice-tool-testkit'
+import ToolRuntime, { projectToolSchema, type ToolExecutionMode, type ToolExecutionResult } from '@mice-ai/mice-tools'
+import { createLiveSession } from '@mice-ai/mice-agent-loop-testkit'
 import { outsideTempWorkspaceParent } from '../../../../scripts/snapshot-workspace-parent.ts'
 import {
   ImChatKey, ImMessageKey, ImSourceId, type ImBinding, type ImChat, type ImConfig, type ImHistory, type ImMessage,
@@ -313,7 +313,7 @@ describe('im tool registration', () => {
     const mounted = await mount({
       config: {
         tools: {
-          readOnly: true, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.dsh/im',
+          readOnly: true, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.mice/im',
         },
       },
     })
@@ -365,7 +365,7 @@ describe('im tool registration', () => {
     const mounted = await mount({
       config: {
         tools: {
-          readOnly: true, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.dsh/im',
+          readOnly: true, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.mice/im',
         },
       },
     })
@@ -463,7 +463,7 @@ describe('im_read and im_history', () => {
     const custom = await mount({
       config: {
         tools: {
-          readOnly: false, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 3, fileDir: '.dsh/im',
+          readOnly: false, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 3, fileDir: '.mice/im',
         },
       },
     })
@@ -480,7 +480,7 @@ describe('im_read and im_history', () => {
     const large = await mount({
       config: {
         tools: {
-          readOnly: false, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 600, maxMemberPages: 10, fileDir: '.dsh/im',
+          readOnly: false, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 600, maxMemberPages: 10, fileDir: '.mice/im',
         },
       },
     })
@@ -499,7 +499,7 @@ describe('im_read and im_history', () => {
     const small = await mount({
       config: {
         tools: {
-          readOnly: false, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 2, maxMemberPages: 10, fileDir: '.dsh/im',
+          readOnly: false, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 2, maxMemberPages: 10, fileDir: '.mice/im',
         },
       },
     })
@@ -569,7 +569,7 @@ describe('im_read and im_history', () => {
     const mounted = await mount({
       config: {
         tools: {
-          readOnly: false, maxReadBytes: 80, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.dsh/im',
+          readOnly: false, maxReadBytes: 80, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.mice/im',
         },
       },
     })
@@ -773,7 +773,7 @@ describe('im_read_file', () => {
     const result = value(await mounted.call('im_read_file', { id: '1.2' }))
     expect(result).toMatchObject({ id: '1.2', chat: CHAT, file: attachment })
     const path = result.path as string
-    expect(path).toMatch(/^\/work\/\.dsh\/im\/[0-9a-f]{8}\/1\.2-report\.pdf$/)
+    expect(path).toMatch(/^\/work\/\.mice\/im\/[0-9a-f]{8}\/1\.2-report\.pdf$/)
     expect(mounted.fs.writes).toEqual([{ key: path, data }])
   })
 
@@ -826,7 +826,7 @@ describe('im_read_file', () => {
   })
 
   it('enforces a session read-only sandbox override even when the deployment default is danger-full-access', async () => {
-    const directory = await mkdtemp(join(outsideTempWorkspaceParent(), '.dsh-im-tools-'))
+    const directory = await mkdtemp(join(outsideTempWorkspaceParent(), '.mice-im-tools-'))
     try {
       const workspace = join(realpathSync.native(directory), 'ws')
       await mkdir(workspace)
@@ -862,14 +862,14 @@ describe('im_read_file', () => {
       })
       expect(denied.isError).toBe(true)
       expect(textOf(denied)).toContain('read-only')
-      expect(existsSync(join(workspace, '.dsh'))).toBe(false)
+      expect(existsSync(join(workspace, '.mice'))).toBe(false)
     } finally {
       await rm(directory, { recursive: true, force: true })
     }
   })
 
   it('uses the calling session cwd as the workspace-write boundary instead of the deployment fallback', async () => {
-    const directory = await mkdtemp(join(outsideTempWorkspaceParent(), '.dsh-im-tools-'))
+    const directory = await mkdtemp(join(outsideTempWorkspaceParent(), '.mice-im-tools-'))
     try {
       const root = realpathSync.native(directory)
       const fallbackDir = join(root, 'fallback')
@@ -913,7 +913,7 @@ describe('im_read_file', () => {
       expect(new Uint8Array(await readFile(stagedPath))).toEqual(data)
 
       // Staging outside the session's workspace (even under the deployment fallback) is refused by the session policy.
-      config.tools.fileDir = '../fallback/.dsh/im'
+      config.tools.fileDir = '../fallback/.mice/im'
       const escaped = await executeToolFixture(ctx, {
         name: 'im_read_file',
         arguments: { id: '1.2' },
@@ -922,7 +922,7 @@ describe('im_read_file', () => {
         agent,
       })
       expect(escaped.isError).toBe(true)
-      expect(existsSync(join(fallbackDir, '.dsh'))).toBe(false)
+      expect(existsSync(join(fallbackDir, '.mice'))).toBe(false)
     } finally {
       await rm(directory, { recursive: true, force: true })
     }
@@ -971,7 +971,7 @@ describe('model-visible surface', () => {
     const readOnlyMount = await mount({
       config: {
         tools: {
-          readOnly: true, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.dsh/im',
+          readOnly: true, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.mice/im',
         },
       },
     })
@@ -1062,7 +1062,7 @@ describe('thread confinement, subagent idempotency, and tiny maxReadBytes', () =
     const mounted = await mount({
       config: {
         tools: {
-          readOnly: false, maxReadBytes: 10, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.dsh/im',
+          readOnly: false, maxReadBytes: 10, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.mice/im',
         },
       },
     })

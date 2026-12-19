@@ -6,15 +6,15 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act } from '@testing-library/react'
-import { SlotTestRuntime } from '@deepseek-ai/dsh-client-test-runtime'
-import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
+import { SlotTestRuntime } from '@mice-ai/mice-client-test-runtime'
+import type { PropsRuntime } from '@mice-ai/mice-client-ui-slots/client'
+import type { RemoteResult } from '@mice-ai/mice-typert-protocol'
 import { apply, inject, type ResourceSnapshot, type UseResource } from '../src/client/index.ts'
 import { apply as hostApply } from '../src/index.ts'
 import { ResourceRegistry } from '../src/client/resources.ts'
 import type { ResourceProvider } from '../src/client/contract.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@mice-ai/mice-client-ui-slots/client' {
   interface SlotMap {
     'resources.probe': { kind: 'single'; scope: 'root' }
     'resources.sessionProbe': { kind: 'single'; scope: 'session' }
@@ -25,7 +25,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   }
 }
 
-const A = 'dsh-resource://feed/one'
+const A = 'mice-resource://feed/one'
 let runtime: SlotTestRuntime | undefined
 
 afterEach(async () => {

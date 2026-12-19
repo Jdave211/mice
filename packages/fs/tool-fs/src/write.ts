@@ -2,14 +2,14 @@
  * Model-facing full-file write. It obtains an optional intent from the single policy slot, calls
  * `writeText` on the files of the call's environment without a stat, then records the resulting
  * version; no policy means an unconditional atomic create-or-overwrite.
- * @module @deepseek-ai/dsh-tool-fs/src/write
+ * @module @mice-ai/mice-tool-fs/src/write
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { ToolArgsError, defineTool } from '@deepseek-ai/dsh-tools'
-import type { DiffCallView, DiffResultView, ToolResult } from '@deepseek-ai/dsh-tools'
-import type { FsWriteOutcome } from '@deepseek-ai/dsh-fs'
-import type {} from '@deepseek-ai/dsh-fs'
+import type { Context } from '@mice-ai/cordis'
+import { ToolArgsError, defineTool } from '@mice-ai/mice-tools'
+import type { DiffCallView, DiffResultView, ToolResult } from '@mice-ai/mice-tools'
+import type { FsWriteOutcome } from '@mice-ai/mice-fs'
+import type {} from '@mice-ai/mice-fs'
 import { computeHunkDiffs, diffsFromMeta, pathFromMeta } from './diff.ts'
 import { remediateFsError } from './error.ts'
 import { mutationResult } from './mutation-result.ts'

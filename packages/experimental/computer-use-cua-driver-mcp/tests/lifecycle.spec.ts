@@ -1,14 +1,14 @@
 /** The external MCP process is replaced by barriers to pin disposal ordering. */
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import * as NativeToolRegistry from '@mice-ai/mice-tool-registry-native'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import ComputerUse from '@deepseek-ai/dsh-computer-use'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ComputerUseProviderName } from '@deepseek-ai/dsh-computer-use/types'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
+import { Context } from '@mice-ai/cordis'
+import ComputerUse from '@mice-ai/mice-computer-use'
+import { brandString } from '@mice-ai/mice-brand'
+import type { ComputerUseProviderName } from '@mice-ai/mice-computer-use/types'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import ToolRuntime from '@mice-ai/mice-tools'
 
 const fake = vi.hoisted(() => ({
   start: vi.fn<() => Promise<void>>(),
@@ -16,8 +16,8 @@ const fake = vi.hoisted(() => ({
   configurations: [] as unknown[],
 }))
 
-vi.mock('@deepseek-ai/dsh-mcp-client', async (importOriginal) => {
-  const original = await importOriginal<typeof import('@deepseek-ai/dsh-mcp-client')>()
+vi.mock('@mice-ai/mice-mcp-client', async (importOriginal) => {
+  const original = await importOriginal<typeof import('@mice-ai/mice-mcp-client')>()
   return {
     ...original,
     async apply(ctx: Context, config: unknown) {

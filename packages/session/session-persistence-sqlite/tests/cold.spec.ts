@@ -8,11 +8,11 @@ import { setImmediate as nextTurn } from 'node:timers/promises'
 import { Worker } from 'node:worker_threads'
 import { zstdCompressSync, zstdDecompressSync } from 'node:zlib'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { SESSION_FORMAT_VERSION, SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionHeader } from '@deepseek-ai/dsh-session'
-import { SessionAlreadyOwnedError, SessionFormatUnsupportedError, SessionPersistenceCorruptionError, SessionPersistenceNotFoundError } from '@deepseek-ai/dsh-session-persistence'
+import { Context } from '@mice-ai/cordis'
+import { createUserMessage } from '@mice-ai/mice-llm'
+import { SESSION_FORMAT_VERSION, SessionId, SessionLogOffset, SessionSeq } from '@mice-ai/mice-session'
+import type { SessionEvent, SessionHeader } from '@mice-ai/mice-session'
+import { SessionAlreadyOwnedError, SessionFormatUnsupportedError, SessionPersistenceCorruptionError, SessionPersistenceNotFoundError } from '@mice-ai/mice-session-persistence'
 import { Config } from '../src/index.ts'
 import { archiveRow, archiveSession, EVENT_CODEC_COLD, readArchive } from '../src/cold.ts'
 import { SessionWriteLease } from '../src/lease.ts'
@@ -88,7 +88,7 @@ const event: SessionEvent = { type: 'user/message', surfaceOp: 'append', seq: Se
   data: createUserMessage({ content: [{ type: 'text', text: 'x'.repeat(16_384) }], source: { kind: 'user' } }) }
 
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-cold-tier-'))
+  const root = await mkdtemp(join(tmpdir(), 'mice-cold-tier-'))
   const path = join(root, 'sessions.sqlite'), directory = `${path}.cold`
   const seed = sqliteLogs(path, root), report = vi.fn<(error: unknown) => void>()
   const dbs = [seed]
@@ -435,7 +435,7 @@ it('pages candidate batches larger than 32 Sessions and reports candidate scan f
   await expect.poll(() => f.count()).toBe(34)
 
   // Stage an unexpected outer scheduleArchive failure on a fresh store by dropping cold_segments.
-  const brokenRoot = await mkdtemp(join(tmpdir(), 'dsh-cold-broken-'))
+  const brokenRoot = await mkdtemp(join(tmpdir(), 'mice-cold-broken-'))
   onTestFinished(() => rm(brokenRoot, { recursive: true, force: true }))
   const brokenPath = join(brokenRoot, 'sessions.sqlite')
   const setup = sqliteLogs(brokenPath, brokenRoot)
@@ -446,7 +446,7 @@ it('pages candidate batches larger than 32 Sessions and reports candidate scan f
   db.close()
   const reportArchive = vi.fn<(error: unknown) => void>()
   // Bypass schema table check by dropping cold_segments after start, before the archive pass runs.
-  const freshRoot = await mkdtemp(join(tmpdir(), 'dsh-cold-drop-'))
+  const freshRoot = await mkdtemp(join(tmpdir(), 'mice-cold-drop-'))
   onTestFinished(() => rm(freshRoot, { recursive: true, force: true }))
   const freshPath = join(freshRoot, 'sessions.sqlite')
   const runner = sqliteLogs(freshPath, freshRoot, { coldAfterDays: 7, reportArchive })
@@ -533,7 +533,7 @@ it('skips in-store active handles and aborts duplicate or modified evictions cle
     ? { type: 'turn/start', seq: SessionSeq(idx), time: 1, data: { turn: idx / 2 + 1 } }
     : { type: 'turn/end', seq: SessionSeq(idx), time: 1, data: { turn: (idx + 1) / 2, reason: { kind: 'completed' } } })
   await f.write({ ...header, id: multiId }, many)
-  const f2Root = await mkdtemp(join(tmpdir(), 'dsh-cold-dup-'))
+  const f2Root = await mkdtemp(join(tmpdir(), 'mice-cold-dup-'))
   onTestFinished(() => rm(f2Root, { recursive: true, force: true }))
   const f2Path = join(f2Root, 'sessions.sqlite')
   const s0 = sqliteLogs(f2Path, f2Root)
@@ -560,7 +560,7 @@ it('skips in-store active handles and aborts duplicate or modified evictions cle
 })
 
 it('handles cold.ts size caps, short streams, platform branches, and strict format validation', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'dsh-cold-unit-'))
+  const dir = await mkdtemp(join(tmpdir(), 'mice-cold-unit-'))
   onTestFinished(() => rm(dir, { recursive: true, force: true }))
   const signal = new AbortController().signal
 
@@ -1037,7 +1037,7 @@ it('covers warm lease timeout, non-contention lease error, SQLITE_BUSY, concurre
 })
 
 it('covers SqliteSessionPersistence default 30-day archiving, warning logs, and compactStorage()', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-cold-provider-'))
+  const root = await mkdtemp(join(tmpdir(), 'mice-cold-provider-'))
   const ctx = new Context()
   onTestFinished(async () => { await ctx.fiber.dispose(); await rm(root, { recursive: true, force: true }) })
   const warn = vi.spyOn(ctx.logger, 'warn').mockImplementation(() => {})
@@ -1072,7 +1072,7 @@ it('covers SqliteSessionPersistence default 30-day archiving, warning logs, and 
 })
 
 it('covers compaction busy rollbacks and vacuum worker validation branches', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-cold-vacuum-'))
+  const root = await mkdtemp(join(tmpdir(), 'mice-cold-vacuum-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
 
   // Failed compaction with concurrent queued write and store.close() covers waitForCompaction & close .catch handlers!

@@ -7,26 +7,26 @@
  */
 
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import { agentPresetProjectionDefinition } from '@deepseek-ai/dsh-agent-preset-registry'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { SessionFollowFrame } from '@deepseek-ai/dsh-api-session-controller/types'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { Context } from '@mice-ai/cordis'
+import AgentRegistry from '@mice-ai/mice-agent'
+import { agentPresetProjectionDefinition } from '@mice-ai/mice-agent-preset-registry'
+import { createLiveSession } from '@mice-ai/mice-agent-loop-testkit'
+import { type SessionId } from '@mice-ai/mice-session'
+import { brandString } from '@mice-ai/mice-brand'
+import SessionStore from '@mice-ai/mice-session-store'
+import type { SessionFollowFrame } from '@mice-ai/mice-api-session-controller/types'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
 import {
   apply as sessionStatsApply, inject as sessionStatsInject, name as sessionStatsName,
-} from '@deepseek-ai/dsh-session-stats'
+} from '@mice-ai/mice-session-stats'
 import {
   apply as turnOutlineApply, inject as turnOutlineInject, name as turnOutlineName,
-} from '@deepseek-ai/dsh-session-turn-outline'
+} from '@mice-ai/mice-session-turn-outline'
 import {
   apply as toolTodoApply, Config as toolTodoConfig, inject as toolTodoInject, name as toolTodoName,
-} from '@deepseek-ai/dsh-tool-todo'
-import TokenMeter from '@deepseek-ai/dsh-token-meter'
+} from '@mice-ai/mice-tool-todo'
+import TokenMeter from '@mice-ai/mice-token-meter'
 import { createSessionTestRemote } from './test-remote.ts'
 
 const SUMMARY_EXCLUDED_KEYS = ['turnOutline', 'sessionStats', 'todos', 'imageLimits', 'contextPressure', 'contextBreakdown'] as const

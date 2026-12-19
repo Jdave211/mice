@@ -3,28 +3,28 @@
 import { useState } from 'react'
 import { act, cleanup, createEvent, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { DeepSeekModelsEditor } from '../src/client/DeepSeekModelsEditor.tsx'
-import type { DeepSeekModelDraft } from '../src/client/DeepSeekModelsEditor.tsx'
+import { MiceModelsEditor } from '../src/client/MiceModelsEditor.tsx'
+import type { MiceModelDraft } from '../src/client/MiceModelsEditor.tsx'
 import { ModelListEditor } from '../src/client/ModelListEditor.tsx'
 import { en } from '../src/client/locales.ts'
 
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
 
 function Editor(props: {
-  family: 'deepseek' | 'pi-ai'
-  initial: DeepSeekModelDraft[]
-  changed: (models: DeepSeekModelDraft[]) => void
+  family: 'compat' | 'pi-ai'
+  initial: MiceModelDraft[]
+  changed: (models: MiceModelDraft[]) => void
   disabled?: boolean
 }) {
   const [models, setModels] = useState(props.initial)
   const shared = {
     models, disabled: props.disabled === true, overridden: true, attempt: 0,
     t: (key: keyof typeof en) => en[key],
-    onChange: (next: DeepSeekModelDraft[]): void => { props.changed(next); setModels(next) },
+    onChange: (next: MiceModelDraft[]): void => { props.changed(next); setModels(next) },
     onReset: (): void => { setModels(props.initial) },
   }
-  return props.family === 'deepseek'
-    ? <DeepSeekModelsEditor {...shared} defaultContextWindow={undefined} defaultMaxTokens={undefined} />
+  return props.family === 'compat'
+    ? <MiceModelsEditor {...shared} defaultContextWindow={undefined} defaultMaxTokens={undefined} />
     : <ModelListEditor
       {...shared} probe={{ settingsNs: 'llm-pi-ai' }} onBusyChange={() => {}}
       operations={{ discoverModels: vi.fn(), storeCredential: vi.fn(), removeCredential: vi.fn(), writeSettings: vi.fn() }}
@@ -72,7 +72,7 @@ function leave(target: HTMLElement, relatedTarget: Node | null = null) {
   fireEvent(target, event)
 }
 
-describe.each(['deepseek', 'pi-ai'] as const)('%s model ordering', (family) => {
+describe.each(['compat', 'pi-ai'] as const)('%s model ordering', (family) => {
   it('shows a folded row as its model ID and display name without fields', () => {
     render(<Editor family={family} initial={[{ id: 'first', name: 'First' }, {}]} changed={vi.fn()} />)
     expect(toggle(1).getAttribute('aria-expanded')).toBe('false')
@@ -135,7 +135,7 @@ describe.each(['deepseek', 'pi-ai'] as const)('%s model ordering', (family) => {
     const dataTransfer = transfer()
     fireEvent.dragStart(source, { dataTransfer })
     expect(dataTransfer.effectAllowed).toBe('move')
-    expect(dataTransfer.setData).toHaveBeenCalledExactlyOnceWith('application/x-dsh-model-order', '1')
+    expect(dataTransfer.setData).toHaveBeenCalledExactlyOnceWith('application/x-mice-model-order', '1')
     fireEvent.dragOver(destination, { dataTransfer })
     expect(dataTransfer.dropEffect).toBe('move')
     expect(changed).not.toHaveBeenCalled()
@@ -149,8 +149,8 @@ describe.each(['deepseek', 'pi-ai'] as const)('%s model ordering', (family) => {
     expect(toggle(3).getAttribute('aria-expanded')).toBe('false')
     fireEvent.click(toggle(3))
     expect(screen.getByLabelText<HTMLInputElement>(`${en.contextWindow} 3`).value).toBe('unfinished')
-    // Leaving a field respells a readable count in the DeepSeek catalog only; unreadable text stays in both.
-    expect(screen.getByLabelText<HTMLInputElement>(`${en.maxTokens} 3`).value).toBe(family === 'deepseek' ? '2K' : '2000')
+    // Leaving a field respells a readable count in the Mice catalog only; unreadable text stays in both.
+    expect(screen.getByLabelText<HTMLInputElement>(`${en.maxTokens} 3`).value).toBe(family === 'compat' ? '2K' : '2000')
     expect(screen.queryByLabelText(`${en.contextWindow} 1`)).toBeNull()
     expect(first.contextWindow).toBe(4096)
   })
@@ -327,8 +327,8 @@ describe.each(['deepseek', 'pi-ai'] as const)('%s model ordering', (family) => {
     fireEvent.click(screen.getByRole('button', { name: `${en.removeModel} 1` }))
     expect(list.isConnected).toBe(true)
     expect(list.querySelector('[data-row-key]')).toBeNull()
-    // Only the DeepSeek catalog explains an empty list; a hand-declared pi-ai route has nothing to inherit.
-    expect(screen.queryByText(en.modelsEmpty) !== null).toBe(family === 'deepseek')
+    // Only the Mice catalog explains an empty list; a hand-declared pi-ai route has nothing to inherit.
+    expect(screen.queryByText(en.modelsEmpty) !== null).toBe(family === 'compat')
     expect(screen.queryByText(en.modelsInherited)).toBeNull()
   })
 
@@ -377,7 +377,7 @@ it('does not accept another provider editor\'s dragged model', () => {
   const firstChanged = vi.fn()
   const secondChanged = vi.fn()
   const first = render(<Editor family="pi-ai" initial={[{ id: 'a' }, { id: 'b' }]} changed={firstChanged} />)
-  const second = render(<Editor family="deepseek" initial={[{ id: 'c' }, { id: 'd' }]} changed={secondChanged} />)
+  const second = render(<Editor family="compat" initial={[{ id: 'c' }, { id: 'd' }]} changed={secondChanged} />)
   const source = entry(1, first.container)
   const destination = entry(2, second.container)
   const dataTransfer = transfer()

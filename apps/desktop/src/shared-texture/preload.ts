@@ -1,7 +1,7 @@
-/** Product-document half of `dshDesktop.textures`: imports Main's texture transfers and reports their lifetime to Main. */
+/** Product-document half of `miceDesktop.textures`: imports Main's texture transfers and reports their lifetime to Main. */
 import { sharedTexture } from 'electron'
 import { DESKTOP_IPC } from '../ipc.ts'
-import type { SharedTextureClientExport, SharedTextureLease } from '@deepseek-ai/dsh-shared-texture/types'
+import type { SharedTextureClientExport, SharedTextureLease } from '@mice-ai/mice-shared-texture/types'
 import type { SharedTextureRendererImport, SharedTextureTransferMessage } from './transfer.ts'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -52,7 +52,7 @@ export interface SharedTextureRendererIpc {
 }
 
 /**
- * Receive Main's texture transfers and return the operations exposed as `dshDesktop.textures`. Only the application
+ * Receive Main's texture transfers and return the operations exposed as `miceDesktop.textures`. Only the application
  * preload calls this. For each texture the document reports its import result to Main at once, and its release only
  * after the consumer released the lease and the GPU work that used the texture completed. A transfer whose metadata is
  * not JSON, or that arrives while no consumer is registered, is refused before import, so Main releases it at once.

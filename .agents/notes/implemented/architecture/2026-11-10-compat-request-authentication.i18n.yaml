@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for 2026-11-10-compat-request-authentication.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-10-compat-request-authentication.md
+/agent-note-mice-request-authentication-one-service-releases-the-api-key-or-the-account-sign-in-to-every-mice-consumer:
+  en: 76baee82789041fe
+  zh: 4e311d2689dded02
+/agent-note-mice-request-authentication-one-service-releases-the-api-key-or-the-account-sign-in-to-every-mice-consumer/problem:
+  en: ff25afacb7f6d1c8
+  zh: c1cf32918a562142
+/agent-note-mice-request-authentication-one-service-releases-the-api-key-or-the-account-sign-in-to-every-mice-consumer/decision:
+  en: 6be40a36f6f8df9f
+  zh: c9c242d7e6a1769d
+/agent-note-mice-request-authentication-one-service-releases-the-api-key-or-the-account-sign-in-to-every-mice-consumer/alternatives-considered:
+  en: c58f0339e8cac767
+  zh: 2166b134965c7720
+/agent-note-mice-request-authentication-one-service-releases-the-api-key-or-the-account-sign-in-to-every-mice-consumer/consequences:
+  en: dabf5ef5c18a1e5d
+  zh: 23abfe81a4df40ca

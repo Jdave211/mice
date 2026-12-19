@@ -5,48 +5,48 @@
 /:
   en: f39f447d6683d739
   zh: 7f6ae03d5d86eccb
-/deepseek-ai-dsh-session-data:
-  en: 3344ef712511fd48
-  zh: 3abfdcb6b3823edc
-/deepseek-ai-dsh-session-data/summary:
-  en: 4d2037ae23aebf2e
-  zh: da08aa25af96708f
-/deepseek-ai-dsh-session-data/table-of-contents:
+/mice-ai-mice-session-data:
+  en: 5c1ed2836635ea27
+  zh: 56a17415819122ea
+/mice-ai-mice-session-data/summary:
+  en: 2fdf6f8246b3e635
+  zh: 9efb9f173ca4fdb7
+/mice-ai-mice-session-data/table-of-contents:
   en: 80b31a934611cb4a
   zh: 05f3f7f9cb2fd881
-/deepseek-ai-dsh-session-data/use-this-package:
+/mice-ai-mice-session-data/use-this-package:
   en: bbff250eba0f1b89
   zh: 0a618f05cc88ee2b
-/deepseek-ai-dsh-session-data/use-this-package/when-to-use-it:
-  en: f8c50618b885f3e3
-  zh: 24417e5e276ad9a6
-/deepseek-ai-dsh-session-data/use-this-package/entry-point:
+/mice-ai-mice-session-data/use-this-package/when-to-use-it:
+  en: 91a14d6e1a1a2115
+  zh: cba07357a25390bd
+/mice-ai-mice-session-data/use-this-package/entry-point:
   en: 53990f62bc1b94c5
   zh: c936e127b4bea4d4
-/deepseek-ai-dsh-session-data/use-this-package/read-only-and-writable-data:
+/mice-ai-mice-session-data/use-this-package/read-only-and-writable-data:
   en: fb62b8553daa8ce6
   zh: 929c500bfdf78107
-/deepseek-ai-dsh-session-data/use-this-package/evaluate-state-by-definition:
+/mice-ai-mice-session-data/use-this-package/evaluate-state-by-definition:
   en: 515c4e7d443b2780
   zh: f1f2f020613df8e1
-/deepseek-ai-dsh-session-data/use-this-package/fork-child-data:
+/mice-ai-mice-session-data/use-this-package/fork-child-data:
   en: c1d56b09fcbab41c
   zh: d9a7ecc283565979
-/deepseek-ai-dsh-session-data/use-this-package/errors:
-  en: a8fd01358b3fcac0
-  zh: c065595ec831ca36
-/deepseek-ai-dsh-session-data/use-this-package/module-augmentation:
-  en: 8b2f51c0ea9ccad3
-  zh: cc20f2982c0114a9
-/deepseek-ai-dsh-session-data/understand-the-implementation:
+/mice-ai-mice-session-data/use-this-package/errors:
+  en: ecaaef282378b8cc
+  zh: c328303bcac96357
+/mice-ai-mice-session-data/use-this-package/module-augmentation:
+  en: b6c862aa20e9c5f3
+  zh: 8e89c73bc6a80174
+/mice-ai-mice-session-data/understand-the-implementation:
   en: 267f0619f21be6d7
   zh: 3276d40ae8d2db4b
-/deepseek-ai-dsh-session-data/further-exploration:
-  en: b7a017f607da99f5
-  zh: 4122202138816372
-/deepseek-ai-dsh-session-data/known-limitations-and-deferred-work:
+/mice-ai-mice-session-data/further-exploration:
+  en: 46159fe788790062
+  zh: 80b5e2b58585598d
+/mice-ai-mice-session-data/known-limitations-and-deferred-work:
   en: 08eff4636b849b5b
   zh: 9bab93e1be86cb8a
-/deepseek-ai-dsh-session-data/dev-note:
+/mice-ai-mice-session-data/dev-note:
   en: 5de1d6304e00c58f
   zh: 3fee785f424f1018

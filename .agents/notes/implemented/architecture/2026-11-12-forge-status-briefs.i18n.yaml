@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-12-forge-status-briefs.md
 /agent-note-forge-status-briefs:
-  en: 51cd3647298126c4
-  zh: 07f18bcd7bd2a7c3
+  en: 7c171722799837cf
+  zh: 0e19c093ed0a1757
 /agent-note-forge-status-briefs/problem:
-  en: f99803963e0818f4
-  zh: b4aba14e12cdeede
+  en: 07ebc6d31f077160
+  zh: 6d7ddda7b3043fc1
 /agent-note-forge-status-briefs/decision:
-  en: 847ad02b06062771
-  zh: ce8747cbc2b15545
+  en: 0a3127777f040b08
+  zh: fa51cb79ba0e3a7b
 /agent-note-forge-status-briefs/alternatives-considered:
   en: 4dfbe3ae83d89e7a
   zh: 74ded5f0f1b8c5b3

@@ -2,32 +2,32 @@
  * JSON-RPC methods and notifications for out-of-process harness SDKs.
  * The surrounding context owns plugins, persistence, and configured adapters.
  *
- * @module @deepseek-ai/dsh-sdk-jsonrpc-server/server
+ * @module @mice-ai/mice-sdk-jsonrpc-server/server
  */
 
-import type {} from '@deepseek-ai/dsh-fs'
-import { FiberState, type Context, type Fiber } from '@deepseek-ai/cordis'
+import type {} from '@mice-ai/mice-fs'
+import { FiberState, type Context, type Fiber } from '@mice-ai/cordis'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { resolve } from 'node:path'
 import { QueryActivity } from './query-activity.ts'
 import { SdkUserQuestionBridge } from './user-questions.ts'
 import { queryCommand } from './query-input.ts'
 import { queryCommandImages, queryContent } from './query-content.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { Agent, AgentHandle } from '@deepseek-ai/dsh-agent'
-import { admitEncodedImages, type EncodedImageAttachment, type ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
-import { createUserMessage, type ReasoningEffortId, type ContentBlock, type LlmRuntime } from '@deepseek-ai/dsh-llm'
-import type { SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import { canonicalClientTimeZone } from '@deepseek-ai/dsh-util-time'
-import type {} from '@deepseek-ai/dsh-working-directory'
-import type {} from '@deepseek-ai/dsh-user-approval'
-import type {} from '@deepseek-ai/dsh-permission-presets'
+import { brandString } from '@mice-ai/mice-brand'
+import type { Agent, AgentHandle } from '@mice-ai/mice-agent'
+import { admitEncodedImages, type EncodedImageAttachment, type ImageAttachmentRef } from '@mice-ai/mice-attachment'
+import { createUserMessage, type ReasoningEffortId, type ContentBlock, type LlmRuntime } from '@mice-ai/mice-llm'
+import type { SessionId, SessionLogOffset } from '@mice-ai/mice-session'
+import { canonicalClientTimeZone } from '@mice-ai/mice-util-time'
+import type {} from '@mice-ai/mice-working-directory'
+import type {} from '@mice-ai/mice-user-approval'
+import type {} from '@mice-ai/mice-permission-presets'
 
-import type {} from '@deepseek-ai/dsh-schedule'
-import type {} from '@deepseek-ai/dsh-mcp-manager'
-import type { SubagentRunEndInfo } from '@deepseek-ai/dsh-subagent'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import * as LlmDeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
+import type {} from '@mice-ai/mice-schedule'
+import type {} from '@mice-ai/mice-mcp-manager'
+import type { SubagentRunEndInfo } from '@mice-ai/mice-subagent'
+import MiceAuth from '@mice-ai/mice-compat-auth'
+import * as LlmMice from '@mice-ai/mice-llm-compat-api-key'
 import type {
   ApprovalRequestParams,
   CommandExecution,
@@ -47,9 +47,9 @@ import type {
   SdkEncodedImageBlock,
   SubagentFinishedNotification,
   SubagentStartedNotification,
-} from '@deepseek-ai/dsh-sdk-protocol'
+} from '@mice-ai/mice-sdk-protocol'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@mice-ai/mice-llm' {
   interface MessageSourceMap {
     /** SDK prompt with its canonical user time zone, when one was reported or sampled. */
     'sdk-user': { kind: 'user'; clientTimeZone?: string }
@@ -141,8 +141,8 @@ function successStatus(reason: string, options: HarnessSdkJsonRpcServerOptions):
  */
 export class HarnessSdkJsonRpcServer {
   private cwd = process.cwd()
-  private provider = 'deepseek-official'
-  private model = 'deepseek-official'
+  private provider = 'compat-official'
+  private model = 'compat-official'
   private reasoningEffort: ReasoningEffortId | undefined
   private maxTokens: number | undefined
   private llmFiber: { dispose(): Promise<void> } | undefined
@@ -278,7 +278,7 @@ export class HarnessSdkJsonRpcServer {
   }
 
   /**
-   * Validate and configure the SDK route, mounting the DeepSeek fallback only when unowned, then hold the answer for
+   * Validate and configure the SDK route, mounting the Mice fallback only when unowned, then hold the answer for
    * startup work for at most the configured `startupWaitMs`.
    * @param params - SDK handshake parameters.
    * @returns server identity for the handshake.
@@ -302,11 +302,11 @@ export class HarnessSdkJsonRpcServer {
       ? undefined
       : brandString<ReasoningEffortId>(params.reasoningEffort)
     if (!this.hasAdapterFor(provider)) {
-      if (provider !== 'deepseek-official') throw new Error(`no adapter registered for provider "${provider}"`)
-      // The route requires the DeepSeek authentication service; a composition without one gets it with the fallback route.
-      if (this.ctx.get('deepseekAuth') === undefined) this.authFiber = await this.ctx.plugin(DeepSeekAuth)
+      if (provider !== 'compat-official') throw new Error(`no adapter registered for provider "${provider}"`)
+      // The route requires the Mice authentication service; a composition without one gets it with the fallback route.
+      if (this.ctx.get('compatAuth') === undefined) this.authFiber = await this.ctx.plugin(MiceAuth)
       try {
-        this.llmFiber = await this.ctx.plugin(LlmDeepSeek)
+        this.llmFiber = await this.ctx.plugin(LlmMice)
       } catch (error: unknown) {
         // Without the route nothing here uses the authentication service this call mounted.
         const mounted = this.authFiber
@@ -333,7 +333,7 @@ export class HarnessSdkJsonRpcServer {
     this.userQuestions.enabled = params.capabilities?.userQuestions === true
     this.initialized = true
     this.initialization.resolve()
-    return { serverInfo: { name: 'deepseek-harness-sdk-runtime', version: '0.0.1' } }
+    return { serverInfo: { name: 'mice-sdk-runtime', version: '0.0.1' } }
   }
 
   /**
@@ -681,7 +681,7 @@ export class HarnessSdkJsonRpcServer {
       case 'shutdown':
         return this.shutdown()
       default:
-        throw new Error(`unknown DeepSeek Harness SDK runtime method: ${method}`)
+        throw new Error(`unknown Mice SDK runtime method: ${method}`)
     }
   }
 
@@ -717,7 +717,7 @@ export class HarnessSdkJsonRpcServer {
     // No preset composition: this server's compositions keep the model-facing
     // rows in the host plane, so this agent reads them from the global layer. A
     // deployment that configures a roster has to join one here first
-    // (@deepseek-ai/dsh-agent-preset-registry README, "Composing a child agent").
+    // (@mice-ai/mice-agent-preset-registry README, "Composing a child agent").
     const agentOptions = {
       provider: this.provider,
       model: this.model,

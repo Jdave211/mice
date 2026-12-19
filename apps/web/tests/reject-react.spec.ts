@@ -20,7 +20,7 @@ async function bundleShell(files: Readonly<Record<string, string>>): Promise<voi
   if (!loaded) throw new Error('Expected the Web build configuration')
   // The product isolation check requires the full application's HTML entry.
   const plugins = (loaded.config.plugins ?? []).flat().filter(plugin => !(plugin && typeof plugin === 'object'
-    && 'name' in plugin && plugin.name === 'dsh-product-web-bundle-isolation'))
+    && 'name' in plugin && plugin.name === 'mice-product-web-bundle-isolation'))
   const workerPlugins = loaded.config.worker?.plugins
   await build({
     ...loaded.config, configFile: false, plugins: [...plugins, externalPackages],
@@ -32,7 +32,7 @@ async function bundleShell(files: Readonly<Record<string, string>>): Promise<voi
 
 it.each(['react', 'react/jsx-runtime', 'react-dom', 'react-dom/client'])('rejects a shell entry that imports %s', async (specifier) => {
   await expect(bundleShell({ 'entry.js': `import ${JSON.stringify(specifier)}\n` }))
-    .rejects.toThrow(new RegExp(`web shell: \\S+/entry\\.js imports "${specifier}"\\. The @deepseek-ai/dsh-client-ui-react Client row supplies React`, 'u'))
+    .rejects.toThrow(new RegExp(`web shell: \\S+/entry\\.js imports "${specifier}"\\. The @mice-ai/mice-client-ui-react Client row supplies React`, 'u'))
 })
 
 it('names the dependency that imports React when the entry reaches it indirectly', async () => {
@@ -49,7 +49,7 @@ it('rejects React in a Worker bundle of the shell', async () => {
 
 it('builds a shell graph that imports Cordis, Zod, and packages whose names only start with react', async () => {
   await expect(bundleShell({
-    'entry.js': 'import \'@deepseek-ai/cordis\'\nimport \'zod\'\nimport \'react-virtual-fixture\'\nimport \'./task.js?worker\'\n',
+    'entry.js': 'import \'@mice-ai/cordis\'\nimport \'zod\'\nimport \'react-virtual-fixture\'\nimport \'./task.js?worker\'\n',
     'task.js': 'import \'zod\'\n',
   })).resolves.toBeUndefined()
 })

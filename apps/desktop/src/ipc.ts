@@ -1,54 +1,54 @@
-import type { DesktopFileActions } from '@deepseek-ai/dsh-client-ui-file-actions/types'
+import type { DesktopFileActions } from '@mice-ai/mice-client-ui-file-actions/types'
 /** Typed preload operations exposed only by the Electron shell. */
 
-export type { DesktopChannelState, DesktopChannelChangeResult } from '@deepseek-ai/dsh-client-ui-settings-general/types'
-import type { DesktopChannelBridge, DesktopChannelState } from '@deepseek-ai/dsh-client-ui-settings-general/types'
-import type { DesktopKeyboardApi, DesktopShortcutsApi } from '@deepseek-ai/dsh-client-shortcuts/protocol'
+export type { DesktopChannelState, DesktopChannelChangeResult } from '@mice-ai/mice-client-ui-settings-general/types'
+import type { DesktopChannelBridge, DesktopChannelState } from '@mice-ai/mice-client-ui-settings-general/types'
+import type { DesktopKeyboardApi, DesktopShortcutsApi } from '@mice-ai/mice-client-shortcuts/protocol'
 import type { IpcMainInvokeEvent } from 'electron'
-import type { DesktopBrowserBridge } from '@deepseek-ai/dsh-client-ui-sidebar-browser/types'
-import type { DesktopFileDrag } from '@deepseek-ai/dsh-util-file-drag'
-import type { SharedTextureClientExport } from '@deepseek-ai/dsh-shared-texture/types'
+import type { DesktopBrowserBridge } from '@mice-ai/mice-client-ui-sidebar-browser/types'
+import type { DesktopFileDrag } from '@mice-ai/mice-util-file-drag'
+import type { SharedTextureClientExport } from '@mice-ai/mice-shared-texture/types'
 
 /** IPC channel names kept private to the desktop application bundle. */
 export const DESKTOP_IPC = {
-  fileSave: 'dsh-desktop:file-save',
-  clipboardImageRead: 'dsh-desktop:clipboard-image-read',
-  shortcutsInput: 'dsh-desktop:shortcuts-input',
-  shortcutsCloseWindow: 'dsh-desktop:shortcuts-close-window',
-  shortcutsGet: 'dsh-desktop:shortcuts-get',
-  shortcutsEdit: 'dsh-desktop:shortcuts-edit',
-  shortcutsChanged: 'dsh-desktop:shortcuts-changed',
-  shortcutsRecording: 'dsh-desktop:shortcuts-recording',
-  boot: 'dsh-desktop:boot',
-  enterWorkspace: 'dsh-desktop:enter-workspace',
-  onboardingActive: 'dsh-desktop:onboarding-active',
-  onboardingApiKey: 'dsh-desktop:onboarding-api-key',
-  bootFailed: 'dsh-desktop:boot-failed',
-  browserAcquire: 'dsh-desktop:browser-acquire',
-  browserRelease: 'dsh-desktop:browser-release',
-  browserOpenRequested: 'dsh-desktop:browser-open-requested',
-  directoryPick: 'dsh-desktop:directory-pick',
-  fileDragPrepare: 'dsh-desktop:file-drag-prepare',
-  fileDragCancel: 'dsh-desktop:file-drag-cancel',
-  fileDragStart: 'dsh-desktop:file-drag-start',
-  fileDragRelease: 'dsh-desktop:file-drag-release',
-  deviceInfo: 'dsh-desktop:device-info',
-  localeBootstrap: 'dsh-desktop:locale-bootstrap',
-  localeChanged: 'dsh-desktop:locale-changed',
-  updatesChannelGet: 'dsh-desktop:updates-channel-get',
-  updatesChannelSet: 'dsh-desktop:updates-channel-set',
-  updatesChannelUnlock: 'dsh-desktop:updates-channel-unlock',
-  updatesChannelChanged: 'dsh-desktop:updates-channel-changed',
-  updatesStatus: 'dsh-desktop:updates-status',
-  updatesOpen: 'dsh-desktop:updates-open',
-  updatesPresentation: 'dsh-desktop:updates-presentation',
-  nativeThemeSet: 'dsh-desktop:native-theme-set',
-  windowFullscreen: 'dsh-desktop:window-fullscreen',
-  windowsAppearance: 'dsh-desktop:windows-appearance',
-  windowsMenu: 'dsh-desktop:windows-menu',
-  sharedTexture: 'dsh-desktop:shared-texture',
-  sharedTextureImported: 'dsh-desktop:shared-texture-imported',
-  sharedTextureReleased: 'dsh-desktop:shared-texture-released',
+  fileSave: 'mice-desktop:file-save',
+  clipboardImageRead: 'mice-desktop:clipboard-image-read',
+  shortcutsInput: 'mice-desktop:shortcuts-input',
+  shortcutsCloseWindow: 'mice-desktop:shortcuts-close-window',
+  shortcutsGet: 'mice-desktop:shortcuts-get',
+  shortcutsEdit: 'mice-desktop:shortcuts-edit',
+  shortcutsChanged: 'mice-desktop:shortcuts-changed',
+  shortcutsRecording: 'mice-desktop:shortcuts-recording',
+  boot: 'mice-desktop:boot',
+  enterWorkspace: 'mice-desktop:enter-workspace',
+  onboardingActive: 'mice-desktop:onboarding-active',
+  onboardingApiKey: 'mice-desktop:onboarding-api-key',
+  bootFailed: 'mice-desktop:boot-failed',
+  browserAcquire: 'mice-desktop:browser-acquire',
+  browserRelease: 'mice-desktop:browser-release',
+  browserOpenRequested: 'mice-desktop:browser-open-requested',
+  directoryPick: 'mice-desktop:directory-pick',
+  fileDragPrepare: 'mice-desktop:file-drag-prepare',
+  fileDragCancel: 'mice-desktop:file-drag-cancel',
+  fileDragStart: 'mice-desktop:file-drag-start',
+  fileDragRelease: 'mice-desktop:file-drag-release',
+  deviceInfo: 'mice-desktop:device-info',
+  localeBootstrap: 'mice-desktop:locale-bootstrap',
+  localeChanged: 'mice-desktop:locale-changed',
+  updatesChannelGet: 'mice-desktop:updates-channel-get',
+  updatesChannelSet: 'mice-desktop:updates-channel-set',
+  updatesChannelUnlock: 'mice-desktop:updates-channel-unlock',
+  updatesChannelChanged: 'mice-desktop:updates-channel-changed',
+  updatesStatus: 'mice-desktop:updates-status',
+  updatesOpen: 'mice-desktop:updates-open',
+  updatesPresentation: 'mice-desktop:updates-presentation',
+  nativeThemeSet: 'mice-desktop:native-theme-set',
+  windowFullscreen: 'mice-desktop:window-fullscreen',
+  windowsAppearance: 'mice-desktop:windows-appearance',
+  windowsMenu: 'mice-desktop:windows-menu',
+  sharedTexture: 'mice-desktop:shared-texture',
+  sharedTextureImported: 'mice-desktop:shared-texture-imported',
+  sharedTextureReleased: 'mice-desktop:shared-texture-released',
 } as const
 
 /** Desktop release update state rendered by desktop-owned UI. */
@@ -95,7 +95,7 @@ export interface DesktopUpdatePresentation {
 }
 
 /** Product documents cannot supply update versions, package URLs, or installation authorization. */
-export interface DshDesktopProductApi {
+export interface MiceDesktopProductApi {
   readonly fileActions: DesktopFileActions
   readonly protocolVersion: 1
   readonly browser: DesktopBrowserBridge
@@ -121,7 +121,7 @@ export interface DshDesktopProductApi {
 }
 
 /** Scheme of Desktop-owned application documents. */
-export const SCHEME = 'dsh-app'
+export const SCHEME = 'mice-app'
 
 /**
  * Reject IPC outside the allowed Desktop document origins.
@@ -130,9 +130,9 @@ export const SCHEME = 'dsh-app'
  */
 export function assertDesktopSender(event: IpcMainInvokeEvent, hostnames: readonly string[]): void {
   const senderFrame = event.senderFrame
-  if (senderFrame === null) throw new Error('dsh desktop: rejected IPC without a sender frame')
+  if (senderFrame === null) throw new Error('mice desktop: rejected IPC without a sender frame')
   const url = new URL(senderFrame.url)
   if (url.protocol !== `${SCHEME}:` || !hostnames.includes(url.hostname)) {
-    throw new Error('dsh desktop: rejected IPC from an unowned renderer')
+    throw new Error('mice desktop: rejected IPC from an unowned renderer')
   }
 }

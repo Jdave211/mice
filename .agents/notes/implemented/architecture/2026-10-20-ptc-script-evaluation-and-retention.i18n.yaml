@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-20-ptc-script-evaluation-and-retention.md
 /agent-note-ptc-script-evaluation-and-state-retention:
-  en: e222c8cda4cee561
-  zh: 9e624e5643ad2984
+  en: 106d1559cf0aaedd
+  zh: d74ef7e65226f555
 /agent-note-ptc-script-evaluation-and-state-retention/problem:
   en: 2da844a2a4e1903b
   zh: 3b74ba7c1bcdae89
 /agent-note-ptc-script-evaluation-and-state-retention/decision:
-  en: 4beff8714f1d1555
-  zh: a22019a90989eb66
+  en: a80192a43c9a6f01
+  zh: c4c524ad0d910a3c
 /agent-note-ptc-script-evaluation-and-state-retention/alternatives-considered:
   en: 8ee3f3c7e04b4f25
   zh: ac604fa8debcfebf
 /agent-note-ptc-script-evaluation-and-state-retention/consequences:
-  en: 34a74c2866b2fdff
-  zh: 4d9971b9c3b26785
+  en: 760431f81cc97656
+  zh: e7b0e660010790a8

@@ -1,9 +1,9 @@
 /** The shell executor's settings page: the limits every command the agent runs is bound by. */
 
 import { useCallback } from 'react'
-import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
-import { SettingsForm, SettingsValueField } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type {} from '@mice-ai/mice-client-ui-plugin-manager/client'
+import { SettingsForm, SettingsValueField } from '@mice-ai/mice-client-ui-primitives/client'
+import type { InjectFace, PropsLocale, PropsRuntime } from '@mice-ai/mice-client-ui-slots/client'
 import { formLabels } from './locales.ts'
 import type { ShellCardFace } from './shell-card-controller.ts'
 

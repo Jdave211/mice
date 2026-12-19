@@ -10,7 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { loadFrameForwardingBindings } from '../src/host/native.ts'
 import type { FrameForwardingBindings, FrameForwardingReceiverEvent } from '../src/host/native.ts'
 import { FrameForwarder } from '../src/host/forwarder.ts'
-import type { SharedTextureNativeSink, SharedTextureService } from '@deepseek-ai/dsh-shared-texture'
+import type { SharedTextureNativeSink, SharedTextureService } from '@mice-ai/mice-shared-texture'
 import { buildFakeSink, type FakeSinkAddon } from './fake-sink.ts'
 
 type Event = FrameForwardingReceiverEvent
@@ -21,7 +21,7 @@ describe.skipIf(process.platform !== 'darwin')('malicious producer over the rece
   let bindings: FrameForwardingBindings
   let fakes: FakeSinkAddon
   beforeAll(async () => {
-    temporary = await mkdtemp(join(tmpdir(), 'dsh-malicious-producer-'))
+    temporary = await mkdtemp(join(tmpdir(), 'mice-malicious-producer-'))
     const built = buildFakeSink(temporary)
     fakes = built.fakes
     const native = fileURLToPath(new URL('../native/', import.meta.url))

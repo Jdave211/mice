@@ -1,15 +1,15 @@
 ---
-description: "Bubblewrap（bwrap）参数与 stderr 诊断，在 read-only 或 workspace-write 沙箱策略下限制 Linux 命令的文件写入；由 dsh-sandbox-local 与 dsh-environment 守护进程使用。"
+description: "Bubblewrap（bwrap）参数与 stderr 诊断，在 read-only 或 workspace-write 沙箱策略下限制 Linux 命令的文件写入；由 mice-sandbox-local 与 mice-environment 守护进程使用。"
 kind: "package-library"
 ---
 
-# @deepseek-ai/dsh-util-bwrap
+# @mice-ai/mice-util-bwrap
 
 [English](README.md) | 中文
 
 ## 概述
 
-使用 `dsh-util-bwrap` 在 Bubblewrap（`bwrap`）下运行 Linux 命令，使其只能写入沙箱策略允许的位置。`bwrapRunnerArgv` 返回位于 `--` 与命令之前的 `bwrap` 程序和 profile 参数；`bwrapProfileArgs` 只返回 profile 参数。`BWRAP_DENIAL_SIGNATURES` 与 `BWRAP_RUNNER_FAILURE_RULES` 让调用方区分被 profile 拒绝的写入与导致命令未能运行的 Bubblewrap 失败。[`dsh-sandbox-local`](../../sandbox/sandbox-local/README.zh.md) 为其 Linux `bwrap` runner 导入本库，[`dsh-environment`](../../experimental/environment/README.zh.md) 的守护进程为受限运行的命令导入本库；本库不注册任何服务。
+使用 `mice-util-bwrap` 在 Bubblewrap（`bwrap`）下运行 Linux 命令，使其只能写入沙箱策略允许的位置。`bwrapRunnerArgv` 返回位于 `--` 与命令之前的 `bwrap` 程序和 profile 参数；`bwrapProfileArgs` 只返回 profile 参数。`BWRAP_DENIAL_SIGNATURES` 与 `BWRAP_RUNNER_FAILURE_RULES` 让调用方区分被 profile 拒绝的写入与导致命令未能运行的 Bubblewrap 失败。[`mice-sandbox-local`](../../sandbox/sandbox-local/README.zh.md) 为其 Linux `bwrap` runner 导入本库，[`mice-environment`](../../experimental/environment/README.zh.md) 的守护进程为受限运行的命令导入本库；本库不注册任何服务。
 
 ## 目录
 
@@ -25,18 +25,18 @@ kind: "package-library"
 <a id="use-this-package"></a>
 ## 使用本包
 
-自行构造 Bubblewrap 调用时导入这些构建函数。若命令需要按当前平台选择 runner、功能探测与失败即关闭（fail-closed）行为，请改为挂载 [`dsh-sandbox-local`](../../sandbox/sandbox-local/README.zh.md)。
+自行构造 Bubblewrap 调用时导入这些构建函数。若命令需要按当前平台选择 runner、功能探测与失败即关闭（fail-closed）行为，请改为挂载 [`mice-sandbox-local`](../../sandbox/sandbox-local/README.zh.md)。
 
 ### 何时使用
 
-`dsh-sandbox-local` 在三处调用本库：其 Linux runner 链中的 `bwrap` 档、判断该档是否可用的探测，以及追加到操作方配置的 `runnerCommand` 之后的 profile 参数。`dsh-environment` 守护进程在两处调用本库：受限运行中每条命令的包装（携带两个诊断常量），以及其握手所报告 runner 背后的探测。Bubblewrap 端到端测试套件运行同一个只读 profile，以判断主机能否运行 `bwrap`。
+`mice-sandbox-local` 在三处调用本库：其 Linux runner 链中的 `bwrap` 档、判断该档是否可用的探测，以及追加到操作方配置的 `runnerCommand` 之后的 profile 参数。`mice-environment` 守护进程在两处调用本库：受限运行中每条命令的包装（携带两个诊断常量），以及其握手所报告 runner 背后的探测。Bubblewrap 端到端测试套件运行同一个只读 profile，以判断主机能否运行 `bwrap`。
 
 ### 入口
 
 ```ts
 import { spawnSync } from 'node:child_process'
-import { matchesSignature } from '@deepseek-ai/dsh-sandbox'
-import { BWRAP_DENIAL_SIGNATURES, bwrapProfileArgs } from '@deepseek-ai/dsh-util-bwrap'
+import { matchesSignature } from '@mice-ai/mice-sandbox'
+import { BWRAP_DENIAL_SIGNATURES, bwrapProfileArgs } from '@mice-ai/mice-util-bwrap'
 
 const policy = { mode: 'read-only', workspaceRoot: '/home/me/project' } as const
 const command = ['bash', '-c', 'echo hi > /home/me/project/denied.txt']
@@ -64,11 +64,11 @@ profile 限制文件写入与进程可见性；主机文件树的其余部分仍
 
 `--ro-bind / /` 使主机目录树可读且只读。`--dev /dev` 挂载全新的 `/dev`。`--unshare-pid` 配合 `--proc /proc` 为命令提供私有 PID 命名空间：命令可以管理自己的后代进程，但看不到主机进程，因此 `/proc/1/root` 等 procfs 链接无法绕过只读挂载。`--die-with-parent` 在启动 `bwrap` 的进程终止时杀死沙箱内的进程。[历史私有 PID 笔记](../../../.agents/notes/archived/bug-fix/2026-08-06-bwrap-private-pid-namespace.md)记录了 PID 命名空间为何私有。
 
-在 `workspace-write` 下，`--tmpfs /tmp` 把 `/tmp` 替换为命令退出时即消失的空文件系统，每个根目录各一个 `--bind`，使工作区根目录与每个显式额外目录可写。[`dsh-sandbox`](../../sandbox/sandbox/README.zh.md) 的 `workspaceWritableRoots` 提供经过规范化与去重的这些根目录，并对不可用的额外目录抛出 `SandboxInvalidRootError`。
+在 `workspace-write` 下，`--tmpfs /tmp` 把 `/tmp` 替换为命令退出时即消失的空文件系统，每个根目录各一个 `--bind`，使工作区根目录与每个显式额外目录可写。[`mice-sandbox`](../../sandbox/sandbox/README.zh.md) 的 `workspaceWritableRoots` 提供经过规范化与去重的这些根目录，并对不可用的额外目录抛出 `SandboxInvalidRootError`。
 
 ### 诊断
 
-`BWRAP_DENIAL_SIGNATURES` 保存写入只读绑定挂载时产生的 `EROFS` 文本。`BWRAP_RUNNER_FAILURE_RULES` 匹配 Bubblewrap 的 `bwrap: ` 诊断前缀，不设退出码限制，因为 Bubblewrap 没有为自身失败保留退出状态。[`dsh-sandbox`](../../sandbox/sandbox/src/index.ts) 中 `RunnerFailureRule` 的 JSDoc 定义了消费方如何应用规则。
+`BWRAP_DENIAL_SIGNATURES` 保存写入只读绑定挂载时产生的 `EROFS` 文本。`BWRAP_RUNNER_FAILURE_RULES` 匹配 Bubblewrap 的 `bwrap: ` 诊断前缀，不设退出码限制，因为 Bubblewrap 没有为自身失败保留退出状态。[`mice-sandbox`](../../sandbox/sandbox/src/index.ts) 中 `RunnerFailureRule` 的 JSDoc 定义了消费方如何应用规则。
 
 ### 源码地图
 
@@ -95,7 +95,7 @@ profile 限制文件写入与进程可见性；主机文件树的其余部分仍
 <a id="model-experience"></a>
 ## 模型体验
 
-通过 [`dsh-sandbox-local`](../../sandbox/sandbox-local/README.zh.md) 和 [`dsh-bash-sandbox`](../../shell/bash-sandbox/README.zh.md) 间接影响；前者在每条被包装的命令上携带这些拒绝与 runner 失败签名，后者渲染由此得出的事实；profile 参数不进入上下文。
+通过 [`mice-sandbox-local`](../../sandbox/sandbox-local/README.zh.md) 和 [`mice-bash-sandbox`](../../shell/bash-sandbox/README.zh.md) 间接影响；前者在每条被包装的命令上携带这些拒绝与 runner 失败签名，后者渲染由此得出的事实；profile 参数不进入上下文。
 
 #### KV Cache 影响
 
@@ -108,7 +108,7 @@ profile 限制文件写入与进程可见性；主机文件树的其余部分仍
 
 这些限制说明 profile 及其诊断不覆盖什么。它们是当前包约束，不是任务积压。
 
-- **不检查可用性**——构建函数假定 `bwrap` 位于 `PATH` 上，且主机允许 Bubblewrap 所需的命名空间。`dsh-sandbox-local` 会在选择 `bwrap` runner 之前探测主机。
+- **不检查可用性**——构建函数假定 `bwrap` 位于 `PATH` 上，且主机允许 Bubblewrap 所需的命名空间。`mice-sandbox-local` 会在选择 `bwrap` runner 之前探测主机。
 - **读取与网络不受限**——profile 限制文件写入并隐藏主机进程；文件读取、网络访问与其他主机资源不受限。
 - **runner 失败规则只依赖签名**——该规则不设退出码限制，因此以非零状态退出、且 stderr 某行包含 `bwrap: ` 的被包装命令（例如失败的嵌套 `bwrap`）会被归类为 Bubblewrap 失败。
 

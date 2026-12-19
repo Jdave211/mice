@@ -3,53 +3,53 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/connector/upstream-skills/README.md
 /:
-  en: 2901b7fe88b3d1e8
-  zh: 231b9b01a75b317f
-/deepseek-ai-dsh-upstream-skills:
-  en: f3158e9291ae2f3d
-  zh: 58b89910c6fa6980
-/deepseek-ai-dsh-upstream-skills/summary:
-  en: 985af9365ec4f322
-  zh: 62bf184310772f11
-/deepseek-ai-dsh-upstream-skills/table-of-contents:
+  en: ab32058c43697034
+  zh: 984189443c7e0e69
+/mice-ai-mice-upstream-skills:
+  en: 1778afddd42c62a7
+  zh: d308a41bbb7d0735
+/mice-ai-mice-upstream-skills/summary:
+  en: eeff53803532f5be
+  zh: fdb848e9a9ecce6d
+/mice-ai-mice-upstream-skills/table-of-contents:
   en: d152484eb41ac6b4
   zh: 5b6bd00fce5371c3
-/deepseek-ai-dsh-upstream-skills/use-this-package:
+/mice-ai-mice-upstream-skills/use-this-package:
   en: 4fb803d56a5f4160
   zh: a0746a984d3cb313
-/deepseek-ai-dsh-upstream-skills/use-this-package/when-to-choose-it:
+/mice-ai-mice-upstream-skills/use-this-package/when-to-choose-it:
   en: 864a01de5a4ba7aa
   zh: 06db4091df86a934
-/deepseek-ai-dsh-upstream-skills/use-this-package/minimal-configuration:
-  en: 2ac0be96902c0c7c
-  zh: a6412287a1ac4487
-/deepseek-ai-dsh-upstream-skills/use-this-package/register-an-entry-skill:
-  en: 8ba04e0ca076a81e
-  zh: 969b585ff95d302b
-/deepseek-ai-dsh-upstream-skills/use-this-package/kept-files-and-verification:
+/mice-ai-mice-upstream-skills/use-this-package/minimal-configuration:
+  en: b539971cc91a5b0f
+  zh: 211a44ebe230aeab
+/mice-ai-mice-upstream-skills/use-this-package/register-an-entry-skill:
+  en: 2dd1f02baf7197d3
+  zh: b4c7d69d22a0f830
+/mice-ai-mice-upstream-skills/use-this-package/kept-files-and-verification:
   en: 0633b5470e6b4e6c
   zh: 419916b5b305aa7d
-/deepseek-ai-dsh-upstream-skills/use-this-package/replaced-pins:
-  en: 543da0e2871bec3d
-  zh: ed80c0c59040440b
-/deepseek-ai-dsh-upstream-skills/use-this-package/pinning-a-commit:
+/mice-ai-mice-upstream-skills/use-this-package/replaced-pins:
+  en: e9469560eae3d29b
+  zh: e1fda6e2cf08bb62
+/mice-ai-mice-upstream-skills/use-this-package/pinning-a-commit:
   en: ea5587081cc3b471
   zh: e0993a154ae79dc1
-/deepseek-ai-dsh-upstream-skills/understand-the-implementation:
+/mice-ai-mice-upstream-skills/understand-the-implementation:
   en: 537457cf313ad305
   zh: 758f4b2ad9dd219c
-/deepseek-ai-dsh-upstream-skills/further-exploration:
-  en: 95c015940a49bef1
-  zh: d1d3c6162cd4fa68
-/deepseek-ai-dsh-upstream-skills/model-experience:
-  en: 330d735bd7263f89
-  zh: 26096e961db1acc5
-/deepseek-ai-dsh-upstream-skills/model-experience/kv-cache-effect:
-  en: 2a09699bc1130758
-  zh: 972fc624936c8c2f
-/deepseek-ai-dsh-upstream-skills/known-limitations-and-deferred-work:
-  en: ccfee027aaa0129c
-  zh: 86cb268d538447c5
-/deepseek-ai-dsh-upstream-skills/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-upstream-skills/further-exploration:
+  en: 76b28a73ba2abfdc
+  zh: 77e19ca7dfe2b34f
+/mice-ai-mice-upstream-skills/model-experience:
+  en: f7ca97f69931dbd8
+  zh: 48dd9de8a126ea3f
+/mice-ai-mice-upstream-skills/model-experience/kv-cache-effect:
+  en: c0722541c64869a4
+  zh: 4d35341b148c3a9c
+/mice-ai-mice-upstream-skills/known-limitations-and-deferred-work:
+  en: da40d95f30ba8574
+  zh: ec7839763c7ee393
+/mice-ai-mice-upstream-skills/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: e88aeb617ffb74ea

@@ -5,39 +5,39 @@
 /:
   en: 88e1903faae0a3f2
   zh: 1d9bfea229ac341d
-/deepseek-ai-dsh-web-search-bing:
-  en: f3b91c9979843a8f
-  zh: 90677631a9b73289
-/deepseek-ai-dsh-web-search-bing/summary:
-  en: c1e9f70b889388d0
-  zh: f7e7da9fdee7eeab
-/deepseek-ai-dsh-web-search-bing/table-of-contents:
+/mice-ai-mice-web-search-bing:
+  en: e167a885618907ff
+  zh: 8c672a566c2c5213
+/mice-ai-mice-web-search-bing/summary:
+  en: a8a981f1debc97bb
+  zh: 79e907064ce05072
+/mice-ai-mice-web-search-bing/table-of-contents:
   en: 76368b6b1da79c80
   zh: 52384aee991ac542
-/deepseek-ai-dsh-web-search-bing/use-this-package:
-  en: 89a59b696d838ec5
-  zh: 9fd3edbdac34f4eb
-/deepseek-ai-dsh-web-search-bing/understand-the-implementation:
+/mice-ai-mice-web-search-bing/use-this-package:
+  en: 7fd876bf485367a9
+  zh: 2b484cfc05067587
+/mice-ai-mice-web-search-bing/understand-the-implementation:
   en: 25e0b98f86bba8ad
   zh: 54e4def80c891c62
-/deepseek-ai-dsh-web-search-bing/model-experience:
+/mice-ai-mice-web-search-bing/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
-/deepseek-ai-dsh-web-search-bing/model-experience/bing-search-outcome:
+/mice-ai-mice-web-search-bing/model-experience/bing-search-outcome:
   en: c50f4350b1297191
   zh: b8b6294f16cd6708
-/deepseek-ai-dsh-web-search-bing/model-experience/bing-search-outcome/what-the-model-sees:
-  en: dcab519245bfe0f6
-  zh: df80a0981740f588
-/deepseek-ai-dsh-web-search-bing/model-experience/bing-search-outcome/token-effect:
-  en: aeb0c299c1ad6eec
-  zh: ed020f590ae2f54e
-/deepseek-ai-dsh-web-search-bing/model-experience/bing-search-outcome/kv-cache-effect:
+/mice-ai-mice-web-search-bing/model-experience/bing-search-outcome/what-the-model-sees:
+  en: 5ef31fe233f1fada
+  zh: 3990d4be5c0e8076
+/mice-ai-mice-web-search-bing/model-experience/bing-search-outcome/token-effect:
+  en: c91e7f5730f69b21
+  zh: 2d46d238ab32874e
+/mice-ai-mice-web-search-bing/model-experience/bing-search-outcome/kv-cache-effect:
   en: 93e9675abb659bba
   zh: c8c0696e151bbdce
-/deepseek-ai-dsh-web-search-bing/known-limitations-and-deferred-work:
-  en: 8a2fc4d2c915edff
-  zh: aa8e52c13b609fc2
-/deepseek-ai-dsh-web-search-bing/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-web-search-bing/known-limitations-and-deferred-work:
+  en: eaa6d2bd5fca3498
+  zh: 82d4eca82636f1f2
+/mice-ai-mice-web-search-bing/known-limitations-and-deferred-work/dev-note:
   en: 0a1253c6f7b5e8b9
   zh: 9f56528562c7c914

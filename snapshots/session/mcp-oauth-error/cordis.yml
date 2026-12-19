@@ -1,9 +1,9 @@
-- id: llm-deepseek
+- id: llm-compat
   config:
     thinking: enabled
     reasoningEffort: max
     models:
-      - id: deepseek-flash
+      - id: compat-flash
 
 # The OAuth grant lives in the credential store, which the headless profile disables.
 - id: credentials
@@ -11,12 +11,12 @@
 
 - insert:
     - id: mcp-oauth-error
-      name: '@deepseek-ai/dsh-mcp-client'
+      name: '@mice-ai/mice-mcp-client'
       inject: [credentials]
       config:
         transport: streamable-http
         serverName: protected
-        url: !!js process.env.DSH_MCP_DEMO_URL
+        url: !!js process.env.MICE_MCP_DEMO_URL
         oauth:
           credentialKey: mcp-client/snapshot
         expandTemplates: true

@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-11-05-forge-pending-review-drafts.md
 /agent-note-pull-request-comment-drafts-in-the-code-host-s-pending-review:
-  en: 25b4da2d12f15b82
-  zh: 6d9fec68e8bb0baa
+  en: 9a3c85f2dfdce2d8
+  zh: 3ee614491cda5d51
 /agent-note-pull-request-comment-drafts-in-the-code-host-s-pending-review/problem:
-  en: 2674866671bd0d4b
-  zh: e60d41a24d20d7bf
+  en: d0aa75d81b3cbbf8
+  zh: 0fccc842ae1427e3
 /agent-note-pull-request-comment-drafts-in-the-code-host-s-pending-review/decision:
   en: 3df55965423b6d33
   zh: 2e8f0fbb4f7a311f

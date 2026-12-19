@@ -1,0 +1,91 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/llm/llm-compat/README.md
+/:
+  en: a87fc3397dd0712f
+  zh: 2f3f1d8810a249db
+/mice-ai-mice-llm-compat:
+  en: 80d9fabdb736a95b
+  zh: c342f18adf10af1e
+/mice-ai-mice-llm-compat/summary:
+  en: f0e752a28e9f2492
+  zh: 0d5714f1e883fbaa
+/mice-ai-mice-llm-compat/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/mice-ai-mice-llm-compat/use-this-package:
+  en: a07201f21495949e
+  zh: a72586cb17d294ec
+/mice-ai-mice-llm-compat/use-this-package/when-to-choose-it:
+  en: 87b5f07b110f2b04
+  zh: e642bf0a3339e7db
+/mice-ai-mice-llm-compat/use-this-package/minimal-configuration:
+  en: 3412a9bb44a23a13
+  zh: ca62ef980198fb5a
+/mice-ai-mice-llm-compat/use-this-package/endpoint-and-wire-format:
+  en: b08683021a5f5613
+  zh: 467389475be48c9e
+/mice-ai-mice-llm-compat/use-this-package/account-credentials:
+  en: f9012815758dfd6a
+  zh: 9d6ff241214bc519
+/mice-ai-mice-llm-compat/use-this-package/streaming-with-thinking-and-images:
+  en: e70458f63ecb0956
+  zh: 45a7857040776fb4
+/mice-ai-mice-llm-compat/use-this-package/dynamic-configuration:
+  en: 49290fc5647136b4
+  zh: 96fa9ce0f9e83c13
+/mice-ai-mice-llm-compat/use-this-package/provider-specific-request-fields:
+  en: ed2b72b326466525
+  zh: 89fc3905143472cb
+/mice-ai-mice-llm-compat/use-this-package/failures-and-recovery:
+  en: ddf3919d956222ef
+  zh: 10d18d8a62711915
+/mice-ai-mice-llm-compat/understand-the-implementation:
+  en: 1598ac8a8bb9b6bf
+  zh: fdd089c5ae7722cd
+/mice-ai-mice-llm-compat/understand-the-implementation/design-philosophy:
+  en: 829203c4c282dc46
+  zh: e05dada4a1420a95
+/mice-ai-mice-llm-compat/understand-the-implementation/source-map:
+  en: 584698e2c7686997
+  zh: 2aed9608d5317d7b
+/mice-ai-mice-llm-compat/understand-the-implementation/wire-flow:
+  en: 80e1885882489930
+  zh: 22d05cfe1b53ec48
+/mice-ai-mice-llm-compat/further-exploration:
+  en: 4b6b22e81c700e55
+  zh: daed71bdb6768714
+/mice-ai-mice-llm-compat/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/mice-ai-mice-llm-compat/model-experience/mice-request:
+  en: 0ddcbfe3118fa5d4
+  zh: 8ec249f68e9852a8
+/mice-ai-mice-llm-compat/model-experience/mice-request/what-the-model-sees:
+  en: 95bffa5dc166245f
+  zh: 1834e60529a6c44d
+/mice-ai-mice-llm-compat/model-experience/mice-request/token-effect:
+  en: d9e12eeb47758332
+  zh: 3caae21227bd008d
+/mice-ai-mice-llm-compat/model-experience/mice-request/kv-cache-effect:
+  en: aa692982b1414cf1
+  zh: 7f6cecf64306e54c
+/mice-ai-mice-llm-compat/model-experience/mice-response:
+  en: 723a08c35f4d7ec7
+  zh: 187de9718b16f77e
+/mice-ai-mice-llm-compat/model-experience/mice-response/what-the-model-sees:
+  en: 36a3d0297d6ca209
+  zh: bfc68b8300f61593
+/mice-ai-mice-llm-compat/model-experience/mice-response/token-effect:
+  en: 533309d1f93b89de
+  zh: 4cc0b86f05c9be53
+/mice-ai-mice-llm-compat/model-experience/mice-response/kv-cache-effect:
+  en: ddfbea043596878d
+  zh: 4fbf5864a684c053
+/mice-ai-mice-llm-compat/known-limitations-and-deferred-work:
+  en: 0164fe622bada643
+  zh: 0548a82bb245dbde
+/mice-ai-mice-llm-compat/known-limitations-and-deferred-work/dev-note:
+  en: 87251cc64ed9ac43
+  zh: 6ae6820d280adbfe

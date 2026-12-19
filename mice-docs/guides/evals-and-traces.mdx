@@ -78,3 +78,15 @@ On failure Mice prints the failed tests, a profile hint (tool template, structur
 ## Local traces
 
 Interactive turns write structured spans to `$MICE_HOME/traces/<session-id>.jsonl`; `/trace spans` displays them. See [Trace spans](/reference/traces) for the span schema and file locations.
+
+## Benchmark readiness
+
+Local evals and traces are the first step before external benchmarks:
+
+- Run `mice models eval --suite all` to check pass rate, latency, and token baselines on the target local model.
+- Verify `mice run` and interactive sessions on a few representative coding tasks, then inspect `/trace spans` or `$MICE_HOME/traces/<session-id>.jsonl` for tool/step counts, failed checks, and reasoning output.
+- External benchmarks require Docker and datasets:
+  - **SWE-bench** — use the official `swebench` Docker evaluation harness and point its task command at the built `mice` CLI (`mice run` or the headless profile) inside each task checkout; let the official harness run repository tests.
+  - **Terminal-Bench** — use the official Harbor runner with a Docker-compatible backend and the Terminal-Bench tasks, running the built `mice` entry in each task container.
+- Start with a small subset (5–10 tasks), record pass rate, mean steps, tokens, wall time, and failure categories, then tune one harness behavior at a time against that baseline. Do not claim benchmark readiness without measured results from the official harness.
+- This checkout has no Docker/Podman runtime or benchmark datasets installed; containerized full-suite runs must be performed on a machine with those prerequisites.

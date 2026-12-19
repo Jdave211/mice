@@ -3,7 +3,7 @@
  * model name, Ollama `/api/show` metadata, and host memory so the harness can
  * adapt context budget, tool policy, thinking, image budget, and action limits
  * without one hand-written config per model.
- * @module @deepseek-ai/dsh-llm-ollama/model-profile
+ * @module @mice-ai/mice-llm-ollama/model-profile
  */
 
 import type { OllamaShow } from './client.ts'
@@ -73,8 +73,8 @@ function sizeTierOf(billions: number | undefined): ModelSizeTier {
 function categoryOf(model: string, tier: ModelSizeTier, capabilities: readonly string[]): ModelCategory {
   const name = model.toLowerCase()
   if (/mimo|ornith|devstral|qwen3-coder|qwen2\.5-coder|qwen3\.5-coder|codestral/.test(name)) return 'agentic'
-  if (/gemma4|gemma3|qwen3-vl|qwen2\.5-vl|llava|moondream|minicpm-v|translategemma|molmo|deepseek-ocr/.test(name)) return 'multimodal'
-  if (/qwen4|qwq|deepseek-r1|magistral|phi4-reasoning|openthinker/.test(name)) return 'reasoning'
+  if (/gemma4|gemma3|qwen3-vl|qwen2\.5-vl|llava|moondream|minicpm-v|translategemma|molmo|compat-ocr/.test(name)) return 'multimodal'
+  if (/qwen4|qwq|compat-r1|magistral|phi4-reasoning|openthinker/.test(name)) return 'reasoning'
   if (/qwen3\.5|qwen3-coder|coder/.test(name)) return 'coder'
   if (/lfm3|nemotron-3-nano|smollm|tinyllama/.test(name) || tier === 'tiny') return 'tool-caller-extractor'
   if (capabilities.includes('vision') && !capabilities.includes('tools')) return 'multimodal'

@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-client-ui-settings-subagent",
-  "description": "Settings page of Subagent delegation on the dsh web client's Plugins page: recursion depth, parallel capacity, the default Subagent model, and the models agents may choose for subagents",
+  "name": "@mice-ai/mice-client-ui-settings-subagent",
+  "description": "Settings page of Subagent delegation on the mice web client's Plugins page: recursion depth, parallel capacity, the default Subagent model, and the models agents may choose for subagents",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/client/ui-settings-subagent"
   },
   "type": "module",
@@ -26,13 +26,13 @@
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json"
   },
-  "dsh": {
+  "mice": {
     "client": {
       "inject": [
-        "@deepseek-ai/dsh-client-locale",
-        "@deepseek-ai/dsh-client-ui-settings",
-        "@deepseek-ai/dsh-client-ui-plugin-manager",
-        "@deepseek-ai/dsh-api-remotes"
+        "@mice-ai/mice-client-locale",
+        "@mice-ai/mice-client-ui-settings",
+        "@mice-ai/mice-client-ui-plugin-manager",
+        "@mice-ai/mice-api-remotes"
       ],
       "platform": "web"
     }
@@ -43,20 +43,20 @@
   },
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-api-remotes": "workspace:*",
-    "@deepseek-ai/dsh-api-settings-controller": "workspace:*",
-    "@deepseek-ai/dsh-client-locale": "workspace:*",
-    "@deepseek-ai/dsh-client-store": "workspace:*",
-    "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-plugin-manager": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-renderer": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-settings": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-api-remotes": "workspace:*",
+    "@mice-ai/mice-api-settings-controller": "workspace:*",
+    "@mice-ai/mice-client-locale": "workspace:*",
+    "@mice-ai/mice-client-store": "workspace:*",
+    "@mice-ai/mice-client-test-runtime": "workspace:*",
+    "@mice-ai/mice-client-ui-plugin-manager": "workspace:*",
+    "@mice-ai/mice-client-ui-primitives": "workspace:*",
+    "@mice-ai/mice-client-ui-renderer": "workspace:*",
+    "@mice-ai/mice-client-ui-settings": "workspace:*",
+    "@mice-ai/mice-client-ui-slots": "workspace:*",
     "react": "^19.3.1"
   },
   "files": [

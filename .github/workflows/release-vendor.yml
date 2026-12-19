@@ -1,6 +1,6 @@
 # Pack the vendored framework sequence: the nine rescoped Cordis packages under
 # vendor/, each on its own version line. This sequence releases independently of
-# dsh and of the native packages.
+# mice and of the native packages.
 #
 # Pack runs without credentials on every pull request and master push.
 # Publication is a manual workflow_dispatch of release-vendor-publish.yml from a
@@ -24,17 +24,17 @@ concurrency:
 
 env:
   PRIMARY_NODE_VERSION: '^24.22.3'
-  DSH_TELEMETRY_DISABLED: '1'
+  MICE_TELEMETRY_DISABLED: '1'
   # Experimental TypeScript compiler switch (docs/development.md#typescript-project-layout).
-  DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
+  MICE_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.MICE_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
 
 jobs:
   pack:
     name: Pack npm tarballs
     # Persistent runners accept only trusted, credential-free rehearsals.
     runs-on: >-
-      ${{ vars.DSH_CI_FAILOVER_LINUX == 'selfhosted'
-        && github.repository == 'deepseek-harness/deepseek-harness'
+      ${{ vars.MICE_CI_FAILOVER_LINUX == 'selfhosted'
+        && github.repository == 'Jdave211/mice'
         && github.actor != 'dependabot[bot]'
         && ((github.event_name == 'push' && github.ref == 'refs/heads/master')
           || (github.event_name == 'pull_request'

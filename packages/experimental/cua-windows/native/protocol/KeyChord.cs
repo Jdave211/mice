@@ -1,4 +1,4 @@
-namespace DeepSeek.Cua.Protocol;
+namespace Mice.Cua.Protocol;
 
 public static class KeyChord
 {

@@ -4,14 +4,14 @@
  * product methods, current thread/turn association, unattended approval
  * responses, and terminal-answer selection.
  *
- * @module @deepseek-ai/dsh-subagent-codex/wire
+ * @module @mice-ai/mice-subagent-codex/wire
  */
 
 import type { Readable, Writable } from 'node:stream'
-import { errorMessage } from '@deepseek-ai/dsh-error'
-import type { ContentBlock } from '@deepseek-ai/dsh-llm'
-import type { SubagentResult } from '@deepseek-ai/dsh-subagent'
-import { JsonRpcLineTransport } from '@deepseek-ai/dsh-sdk-protocol'
+import { errorMessage } from '@mice-ai/mice-error'
+import type { ContentBlock } from '@mice-ai/mice-llm'
+import type { SubagentResult } from '@mice-ai/mice-subagent'
+import { JsonRpcLineTransport } from '@mice-ai/mice-sdk-protocol'
 import type { CodexPermissionMode } from './run.ts'
 
 type JsonObject = Record<string, unknown>
@@ -269,8 +269,8 @@ export class CodexAppServerWire {
   async initialize(signal: AbortSignal): Promise<void> {
     object(await this.guarded(this.transport.request('initialize', {
       clientInfo: {
-        name: 'deepseek-harness',
-        title: 'DeepSeek Harness',
+        name: 'mice',
+        title: 'Mice',
         version: '0.0.1',
       },
       capabilities: {

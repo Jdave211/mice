@@ -1,16 +1,16 @@
 /** Legacy projection calls keep their effect ownership while new callers await retained readers. */
 /* oxlint-disable typescript/no-deprecated -- exercise the public compatibility API. */
 import { setImmediate } from 'node:timers/promises'
-import { Context, FiberState } from '@deepseek-ai/cordis'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import { createLiveSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { ProjectionDefinition } from '@deepseek-ai/dsh-session-projection'
+import { Context, FiberState } from '@mice-ai/cordis'
+import SessionStore from '@mice-ai/mice-session-store'
+import { SessionId } from '@mice-ai/mice-session'
+import { createLiveSession, MemorySessionDataService } from '@mice-ai/mice-agent-loop-testkit'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import type { ProjectionDefinition } from '@mice-ai/mice-session-projection'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { z } from 'zod'
 
-declare module '@deepseek-ai/dsh-session-projection/types' {
+declare module '@mice-ai/mice-session-projection/types' {
   interface SessionProjectionMap {
     'test/legacy': number
     'test/legacy-unread-wire': number

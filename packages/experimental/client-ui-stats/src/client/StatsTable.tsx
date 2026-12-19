@@ -7,12 +7,12 @@ import {
   Fragment, useCallback, useEffect, useMemo, useState,
   type ReactElement, type ReactNode,
 } from 'react'
-import type { ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
-import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import { HoverCard, ImageLightbox, MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { MarkdownLabels } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { ConvViewProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { ImageAttachmentRef } from '@mice-ai/mice-attachment'
+import type { ObservableSnapshot } from '@mice-ai/mice-client-store'
+import { HoverCard, ImageLightbox, MarkdownText } from '@mice-ai/mice-client-ui-primitives/client'
+import type { MarkdownLabels } from '@mice-ai/mice-client-ui-primitives/client'
+import type { ConvViewProps } from '@mice-ai/mice-client-ui-conversation/client'
+import type { InjectFace, PropsLocale } from '@mice-ai/mice-client-ui-slots/client'
 import type {
   StatsCall, StatsCompactionMetrics, StatsEventKind, StatsEventMetrics, StatsSnapshot, StatsStepMetrics,
   LoadOlderResult, StatsToolCount, StatsTurnMetrics,
@@ -29,8 +29,8 @@ import { CALL_LIMIT } from './stats-fold.ts'
 import type { StatsTranslate } from './locales.ts'
 import css from './stats.module.css'
 // Type-only: merges sessionStats and tokenUsage into SessionProjectionMap for useProjection.
-import type {} from '@deepseek-ai/dsh-session-stats/client'
-import type {} from '@deepseek-ai/dsh-token-meter/client'
+import type {} from '@mice-ai/mice-session-stats/client'
+import type {} from '@mice-ai/mice-token-meter/client'
 
 /** Steps one turn renders before the "show all" control appears. */
 const STEP_LIMIT = 24

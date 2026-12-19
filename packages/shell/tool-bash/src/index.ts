@@ -13,26 +13,26 @@
  *
  * TODO(permissions): deployment policy belongs in `tools/pre-execute` and
  * sandboxing executors; see docs/architecture.md § Where new behavior goes.
- * @module @deepseek-ai/dsh-tool-bash
+ * @module @mice-ai/mice-tool-bash
  */
 
-import type {} from '@deepseek-ai/dsh-working-directory'
-import { FiberState } from '@deepseek-ai/cordis'
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
+import type {} from '@mice-ai/mice-working-directory'
+import { FiberState } from '@mice-ai/cordis'
+import type { Context } from '@mice-ai/cordis'
+import z from '@mice-ai/schemastery'
 import { isAbsolute, sep } from 'node:path'
-import { defineTool, TOOL_ABORTED, ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
-import type { GenericCallView, TerminalCallView, ToolDefinition, ToolEnvironmentTarget, ToolExecution, ToolResult, ToolResultView } from '@deepseek-ai/dsh-tools'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import type { JobId, JobRegistry, JobSpec, JobView } from '@deepseek-ai/dsh-jobs'
-import type {} from '@deepseek-ai/dsh-user-approval'
-import type {} from '@deepseek-ai/dsh-shell-env'
-import type { EscalationEnvironment, SandboxExecutionPolicy, SandboxMode } from '@deepseek-ai/dsh-sandbox'
-import { ESCALATION_TARGETS, approveEscalation, sandboxPermissionsDescription, validateEscalationArgs } from '@deepseek-ai/dsh-sandbox'
-import { subprocessSpawnFailure } from '@deepseek-ai/dsh-subprocess'
-import type { SandboxPolicyService } from '@deepseek-ai/dsh-sandbox-policy'
-import { DSH_ENV_PREFIX } from '@deepseek-ai/dsh-shell'
-import type { ShellExecRequest, ShellExecSpec, ShellExecution, ShellRunResult } from '@deepseek-ai/dsh-shell'
+import { defineTool, TOOL_ABORTED, ToolArgsError, ToolContextUnavailableError } from '@mice-ai/mice-tools'
+import type { GenericCallView, TerminalCallView, ToolDefinition, ToolEnvironmentTarget, ToolExecution, ToolResult, ToolResultView } from '@mice-ai/mice-tools'
+import { HarnessError } from '@mice-ai/mice-llm'
+import type { JobId, JobRegistry, JobSpec, JobView } from '@mice-ai/mice-jobs'
+import type {} from '@mice-ai/mice-user-approval'
+import type {} from '@mice-ai/mice-shell-env'
+import type { EscalationEnvironment, SandboxExecutionPolicy, SandboxMode } from '@mice-ai/mice-sandbox'
+import { ESCALATION_TARGETS, approveEscalation, sandboxPermissionsDescription, validateEscalationArgs } from '@mice-ai/mice-sandbox'
+import { subprocessSpawnFailure } from '@mice-ai/mice-subprocess'
+import type { SandboxPolicyService } from '@mice-ai/mice-sandbox-policy'
+import { MICE_ENV_PREFIX } from '@mice-ai/mice-shell'
+import type { ShellExecRequest, ShellExecSpec, ShellExecution, ShellRunResult } from '@mice-ai/mice-shell'
 import { processJob, processOutcome, processSources, ringDelta } from './background.ts'
 import type { ProcessJobHooks } from './background.ts'
 import { parseExitStatus, renderJobRead, renderPromoted, renderResult } from './render.ts'
@@ -58,18 +58,25 @@ export interface Config {
    * controller) also runs under the deadline kill.
    */
   promoteOnTimeout?: boolean
+  /**
+   * Require the model-facing `description` argument (default true). Deployments
+   * tuned for small local models may disable it so command execution does not
+   * stall on omitted display metadata.
+   */
+  requireDescription?: boolean
 }
 
 /** Runtime configuration schema for the bash tool plugin. */
 export const Config: z<Config> = z.object({
   enableRunInBackground: z.boolean().default(true),
   promoteOnTimeout: z.boolean().default(true),
+  requireDescription: z.boolean().default(true),
 })
 
 /** Parsed tool args; execute validates value constraints absent from ParameterSchemaSpec. */
 interface BashToolArgs {
   command: string
-  description: string
+  description?: string
   timeoutMs?: number
   workdir?: string
   run_in_background?: boolean
@@ -107,11 +114,11 @@ function rejectUnadvertisedArgs(
 }
 
 /** Check the value constraints of the arguments every call carries, local or in an environment. */
-function validateCommandArgs(args: BashToolArgs): void {
+function validateCommandArgs(args: BashToolArgs, requireDescription: boolean): void {
   if (args.command.trim().length === 0) {
     throw new ToolArgsError(['invalid command: expected a non-empty string'])
   }
-  if (args.description.trim().length === 0) {
+  if (requireDescription && (args.description === undefined || args.description.trim().length === 0)) {
     throw new ToolArgsError(['invalid description: expected a non-empty string'])
   }
   if (args.timeoutMs !== undefined && (!Number.isFinite(args.timeoutMs) || args.timeoutMs <= 0)) {
@@ -119,8 +126,13 @@ function validateCommandArgs(args: BashToolArgs): void {
   }
 }
 
-function validateBashArgs(args: BashToolArgs, effectiveMode: SandboxMode | undefined, advertised: AdvertisedArgs): void {
-  validateCommandArgs(args)
+function validateBashArgs(
+  args: BashToolArgs,
+  effectiveMode: SandboxMode | undefined,
+  advertised: AdvertisedArgs,
+  requireDescription: boolean,
+): void {
+  validateCommandArgs(args, requireDescription)
   rejectUnadvertisedArgs(args, advertised)
   if (args.sandbox_permissions !== undefined && args.sandbox_permissions === effectiveMode) return
   const justification = args.sandbox_permissions === undefined && args.justification?.trim() === ''
@@ -129,12 +141,12 @@ function validateBashArgs(args: BashToolArgs, effectiveMode: SandboxMode | undef
   validateEscalationArgs(args.sandbox_permissions, justification)
 }
 
-function bashDescription(): string {
+function bashDescription(requireDescription: boolean): string {
   return 'Execute a bash command (`bash -c`) and return its stdout/stderr. '
     + 'Each call runs in a fresh shell; pass `workdir` instead of using `cd`. '
-    + `Managed \`$${DSH_ENV_PREFIX}*\` variables expose current harness environment facts. `
+    + `Managed \`$${MICE_ENV_PREFIX}*\` variables expose current harness environment facts. `
     + 'Long output is truncated to its tail; the full output is saved to a file whose path is reported when available. '
-    + 'Provide `description` before `command` in the arguments. '
+    + (requireDescription ? 'Provide `description` before `command` in the arguments. ' : 'Include a short `description` when helpful; only `command` is required. ')
     + 'Before any delete or move, verify that the resolved absolute target path is the intended one; never run it against a computed path you have not checked. '
     + 'An unset variable expands to an empty string, so guard variables in such paths with `${VAR:?}`. '
     + 'Commands may run under a file sandbox; a blocked file operation is reported as `[sandbox: file access denied under <mode> mode]`, a policy denial: do not retry another way.'
@@ -145,22 +157,25 @@ function bashDescription(): string {
  * The command remains the title on both paths; foreground cwd is passed through
  * for the bridge to resolve, while background descriptions remain card content.
  */
-type BashCallArgs = { command: string; description: string; workdir?: string; run_in_background?: boolean }
+type BashCallArgs = { command: string; description?: string; workdir?: string; run_in_background?: boolean }
 
 function presentBashCall(args: BashCallArgs): GenericCallView | TerminalCallView {
+  const description = args.description !== undefined && args.description.trim() !== ''
+    ? args.description
+    : args.command
   if (args.run_in_background === true) {
     return {
       card: 'generic',
       title: args.command,
       kind: 'execute',
       rawInput: args.command,
-      content: [{ type: 'text', text: args.description }],
+      content: [{ type: 'text', text: description }],
     }
   }
   return {
     card: 'terminal',
     title: args.command,
-    description: args.description,
+    description,
     ...args.workdir !== undefined ? { cwd: args.workdir } : {},
   }
 }
@@ -239,7 +254,7 @@ function launchFailure(error: unknown, signal: AbortSignal): unknown {
 }
 
 /** The failure of a background call in a composition without a job registry. */
-const BACKGROUND_UNAVAILABLE = 'background jobs unavailable: load @deepseek-ai/dsh-jobs and @deepseek-ai/dsh-tool-jobs'
+const BACKGROUND_UNAVAILABLE = 'background jobs unavailable: load @mice-ai/mice-jobs and @mice-ai/mice-tool-jobs'
 
 /**
  * The registration fields of a call's job, local or in an environment: the command as its label, the call that created
@@ -273,6 +288,7 @@ const BACKGROUND_OUTPUT_PROPERTIES = {
 
 export function apply(ctx: Context, config: Config = {}): void {
   const backgroundEnabled = config.enableRunInBackground ?? true
+  const requireDescription = config.requireDescription ?? true
   // Keeping a timed-out command needs the whole background surface: the job
   // tools to collect and stop it, and the registry itself at execution time.
   const promoteOnTimeout = (config.promoteOnTimeout ?? true) && backgroundEnabled
@@ -339,7 +355,12 @@ export function apply(ctx: Context, config: Config = {}): void {
     args: BashToolArgs, exec: ToolExecution, target: ToolEnvironmentTarget, jobs: JobRegistry | undefined,
   ) => {
     const standingPolicy = resolveSandboxPolicy(exec)
-    validateBashArgs(args, standingPolicy?.mode, { escalation: escalationModes.length > 0, background: backgroundEnabled })
+    validateBashArgs(
+      args,
+      standingPolicy?.mode,
+      { escalation: escalationModes.length > 0, background: backgroundEnabled },
+      requireDescription,
+    )
     const approvedMode = args.sandbox_permissions !== undefined && args.justification !== undefined
       ? await approveBashEscalation(
         args.sandbox_permissions, args.justification, exec, standingPolicy,
@@ -488,11 +509,11 @@ export function apply(ctx: Context, config: Config = {}): void {
     }
     return defineTool({
       name: 'bash',
-      description: bashDescription(),
+      description: bashDescription(requireDescription),
       parameters: {
         description: {
           type: 'string',
-          required: true,
+          ...(requireDescription ? { required: true } : {}),
           description: 'Clear, concise description of what this command does in active voice, '
             + '5-10 words (shown in the UI). Examples: "ls" → "List files in current directory"; '
             + '"git status" → "Show working tree status"; "npm install" → "Install package dependencies".',
@@ -602,7 +623,12 @@ export function apply(ctx: Context, config: Config = {}): void {
         if (exec.environment !== undefined) return executeInEnvironment(args, exec, exec.environment, jobs)
         // Description is display metadata; workdir defaults to the caller's session.
         const standingPolicy = resolveSandboxPolicy(exec)
-        validateBashArgs(args, standingPolicy?.mode, { escalation: escalationModes.length > 0, background: backgroundEnabled })
+        validateBashArgs(
+          args,
+          standingPolicy?.mode,
+          { escalation: escalationModes.length > 0, background: backgroundEnabled },
+          requireDescription,
+        )
         const approvedMode = args.sandbox_permissions !== undefined && args.justification !== undefined
           ? await approveBashEscalation(args.sandbox_permissions, args.justification, exec, standingPolicy)
           : undefined
@@ -611,12 +637,12 @@ export function apply(ctx: Context, config: Config = {}): void {
           : { ...(standingPolicy as SandboxExecutionPolicy), mode: approvedMode }
         const cwd = exec.agent === undefined ? undefined : await ctx.workingDirectory.ensure(exec.agent, exec.signal)
         const workdir = resolveWorkdir(args.workdir, cwd)
-        const dshEnv = ctx.shellEnv.collect(exec)
+        const miceEnv = ctx.shellEnv.collect(exec)
         const request: ShellExecRequest = {
           command: args.command,
           ...workdir !== undefined ? { workdir } : {},
           ...args.timeoutMs !== undefined ? { timeoutMs: args.timeoutMs } : {},
-          dshEnv,
+          miceEnv,
           ...policy !== undefined ? { sandboxPolicy: policy } : {},
         }
         if (args.run_in_background === true) {

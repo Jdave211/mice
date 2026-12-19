@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /** Which half of the Liveshare client face mounts: the owner's Share action, or the viewer page surfaces. */
 
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@mice-ai/cordis'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as liveshare from '../src/client/index.ts'
 import * as viewerBrand from '../src/client/viewer-brand.tsx'
@@ -11,14 +11,14 @@ import * as viewerSession from '../src/client/viewer-session-plugin.ts'
 import * as viewerSessionRow from '../src/client/viewer-session-row.tsx'
 
 /** The generated contribution is a build artifact; the mount boundary is what this face test covers. */
-vi.mock('@deepseek-ai/dsh-experimental-liveshare/remote', () => ({ default: { package: '@deepseek-ai/dsh-experimental-liveshare', methods: {} } }))
+vi.mock('@mice-ai/mice-experimental-liveshare/remote', () => ({ default: { package: '@mice-ai/mice-experimental-liveshare', methods: {} } }))
 
 const VIEWER_PLUGINS = [
   viewerSession, viewerBrand, viewerModel, viewerPermission, viewerSessionRow,
 ]
 
 afterEach(() => {
-  Reflect.deleteProperty(globalThis, '__DSH_LIVESHARE_VIEWER__')
+  Reflect.deleteProperty(globalThis, '__MICE_LIVESHARE_VIEWER__')
 })
 
 /**
@@ -75,7 +75,7 @@ describe('liveshare client face', () => {
   })
 
   it('mounts the viewer surfaces and registers no Share action on a viewer page', async () => {
-    Reflect.set(globalThis, '__DSH_LIVESHARE_VIEWER__', { basePath: '', shareId: 'share-1', sessionId: 'fx-alpha' })
+    Reflect.set(globalThis, '__MICE_LIVESHARE_VIEWER__', { basePath: '', shareId: 'share-1', sessionId: 'fx-alpha' })
     const { ctx, fiber, registered, mounts } = await mountFace()
     // The viewer face contributes the seats whose only service is the slot registry; the owner's own
     // header action is not among them.
@@ -100,10 +100,10 @@ describe('Liveshare page constants', () => {
     const channel = await import('../src/viewer-channel.ts')
     expect(channel.LIVESHARE_VIEWER_GLOBAL).toBe(protocol.LIVESHARE_VIEWER_GLOBAL)
     protocol.installViewerCarrier({ basePath: '', shareId: 's', sessionId: 'a', readTimeoutMs: 1 })
-    const page = globalThis as { __DSH_LIVESHARE_VIEWER__?: unknown; __DSH_TRANSPORT__?: unknown }
+    const page = globalThis as { __MICE_LIVESHARE_VIEWER__?: unknown; __MICE_TRANSPORT__?: unknown }
     expect((globalThis as Record<string, unknown>)[channel.LIVESHARE_VIEWER_GLOBAL])
       .toEqual({ basePath: '', shareId: 's', sessionId: 'a' })
-    delete page.__DSH_LIVESHARE_VIEWER__
-    delete page.__DSH_TRANSPORT__
+    delete page.__MICE_LIVESHARE_VIEWER__
+    delete page.__MICE_TRANSPORT__
   })
 })

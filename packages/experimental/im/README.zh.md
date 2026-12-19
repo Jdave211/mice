@@ -3,7 +3,7 @@ description: "平台无关的 IM 宿主：按规则接纳聊天、按聊天递�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-im
+# @mice-ai/mice-im
 
 [English](README.md) | 中文
 
@@ -25,20 +25,20 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用方式
 
-[IM 组合包](../im-bundle/README.zh.md) 把 `@deepseek-ai/dsh-im`、[`session-commands`](../im-session-commands/README.zh.md) 以及 [IM 接入](../im-connector/README.zh.md)和它的飞书/Lark 与 QQ 平台加入已有的 profile，持久化、agent 预设与上下文压缩由该 profile 的 base 层提供；每个 IM 接入机器人都提供自己的接纳规则与分派会话。在自定义组合中挂载 `@deepseek-ai/dsh-im` 时，需同时挂载通过 `ctx.im.sources.provide` 提供接纳规则的插件，并挂载至少一个监听 `im/message` 的插件或为规则指定分派会话（`dispatch`）；若两者都未配置，被接纳的消息只会入库并标记为 `ignored`，不会触发任何 agent。
+[IM 组合包](../im-bundle/README.zh.md) 把 `@mice-ai/mice-im`、[`session-commands`](../im-session-commands/README.zh.md) 以及 [IM 接入](../im-connector/README.zh.md)和它的飞书/Lark 与 QQ 平台加入已有的 profile，持久化、agent 预设与上下文压缩由该 profile 的 base 层提供；每个 IM 接入机器人都提供自己的接纳规则与分派会话。在自定义组合中挂载 `@mice-ai/mice-im` 时，需同时挂载通过 `ctx.im.sources.provide` 提供接纳规则的插件，并挂载至少一个监听 `im/message` 的插件或为规则指定分派会话（`dispatch`）；若两者都未配置，被接纳的消息只会入库并标记为 `ignored`，不会触发任何 agent。
 
 ### 各包职责划分
 
-`@deepseek-ai/dsh-im` 负责消息存储、会话托管、权限校验与工具注册，斜杠命令、自定义消息路由与轮次输出渲染可由独立插件完成。
+`@mice-ai/mice-im` 负责消息存储、会话托管、权限校验与工具注册，斜杠命令、自定义消息路由与轮次输出渲染可由独立插件完成。
 
 | 职责 | 所属包 |
 |---|---|
-| 消息接纳（`ctx.im.sources`）、`im_messages` 存储、`im/message` 事件链、分派会话 | `@deepseek-ai/dsh-im` |
-| 托管会话（`im_sessions`）、消息发送（`im_receipts`）、格式化、历史查询 | `@deepseek-ai/dsh-im` |
-| 轮次活动跟踪（`im/activity`）与输出渲染器注册表（`ctx.im.outputs`） | `@deepseek-ai/dsh-im` |
-| `im_read`、`im_history`、`im_members`、`im_read_image`、`im_read_file`、`im_send`、`im_reply`、`im_send_file` | `@deepseek-ai/dsh-im`（当 `tools` 与 `systemPrompt` 存在时注册） |
+| 消息接纳（`ctx.im.sources`）、`im_messages` 存储、`im/message` 事件链、分派会话 | `@mice-ai/mice-im` |
+| 托管会话（`im_sessions`）、消息发送（`im_receipts`）、格式化、历史查询 | `@mice-ai/mice-im` |
+| 轮次活动跟踪（`im/activity`）与输出渲染器注册表（`ctx.im.outputs`） | `@mice-ai/mice-im` |
+| `im_read`、`im_history`、`im_members`、`im_read_image`、`im_read_file`、`im_send`、`im_reply`、`im_send_file` | `@mice-ai/mice-im`（当 `tools` 与 `systemPrompt` 存在时注册） |
 | 聊天斜杠命令（`/stop`、`/clear`、`/new`、`/status`、`/help` 及透传命令） | [`session-commands`](../im-session-commands/README.zh.md) |
-| 平台协议、元素规范化、模式选择与平台传输适配器 | `@deepseek-ai/cordis-plugin-im-core` 及飞书/QQ 适配器 |
+| 平台协议、元素规范化、模式选择与平台传输适配器 | `@mice-ai/cordis-plugin-im-core` 及飞书/QQ 适配器 |
 
 ### 来源与接纳规则
 
@@ -70,9 +70,9 @@ kind: "package-reference"
 | `media.download` / `media.maxBytes` / `media.maxItems` / `media.timeoutMs` | `true` / 10 MiB / 9 / 30 秒 | 是否将入站图片与文件下载为附件、单条字节上限、单条消息下载数量上限，以及单次入站抓取的截止时间 |
 | `media.source.file` / `media.source.internal` | `false` / `false` | 收到的消息是否可让本机抓取 `file:` 源，以及是否可抓取主机为（或解析到）回环、私有、链路本地或组播地址的 `http(s)` 源 |
 | `send.maxMediaBytes` / `send.operationTimeoutMs` | 10 MiB / 30 秒 | 为另一执行世界的文件内联字节时的大小上限，以及单次发送超时时间 |
-| `tools.readOnly` / `tools.maxReadBytes` / `tools.maxHistoryItems` / `tools.maxMembers` / `tools.maxMemberPages` / `tools.fileDir` | `false` / 64 KiB / 50 / 200 / 10 / `.dsh/im` | 是否仅注册只读工具、单次工具返回最大字节数、`im_history` 单页最大条数、单次 `im_members` 最多列出的成员数与最多读取的平台页数，以及 `im_read_file` 暂存下载文件的会话内相对目录 |
+| `tools.readOnly` / `tools.maxReadBytes` / `tools.maxHistoryItems` / `tools.maxMembers` / `tools.maxMemberPages` / `tools.fileDir` | `false` / 64 KiB / 50 / 200 / 10 / `.mice/im` | 是否仅注册只读工具、单次工具返回最大字节数、`im_history` 单页最大条数、单次 `im_members` 最多列出的成员数与最多读取的平台页数，以及 `im_read_file` 暂存下载文件的会话内相对目录 |
 
-不匹配任何规则的聊天消息既不会入库也不会发出事件。完整字段定义见生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-im)。
+不匹配任何规则的聊天消息既不会入库也不会发出事件。完整字段定义见生成的[配置目录](../../../docs/config-catalog.zh.md#mice-aimice-im)。
 
 ### 持久性与消息存储
 
@@ -146,7 +146,7 @@ kind: "package-reference"
 
 `im/message` 是一条按顺序执行的 Cordis 事件链。使用 `{ prepend: true }` 注册的插件（如 [`session-commands`](../im-session-commands/README.zh.md)）在其他监听器之前运行，使 `/stop`、`/clear` 等命令直接执行而不会变成模型输入。部署自行挂载的路由插件按常规顺序注册，遇到不属于自己处理范围的消息时调用 `next()` 向后传递；若所有插件都未接手，则交由其规则的分派会话（若已配置）处理，否则返回 `{ kind: 'ignored' }`。
 
-在 `@deepseek-ai/dsh-im` 之下，`@deepseek-ai/cordis-plugin-im-core` 与 `@deepseek-ai/satori-element` 提供元素模型、渲染器用来适配内容的 `<fallback>` 备选、模式选择、降级计分、资源上传准备与流式调度，飞书与 QQ 适配器则负责具体平台模式的实现。
+在 `@mice-ai/mice-im` 之下，`@mice-ai/cordis-plugin-im-core` 与 `@mice-ai/satori-element` 提供元素模型、渲染器用来适配内容的 `<fallback>` 备选、模式选择、降级计分、资源上传准备与流式调度，飞书与 QQ 适配器则负责具体平台模式的实现。
 
 -----
 
@@ -281,7 +281,7 @@ You are the IM session of a bot: you receive every message that addresses the bo
 
 <a id="known-limitations-and-deferred-work"></a>
 
-`@deepseek-ai/dsh-im` 当前存在以下限制：
+`@mice-ai/mice-im` 当前存在以下限制：
 
 - **单个存储目录仅限单进程使用** — `im_messages`、`im_sessions` 与 `im_receipts` 在内存和磁盘上均由单个进程独占维护，不支持多进程并发共享同一存储。
 - **未挂载路由插件且没有分派会话时不会回复** — 若没有任何 `im/message` 监听器认领消息，且其规则未配置 `dispatch`，被接纳的消息只会入库并标记为 `ignored`。
@@ -299,7 +299,7 @@ You are the IM session of a bot: you receive every message that addresses the bo
 - **流式输出不跨重启续传** — 若进程在轮次运行中途重启，已发出的流式消息会停留在最后一次更新的状态，不会在重启后继续更新。
 - **消息格式化仅支持固定样式** — `ctx.im.format` 仅提供 `xml` 与 `line` 两种样式，需要其他格式记录的插件需自行拼装内容。
 - **暂存的文件会多一份副本，远端后端还限制单次写入大小** — `im_read_file` 通过 `ctx.fs.writeBytes`（挂载的文件系统限制写入时传入该会话解析出的 `ctx.sandboxPolicy`）把已准入的字节写入会话工作目录下 `tools.fileDir`（按聊天键分目录，两个聊天不会写到同一个文件名），投递的消息里只保留持久的 `file` 块。字节写入受传输帧限制的执行文件系统（SSH 辅助进程为 8 MiB）会拒绝更大的元素；附件存储仍然保留它。
-- **读不受限，IM 自身也不加读策略** — `im_send_file` 会发布本进程能打开的任何文件（`cwd` 只用于锚定相对路径，`~` 会展开），托管会话自身的工具也能读到同样的文件：DSH 的文件系统沙箱只围住五个写操作，任何模式下读都放行，shell 的沙箱 profile 也把整个文件系统以只读方式挂载。因此能影响模型的人就能让它读取并发布本进程能读到的任何内容。收窄会话的工具集（`dispatch.restrict`）并不会收窄这个范围：除非按名字撤掉，`im_send_file` 与发布时的抓取依然可用。
+- **读不受限，IM 自身也不加读策略** — `im_send_file` 会发布本进程能打开的任何文件（`cwd` 只用于锚定相对路径，`~` 会展开），托管会话自身的工具也能读到同样的文件：MICE 的文件系统沙箱只围住五个写操作，任何模式下读都放行，shell 的沙箱 profile 也把整个文件系统以只读方式挂载。因此能影响模型的人就能让它读取并发布本进程能读到的任何内容。收窄会话的工具集（`dispatch.restrict`）并不会收窄这个范围：除非按名字撤掉，`im_send_file` 与发布时的抓取依然可用。
 - **发布可能让本机去抓取资源** — 发布内容里的 `file:` 或 `http(s)` 源会在 prepare 阶段由 `ctx.http` 解析，而该服务既没有 scheme 策略也没有地址策略：它既提供本地文件，也能访问内网地址。收到的媒体则按上面更窄的规则处理，两条路径的区别在于谁选择源：会话语义上发布的是本部署允许它触及的范围，而聊天成员的一条消息既到不了本机路径，也到不了主机名解析结果被判为内网的地址——入站抓取不跟随重定向，但在那次解析与抓取之间答案改变的名字（DNS 重绑定）不在这条规则的覆盖范围内。聊天成员仍可通过提示诱导模型在 `im_send` 里写出这类源，这正是发布路径必须是会话决定、而非聊天成员决定的原因。
 - **发布的上传缓存按源计键，本地文件则完全不缓存** — 模型自己在 `im_send` markdown 里写的源按进程工作目录解析；`prepare` 按 bot 用 `sha256(src)` 缓存上传结果，因此两个聊天里相同的相对写法会共用同一份缓存上传。`file:` 源不在此列：同一路径背后的字节会变，因此每次发布该路径都会重新上传。
 - **IM 工具仅限托管会话调用** — 非 `ctx.im.sessions` 托管的普通 agent 调用 `im_*` 工具会返回 `ownership` 错误；`im_read_file` 与 `im_send_file` 仅在挂载了 `fs` 与 `workingDirectory` 时注册（且 `fs.sandboxMode` 已定义时 `im_read_file` 需要 `ctx.sandboxPolicy`）。
@@ -310,6 +310,6 @@ You are the IM session of a bot: you receive every message that addresses the bo
 <details>
 <summary>维护者工作记录——点击展开</summary>
 
-关于 `@deepseek-ai/dsh-im` 与其插件之间的职责边界，见 [IM 架构说明](../../../.agents/notes/implemented/architecture/2026-10-25-im-architecture-v4.zh.md)；profile 为何只挂载宿主与命令插件，见[共享会话说明](../../../.agents/notes/implemented/simplification/2026-10-28-im-shared-session-minimal-plane.zh.md)；存储域命名规则见 [IM 存储单元身份说明](../../../.agents/notes/implemented/architecture/2026-10-25-im-storage-unit-identity.zh.md)。
+关于 `@mice-ai/mice-im` 与其插件之间的职责边界，见 [IM 架构说明](../../../.agents/notes/implemented/architecture/2026-10-25-im-architecture-v4.zh.md)；profile 为何只挂载宿主与命令插件，见[共享会话说明](../../../.agents/notes/implemented/simplification/2026-10-28-im-shared-session-minimal-plane.zh.md)；存储域命名规则见 [IM 存储单元身份说明](../../../.agents/notes/implemented/architecture/2026-10-25-im-storage-unit-identity.zh.md)。
 
 </details>

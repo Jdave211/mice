@@ -6,21 +6,21 @@ Status: implemented
 
 ## 问题
 
-[Session Store 拆分](2026-12-01-session-definitions-and-session-store.zh.md)之后，`@deepseek-ai/dsh-session` 只剩定义，`Session` 与 `SessionStore` 迁入提供 `ctx.sessions` 的 `@deepseek-ai/dsh-session-store`。但这个类仍同时承担三件事：它拥有一个 Session 的持久日志与写句柄，折叠消息面，并维护请求态的两份手写增量缓存（`headerFold` 与 `contextFold`）。
+[Session Store 拆分](2026-12-01-session-definitions-and-session-store.zh.md)之后，`@mice-ai/mice-session` 只剩定义，`Session` 与 `SessionStore` 迁入提供 `ctx.sessions` 的 `@mice-ai/mice-session-store`。但这个类仍同时承担三件事：它拥有一个 Session 的持久日志与写句柄，折叠消息面，并维护请求态的两份手写增量缓存（`headerFold` 与 `contextFold`）。
 
 - **数据没有独立的存在形态。** 创建一个 Session 要在一步之内校验种子、打开存储、构造对象。恢复在同一条路径里读取已存日志、修补被中断的最后一轮并把 closers 写入磁盘。分叉从父会话的私有日志构造子种子。没有任何东西能把可写数据交给 agent 工厂，也没有哪个测试能在不启动 store 的情况下验证数据行为。
 - **存储不可替换。** 唯一的实现嵌在类里。
 - **请求态不是一个定义。** 最后一个 `request/header` 事件之后的规范头部、最后一个 `request/context` 事件之后的路由元数据，由两段操作私有字段的私有循环计算。它们正确且增量，但没有任何值描述它们，别的代码无法命名、复用、登记或持久化它们。
-- **依赖方向被堵住。** 计算已登记会话状态的通用机制应当位于投影层之下。旧的单一包一旦依赖 `dsh-session-projection` 就成环，所以早先的设计让数据层向投影注册表要状态。
+- **依赖方向被堵住。** 计算已登记会话状态的通用机制应当位于投影层之下。旧的单一包一旦依赖 `mice-session-projection` 就成环，所以早先的设计让数据层向投影注册表要状态。
 
 ## 决定
 
 一个 Session 的数据成为一等的服务缝，Session Store 是它的第一个消费者。
 
-- **`@deepseek-ai/dsh-session-data`**（新增，`packages/core/session-data`）是位于实现栈底部的库。它拥有数据类型、抽象类 `SessionDataService`（`ctx.sessionData`）、内存数组实现、分叉构造与错误码。它对投影、zod、存储后端一无所知，也不依赖 `dsh-llm`。
-- **`@deepseek-ai/dsh-session-data-persisted`**（新增插件，`packages/session/session-data-persisted`）是 provider，通过已挂载的 `ctx.sessionPersistence` 存储事件。它生来就是薄的：没有 `inject`、没有启动工作、不依赖 zod 或投影包。
-- **`@deepseek-ai/dsh-session-store`** 保留 `Session`、`SessionStore` 与 surface 折叠，并把它们全部构建在数据服务之上。它声明新的依赖；`dsh-session` 与所有领域插件不变。
-- **依赖只有一个方向：** store → data → definitions。`agent` 与 `agent-loop` 也通过仅类型的导入引用数据类型，位于 Agent → AgentLoop → 用户应用这条消费者链上。投影注册表与投影缓存依赖 definitions 与 data，对后者只导入 `ReadonlySessionData` 类型。持久化 provider 运行期依赖 data、definitions 与 `dsh-session-persistence`，并且也依赖 store：分叉子日志的整份校验与冷读校验都使用 Store 的 `validateSessionLog`，后者以 `ctx.get('sessions')?.messageProjections` 提供的消息解释器重放 surface。这是目前唯一在库内被接受的例外，依赖关系仍然无环。
+- **`@mice-ai/mice-session-data`**（新增，`packages/core/session-data`）是位于实现栈底部的库。它拥有数据类型、抽象类 `SessionDataService`（`ctx.sessionData`）、内存数组实现、分叉构造与错误码。它对投影、zod、存储后端一无所知，也不依赖 `mice-llm`。
+- **`@mice-ai/mice-session-data-persisted`**（新增插件，`packages/session/session-data-persisted`）是 provider，通过已挂载的 `ctx.sessionPersistence` 存储事件。它生来就是薄的：没有 `inject`、没有启动工作、不依赖 zod 或投影包。
+- **`@mice-ai/mice-session-store`** 保留 `Session`、`SessionStore` 与 surface 折叠，并把它们全部构建在数据服务之上。它声明新的依赖；`mice-session` 与所有领域插件不变。
+- **依赖只有一个方向：** store → data → definitions。`agent` 与 `agent-loop` 也通过仅类型的导入引用数据类型，位于 Agent → AgentLoop → 用户应用这条消费者链上。投影注册表与投影缓存依赖 definitions 与 data，对后者只导入 `ReadonlySessionData` 类型。持久化 provider 运行期依赖 data、definitions 与 `mice-session-persistence`，并且也依赖 store：分叉子日志的整份校验与冷读校验都使用 Store 的 `validateSessionLog`，后者以 `ctx.get('sessions')?.messageProjections` 提供的消息解释器重放 surface。这是目前唯一在库内被接受的例外，依赖关系仍然无环。
 
 ### 会话数据对象
 
@@ -46,7 +46,7 @@ surface 重放从日志校验中移出：定义包里的 `checkSessionLog` 独�
 
 ### 由模块增强贡献的成员
 
-数据包通过增强 `@deepseek-ai/dsh-session` 声明 `Session.readonlyView(): ReadonlySessionData` 与 `SessionStore.prepare(data, options): Session`。Session Store 中的类实现这两个接口，`Session.fromData(data, options)` 是作用于相同数据与 mode 的类级构造入口；`SessionConstructionOptions` 携带共享的 `{ mode: 'create' | 'restore' }`。[构造决策](2026-12-04-session-construction-over-data.zh.md)拥有所有权、失败、fork 与 mode 边界。
+数据包通过增强 `@mice-ai/mice-session` 声明 `Session.readonlyView(): ReadonlySessionData` 与 `SessionStore.prepare(data, options): Session`。Session Store 中的类实现这两个接口，`Session.fromData(data, options)` 是作用于相同数据与 mode 的类级构造入口；`SessionConstructionOptions` 携带共享的 `{ mode: 'create' | 'restore' }`。[构造决策](2026-12-04-session-construction-over-data.zh.md)拥有所有权、失败、fork 与 mode 边界。
 
 ### 请求态即定义
 
@@ -60,20 +60,20 @@ surface 重放从日志校验中移出：定义包里的 `checkSessionLog` 独�
 
 **保留两段私有折叠。** 这是 master 的形状，完全保留请求态行为，但没有任何值描述一个状态，后续变更还得从头改写这些折叠。不采用，改为在数据对象上对定义求值。
 
-**把请求态定义放进 `dsh-session-data`。** 这样数据包既是消费者又是登记者，还得为 `callConfigEquals` 依赖 `dsh-llm`。谁使用状态谁定义它；承诺 `requestHeader()` 与 `requestContext()` 的是 Session 接口，而 master 本来就把它们的纯函数放在 Session Store。不采用。
+**把请求态定义放进 `mice-session-data`。** 这样数据包既是消费者又是登记者，还得为 `callConfigEquals` 依赖 `mice-llm`。谁使用状态谁定义它；承诺 `requestHeader()` 与 `requestContext()` 的是 Session 接口，而 master 本来就把它们的纯函数放在 Session Store。不采用。
 
 **在数据接口上暴露 `foldThrough` 之类的折叠原语。** 它们描述的是实现手法而不是能力，唯一将来的调用方是投影注册表。不采用；`evaluateState` 是唯一的、由定义驱动的入口。
 
 **移植早先草案里由注册表支撑的读取。** `stateOf(definition)` 委托给投影注册表、带类型的 key 重载、注册表拥有的 `stateSnapshot` 确实给数据层带来了读法，但它们已被推翻，因为两层都在计算状态，而且 provider 不得不依赖投影层。照原样重建等于写下这一系列明知会被移除的代码。推迟到后续变更，以"状态登记进数据服务"的形态出现。
 
-**为内核投影单开 `dsh-session-request` 包。** 它存在只是因为 store 当时不能依赖投影层。拆分之后可以依赖，所以定义住在 Session Store，不再新建包。
+**为内核投影单开 `mice-session-request` 包。** 它存在只是因为 store 当时不能依赖投影层。拆分之后可以依赖，所以定义住在 Session Store，不再新建包。
 
 **让 provider 继续背着登记。** 由 provider 登记内核投影会使存储依赖投影层与 zod。不采用；登记随后续变更移到 Session Store。
 
 ## 影响
 
 - Session 的数据是一个对象、一项服务。Agent 会话从 `ctx.sessionData` 创建、恢复、读取和分叉；内存实现可以替换持久化实现，而无需改动 Session Store 或循环。
-- 大多数消费者继续原样导入 `dsh-session`；命名数据类型或驱动数据的包导入 `dsh-session-data`，产品组合挂载 `dsh-session-data-persisted`。
+- 大多数消费者继续原样导入 `mice-session`；命名数据类型或驱动数据的包导入 `mice-session-data`，产品组合挂载 `mice-session-data-persisted`。
 - `evaluateState` 是一个公开的、收定义的读法。后续变更之后预计仍保留，作为不属于任何登记域的数据计算状态的方式；若这种需求消失，也可以收回包内。
 - 请求态现在是两个有名字、有稳定 key 的定义。后续变更只需登记它们并把主读法切到 key；转移函数本身已是最终形态。
 - 四个私有折叠字段与两段手写循环由两个内核状态定义取代；类保留 `frozenHeader` 与 `frozenContext`，以便把每个新内核状态只冻结一次，随后把同一个对象交给读者。
@@ -85,5 +85,5 @@ surface 重放从日志校验中移出：定义包里的 `checkSessionLog` 独�
 - [Session 定义与 Session Store 是两个包](2026-12-01-session-definitions-and-session-store.zh.md)拥有本次变更所基于的拆分。
 - [会话 surface](2026-06-18-session-surface.zh.md)拥有 `SurfaceManager` 维护、`Session.fromData` 重放的有序视图。
 - [弃用同步会话事件读取](2026-09-09-deprecate-synchronous-session-event-reads.zh.md)拥有 `ReadonlySessionData` 承载的过渡读法。
-- `docs/upgrade-guide/v0.2.3-alpha.3/` 下的 `dsh-session-data-package` 升级指南列出了新包与新说明符。
+- `docs/upgrade-guide/v0.2.3-alpha.3/` 下的 `mice-session-data-package` 升级指南列出了新包与新说明符。
 - [Session 构造消费 Session 数据](2026-12-04-session-construction-over-data.zh.md)拥有构造、所有权与 fork 边界。

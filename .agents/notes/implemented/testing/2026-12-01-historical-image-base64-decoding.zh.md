@@ -10,7 +10,7 @@ Status: implemented
 
 ## 决策
 
-[dsh-util-crypto](../../../../packages/util/crypto/README.zh.md) 的 `base64ToBytes` 在运行时提供 `Uint8Array.fromBase64` 时使用它，否则用 `atob` 加按下标的循环填充预先分配的 `Uint8Array`。两条路径接受相同的宽松 base64 语法，遇到非法输入都抛出错误。单元测试用 `bytesToBase64` 往返和非法输入检查 `atob` 路径，并检查运行时提供 `fromBase64` 时使用它。逐字节比较两条路径（包括非法输入）的测试只在运行时提供 `fromBase64` 时运行，因此 Node 24 会跳过它。Client 的 TypeScript 库仍为 ES2024，因此由一个本地类型守卫只声明 `fromBase64`。`readAttachment` 返回 `Uint8Array<ArrayBuffer>`，缓存把这个视图直接传给 `Blob`，无需复制。
+[mice-util-crypto](../../../../packages/util/crypto/README.zh.md) 的 `base64ToBytes` 在运行时提供 `Uint8Array.fromBase64` 时使用它，否则用 `atob` 加按下标的循环填充预先分配的 `Uint8Array`。两条路径接受相同的宽松 base64 语法，遇到非法输入都抛出错误。单元测试用 `bytesToBase64` 往返和非法输入检查 `atob` 路径，并检查运行时提供 `fromBase64` 时使用它。逐字节比较两条路径（包括非法输入）的测试只在运行时提供 `fromBase64` 时运行，因此 Node 24 会跳过它。Client 的 TypeScript 库仍为 ES2024，因此由一个本地类型守卫只声明 `fromBase64`。`readAttachment` 返回 `Uint8Array<ArrayBuffer>`，缓存把这个视图直接传给 `Blob`，无需复制。
 
 ### 性能门禁
 

@@ -1,0 +1,22 @@
+# Bilingual-pair consistency record for maintaining-mice-code-review.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/cookbook/maintaining-mice-code-review.md
+/maintaining-the-mice-code-review-skill:
+  en: b20d7632b3d4c2ff
+  zh: c790bf3650398173
+/maintaining-the-mice-code-review-skill/what-the-maintainer-receives:
+  en: bd32d7f59db894b1
+  zh: fd120637c1e522ef
+/maintaining-the-mice-code-review-skill/what-the-operator-does-with-a-candidate-diff:
+  en: 5fbe6a1b6ecf1cbc
+  zh: 6a88d50991410bfc
+/maintaining-the-mice-code-review-skill/when-a-run-produces-no-candidate:
+  en: feb6d261939d6c19
+  zh: 044d8238cd6537d3
+/maintaining-the-mice-code-review-skill/interruptions-and-handoff:
+  en: 7f68a1674b718d85
+  zh: 8cdc04eeb7aecb4c
+/maintaining-the-mice-code-review-skill/where-the-operator-s-private-setup-lives:
+  en: ae06145764738c16
+  zh: d527b944db8c52be

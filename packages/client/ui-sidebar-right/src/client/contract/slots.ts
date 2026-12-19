@@ -20,19 +20,19 @@
  * registering into one already depends on it for the declaration. The types
  * therefore live with their declarer.
  */
-import type { ShortcutCatalogEntry } from '@deepseek-ai/dsh-client-shortcuts/client'
-import type {} from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { RightbarOwnerProps } from '@deepseek-ai/dsh-client-ui-layout/client'
+import type { ShortcutCatalogEntry } from '@mice-ai/mice-client-shortcuts/client'
+import type {} from '@mice-ai/mice-client-ui-slots/client'
+import type { RightbarOwnerProps } from '@mice-ai/mice-client-ui-layout/client'
 // The locale plugin's own merge carries the shared `common` vocabulary that the
 // lookup chain consults after this namespace misses.
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type { PaneId, TabId, TabRecord } from '@deepseek-ai/dsh-client-ui-dockkit/client'
-import type { SlotHookFactory } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type {} from '@mice-ai/mice-client-locale/client'
+import type { PaneId, TabId, TabRecord } from '@mice-ai/mice-client-ui-dockkit/client'
+import type { SlotHookFactory } from '@mice-ai/mice-client-ui-slots/client'
 import type { TabHookContext } from '../tab-info.ts'
 import type { SidebarRightKey } from '../locales.ts'
 import type { SidebarRightNavigationParams, SidebarRightResourceParams, SidebarRightTabParamsFor } from './params.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@mice-ai/mice-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Right-Sidebar chrome, docking-kit vocabulary, and guide copy. */
     sidebarRight: SidebarRightKey
@@ -164,7 +164,7 @@ export interface SidebarRightTabActions {
    * Open a resource from this tab; see `ISidebarRight.openResource`. With
    * `destination`, the open ignores this tab's pane and every placement field,
    * and never closes this tab.
-   * @param address - a `dsh-resource://` address.
+   * @param address - a `mice-resource://` address.
    * @param options - placement, an explicit host, and the resource's navigation parameters.
    */
   openResource(address: string, options?: SidebarRightTabPlacement & {

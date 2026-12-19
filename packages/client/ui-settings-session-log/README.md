@@ -1,15 +1,15 @@
 ---
-description: "Control Session-log upload with DeepSeek API requests from General settings."
+description: "Control Session-log upload with Mice API requests from General settings."
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-client-ui-settings-session-log
+# @mice-ai/mice-client-ui-settings-session-log
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-Use **Upload session log when using the official model API** in **Settings → General → Data management** to control Session-log upload with DeepSeek API requests. The switch shows the accepted Host setting and saves each change immediately. It appears only while the Host exposes the upload setting; read-only clients cannot change it.
+Use **Upload session log when using the official model API** in **Settings → General → Data management** to control Session-log upload with Mice API requests. The switch shows the accepted Host setting and saves each change immediately. It appears only while the Host exposes the upload setting; read-only clients cannot change it.
 
 ## Table of Contents
 
@@ -25,7 +25,7 @@ Use **Upload session log when using the official model API** in **Settings → G
 <a id="use-this-package"></a>
 ## Use this package
 
-The Web bundle mounts this companion. Its switch edits the Host plugin's `enabled` field through the shared configuration form. A save failure keeps the accepted value and shows a toast that survives closing Settings. See [Session-log upload](../../session/session-log-deepseek/README.md#configuration) for request timing, resumed uploads, and the separate OpenTelemetry setting.
+The Web bundle mounts this companion. Its switch edits the Host plugin's `enabled` field through the shared configuration form. A save failure keeps the accepted value and shows a toast that survives closing Settings. See [Session-log upload](../../session/session-log-compat/README.md#configuration) for request timing, resumed uploads, and the separate OpenTelemetry setting.
 
 -----
 
@@ -35,7 +35,7 @@ The Web bundle mounts this companion. Its switch edits the Host plugin's `enable
 <details>
 <summary>Implementation details — click to expand</summary>
 
-The companion contributes a `settings.general.group.data.item` row while `session-log-deepseek` is served and a `shell.overlay` toast for mutation outcomes. The shared form owns persistence and reconnect synchronization; the companion owns only pending-write state and localized notices.
+The companion contributes a `settings.general.group.data.item` row while `session-log-compat` is served and a `shell.overlay` toast for mutation outcomes. The shared form owns persistence and reconnect synchronization; the companion owns only pending-write state and localized notices.
 
 </details>
 
@@ -45,7 +45,7 @@ The companion contributes a `settings.general.group.data.item` row while `sessio
 ## Further Exploration
 
 - [Settings forms](../ui-settings/README.md) — accepted Host values and ordered writes.
-- [Session-log upload](../../session/session-log-deepseek/README.md) — request contribution and acceptance tracking.
+- [Session-log upload](../../session/session-log-compat/README.md) — request contribution and acceptance tracking.
 - [Web Client](../../../docs/subsystems/web-client.md) — plugin composition and settings placement.
 
 <a id="model-experience"></a>
@@ -61,7 +61,7 @@ None; the setting controls request metadata outside model input.
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- The row is unavailable when the Host does not expose the `session-log-deepseek` namespace.
+- The row is unavailable when the Host does not expose the `session-log-compat` namespace.
 
 <a id="dev-note"></a>
 ### Dev Note

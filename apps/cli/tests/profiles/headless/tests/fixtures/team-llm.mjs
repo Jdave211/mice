@@ -1,7 +1,7 @@
 /** Deterministic keyless Agent Teams adapter shared by profile snapshot and CLI e2e. */
 
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { LlmAdapter } from '@deepseek-ai/dsh-llm'
+import { brandString } from '@mice-ai/mice-brand'
+import { LlmAdapter } from '@mice-ai/mice-llm'
 
 let nextCall = 0
 
@@ -43,7 +43,7 @@ function latestToolText(messages) {
 function toolChunks(specs) {
   const chunks = []
   for (const [index, spec] of specs.entries()) {
-    /** @type {import('@deepseek-ai/dsh-llm/types').ToolCallId} */
+    /** @type {import('@mice-ai/mice-llm/types').ToolCallId} */
     const id = brandString(`team-fixture-${++nextCall}`)
     const args = JSON.stringify(spec.args)
     chunks.push(
@@ -244,5 +244,5 @@ export function apply(ctx) {
     }
     return result
   })
-  ctx.llm.registerAdapter(['deepseek-official'], new TeamFixtureAdapter())
+  ctx.llm.registerAdapter(['compat-official'], new TeamFixtureAdapter())
 }

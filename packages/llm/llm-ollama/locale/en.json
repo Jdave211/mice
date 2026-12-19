@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Ollama adapter",
+    "description": "Native local Ollama provider adapter for Mice with dynamic installed-model discovery and model-management helpers."
+  }
+}

@@ -108,7 +108,7 @@ const homeAndGuide = pairedPages([
   {
     source: 'docs/user/index.md',
     route: 'index.md',
-    label: { root: 'DeepSeek Harness', en: 'DeepSeek Harness' },
+    label: { root: 'Mice', en: 'Mice' },
     sidebar: { root: null, en: null },
     section: { root: '首页', en: 'Home' },
     order: 0,
@@ -149,7 +149,7 @@ const homeAndGuide = pairedPages([
   {
     source: 'docs/user/guide/desktop-uninstall-cleanup.md',
     route: 'guide/desktop-uninstall-cleanup.md',
-    label: { root: '卸载 DSH 桌面端', en: 'Uninstall DSH Desktop' },
+    label: { root: '卸载 MICE 桌面端', en: 'Uninstall MICE Desktop' },
     sidebar: { root: 'zh-guide', en: 'en-guide' },
     section: { root: '入门', en: 'Guide' },
     order: 5,
@@ -404,7 +404,7 @@ const subsystemsReference = subsystemGroups.flatMap(([rootSection, enSection, fi
 ))
 
 const reference = [
-  // `docs/deepseek-llm-api-wire-extensions.md` is a repository-only provider protocol reference.
+  // `docs/compat-llm-api-wire-extensions.md` is a repository-only provider protocol reference.
   // Projected links intentionally resolve to its GitHub source instead of a public site route.
   ...pairedPages(([
     ['docs/architecture.md', 'reference/index.md', '架构', 'Architecture', 0],

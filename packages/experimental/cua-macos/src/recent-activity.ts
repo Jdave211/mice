@@ -1,11 +1,11 @@
 /** Window-specific input notices for an already scheduled model step. */
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@mice-ai/cordis'
 import { z } from 'zod'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { CuaBackend, CuaWindowRead } from '@deepseek-ai/dsh-cua'
-import { NativeError } from '@deepseek-ai/dsh-cua/native-client'
+import { createUserMessage } from '@mice-ai/mice-llm'
+import type { CuaBackend, CuaWindowRead } from '@mice-ai/mice-cua'
+import { NativeError } from '@mice-ai/mice-cua/native-client'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@mice-ai/mice-llm' {
   interface MessageSourceMap {
     /** Activity detected since the Agent last observed a window. */
     'cua-activity': { kind: 'cua-activity'; form: 'notice'; summary: string }

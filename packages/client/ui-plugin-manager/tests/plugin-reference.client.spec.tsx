@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
-import type { ClientSessionContext, InputTriggerSource } from '@deepseek-ai/dsh-client-ui-input-trigger/client'
-import { Context } from '@deepseek-ai/cordis'
-import type { BundleInfo, RemoteFailure } from '@deepseek-ai/dsh-api-remotes/client'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { RemoteError, TestRemote } from '@deepseek-ai/dsh-client-test-runtime'
+import type { ClientSessionContext, InputTriggerSource } from '@mice-ai/mice-client-ui-input-trigger/client'
+import { Context } from '@mice-ai/cordis'
+import type { BundleInfo, RemoteFailure } from '@mice-ai/mice-api-remotes/client'
+import { LocaleRuntime } from '@mice-ai/mice-client-locale/client'
+import { RemoteError, TestRemote } from '@mice-ai/mice-client-test-runtime'
 import { cleanup, render } from '@testing-library/react'
 import type { ComponentProps } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PluginReference } from '../src/client/PluginReference.tsx'
-import { formatPluginMention } from '@deepseek-ai/dsh-plugin-manager/grammar'
+import { formatPluginMention } from '@mice-ai/mice-plugin-manager/grammar'
 import { createPluginReferenceSource, installPluginReference, pluginReferenceRule } from '../src/client/plugin-reference.ts'
 import { en, type PluginManagerLocaleKey } from '../src/client/locales.ts'
 
@@ -53,7 +53,7 @@ const request = { query: '', position: 'inline' as const, drilled: false, signal
 
 describe('plugin reference transcript rule', () => {
   it('turns a whole canonical mention into a plugin node', () => {
-    const text = 'see @[Acme](dsh-plugin:@acme/plugin)'
+    const text = 'see @[Acme](mice-plugin:@acme/plugin)'
     expect(pluginReferenceRule.match(text, 0, { read: () => undefined })).toEqual({
       id: 'plugin', start: 4, end: text.length, data: { packageName: '@acme/plugin', label: 'Acme' },
     })
@@ -70,7 +70,7 @@ describe('plugin reference source', () => {
       label: 'Acme',
       description: 'Acme plugin',
       section: 'Plugins',
-      value: '@[Acme](dsh-plugin:@acme/plugin)',
+      value: '@[Acme](mice-plugin:@acme/plugin)',
     })
     const chinese = await source.candidates(session, { ...request, query: '插件' })
     expect(chinese.map(candidate => candidate.name)).toEqual(['@acme/plugin'])
@@ -83,13 +83,13 @@ describe('plugin reference source', () => {
     expect(pick).toEqual({
       insert: {
         source: 'plugin',
-        ref: '@[Acme](dsh-plugin:@acme/plugin)',
+        ref: '@[Acme](mice-plugin:@acme/plugin)',
         label: 'Acme',
-        clipboardText: '@[Acme](dsh-plugin:@acme/plugin)',
+        clipboardText: '@[Acme](mice-plugin:@acme/plugin)',
       },
     })
-    await expect(source.codec?.serialize('@[Acme](dsh-plugin:@acme/plugin)', signal))
-      .resolves.toBe('@[Acme](dsh-plugin:@acme/plugin)')
+    await expect(source.codec?.serialize('@[Acme](mice-plugin:@acme/plugin)', signal))
+      .resolves.toBe('@[Acme](mice-plugin:@acme/plugin)')
     expect(source.codec?.clipboardText('ref')).toBe('ref')
   })
 
@@ -115,7 +115,7 @@ describe('plugin reference source', () => {
 
   it('opens the plugin panel from a reference and rejects unknown spellings', () => {
     const { source, openBundle } = deps()
-    expect(source.openReference?.(session, { ref: '@[Acme](dsh-plugin:@acme/plugin)' })).toBe(true)
+    expect(source.openReference?.(session, { ref: '@[Acme](mice-plugin:@acme/plugin)' })).toBe(true)
     expect(openBundle).toHaveBeenCalledWith('@acme/plugin')
     expect(source.openReference?.(session, { ref: 'not a plugin' })).toBe(false)
   })
@@ -212,11 +212,11 @@ describe('PluginReference', () => {
     type Props = ComponentProps<typeof PluginReference>
     const props = {
       node: { id: 'plugin', start: 0, end: 1, data: { packageName: '@acme/plugin', label: 'Acme' } },
-      raw: '@[Acme](dsh-plugin:@acme/plugin)',
+      raw: '@[Acme](mice-plugin:@acme/plugin)',
       interactive: false,
     } as Props
     const view = render(<PluginReference {...props} />)
-    expect(view.getByText('Acme').closest('[title]')?.getAttribute('title')).toBe('@[Acme](dsh-plugin:@acme/plugin)')
+    expect(view.getByText('Acme').closest('[title]')?.getAttribute('title')).toBe('@[Acme](mice-plugin:@acme/plugin)')
     expect(view.container.querySelector('svg')).not.toBeNull()
   })
 })

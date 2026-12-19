@@ -1,5 +1,5 @@
 /**
- * Verify npm's physical package placement for two incompatible DSH releases, and that one DSH release
+ * Verify npm's physical package placement for two incompatible MICE releases, and that one MICE release
  * installs the external package its packages share only once.
  */
 
@@ -14,17 +14,17 @@ import {
   type RegistryIndex,
 } from './benchmark-npm-resolution.ts'
 
-const DSH_PACKAGE = '@deepseek-ai/dsh'
-const CORDIS_PACKAGE = '@deepseek-ai/cordis'
-const NESTED_DSH_ALIAS = 'dsh-previous'
-const NESTED_DSH_PATH = `node_modules/${NESTED_DSH_ALIAS}`
+const MICE_PACKAGE = '@mice-ai/mice'
+const CORDIS_PACKAGE = '@mice-ai/cordis'
+const NESTED_MICE_ALIAS = 'mice-previous'
+const NESTED_MICE_PATH = `node_modules/${NESTED_MICE_ALIAS}`
 const DEPENDENCY_FIELDS = ['dependencies', 'optionalDependencies', 'peerDependencies'] as const
-/** External package that about a hundred DSH packages pin to one version; each installation is about 9 MB. */
+/** External package that about a hundred MICE packages pin to one version; each installation is about 9 MB. */
 const SHARED_EXTERNAL_PACKAGE = 'zod'
 
 /**
  * Resolution work accepted from the dual-release graph, in
- * `dshPackagesPerVersion * checkedDshEdges` units.
+ * `micePackagesPerVersion * checkedMiceEdges` units.
  *
  * npm's hoisted placement re-checks every internal edge against the incoming
  * edges of its peer target (`canPlacePeers` calls `checkCanPlaceNoCurrent`,
@@ -58,7 +58,7 @@ const NPM_HANG_GUARD_MS = Math.round(
 )
 
 /** Synthetic incompatible versions used to expose cross-release placement errors. */
-export const SYNTHETIC_DSH_VERSIONS = ['0.1.0', '0.2.0'] as const
+export const SYNTHETIC_MICE_VERSIONS = ['0.1.0', '0.2.0'] as const
 
 interface MutableRegistryManifest {
   name: string
@@ -70,13 +70,13 @@ interface MutableRegistryManifest {
 }
 
 /** Summary of a verified two-release npm layout. */
-export interface DshInstallLayoutSummary {
-  readonly dshPackagesPerVersion: number
-  readonly checkedDshEdges: number
+export interface MiceInstallLayoutSummary {
+  readonly micePackagesPerVersion: number
+  readonly checkedMiceEdges: number
 }
 
-function isDshPackage(name: string): boolean {
-  return name === DSH_PACKAGE || name.startsWith(`${DSH_PACKAGE}-`)
+function isMicePackage(name: string): boolean {
+  return name === MICE_PACKAGE || name.startsWith(`${MICE_PACKAGE}-`)
 }
 
 function cloneForVersion(manifest: object, version: string): MutableRegistryManifest {
@@ -86,35 +86,35 @@ function cloneForVersion(manifest: object, version: string): MutableRegistryMani
     const dependencies = cloned[field]
     if (dependencies === undefined) continue
     for (const name of Object.keys(dependencies)) {
-      if (isDshPackage(name)) dependencies[name] = `^${version}`
+      if (isMicePackage(name)) dependencies[name] = `^${version}`
     }
   }
   return cloned
 }
 
 /**
- * Replace the working release with two incompatible, internally consistent DSH releases.
+ * Replace the working release with two incompatible, internally consistent MICE releases.
  * @param index - Registry metadata containing the working release.
  * @param sourceVersion - Workspace version copied into each synthetic release.
- * @returns Registry metadata containing both synthetic DSH releases and unchanged external packages.
+ * @returns Registry metadata containing both synthetic MICE releases and unchanged external packages.
  */
-export function buildDualDshRegistry(index: RegistryIndex, sourceVersion: string): RegistryIndex {
+export function buildDualMiceRegistry(index: RegistryIndex, sourceVersion: string): RegistryIndex {
   const output = new Map(index)
-  let dshPackages = 0
+  let micePackages = 0
   for (const [name, versions] of index) {
-    if (!isDshPackage(name)) {
+    if (!isMicePackage(name)) {
       output.set(name, versions)
       continue
     }
     const source = versions.get(sourceVersion)
     if (source === undefined) throw new Error(`${name} has no workspace version ${sourceVersion}`)
-    dshPackages++
-    output.set(name, new Map(SYNTHETIC_DSH_VERSIONS.map(version => [
+    micePackages++
+    output.set(name, new Map(SYNTHETIC_MICE_VERSIONS.map(version => [
       version,
       cloneForVersion(source, version),
     ])))
   }
-  if (dshPackages === 0) throw new Error('registry contains no DSH packages')
+  if (micePackages === 0) throw new Error('registry contains no MICE packages')
   return output
 }
 
@@ -150,44 +150,44 @@ function setDifference(left: ReadonlySet<string>, right: ReadonlySet<string>): s
 }
 
 /**
- * Assert that npm isolates both DSH releases while sharing the Cordis runtime.
+ * Assert that npm isolates both MICE releases while sharing the Cordis runtime.
  * @param packageLock - Metadata-only package lock produced by npm.
- * @returns Counts for the verified DSH packages and dependency edges.
+ * @returns Counts for the verified MICE packages and dependency edges.
  */
-export function assertDualDshInstallLayout(packageLock: NpmPackageLock): DshInstallLayoutSummary {
-  const [nestedVersion, rootVersion] = SYNTHETIC_DSH_VERSIONS
+export function assertDualMiceInstallLayout(packageLock: NpmPackageLock): MiceInstallLayoutSummary {
+  const [nestedVersion, rootVersion] = SYNTHETIC_MICE_VERSIONS
   const errors: string[] = []
   const namesByVersion = new Map<string, Set<string>>([
     [nestedVersion, new Set()],
     [rootVersion, new Set()],
   ])
   const installed = Object.entries(packageLock.packages)
-  let checkedDshEdges = 0
+  let checkedMiceEdges = 0
 
   for (const [path, manifest] of installed) {
     const name = packageNameAtPath(path, manifest)
     if (name === 'react' || name === 'react-dom') {
-      errors.push(`${path}: ${name} is a browser build input, not a dependency of the synthetic DSH-only consumer`)
+      errors.push(`${path}: ${name} is a browser build input, not a dependency of the synthetic MICE-only consumer`)
     }
-    if (name === undefined || !isDshPackage(name)) continue
+    if (name === undefined || !isMicePackage(name)) continue
     const version = manifest.version
     if (version !== nestedVersion && version !== rootVersion) {
-      errors.push(`${path}: expected DSH version ${nestedVersion} or ${rootVersion}, got ${String(version)}`)
+      errors.push(`${path}: expected MICE version ${nestedVersion} or ${rootVersion}, got ${String(version)}`)
       continue
     }
     namesByVersion.get(version)?.add(name)
     const expectedPath = version === rootVersion
       ? `node_modules/${name}`
-      : name === DSH_PACKAGE
-        ? NESTED_DSH_PATH
-        : `${NESTED_DSH_PATH}/node_modules/${name}`
+      : name === MICE_PACKAGE
+        ? NESTED_MICE_PATH
+        : `${NESTED_MICE_PATH}/node_modules/${name}`
     if (path !== expectedPath) {
       errors.push(`${path}: expected ${name}@${version} at ${expectedPath}`)
     }
 
     for (const field of DEPENDENCY_FIELDS) {
       for (const dependency of Object.keys(manifest[field] ?? {})) {
-        if (!isDshPackage(dependency)) continue
+        if (!isMicePackage(dependency)) continue
         const targetPath = resolvePackagePath(packageLock.packages, path, dependency)
         const optionalPeer = field === 'peerDependencies'
           && manifest.peerDependenciesMeta?.[dependency]?.optional === true
@@ -196,7 +196,7 @@ export function assertDualDshInstallLayout(packageLock: NpmPackageLock): DshInst
           errors.push(`${path}: ${field} ${dependency} does not resolve`)
           continue
         }
-        checkedDshEdges++
+        checkedMiceEdges++
         const targetVersion = packageLock.packages[targetPath]?.version
         if (targetVersion !== version) {
           errors.push(
@@ -209,8 +209,8 @@ export function assertDualDshInstallLayout(packageLock: NpmPackageLock): DshInst
 
   const nestedNames = namesByVersion.get(nestedVersion) ?? new Set<string>()
   const rootNames = namesByVersion.get(rootVersion) ?? new Set<string>()
-  if (!nestedNames.has(DSH_PACKAGE)) errors.push(`${NESTED_DSH_PATH}: missing ${DSH_PACKAGE}@${nestedVersion}`)
-  if (!rootNames.has(DSH_PACKAGE)) errors.push(`node_modules/${DSH_PACKAGE}: missing ${DSH_PACKAGE}@${rootVersion}`)
+  if (!nestedNames.has(MICE_PACKAGE)) errors.push(`${NESTED_MICE_PATH}: missing ${MICE_PACKAGE}@${nestedVersion}`)
+  if (!rootNames.has(MICE_PACKAGE)) errors.push(`node_modules/${MICE_PACKAGE}: missing ${MICE_PACKAGE}@${rootVersion}`)
   const onlyNested = setDifference(nestedNames, rootNames)
   const onlyRoot = setDifference(rootNames, nestedNames)
   if (onlyNested.length > 0) errors.push(`only ${nestedVersion} contains: ${onlyNested.join(', ')}`)
@@ -223,21 +223,21 @@ export function assertDualDshInstallLayout(packageLock: NpmPackageLock): DshInst
   }
 
   if (errors.length > 0) throw new Error(`invalid npm install layout:\n${errors.map(error => `  - ${error}`).join('\n')}`)
-  return { dshPackagesPerVersion: rootNames.size, checkedDshEdges }
+  return { micePackagesPerVersion: rootNames.size, checkedMiceEdges }
 }
 
 /**
  * Reject a verified dual-release graph that exceeds the resolution work budget.
- * @param summary - Counts returned by {@link assertDualDshInstallLayout}.
+ * @param summary - Counts returned by {@link assertDualMiceInstallLayout}.
  * @returns The verified resolution work units.
  */
-export function assertResolutionWorkBudget(summary: DshInstallLayoutSummary): number {
-  const units = summary.dshPackagesPerVersion * summary.checkedDshEdges
+export function assertResolutionWorkBudget(summary: MiceInstallLayoutSummary): number {
+  const units = summary.micePackagesPerVersion * summary.checkedMiceEdges
   if (units > MAX_RESOLUTION_WORK_UNITS) {
     throw new Error(
       'dual-release graph exceeds the resolution work budget: '
-      + `${String(summary.dshPackagesPerVersion)} package(s) per release x `
-      + `${String(summary.checkedDshEdges)} internal edge(s) = ${String(units)} unit(s), `
+      + `${String(summary.micePackagesPerVersion)} package(s) per release x `
+      + `${String(summary.checkedMiceEdges)} internal edge(s) = ${String(units)} unit(s), `
       + `budget ${String(MAX_RESOLUTION_WORK_UNITS)} unit(s)\n`
       + '  npm re-checks every internal edge against the incoming edges of its peer target, so the resolution\n'
       + '  cost grows with this product. Measure the new cost and raise MAX_RESOLUTION_WORK_UNITS in\n'
@@ -251,9 +251,9 @@ export function assertResolutionWorkBudget(summary: DshInstallLayoutSummary): nu
  * Add the release a later registry holds: one minor above the newest indexed version of an external package.
  *
  * The local index lists only the versions in the pnpm lockfile, so every range resolves to the locked version
- * and npm cannot hoist anything else. A release other than the DSH pin that a third-party peer range accepts
- * is the input that makes npm hoist a version DSH packages cannot share.
- * @param index - Registry metadata for one DSH release.
+ * and npm cannot hoist anything else. A release other than the MICE pin that a third-party peer range accepts
+ * is the input that makes npm hoist a version MICE packages cannot share.
+ * @param index - Registry metadata for one MICE release.
  * @param name - External package that receives the newer release.
  * @returns Registry metadata with that release added; `index` is unchanged.
  */
@@ -278,19 +278,19 @@ function requiresPeer(manifest: PeerDeclarations | undefined, name: string): boo
 }
 
 /**
- * Assert that every DSH package depending on an external package that requires `name` as a peer declares `name`.
+ * Assert that every MICE package depending on an external package that requires `name` as a peer declares `name`.
  *
  * npm installs a required peer that no dependent provides at the newest release the peer range accepts, and
  * whether that release reaches the top level depends on the order npm processes the tree. This check reads
- * manifests, so it also covers DSH packages outside the `@deepseek-ai/dsh` graph and orders npm does not
+ * manifests, so it also covers MICE packages outside the `@mice-ai/mice` graph and orders npm does not
  * produce today.
- * @param index - Registry metadata for one DSH release.
+ * @param index - Registry metadata for one MICE release.
  * @param name - External package required as a peer.
  */
 export function assertRequiredPeerDeclared(index: RegistryIndex, name: string): void {
   const undeclared: string[] = []
-  for (const [dshName, versions] of index) {
-    if (!isDshPackage(dshName)) continue
+  for (const [miceName, versions] of index) {
+    if (!isMicePackage(miceName)) continue
     for (const manifest of versions.values()) {
       if (manifest.dependencies?.[name] !== undefined) continue
       for (const [dependency, range] of Object.entries({ ...manifest.optionalDependencies, ...manifest.dependencies })) {
@@ -298,23 +298,23 @@ export function assertRequiredPeerDeclared(index: RegistryIndex, name: string): 
         const resolved = candidates === undefined ? null : maxSatisfying([...candidates.keys()], range)
         const external = resolved === null ? undefined : candidates?.get(resolved)
         if (!requiresPeer(external, name)) continue
-        undeclared.push(`${dshName}: ${dependency}@${String(resolved)} requires ${name}@${String(external?.peerDependencies?.[name])}`)
+        undeclared.push(`${miceName}: ${dependency}@${String(resolved)} requires ${name}@${String(external?.peerDependencies?.[name])}`)
       }
     }
   }
   if (undeclared.length === 0) return
   throw new Error(
-    `DSH package(s) depend on a package that requires ${name} as a peer without declaring ${name}:\n`
+    `MICE package(s) depend on a package that requires ${name} as a peer without declaring ${name}:\n`
     + `${undeclared.sort().map(line => `  - ${line}`).join('\n')}\n`
-    + `  Add ${name} to each package's dependencies at the version other DSH packages pin. npm otherwise\n`
-    + `  installs the newest ${name} release that peer range accepts, and DSH packages that cannot share it\n`
+    + `  Add ${name} to each package's dependencies at the version other MICE packages pin. npm otherwise\n`
+    + `  installs the newest ${name} release that peer range accepts, and MICE packages that cannot share it\n`
     + '  install their own copies.',
   )
 }
 
 /**
- * Assert that npm installs an external package shared by DSH packages exactly once, at the top level.
- * @param packageLock - Metadata-only package lock npm produced for one DSH release.
+ * Assert that npm installs an external package shared by MICE packages exactly once, at the top level.
+ * @param packageLock - Metadata-only package lock npm produced for one MICE release.
  * @param name - External package that must have a single installation.
  */
 export function assertSingleExternalInstallation(packageLock: NpmPackageLock, name: string): void {
@@ -328,8 +328,8 @@ export function assertSingleExternalInstallation(packageLock: NpmPackageLock, na
     `expected one ${name} installation at ${expected}, got ${String(paths.length)}: `
     + `${hoisted === undefined ? `no ${expected}` : `${expected}@${hoisted}`} and ${String(others.length)} other(s)`
     + `${others.length === 0 ? '' : ` such as ${others.slice(0, 3).join(', ')}`}\n`
-    + `  A ${name} release other than the one DSH packages pin reached the top level, so each of them\n`
-    + `  installs its own copy. A DSH package whose external dependency requires ${name} as a peer must pin\n`
+    + `  A ${name} release other than the one MICE packages pin reached the top level, so each of them\n`
+    + `  installs its own copy. A MICE package whose external dependency requires ${name} as a peer must pin\n`
     + `  ${name} to the same version, so npm places that version first.`,
   )
 }
@@ -347,23 +347,23 @@ async function main(): Promise<void> {
   assertRequiredPeerDeclared(release, SHARED_EXTERNAL_PACKAGE)
   const shared = await resolveNpmPackageLock(
     withNewerExternalRelease(release, SHARED_EXTERNAL_PACKAGE),
-    { [DSH_PACKAGE]: version },
+    { [MICE_PACKAGE]: version },
     NPM_HANG_GUARD_MS,
     'npm resolution hang guard',
   )
   assertSingleExternalInstallation(shared.packageLock, SHARED_EXTERNAL_PACKAGE)
-  const index = buildDualDshRegistry(release, version)
-  const [nestedVersion, rootVersion] = SYNTHETIC_DSH_VERSIONS
+  const index = buildDualMiceRegistry(release, version)
+  const [nestedVersion, rootVersion] = SYNTHETIC_MICE_VERSIONS
   const result = await resolveNpmPackageLock(index, {
-    [DSH_PACKAGE]: rootVersion,
-    [NESTED_DSH_ALIAS]: `npm:${DSH_PACKAGE}@${nestedVersion}`,
+    [MICE_PACKAGE]: rootVersion,
+    [NESTED_MICE_ALIAS]: `npm:${MICE_PACKAGE}@${nestedVersion}`,
   }, NPM_HANG_GUARD_MS, 'npm resolution hang guard')
   if (result.archiveRequests !== 0) throw new Error(`npm requested ${String(result.archiveRequests)} package archive(s)`)
-  const summary = assertDualDshInstallLayout(result.packageLock)
+  const summary = assertDualMiceInstallLayout(result.packageLock)
   const units = assertResolutionWorkBudget(summary)
   console.log(
-    `verify-npm-install-layout: ${String(summary.dshPackagesPerVersion)} DSH package(s) per release and `
-    + `${String(summary.checkedDshEdges)} internal edge(s) verified in ${(result.durationMs / 1000).toFixed(2)} s; `
+    `verify-npm-install-layout: ${String(summary.micePackagesPerVersion)} MICE package(s) per release and `
+    + `${String(summary.checkedMiceEdges)} internal edge(s) verified in ${(result.durationMs / 1000).toFixed(2)} s; `
     + `${String(units)} of ${String(MAX_RESOLUTION_WORK_UNITS)} budgeted resolution work unit(s); `
     + `both releases share one Cordis installation; one release installs ${SHARED_EXTERNAL_PACKAGE} once beside a `
     + `newer registry release; ${String(result.unknownPackages.length)} unavailable optional package name(s) `

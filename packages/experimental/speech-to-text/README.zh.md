@@ -3,7 +3,7 @@ description: "具名实验性转写 Provider 及取消操作的所有权。"
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-experimental-speech-to-text
+# @mice-ai/mice-experimental-speech-to-text
 
 [English](README.md) | 中文
 
@@ -25,11 +25,11 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用此包
 
-通过[语音输入 Bundle](../voice-input-bundle/README.zh.md)加载，或组合此服务、Provider 与消费者。`defaultProvider` 为必填项，选择确切的注册 id 或 `auto`；Bundle 提供 `auto`，并配置 `autoOrder: [deepseek-asr, sensevoice-local]`。自动选择取 `autoOrder` 中第一个无需准备即可录音（`ready`、`standby` 或 `waking`）的已注册 Provider；没有时取第一个既不是 `unavailable` 也不是 `failed` 的；仍没有时取第一个已注册的 Provider，由它的状态说明拒绝原因。选择在录音前确定，失败后也不会换用其他 Provider。`language` 提供省略的语言提示，未列出该提示的 Provider 收到 `auto`，因此一份保存的提示适用于所有 Provider。请求中指定的提示必须至少被一个已注册的 Provider 列出；保存的提示没有任何已注册 Provider 列出时（例如其 Provider 已移除），按 `auto` 报告和使用。每个 Provider 都必须列出 `auto`。缺失或重复的 Provider、没有 `autoOrder` 的 `auto` 偏好，以及注册保留 id `auto` 的 Provider 都会明确报错。
+通过[语音输入 Bundle](../voice-input-bundle/README.zh.md)加载，或组合此服务、Provider 与消费者。`defaultProvider` 为必填项，选择确切的注册 id 或 `auto`；Bundle 提供 `auto`，并配置 `autoOrder: [compat-asr, sensevoice-local]`。自动选择取 `autoOrder` 中第一个无需准备即可录音（`ready`、`standby` 或 `waking`）的已注册 Provider；没有时取第一个既不是 `unavailable` 也不是 `failed` 的；仍没有时取第一个已注册的 Provider，由它的状态说明拒绝原因。选择在录音前确定，失败后也不会换用其他 Provider。`language` 提供省略的语言提示，未列出该提示的 Provider 收到 `auto`，因此一份保存的提示适用于所有 Provider。请求中指定的提示必须至少被一个已注册的 Provider 列出；保存的提示没有任何已注册 Provider 列出时（例如其 Provider 已移除），按 `auto` 报告和使用。每个 Provider 都必须列出 `auto`。缺失或重复的 Provider、没有 `autoOrder` 的 `auto` 偏好，以及注册保留 id `auto` 的 Provider 都会明确报错。
 
 提供方通过 `downloadSources` 公布准备阶段可用的源。`prepare(id, options)` 为单次任务转发可选的 `downloadSource`；提供方校验选择，并拒绝在准备期间改源。省略时沿用提供方策略。下载源选择不属于持久化的识别偏好。
 
-Provider 通过 `SpeechPreparationState` 发布就绪状态；带 `sign-in-required` 的 `unavailable` 表示在用户登录 DeepSeek 或配置 DeepSeek API Key 之前拒绝录音。可预期的识别失败抛出 `SpeechTranscriptionError`，消费者按其中的 `SpeechFailureCode` 本地化提示；错误消息只作为 Host 诊断信息。
+Provider 通过 `SpeechPreparationState` 发布就绪状态；带 `sign-in-required` 的 `unavailable` 表示在用户登录 Mice 或配置 Mice API Key 之前拒绝录音。可预期的识别失败抛出 `SpeechTranscriptionError`，消费者按其中的 `SpeechFailureCode` 本地化提示；错误消息只作为 Host 诊断信息。
 
 -----
 

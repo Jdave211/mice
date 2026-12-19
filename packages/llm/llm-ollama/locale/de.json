@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Ollama-Adapter",
+    "description": "Nativer lokaler Ollama-Anbieteradapter für Mice mit dynamischer Erkennung installierter Modelle und Hilfsfunktionen zur Modellverwaltung."
+  }
+}

@@ -1,33 +1,33 @@
 import type { CompactionRowInjected } from '../src/client/chat/CompactionItem.tsx'
-import { syncedConfig } from '@deepseek-ai/dsh-client-test-runtime'
+import { syncedConfig } from '@mice-ai/mice-client-test-runtime'
 import type { AssistantNodeInjected } from '../src/client/chat/AssistantNodeView.tsx'
-import type { MessageId } from '@deepseek-ai/dsh-llm/types'
-import { apply as applyMenus, inject as injectMenus } from '@deepseek-ai/dsh-client-ui-context-menu/client'
+import type { MessageId } from '@mice-ai/mice-llm/types'
+import { apply as applyMenus, inject as injectMenus } from '@mice-ai/mice-client-ui-context-menu/client'
 // @vitest-environment jsdom
 /** Chat inject factories exercised over independently mounted Conversation and Chat plugins. */
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+import { createSnapshotStore } from '@mice-ai/mice-client-store'
 import { describe, expect, it, vi } from 'vitest'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ISession, SessionReference } from '@deepseek-ai/dsh-api-session-controller/client'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
+import type { AttachmentId } from '@mice-ai/mice-attachment/types'
+import { brandString } from '@mice-ai/mice-brand'
+import type { ISession, SessionReference } from '@mice-ai/mice-api-session-controller/client'
+import { LocaleRuntime } from '@mice-ai/mice-client-locale/client'
 import {
   SlotTestRuntime, stubConfigForm, usePinnedBrowserLanguages,
-} from '@deepseek-ai/dsh-client-test-runtime'
-import type { SessionBehaviorOverrides } from '@deepseek-ai/dsh-client-test-runtime'
-import type { ClientRemote } from '@deepseek-ai/dsh-api-remotes/client'
-import type { ConnectionHandle } from '@deepseek-ai/dsh-client-connection/client'
+} from '@mice-ai/mice-client-test-runtime'
+import type { SessionBehaviorOverrides } from '@mice-ai/mice-client-test-runtime'
+import type { ClientRemote } from '@mice-ai/mice-api-remotes/client'
+import type { ConnectionHandle } from '@mice-ai/mice-client-connection/client'
 import {
   apply as applyConversation, inject as injectConversation,
   type GroupKey,
-} from '@deepseek-ai/dsh-client-ui-conversation/client'
+} from '@mice-ai/mice-client-ui-conversation/client'
 import {
   apply as applyChat, inject as injectChat, type ChatFlowDataInjected, type ChatViewInjected,
-} from '@deepseek-ai/dsh-client-ui-chat/client'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
-import type { SessionWireEvent } from '@deepseek-ai/dsh-api-session-controller/types'
-import { SessionSeq, type SessionId } from '@deepseek-ai/dsh-session/types'
-import type { WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
+} from '@mice-ai/mice-client-ui-chat/client'
+import { RemoteError } from '@mice-ai/mice-typert-protocol'
+import type { SessionWireEvent } from '@mice-ai/mice-api-session-controller/types'
+import { SessionSeq, type SessionId } from '@mice-ai/mice-session/types'
+import type { WorkspaceId } from '@mice-ai/mice-workspace/types'
 import { createChatStore } from '../src/client/stores.ts'
 import { CHAT_SETTINGS_NAMESPACE, type ChatSettings } from '../src/chat-settings.ts'
 import type { LinkOpeningRowInjected } from '../src/client/settings/LinkOpeningRow.tsx'
@@ -322,20 +322,20 @@ describe('Chat inject API', () => {
     // Files stay in the product: a relative path is handed to the Sidebar as an
     // address under this session's scope, not to a desktop opener. The address
     // carries the path joined to the Session's directory.
-    expect(b.sidebarRight.openResource).toHaveBeenCalledWith('dsh-resource://file/session/root-1//proj/src/a.ts')
+    expect(b.sidebarRight.openResource).toHaveBeenCalledWith('mice-resource://file/session/root-1//proj/src/a.ts')
     expect(b.open).not.toHaveBeenCalled()
 
     // The absolute spelling of the same file is the same address, so the Sidebar reuses its tab.
     await injected.openFile('/proj/src/a.ts')
-    expect(b.sidebarRight.openResource).toHaveBeenLastCalledWith('dsh-resource://file/session/root-1//proj/src/a.ts')
+    expect(b.sidebarRight.openResource).toHaveBeenLastCalledWith('mice-resource://file/session/root-1//proj/src/a.ts')
 
     // A name a URL would otherwise mangle survives the round trip.
     await injected.openFile('src/a b#c.ts')
-    expect(b.sidebarRight.openResource).toHaveBeenLastCalledWith('dsh-resource://file/session/root-1//proj/src/a%20b%23c.ts')
+    expect(b.sidebarRight.openResource).toHaveBeenLastCalledWith('mice-resource://file/session/root-1//proj/src/a%20b%23c.ts')
 
     // A line travels as the `file` type's navigation parameter, not in the address.
     await injected.openFile('src/a.ts', { line: 7 })
-    expect(b.sidebarRight.openResource).toHaveBeenLastCalledWith('dsh-resource://file/session/root-1//proj/src/a.ts', { params: { line: 7 } })
+    expect(b.sidebarRight.openResource).toHaveBeenLastCalledWith('mice-resource://file/session/root-1//proj/src/a.ts', { params: { line: 7 } })
     await b.runtime.dispose()
   })
 
@@ -346,7 +346,7 @@ describe('Chat inject API', () => {
     await b.runtime.sessions.setProjection(ROOT, 'workingDirectory', '/proj/.agents/worktrees/w')
     // The address carries the path joined to the directory the Session works in at the click.
     await injected.openFile('src/a.ts')
-    expect(b.sidebarRight.openResource).toHaveBeenLastCalledWith('dsh-resource://file/session/root-1//proj/.agents/worktrees/w/src/a.ts')
+    expect(b.sidebarRight.openResource).toHaveBeenLastCalledWith('mice-resource://file/session/root-1//proj/.agents/worktrees/w/src/a.ts')
     expect(injected.resolveFilePath('src/a.ts')).toBe('/proj/.agents/worktrees/w/src/a.ts')
     await b.runtime.sessions.setProjection(ROOT, 'workingDirectory', null)
     expect(injected.resolveFilePath('file.ts')).toBe('/proj/file.ts')
@@ -354,17 +354,17 @@ describe('Chat inject API', () => {
 
     // A leading `./` names the same file, so the Sidebar reuses its tab.
     await injected.openFile('./src/a.ts')
-    expect(b.sidebarRight.openResource).toHaveBeenLastCalledWith('dsh-resource://file/session/root-1//proj/.agents/worktrees/w/src/a.ts')
+    expect(b.sidebarRight.openResource).toHaveBeenLastCalledWith('mice-resource://file/session/root-1//proj/.agents/worktrees/w/src/a.ts')
 
     // An absolute path keeps naming its file, inside the Session's directory or outside it.
     await injected.openFile('/proj/src/a.ts')
-    expect(b.sidebarRight.openResource).toHaveBeenLastCalledWith('dsh-resource://file/session/root-1//proj/src/a.ts')
+    expect(b.sidebarRight.openResource).toHaveBeenLastCalledWith('mice-resource://file/session/root-1//proj/src/a.ts')
     await b.runtime.sessions.setProjection(ROOT, 'workingDirectory', '/elsewhere')
     await injected.openFile('/proj/.agents/worktrees/w/src/a.ts')
-    expect(b.sidebarRight.openResource).toHaveBeenLastCalledWith('dsh-resource://file/session/root-1//proj/.agents/worktrees/w/src/a.ts')
+    expect(b.sidebarRight.openResource).toHaveBeenLastCalledWith('mice-resource://file/session/root-1//proj/.agents/worktrees/w/src/a.ts')
     // A relative path follows the directory the Session works in at the click.
     await injected.openFile('src/a.ts')
-    expect(b.sidebarRight.openResource).toHaveBeenLastCalledWith('dsh-resource://file/session/root-1//elsewhere/src/a.ts')
+    expect(b.sidebarRight.openResource).toHaveBeenLastCalledWith('mice-resource://file/session/root-1//elsewhere/src/a.ts')
     await b.runtime.dispose()
   })
 
@@ -579,10 +579,10 @@ describe('Chat inject API', () => {
     // The Host resolves the relative path against the root it holds for the
     // Session; the Client need not know it.
     await injected.openFile('src/a.ts')
-    expect(b.sidebarRight.openResource).toHaveBeenCalledWith('dsh-resource://file/session/root-2/src/a.ts')
+    expect(b.sidebarRight.openResource).toHaveBeenCalledWith('mice-resource://file/session/root-2/src/a.ts')
     // An absolute path outside every known root still names its Session.
     await injected.openFile('/abs/a.ts')
-    expect(b.sidebarRight.openResource).toHaveBeenLastCalledWith('dsh-resource://file/session/root-2//abs/a.ts')
+    expect(b.sidebarRight.openResource).toHaveBeenLastCalledWith('mice-resource://file/session/root-2//abs/a.ts')
     await b.runtime.dispose()
   })
 

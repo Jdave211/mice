@@ -1,6 +1,6 @@
-import { Context } from '@deepseek-ai/cordis'
-import type { BundleInfo, ChangeResult } from '@deepseek-ai/dsh-api-remotes/client'
-import { TestRemote } from '@deepseek-ai/dsh-client-test-runtime'
+import { Context } from '@mice-ai/cordis'
+import type { BundleInfo, ChangeResult } from '@mice-ai/mice-api-remotes/client'
+import { TestRemote } from '@mice-ai/mice-client-test-runtime'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { ConnectorsController } from '../src/client/connectors-store.ts'
 
@@ -8,8 +8,8 @@ type Refused = { ok: false; error: { code: string; message: string } }
 type ListAnswer = { ok: true; value: BundleInfo[] } | Refused
 type SwitchAnswer = { ok: true; value: ChangeResult } | Refused
 
-const NOTION = '@deepseek-ai/dsh-notion'
-const TENCENT_DOCS = '@deepseek-ai/dsh-tencent-docs'
+const NOTION = '@mice-ai/mice-notion'
+const TENCENT_DOCS = '@mice-ai/mice-tencent-docs'
 
 function bundle(name: string, installed: boolean, enabled: boolean): BundleInfo {
   return {
@@ -40,7 +40,7 @@ const settled = (): Promise<void> => new Promise((resolve) => { setTimeout(resol
 
 it('reads each connector as missing, installed, or on, once, and only after the tab first asks', async () => {
   const { controller, face, listBundles } = bench(Promise.resolve({ ok: true, value: [
-    bundle(NOTION, true, true), bundle(TENCENT_DOCS, true, false), bundle('dsh-unrelated', true, true),
+    bundle(NOTION, true, true), bundle(TENCENT_DOCS, true, false), bundle('mice-unrelated', true, true),
   ] }))
   expect(face.version).toBe('1.2.3')
   controller.changed()
@@ -51,9 +51,9 @@ it('reads each connector as missing, installed, or on, once, and only after the 
   await vi.waitFor(() => { expect(face.hooks.connectors.getSnapshot().status).toBe('ready') })
   expect(listBundles).toHaveBeenCalledOnce()
   expect(face.hooks.connectors.getSnapshot().connectors).toEqual({
-    '@deepseek-ai/dsh-feishu': 'missing', '@deepseek-ai/dsh-wecom': 'missing', '@deepseek-ai/dsh-dingtalk': 'missing',
-    '@deepseek-ai/dsh-tencent-meeting': 'missing', [NOTION]: 'enabled', [TENCENT_DOCS]: 'installed',
-    '@deepseek-ai/dsh-linear': 'missing',
+    '@mice-ai/mice-feishu': 'missing', '@mice-ai/mice-wecom': 'missing', '@mice-ai/mice-dingtalk': 'missing',
+    '@mice-ai/mice-tencent-meeting': 'missing', [NOTION]: 'enabled', [TENCENT_DOCS]: 'installed',
+    '@mice-ai/mice-linear': 'missing',
   })
   face.ensure()
   expect(listBundles).toHaveBeenCalledOnce()

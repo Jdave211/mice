@@ -1,7 +1,7 @@
 /**
  * Real Loader composition for checkout-scoped project context: after `change_host`, the next model request carries
  * the selected checkout's instruction chain and project skill catalog, the `skill` tool loads that checkout's body
- * and relative resources, and user-global instructions and installed skills stay on the DSH host. Both checkouts
+ * and relative resources, and user-global instructions and installed skills stay on the MICE host. Both checkouts
  * share relative paths, the project skill name, and the resource name, and differ in every content.
  */
 import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
@@ -9,38 +9,38 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import * as AgentInstructions from '@deepseek-ai/dsh-agent-instructions'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import EnvironmentRegistry from '@deepseek-ai/dsh-environment'
-import * as LocalEnvironment from '@deepseek-ai/dsh-environment-local'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
+import { Context } from '@mice-ai/cordis'
+import Include from '@mice-ai/cordis-plugin-include'
+import Loader from '@mice-ai/cordis-plugin-loader'
+import AgentRegistry, { type Agent } from '@mice-ai/mice-agent'
+import AgentLoop from '@mice-ai/mice-agent-loop'
+import * as AgentInstructions from '@mice-ai/mice-agent-instructions'
+import { brandString } from '@mice-ai/mice-brand'
+import EnvironmentRegistry from '@mice-ai/mice-environment'
+import * as LocalEnvironment from '@mice-ai/mice-environment-local'
+import LocalFileSystem from '@mice-ai/mice-fs-local'
 import LlmRuntime, {
   LlmAdapter, ToolCallId, createUserMessage,
   type GenerateOptions, type LlmModelInfo, type LlmResolvedModelInfo, type StreamChunk,
-} from '@deepseek-ai/dsh-llm'
-import LocalSandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionData from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SkillRegistry from '@deepseek-ai/dsh-skill'
-import * as SkillFileSystem from '@deepseek-ai/dsh-skill-filesystem'
-import LocalSubprocess from '@deepseek-ai/dsh-subprocess-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as ToolFs from '@deepseek-ai/dsh-tool-fs'
-import * as NativeRoot from '@deepseek-ai/dsh-tool-registry-native'
-import * as ToolSkill from '@deepseek-ai/dsh-tool-skill'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
+} from '@mice-ai/mice-llm'
+import LocalSandbox from '@mice-ai/mice-sandbox-local'
+import SandboxPolicy from '@mice-ai/mice-sandbox-policy'
+import type { SessionId } from '@mice-ai/mice-session'
+import SessionStore from '@mice-ai/mice-session-store'
+import PersistedSessionData from '@mice-ai/mice-session-data-persisted'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import SkillRegistry from '@mice-ai/mice-skill'
+import * as SkillFileSystem from '@mice-ai/mice-skill-filesystem'
+import LocalSubprocess from '@mice-ai/mice-subprocess-local'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import * as ToolFs from '@mice-ai/mice-tool-fs'
+import * as NativeRoot from '@mice-ai/mice-tool-registry-native'
+import * as ToolSkill from '@mice-ai/mice-tool-skill'
+import ToolRuntime from '@mice-ai/mice-tools'
+import WorkingDirectory from '@mice-ai/mice-working-directory'
 import * as ToolEnvironment from '../src/index.ts'
 
-const daemon = fileURLToPath(import.meta.resolve('@deepseek-ai/dsh-environment/src/daemon-entry.ts'))
+const daemon = fileURLToPath(import.meta.resolve('@mice-ai/mice-environment/src/daemon-entry.ts'))
 
 /** One text block, then a stop. */
 function textResponse(text: string): StreamChunk[] {
@@ -132,7 +132,7 @@ interface Booted {
  * resource file.
  */
 async function boot(): Promise<Booted> {
-  root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-tool-environment-checkout-')))
+  root = await realpath(await mkdtemp(join(tmpdir(), 'mice-tool-environment-checkout-')))
   const home = join(root, 'home')
   const local = join(root, 'local')
   const remote = join(root, 'remote')
@@ -145,12 +145,12 @@ async function boot(): Promise<Booted> {
     ].join('\n'))
     await write(join(checkout, '.agents/skills/shared-skill/references/notes.md'), `${label} resource notes.\n`)
   }
-  await write(join(home, 'AGENTS.md'), 'User-global instructions from the DSH host.\n')
+  await write(join(home, 'AGENTS.md'), 'User-global instructions from the MICE host.\n')
   await write(join(home, '.agents/skills/installed-skill/SKILL.md'), [
-    '---', 'name: installed-skill', 'description: Installed on the DSH host', '---', '', 'Installed skill body.',
+    '---', 'name: installed-skill', 'description: Installed on the MICE host', '---', '', 'Installed skill body.',
   ].join('\n'))
-  vi.stubEnv('DSH_HOME', home)
-  vi.stubEnv('DSH_AGENTS_HOME', join(home, '.agents'))
+  vi.stubEnv('MICE_HOME', home)
+  vi.stubEnv('MICE_AGENTS_HOME', join(home, '.agents'))
   const adapter = new ScriptedAdapter()
   const modules = {
     'session-projection': SessionProjectionRegistry, sessions: SessionStore, 'session-data': PersistedSessionData, 'system-prompt': SystemPrompt,
@@ -183,7 +183,7 @@ async function boot(): Promise<Booted> {
     '- name: cordis:tool-environment', '  config:', '    allowHostSwitch: true',
     '- name: cordis:agent-instructions', '  config:', '    maxBytes: 65536',
     '- name: cordis:skill',
-    '- name: cordis:skill-filesystem', '  config:', `    ${JSON.stringify({ dshHome: home, agentsHome: join(home, '.agents'), watch: false })}`,
+    '- name: cordis:skill-filesystem', '  config:', `    ${JSON.stringify({ miceHome: home, agentsHome: join(home, '.agents'), watch: false })}`,
     '- name: cordis:tool-skill',
   ].join('\n') + '\n')
   const ctx = new Context()
@@ -249,15 +249,15 @@ describe('checkout instructions and skills through real Loader composition', () 
     await turn(ctx, agent, 'Work in this checkout.')
     const [first, switched] = adapter.requests
     expect(contextText(first!, 'agent-instructions')).toContain('Local checkout instructions.')
-    expect(contextText(first!, 'agent-instructions')).toContain('User-global instructions from the DSH host.')
+    expect(contextText(first!, 'agent-instructions')).toContain('User-global instructions from the MICE host.')
     expect(contextText(first!, 'skill-catalog')).toContain('- `shared-skill`: Local project skill')
-    expect(contextText(first!, 'skill-catalog')).toContain('- `installed-skill`: Installed on the DSH host')
+    expect(contextText(first!, 'skill-catalog')).toContain('- `installed-skill`: Installed on the MICE host')
     // The request that follows the switch carries the selected checkout, its replacement baseline, and its catalog.
     expect(contextText(switched!, 'agent-instructions')).toContain('Remote checkout instructions.')
-    expect(contextText(switched!, 'agent-instructions')).toContain('User-global instructions from the DSH host.')
+    expect(contextText(switched!, 'agent-instructions')).toContain('User-global instructions from the MICE host.')
     expect(contextText(switched!, 'agent-instructions')).toContain('This complete workspace instruction baseline replaces all earlier workspace instruction baselines.')
     expect(contextText(switched!, 'skill-catalog')).toContain('- `shared-skill`: Remote project skill')
-    expect(contextText(switched!, 'skill-catalog')).toContain('- `installed-skill`: Installed on the DSH host')
+    expect(contextText(switched!, 'skill-catalog')).toContain('- `installed-skill`: Installed on the MICE host')
 
     await turn(ctx, agent, 'Load the project skill.')
     const [, , beforeLoad, loaded, resource] = adapter.requests
@@ -273,7 +273,7 @@ describe('checkout instructions and skills through real Loader composition', () 
     // The request that follows the switch back carries this machine's checkout again.
     expect(contextText(back!, 'agent-instructions')).toContain('This complete workspace instruction baseline replaces all earlier workspace instruction baselines.')
     expect(contextText(back!, 'agent-instructions')).toContain('Local checkout instructions.')
-    expect(contextText(back!, 'agent-instructions')).toContain('User-global instructions from the DSH host.')
+    expect(contextText(back!, 'agent-instructions')).toContain('User-global instructions from the MICE host.')
     expect(contextText(back!, 'skill-catalog')).toContain('- `shared-skill`: Local project skill')
     expect(messageText(backLoaded!)).toContain(`Base directory for this skill: ${join(local, '.agents/skills/shared-skill')}`)
     expect(messageText(backLoaded!)).toContain('Local skill body loads references/notes.md.')

@@ -38,7 +38,7 @@
     {
       "type": "model/selection",
       "data": {
-        "provider": "deepseek-official",
+        "provider": "compat-official",
         "model": "resumed-smoke-model"
       }
     }

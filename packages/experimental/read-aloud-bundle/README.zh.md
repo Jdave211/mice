@@ -1,15 +1,15 @@
 ---
-description: "启用实验性的助手回复朗读，使用 DeepSeek 云端语音合成。"
+description: "启用实验性的助手回复朗读，使用 Mice 云端语音合成。"
 kind: "package-bundle"
 ---
 
-# @deepseek-ai/dsh-read-aloud-bundle
+# @mice-ai/mice-read-aloud-bundle
 
 [English](README.md) | 中文
 
 ## 概述
 
-这个可选 Bundle 在助手回复下方添加朗读按钮。它组合了[合成注册表](../text-to-speech/README.zh.md)、[DeepSeek 云端合成](../text-to-speech-deepseek/README.zh.md)、[朗读 Remote](../read-aloud/README.zh.md) 和[浏览器按钮](../client-ui-read-aloud/README.zh.md)。朗读使用 DeepSeek 云端语音合成，按提交的字符向 DeepSeek 账号或 API Key 计费。
+这个可选 Bundle 在助手回复下方添加朗读按钮。它组合了[合成注册表](../text-to-speech/README.zh.md)、[Mice 云端合成](../text-to-speech-compat/README.zh.md)、[朗读 Remote](../read-aloud/README.zh.md) 和[浏览器按钮](../client-ui-read-aloud/README.zh.md)。朗读使用 Mice 云端语音合成，按提交的字符向 Mice 账号或 API Key 计费。
 
 ## 目录
 
@@ -25,7 +25,7 @@ kind: "package-bundle"
 <a id="use-this-package"></a>
 ## 使用此包
 
-在 **插件** 中开启这个 Bundle。登录 DeepSeek 账号或配置 DeepSeek API Key 后，每条已完成的助手回复下方会出现喇叭按钮；两者都没有时，Bundle 详情会说明缺少什么，并提供登录入口。详情以一张功能预览图开头：一条回复、高亮了朗读按钮的操作栏，以及它变成的语音。
+在 **插件** 中开启这个 Bundle。登录 Mice 账号或配置 Mice API Key 后，每条已完成的助手回复下方会出现喇叭按钮；两者都没有时，Bundle 详情会说明缺少什么，并提供登录入口。详情以一张功能预览图开头：一条回复、高亮了朗读按钮的操作栏，以及它变成的语音。
 
 回复随播放进度逐段提交合成，所以提前停止的朗读只为已经请求的段计费。`read-aloud` 行设置段长（`segmentSeconds`，30）和请求下一段的时机（`dispatchBelowSeconds`，15）；音色在 Bundle 详情里选择，保存在 `text-to-speech` 行（`voice`，`stella` 或 `tide`）。
 
@@ -37,7 +37,7 @@ kind: "package-bundle"
 <details>
 <summary>维护者细节 — 点击展开</summary>
 
-`cordis.patch.yml` 插入四行：带 `defaultProvider: deepseek-tts` 的 `text-to-speech`、`text-to-speech-deepseek`、`read-aloud` 和 `ui-read-aloud`。包入口在运行时不导出任何内容。
+`cordis.patch.yml` 插入四行：带 `defaultProvider: compat-tts` 的 `text-to-speech`、`text-to-speech-compat`、`read-aloud` 和 `ui-read-aloud`。包入口在运行时不导出任何内容。
 
 </details>
 
@@ -63,7 +63,7 @@ kind: "package-bundle"
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- DeepSeek 云端合成是唯一的 Provider，所以朗读需要 DeepSeek 凭据和网络连接。代码块、表格和公式不会朗读，插件页没有说明这一点。
+- Mice 云端合成是唯一的 Provider，所以朗读需要 Mice 凭据和网络连接。代码块、表格和公式不会朗读，插件页没有说明这一点。
 
 -----
 

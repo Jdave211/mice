@@ -7,7 +7,7 @@
  * ([rule](../docs/web-styling.md#component-rules)), so their stylesheets and scripts never name either attribute.
  *
  * The scan covers the `src/` stylesheets and TypeScript of every `packages/client/ui-*` package and of every
- * `packages/experimental/*` package whose manifest declares `dsh.client`. It matches the attribute names and their
+ * `packages/experimental/*` package whose manifest declares `mice.client`. It matches the attribute names and their
  * `dataset` spellings anywhere in the text, comments included. {@link EXEMPT_PATHS} lists the owners: ui-theme, whose
  * palettes key on the attributes, and ui-layout's presenter, which writes them. The Web boot page in
  * `packages/client/web` and the Desktop shell and preload under `apps/desktop` are outside the scan: they style or watch
@@ -55,7 +55,7 @@ export function findThemeAttributeUses(file: string, source: string): ThemeAttri
 /**
  * Whether a path belongs to a feature plugin's scanned sources.
  * @param file - repository-relative path with forward slashes.
- * @param clientExperimental - names of `packages/experimental/*` directories whose manifest declares `dsh.client`.
+ * @param clientExperimental - names of `packages/experimental/*` directories whose manifest declares `mice.client`.
  * @returns `true` for a `src/` stylesheet or TypeScript file outside {@link EXEMPT_PATHS}.
  */
 export function isScannedSource(file: string, clientExperimental: ReadonlySet<string>): boolean {
@@ -69,15 +69,15 @@ export function isScannedSource(file: string, clientExperimental: ReadonlySet<st
  * List `packages/experimental/*` packages with a Client half.
  * @param repoRoot - repository root.
  * @param files - repository-relative tracked and unignored paths.
- * @returns directory names whose `package.json` declares `dsh.client`.
+ * @returns directory names whose `package.json` declares `mice.client`.
  */
 function experimentalClientPackages(repoRoot: string, files: readonly string[]): Set<string> {
   const names = new Set<string>()
   for (const file of files) {
     const name = /^packages\/experimental\/([^/]+)\/package\.json$/u.exec(file)?.[1]
     if (name === undefined || !existsSync(resolve(repoRoot, file))) continue
-    const manifest = JSON.parse(readFileSync(resolve(repoRoot, file), 'utf8')) as { dsh?: { client?: unknown } }
-    if (manifest.dsh?.client !== undefined) names.add(name)
+    const manifest = JSON.parse(readFileSync(resolve(repoRoot, file), 'utf8')) as { mice?: { client?: unknown } }
+    if (manifest.mice?.client !== undefined) names.add(name)
   }
   return names
 }

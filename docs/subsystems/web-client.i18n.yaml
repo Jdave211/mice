@@ -3,38 +3,38 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/web-client.md
 /web-client-architecture:
-  en: 4936655bc5d3ba5b
-  zh: 062419330dea65b3
+  en: 5b35dbc3b05fe514
+  zh: 9caf5148a16896ab
 /web-client-architecture/layers-and-ownership:
   en: c0454bca818f86ee
   zh: 427582150fd3b976
 /web-client-architecture/browser-boot:
-  en: 6dd778eca85ec769
-  zh: b88e3713a37cc0cf
+  en: c7514fb6fa4a89a7
+  zh: cb84a69a5366b553
 /web-client-architecture/remote-communication:
-  en: 426b09164210b77a
-  zh: ce576099ee668984
+  en: e41eca917809d44c
+  zh: 41286465e9fdf9c0
 /web-client-architecture/client-models:
   en: 13be17c2a2790ae9
   zh: f5af715d0ae222be
 /web-client-architecture/client-models/sessions:
-  en: e010ab37d059025f
-  zh: f857a2fc2720a28f
+  en: 585fef0613fc05cf
+  zh: b08a73f71963e8c6
 /web-client-architecture/client-models/workspaces:
-  en: c063711f8247c240
-  zh: 5e54758bbaf1670c
+  en: f0f1c0bf406c7f0f
+  zh: c95eac39f9316619
 /web-client-architecture/conversation-and-presentation:
-  en: 1283921eb19b9be3
-  zh: bc42b48592d50f3a
+  en: f86b8247664c6272
+  zh: 0b62fadce223c05b
 /web-client-architecture/data-paths:
-  en: a254278432416473
-  zh: 567c2d3c6a20b304
+  en: 0282f02c0e61cf12
+  zh: 24e8e96e4c573061
 /web-client-architecture/reconnection:
   en: 478f461e261b1ca5
   zh: 626791d04656faee
 /web-client-architecture/reading-reminders:
-  en: 59427b3b5d8d633c
-  zh: 864e0ea121534aa3
+  en: 52b64777d0953ddf
+  zh: 9bc85b5c7dbee819
 /web-client-architecture/reading-reminders/sessionreadstate:
   en: 62e6bfae05af614a
   zh: cbd33ee7b57ac723
@@ -45,5 +45,5 @@
   en: 993e0b409439b15c
   zh: f7785bea2e8f5b00
 /web-client-architecture/package-boundaries:
-  en: 75c392caf499497b
-  zh: 4f2ade32512363b6
+  en: 2e91dd35e0a84465
+  zh: eae566c46a7dfc24

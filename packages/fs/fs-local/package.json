@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-fs-local",
-  "description": "Local-filesystem implementation of the DeepSeek Harness filesystem seam (ctx.fs)",
+  "name": "@mice-ai/mice-fs-local",
+  "description": "Local-filesystem implementation of the Mice filesystem seam (ctx.fs)",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/fs/fs-local"
   },
   "type": "module",
@@ -32,20 +32,20 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-fs": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/mice-fs": "workspace:*",
+    "@mice-ai/cordis": "workspace:~"
   },
   "dependencies": {
     "chokidar": "5.0.0",
     "koffi": "3.1.1",
-    "@deepseek-ai/schemastery": "workspace:~",
-    "@deepseek-ai/dsh-fs-patch": "workspace:*",
-    "@deepseek-ai/dsh-util-file-operations": "workspace:*"
+    "@mice-ai/schemastery": "workspace:~",
+    "@mice-ai/mice-fs-patch": "workspace:*",
+    "@mice-ai/mice-util-file-operations": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-fs": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/mice-brand": "workspace:*",
+    "@mice-ai/mice-fs": "workspace:*",
+    "@mice-ai/mice-llm": "workspace:*",
+    "@mice-ai/cordis": "workspace:~"
   }
 }

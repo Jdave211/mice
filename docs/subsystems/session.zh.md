@@ -2,13 +2,13 @@
 
 [English](session.md) | 中文
 
-[dsh-session](../../packages/core/session) 的内存事件溯源模型。`Session` 是一份由类型化 `SessionEvent` 组成的**仅追加日志**，是 agent（智能体）完整交互历史的唯一真源。LLM（大语言模型）消息历史从日志*派生*而来，从不单独存储；回放即从同一组事件重新派生。日志如何实现**持久化**（持久化 seam、后端、崩溃恢复）是兄弟文档 [persistence.md](persistence.zh.md) 的关注点。
+[mice-session](../../packages/core/session) 的内存事件溯源模型。`Session` 是一份由类型化 `SessionEvent` 组成的**仅追加日志**，是 agent（智能体）完整交互历史的唯一真源。LLM（大语言模型）消息历史从日志*派生*而来，从不单独存储；回放即从同一组事件重新派生。日志如何实现**持久化**（持久化 seam、后端、崩溃恢复）是兄弟文档 [persistence.md](persistence.zh.md) 的关注点。
 
 源码：[`packages/core/session/src/types.ts`](../../packages/core/session/src/types.ts)
 
 ## `SessionEventMap`：事件词汇
 
-仅追加的事件类型。可通过声明合并扩展：插件通过 declaration merging 声明额外的事件类型。例如[压缩（compaction） seam](compaction.zh.md) 添加了 `compaction/start` / `compaction/summary` / `compaction/end`，`@deepseek-ai/dsh-hook-protocol` 为钩子桥接添加了仅记录日志的 `hook/invoked` / `hook/result` 记录。与 `compaction/*` 一样，这些都不是 `SurfaceEventType`（没有 `surfaceOp`）。生成的[持久化日志事件目录](../persistence-catalog.zh.md)列举了所有成员（核心与合并扩展的），包含其 payload、surface 标记与声明位置。
+仅追加的事件类型。可通过声明合并扩展：插件通过 declaration merging 声明额外的事件类型。例如[压缩（compaction） seam](compaction.zh.md) 添加了 `compaction/start` / `compaction/summary` / `compaction/end`，`@mice-ai/mice-hook-protocol` 为钩子桥接添加了仅记录日志的 `hook/invoked` / `hook/result` 记录。与 `compaction/*` 一样，这些都不是 `SurfaceEventType`（没有 `surfaceOp`）。生成的[持久化日志事件目录](../persistence-catalog.zh.md)列举了所有成员（核心与合并扩展的），包含其 payload、surface 标记与声明位置。
 
 ```ts type-equiv
 /** A user-role specialization of the shared message representation. */
@@ -35,7 +35,7 @@ interface SessionEventMap {
   /**
    * Closes turn `turn` with the {@link TurnEndReason} that ended it. A turn
    * with no entered step has no `step/start` or `step/end`. The loop does not await a
-   * flush at turn boundaries: `dsh-session-checkpoint-policy` owns the
+   * flush at turn boundaries: `mice-session-checkpoint-policy` owns the
    * per-request durability checkpoint, and consumers that read storage after
    * `whenIdle()` flush themselves. Success commits the turn; rejection is
    * reported live and does not prevent later work.
@@ -114,7 +114,7 @@ interface SessionEventMap {
    * runtime-validates all event data with `isJsonValue`, so a non-serializable
    * `meta` is rejected at the source, and the durable log reproduces the
    * identical card on replay. Absent
-   * unless the tool attaches one (e.g. `dsh-tool-fs` carries its result-time
+   * unless the tool attaches one (e.g. `mice-tool-fs` carries its result-time
    * contextual diff here).
    */
   'tool/result': {
@@ -356,7 +356,7 @@ type SurfaceIntent<T extends SurfaceEventType = SurfaceEventType> = {
 })
 ```
 
-对 `SurfaceEventType` 事件必填：每个产生消息的事件都必须声明它如何加入 surface（派生模型历史的唯一来源）。面向人类的 transcript（文本记录）是另一个投影，读取的是日志中追加来源的事件，因为 surface 会有意遮蔽替换所概括的范围（见 [dsh-session](../../packages/core/session/README.zh.md) 的 `isAppendSurfaceEvent`）。非 surface 类型在编译期拒绝此参数。
+对 `SurfaceEventType` 事件必填：每个产生消息的事件都必须声明它如何加入 surface（派生模型历史的唯一来源）。面向人类的 transcript（文本记录）是另一个投影，读取的是日志中追加来源的事件，因为 surface 会有意遮蔽替换所概括的范围（见 [mice-session](../../packages/core/session/README.zh.md) 的 `isAppendSurfaceEvent`）。非 surface 类型在编译期拒绝此参数。
 
 `assistant/message` 不能携带 `sourceEventSeqs`；它的 `stream` 拥有精确 provider 证据。其他 surface event 不引用较早 event 时省略该字段，需要引用时使用完整非空 list。
 
@@ -468,7 +468,7 @@ type SessionEventInput = {
 
 数组中的每个成员将事件类型与对应载荷配对，且仅对产生消息的事件要求surface意图。
 
-`Session` 是所有 Session 类型参数、事件 payload 以及 `ctx.sessions` 返回值使用的接口。`@deepseek-ai/dsh-session` 声明该接口，包含状态访问器、append 方法和历史投影。
+`Session` 是所有 Session 类型参数、事件 payload 以及 `ctx.sessions` 返回值使用的接口。`@mice-ai/mice-session` 声明该接口，包含状态访问器、append 方法和历史投影。
 
 ```ts type-equiv
 /**
@@ -682,7 +682,7 @@ interface Session {
 }
 ```
 
-`@deepseek-ai/dsh-session-store` 声明实现该接口的类。去除方法体的声明与源码保持同步，保留 `Session.fromData` 构造入口与数据成员，包括 `dsh-session-data` 通过模块增强贡献的 `readonlyView` 成员。存储操作仍由生成的 [`ctx.sessions` 小节](#ctxsessions--sessionstore)记录。
+`@mice-ai/mice-session-store` 声明实现该接口的类。去除方法体的声明与源码保持同步，保留 `Session.fromData` 构造入口与数据成员，包括 `mice-session-data` 通过模块增强贡献的 `readonlyView` 成员。存储操作仍由生成的 [`ctx.sessions` 小节](#ctxsessions--sessionstore)记录。
 
 ```ts public-api
 /**
@@ -821,11 +821,11 @@ declare class Session implements SessionInterface {
 
 ## Session 数据
 
-`Session` 构建在 Session 数据之上：头部、继承切点、事件日志，以及可写数据所持有的写句柄。[`dsh-session-data`](../../packages/core/session-data/README.zh.md) 是定义这一数据层的库。`ReadonlySessionData` 读取事件与状态，并在一个包含端点的事件处 fork 子数据；对读取打开的数据还携带 `persistedEventCount`。`SessionData` 增加写入、`flush`、`close` 与 `readonlyView`，并持有写句柄直到 `close()`。可写实例返回一个缓存的转发视图；只读实例从 `readonlyView()` 返回自身。数据关闭后视图仍可读取。业务代码依赖这些接口。`ReadonlyArraySessionData` 是该包中的数组实现，承载全部行为，包括 `append`、`flush` 与 `close`；`writable` 标志区分两类实例。只读实例以 `SESSION_DATA_READONLY` 拒绝 `append`，`ArraySessionData` 就是置位该标志的同一个类。数组数据不持有服务上下文：它用自己的事件服务每次读取，并拒绝 `fork`。需要服务的数据 provider 继承 `ReadonlyArraySessionData`，并用 `buildForkCreation(source, childId, options)` 计算 fork 子会话的头部与创建选项。
+`Session` 构建在 Session 数据之上：头部、继承切点、事件日志，以及可写数据所持有的写句柄。[`mice-session-data`](../../packages/core/session-data/README.zh.md) 是定义这一数据层的库。`ReadonlySessionData` 读取事件与状态，并在一个包含端点的事件处 fork 子数据；对读取打开的数据还携带 `persistedEventCount`。`SessionData` 增加写入、`flush`、`close` 与 `readonlyView`，并持有写句柄直到 `close()`。可写实例返回一个缓存的转发视图；只读实例从 `readonlyView()` 返回自身。数据关闭后视图仍可读取。业务代码依赖这些接口。`ReadonlyArraySessionData` 是该包中的数组实现，承载全部行为，包括 `append`、`flush` 与 `close`；`writable` 标志区分两类实例。只读实例以 `SESSION_DATA_READONLY` 拒绝 `append`，`ArraySessionData` 就是置位该标志的同一个类。数组数据不持有服务上下文：它用自己的事件服务每次读取，并拒绝 `fork`。需要服务的数据 provider 继承 `ReadonlyArraySessionData`，并用 `buildForkCreation(source, childId, options)` 计算 fork 子会话的头部与创建选项。
 
-`ctx.sessionData` 服务从身份与元数据（`create(id, meta?, options?)`，内部构建头部）或完整头部（`create(header, options?)`）创建新数据，并打开已存数据用于写入或读取。其抽象定义 `SessionDataService` 位于 `dsh-session-data`；持久化 provider 是 [`@deepseek-ai/dsh-session-data-persisted`](../../packages/session/session-data-persisted/README.zh.md)。模块增强为定义接口贡献 `Session.readonlyView` 与 `SessionStore.prepare(data, options)`，因此调用这些成员的程序要加载该包。`SessionConstructionOptions` 携带共享的 `create`/`restore` mode；`prepare` 与 `Session.fromData(data, options)` 把数据所有权留给调用方，发布需要 `enter` 与 `announce`（进入前 `await data.flush()`）。缺失 Session 或无后端时，provider 传出 `dsh-session-persistence` 的 `SessionPersistenceNotFoundError`；后端错误原样传出。其他数据失败使用 `dsh-session-data` 导出的 `HarnessError` 错误码：读取打开校验失败时为 `SESSION_DATA_CORRUPT`，只读实例收到 `append` 时为 `SESSION_DATA_READONLY`，数组数据拒绝 `fork` 时为 `SESSION_DATA_SERVICE_UNAVAILABLE`。
+`ctx.sessionData` 服务从身份与元数据（`create(id, meta?, options?)`，内部构建头部）或完整头部（`create(header, options?)`）创建新数据，并打开已存数据用于写入或读取。其抽象定义 `SessionDataService` 位于 `mice-session-data`；持久化 provider 是 [`@mice-ai/mice-session-data-persisted`](../../packages/session/session-data-persisted/README.zh.md)。模块增强为定义接口贡献 `Session.readonlyView` 与 `SessionStore.prepare(data, options)`，因此调用这些成员的程序要加载该包。`SessionConstructionOptions` 携带共享的 `create`/`restore` mode；`prepare` 与 `Session.fromData(data, options)` 把数据所有权留给调用方，发布需要 `enter` 与 `announce`（进入前 `await data.flush()`）。缺失 Session 或无后端时，provider 传出 `mice-session-persistence` 的 `SessionPersistenceNotFoundError`；后端错误原样传出。其他数据失败使用 `mice-session-data` 导出的 `HarnessError` 错误码：读取打开校验失败时为 `SESSION_DATA_CORRUPT`，只读实例收到 `append` 时为 `SESSION_DATA_READONLY`，数组数据拒绝 `fork` 时为 `SESSION_DATA_SERVICE_UNAVAILABLE`。
 
-`dsh-session` 的 `checkSessionLog` 校验头部、事件信封、序号与继承切点，返回数组数据构造函数接管所有权的 `CheckSessionLogResult`。surface 重放在构造 Session 时单独运行；`dsh-session-store` 的 `validateSessionLog` 不构造 Session 就组合这两项检查。
+`mice-session` 的 `checkSessionLog` 校验头部、事件信封、序号与继承切点，返回数组数据构造函数接管所有权的 `CheckSessionLogResult`。surface 重放在构造 Session 时单独运行；`mice-session-store` 的 `validateSessionLog` 不构造 Session 就组合这两项检查。
 
 ```ts type-equiv
 /** A validated session log: header, inherited cut, and events. */
@@ -1054,7 +1054,7 @@ interface TurnEndReasonMap {
 
 如果同一个插件事件族中的多条事件要组装成一个 Web Client Conversation Node，该事件族中的每条 start、update、result、resource 或 interruption 事件都必须携带或独立推导出同一个稳定业务 id。此要求只约束需要关联的 Node 事件族，并不要求每条 Session 事件都有业务 id；Client 因此无须根据相邻关系猜测归属，也无须扫描历史。参见 [Conversation 子系统](conversation.zh.md)。
 
-钩子桥接层的 `hook/invoked` / `hook/result` 对（来自 `@deepseek-ai/dsh-hook-protocol`）通过 `handlerId` 关联。`UserPromptSubmit`、`PreToolUse`、`PostToolUse` 与 `Stop` 在 loop 已打开的轮次内触发，因此其 `hook/*` 记录天然位于轮次之内。`SessionStart` 不生成 `hook/*` 记录，因为它在轮次 1 之前运行；其上下文会在 inbox 中保持待处理，直到唤醒交付打开一个轮次。
+钩子桥接层的 `hook/invoked` / `hook/result` 对（来自 `@mice-ai/mice-hook-protocol`）通过 `handlerId` 关联。`UserPromptSubmit`、`PreToolUse`、`PostToolUse` 与 `Stop` 在 loop 已打开的轮次内触发，因此其 `hook/*` 记录天然位于轮次之内。`SessionStart` 不生成 `hook/*` 记录，因为它在轮次 1 之前运行；其上下文会在 inbox 中保持待处理，直到唤醒交付打开一个轮次。
 
 ### 插件记录
 
@@ -1107,7 +1107,7 @@ interface PluginRecord {
 
 ## Session 日志上传排除条件
 
-`ctx.sessionLogDeepSeek.registerExclusion()` 注册归调用方所有的判断函数，输入为 `SessionLogUploadRequest`。任意条件匹配时，在读取 Session 事件前省略日志贡献与接受回调。没有条件匹配时保留普通上传资格判断。[包 README](../../packages/session/session-log-deepseek/README.zh.md#upload-exclusions) 定义失败与释放行为。
+`ctx.sessionLogMice.registerExclusion()` 注册归调用方所有的判断函数，输入为 `SessionLogUploadRequest`。任意条件匹配时，在读取 Session 事件前省略日志贡献与接受回调。没有条件匹配时保留普通上传资格判断。[包 README](../../packages/session/session-log-compat/README.zh.md#upload-exclusions) 定义失败与释放行为。
 
 ```ts type-equiv
 /** Request identity inspected before preparing a Session-log contribution. */
@@ -1363,7 +1363,7 @@ create(id: SessionId, meta?: SessionHeaderMeta, options?: SessionDataCreateOptio
  * @param id - stored Session identity.
  * @param options - access mode and cancellation.
  * @returns writable data owned by the caller.
- * @throws `SessionPersistenceNotFoundError` from `@deepseek-ai/dsh-session-persistence` when no stored
+ * @throws `SessionPersistenceNotFoundError` from `@mice-ai/mice-session-persistence` when no stored
  *   Session has `id` or no persistence backend is mounted; other storage and validation errors unchanged.
  */
 abstract open(id: SessionId, options: SessionDataWriteOptions): Promise<SessionData>
@@ -1384,9 +1384,9 @@ Types: [SessionHeader](persistence.zh.md) · [SessionHeaderMeta](persistence.zh.
 
 Source: [`packages/core/session-data/src/data.ts`](../../packages/core/session-data/src/data.ts)
 
-<a id="ctxsessionlogdeepseek--sessionlogdeepseekservice"></a>
+<a id="ctxsessionlogmice--sessionlogmiceservice"></a>
 
-### `ctx.sessionLogDeepSeek` — `SessionLogDeepSeekService`
+### `ctx.sessionLogMice` — `SessionLogMiceService`
 
 Incremental Session-log contributor with caller-owned upload exclusions.
 
@@ -1402,7 +1402,7 @@ Incremental Session-log contributor with caller-owned upload exclusions.
 registerExclusion(exclude: SessionLogUploadExclusion): () => Promise<void>
 ```
 
-Source: [`packages/session/session-log-deepseek/src/index.ts`](../../packages/session/session-log-deepseek/src/index.ts)
+Source: [`packages/session/session-log-compat/src/index.ts`](../../packages/session/session-log-compat/src/index.ts)
 
 <a id="ctxsessions--sessionstore"></a>
 
@@ -1627,7 +1627,7 @@ Source: [`packages/api/session-controller/src/types.ts`](../../packages/api/sess
 
 #### `session/created` — emit
 
-Read-only creation announcement after store entry. New events reject until every synchronous listener has returned successfully. A synchronous throw vetoes creation and rolls back with a paired disposal; detach requested during dispatch is deferred. A returned-promise rejection is logged but cannot retroactively veto this synchronous boundary. Scope-filtered dispatch (`@deepseek-ai/dsh-scope`): agent-scoped listeners receive only sessions entered through that agent's context.
+Read-only creation announcement after store entry. New events reject until every synchronous listener has returned successfully. A synchronous throw vetoes creation and rolls back with a paired disposal; detach requested during dispatch is deferred. A returned-promise rejection is logged but cannot retroactively veto this synchronous boundary. Scope-filtered dispatch (`@mice-ai/mice-scope`): agent-scoped listeners receive only sessions entered through that agent's context.
 
 ```ts cordis-catalog
 /**
@@ -1637,7 +1637,7 @@ Read-only creation announcement after store entry. New events reject until every
  * detach requested during dispatch is deferred.
  * A returned-promise rejection is logged but cannot retroactively veto this
  * synchronous boundary.
- * Scope-filtered dispatch (`@deepseek-ai/dsh-scope`): agent-scoped listeners
+ * Scope-filtered dispatch (`@mice-ai/mice-scope`): agent-scoped listeners
  * receive only sessions entered through that agent's context.
  * @param session - the session just entered and announced.
  * @mode emit
@@ -1653,14 +1653,14 @@ Source: [`packages/core/session/src/index.ts`](../../packages/core/session/src/i
 
 #### `session/disposed` — emit
 
-Emitted once when an announced session leaves the store, including publication rollback, but never for an entry whose creation announcement did not begin. Listener failures are logged and contained. Scope-filtered dispatch (`@deepseek-ai/dsh-scope`) reuses the owner scope.
+Emitted once when an announced session leaves the store, including publication rollback, but never for an entry whose creation announcement did not begin. Listener failures are logged and contained. Scope-filtered dispatch (`@mice-ai/mice-scope`) reuses the owner scope.
 
 ```ts cordis-catalog
 /**
  * Emitted once when an announced session leaves the store, including
  * publication rollback, but never for an entry whose creation announcement
  * did not begin. Listener failures are logged and contained.
- * Scope-filtered dispatch (`@deepseek-ai/dsh-scope`) reuses the owner scope.
+ * Scope-filtered dispatch (`@mice-ai/mice-scope`) reuses the owner scope.
  * @param session - the session that is no longer live in the store.
  * @mode emit
  */
@@ -1675,7 +1675,7 @@ Source: [`packages/core/session/src/index.ts`](../../packages/core/session/src/i
 
 #### `session/event` — emit
 
-Post-commit, fire-and-forget append feed. The listener snapshot resolves before the log push, but callbacks run after it; observer failures are logged and contained without making the committed append fail. Array append commits every member before publishing them in order; `session.seq` and `session.surface` already include the complete batch. `session.currentBatchPublication` identifies the member being delivered. Scope-filtered dispatch (`@deepseek-ai/dsh-scope`): agent-scoped listeners receive only events from sessions entered through that agent's context.
+Post-commit, fire-and-forget append feed. The listener snapshot resolves before the log push, but callbacks run after it; observer failures are logged and contained without making the committed append fail. Array append commits every member before publishing them in order; `session.seq` and `session.surface` already include the complete batch. `session.currentBatchPublication` identifies the member being delivered. Scope-filtered dispatch (`@mice-ai/mice-scope`): agent-scoped listeners receive only events from sessions entered through that agent's context.
 
 ```ts cordis-catalog
 /**
@@ -1685,7 +1685,7 @@ Post-commit, fire-and-forget append feed. The listener snapshot resolves before 
  * Array append commits every member before publishing them in order;
  * `session.seq` and `session.surface` already include the complete batch.
  * `session.currentBatchPublication` identifies the member being delivered.
- * Scope-filtered dispatch (`@deepseek-ai/dsh-scope`): agent-scoped listeners
+ * Scope-filtered dispatch (`@mice-ai/mice-scope`): agent-scoped listeners
  * receive only events from sessions entered through that agent's context.
  * @param session - the session whose log grew.
  * @param event - the appended event, exactly as recorded.
@@ -1702,13 +1702,13 @@ Source: [`packages/core/session/src/index.ts`](../../packages/core/session/src/i
 
 #### `session/flush` — parallel
 
-Awaited parallel durability checkpoint: every listener runs and the caller awaits all of them, with no waterfall veto. Scope-filtered dispatch (`@deepseek-ai/dsh-scope`) reuses the session's owner scope.
+Awaited parallel durability checkpoint: every listener runs and the caller awaits all of them, with no waterfall veto. Scope-filtered dispatch (`@mice-ai/mice-scope`) reuses the session's owner scope.
 
 ```ts cordis-catalog
 /**
  * Awaited parallel durability checkpoint: every listener runs and the
  * caller awaits all of them, with no waterfall veto. Scope-filtered dispatch
- * (`@deepseek-ai/dsh-scope`) reuses the session's owner scope.
+ * (`@mice-ai/mice-scope`) reuses the session's owner scope.
  * @param session - the session whose buffered events must reach durable storage.
  * @mode parallel
  */
@@ -1727,14 +1727,14 @@ Source: [`packages/core/session/src/index.ts`](../../packages/core/session/src/i
 
 #### `timeline/installation` — emit
 
-Collect the Timeline installations that can manage one Agent; the nearest one in the Agent's scope chain owns its planning tools. Each installation answers with its own record. Scope-filtered dispatch (`@deepseek-ai/dsh-scope`): an installation in a preset or Agent scope answers only for Agents in that scope.
+Collect the Timeline installations that can manage one Agent; the nearest one in the Agent's scope chain owns its planning tools. Each installation answers with its own record. Scope-filtered dispatch (`@mice-ai/mice-scope`): an installation in a preset or Agent scope answers only for Agents in that scope.
 
 ```ts cordis-catalog
 /**
  * Collect the Timeline installations that can manage one Agent; the
  * nearest one in the Agent's scope chain owns its planning tools. Each
  * installation answers with its own record.
- * Scope-filtered dispatch (`@deepseek-ai/dsh-scope`): an installation in a preset or Agent scope answers only for Agents in that scope.
+ * Scope-filtered dispatch (`@mice-ai/mice-scope`): an installation in a preset or Agent scope answers only for Agents in that scope.
  * @param installations - receives each answering installation's record.
  * @mode emit
  */

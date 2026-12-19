@@ -1,7 +1,7 @@
 // Event callbacks may run concurrently with reads on the UI Automation dispatcher.
 using System.Text;
 
-namespace DeepSeek.Cua.Windows;
+namespace Mice.Cua.Windows;
 
 internal readonly record struct UiaNotice(string Kind, string? Id);
 

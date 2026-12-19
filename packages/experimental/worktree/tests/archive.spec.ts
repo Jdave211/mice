@@ -1,28 +1,28 @@
 import { access, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createLiveSession, prepareStoredSession, unsupportedInbox, unsupportedModel } from '@deepseek-ai/dsh-agent-loop-testkit'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import type { ConfinedArgv, SandboxMode } from '@deepseek-ai/dsh-sandbox'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import { buildSessionHeader, type SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import SessionStore, { appendPluginRecord } from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import type { Session } from '@deepseek-ai/dsh-session'
-import * as SessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SessionProjectionCache from '@deepseek-ai/dsh-session-projection-cache'
-import SessionQueryEngine from '@deepseek-ai/dsh-session-query'
-import type { SessionEventSearchPage, SessionSearchHit, SessionSearchPage } from '@deepseek-ai/dsh-session-query'
-import Storage from '@deepseek-ai/dsh-storage'
-import { DomainFacility } from '@deepseek-ai/dsh-storage-domain'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import WorkingDirectoryService from '@deepseek-ai/dsh-working-directory'
-import WorkspaceRegistry from '@deepseek-ai/dsh-workspace'
+import { Context } from '@mice-ai/cordis'
+import AgentRegistry from '@mice-ai/mice-agent'
+import type { Agent } from '@mice-ai/mice-agent'
+import { createLiveSession, prepareStoredSession, unsupportedInbox, unsupportedModel } from '@mice-ai/mice-agent-loop-testkit'
+import LocalFileSystem from '@mice-ai/mice-fs-local'
+import type { ConfinedArgv, SandboxMode } from '@mice-ai/mice-sandbox'
+import SandboxPolicyService from '@mice-ai/mice-sandbox-policy'
+import { buildSessionHeader, type SessionId, SessionLogOffset } from '@mice-ai/mice-session'
+import SessionStore, { appendPluginRecord } from '@mice-ai/mice-session-store'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import type { Session } from '@mice-ai/mice-session'
+import * as SessionPersistence from '@mice-ai/mice-session-persistence-jsonl'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import SessionProjectionCache from '@mice-ai/mice-session-projection-cache'
+import SessionQueryEngine from '@mice-ai/mice-session-query'
+import type { SessionEventSearchPage, SessionSearchHit, SessionSearchPage } from '@mice-ai/mice-session-query'
+import Storage from '@mice-ai/mice-storage'
+import { DomainFacility } from '@mice-ai/mice-storage-domain'
+import LocalSubprocessRuntime from '@mice-ai/mice-subprocess-local'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import WorkingDirectoryService from '@mice-ai/mice-working-directory'
+import WorkspaceRegistry from '@mice-ai/mice-workspace'
 import { MemoryMediaPool, MemoryStorageBackend } from '../../../storage/storage-domain/tests/helpers/memory-backend.ts'
 import type {} from '../src/archive.ts'
 import WorktreeService, { CREATED_RECORD, worktreeProjection } from '../src/index.ts'
@@ -32,7 +32,7 @@ import * as removal from '../src/removal.ts'
 import { git, repository, UnusedSandbox } from './harness.ts'
 import { mkdtemp, realpath, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
 /** Archive tests only use the query service's listing and observation APIs. */
 class ArchiveQueries extends SessionQueryEngine {
@@ -76,7 +76,7 @@ async function fixture(options: {
   /** Point the deployment's default directory inside the checkout the fixture creates. */
   defaultInWorktree?: boolean
 } = {}) {
-  const temporary = await realpath(await mkdtemp(join(tmpdir(), 'dsh-worktree-archive-')))
+  const temporary = await realpath(await mkdtemp(join(tmpdir(), 'mice-worktree-archive-')))
   cleanups.push(() => rm(temporary, { recursive: true, force: true }))
   const root = await repository(temporary)
   const ctx = new Context()

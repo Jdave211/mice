@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/system-prompt.md
 /system-prompt-assembly:
-  en: 7ad02b2146520e7b
-  zh: 93cb93c7aa12ceb4
+  en: 0750c88dc72626c6
+  zh: 9f7fe855c1c0ab52
 /system-prompt-assembly/assembly-context:
-  en: 33dc560081027ecc
-  zh: 320c0c301e78d96c
+  en: aeceabe69cda9d7f
+  zh: d65b30a0fda2058a
 /system-prompt-assembly/tool-provider-result:
   en: 89cb015bf2e3e7a5
   zh: b4340e853b34c777
 /system-prompt-assembly/prompt-sections:
-  en: c2a1cac6eeab6f7c
-  zh: ac356ac548825dd3
+  en: 2a38ee1086348477
+  zh: bb3acce425ca62f8
 /system-prompt-assembly/dynamic-prompt-context:
   en: 2abb13dec8e6d041
   zh: 8cf434f360d8a519

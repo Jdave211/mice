@@ -5,20 +5,20 @@
  * Under the `ask` approval policy a reviewer denial asks the user; under
  * `never` it is final.
  *
- * @module @deepseek-ai/dsh-experimental-auto-review
+ * @module @mice-ai/mice-experimental-auto-review
  */
 
-declare module '@deepseek-ai/dsh-llm/types' {
+declare module '@mice-ai/mice-llm/types' {
   interface LlmRequestPurposeMap {
     'auto-review': true
   }
 }
 
-import type {} from '@deepseek-ai/dsh-tool-registry-ptc/types'
-import type {} from '@deepseek-ai/dsh-working-directory'
-import { Context, FiberState } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-agent-instructions'
+import type {} from '@mice-ai/mice-tool-registry-ptc/types'
+import type {} from '@mice-ai/mice-working-directory'
+import { Context, FiberState } from '@mice-ai/cordis'
+import type { Agent } from '@mice-ai/mice-agent'
+import type {} from '@mice-ai/mice-agent-instructions'
 import {
   BlockAssembler,
   type ContentBlock,
@@ -28,17 +28,17 @@ import {
   type StreamChunk,
   type ToolCallId,
   type ToolSchema,
-} from '@deepseek-ai/dsh-llm'
-import { deepFreeze } from '@deepseek-ai/dsh-util-values'
-import { AUTO_PRESET } from '@deepseek-ai/dsh-permission-presets'
-import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-subagent'
-import type {} from '@deepseek-ai/dsh-user-approval'
+} from '@mice-ai/mice-llm'
+import { deepFreeze } from '@mice-ai/mice-util-values'
+import { AUTO_PRESET } from '@mice-ai/mice-permission-presets'
+import type { Session, SessionEvent } from '@mice-ai/mice-session'
+import type {} from '@mice-ai/mice-subagent'
+import type {} from '@mice-ai/mice-user-approval'
 import {
   RUN_CODE_NAME,
   type PreToolDecision,
   type ToolExecution,
-} from '@deepseek-ai/dsh-tools'
+} from '@mice-ai/mice-tools'
 import { deniedDisplayReason } from './locales.ts'
 
 /** Structured error name persisted for every final reviewer denial. */

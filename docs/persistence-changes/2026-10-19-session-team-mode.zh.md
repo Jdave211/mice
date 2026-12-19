@@ -28,7 +28,7 @@ baseline: false
 changes:
   - root: "event:team/mode"
     previous: null
-    after: "920d87e22b7409bcc7224f8b1dc7f5101c33574c75627c65baab12b85cc96e75"
+    after: "091b344bce5026ed1cdfa0291c2d4804208d9b11a5c4c3a60a5570bc8a921d72"
     decision: same-version
 ```
 

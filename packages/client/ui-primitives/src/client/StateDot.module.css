@@ -46,7 +46,7 @@
  * every frame. The arc's two ends breathe by rotating a half ring inside each
  * half-width clip window rather than by animating SVG stroke dashes.
  *
- * `--dsh-state-dot-phase` is the delay the component writes when it creates the
+ * `--mice-state-dot-phase` is the delay the component writes when it creates the
  * element and again whenever the engine restarts an animation; it must stay a
  * negative offset inside the 1.5s period, which is the same period the
  * component takes its modulo over. */
@@ -62,21 +62,21 @@
 .spinnerArc {
   position: absolute;
   box-sizing: border-box;
-  border: var(--dsh-state-dot-stroke) solid currentColor;
+  border: var(--mice-state-dot-stroke) solid currentColor;
   border-radius: 50%;
   corner-shape: round;
 }
 
 .spinnerTrack {
-  inset: var(--dsh-state-dot-inset);
+  inset: var(--mice-state-dot-inset);
   opacity: 0.25;
 }
 
 .spinnerRotor {
   position: absolute;
   inset: 0;
-  animation: dsh-state-dot-rotate 1.5s linear infinite;
-  animation-delay: var(--dsh-state-dot-phase, 0ms);
+  animation: mice-state-dot-rotate 1.5s linear infinite;
+  animation-delay: var(--mice-state-dot-phase, 0ms);
   will-change: transform;
 }
 
@@ -95,9 +95,9 @@
 .spinnerClip[data-side='right'] { right: 0; }
 
 .spinnerArc {
-  top: var(--dsh-state-dot-inset);
-  width: calc(200% - 2 * var(--dsh-state-dot-inset));
-  height: calc(100% - 2 * var(--dsh-state-dot-inset));
+  top: var(--mice-state-dot-inset);
+  width: calc(200% - 2 * var(--mice-state-dot-inset));
+  height: calc(100% - 2 * var(--mice-state-dot-inset));
   /* Forced colors would otherwise repaint the two transparent borders of each
    * arc and close both clip windows into full rings. Keep the author colours
    * here; the block below supplies the system foreground they need instead. */
@@ -112,21 +112,21 @@
  * where the two windows meet. With the 45 degrees outside each half clipped
  * away, one window shows 135 degrees of its ring unrotated. */
 .spinnerClip[data-side='left'] .spinnerArc {
-  left: var(--dsh-state-dot-inset);
+  left: var(--mice-state-dot-inset);
   border-color: currentColor transparent transparent currentColor;
   /* Resting orientation, also shown while a cancelled run is suspended and
    * under reduced motion. Running keyframes override it. */
   transform: rotate(81deg);
-  animation: dsh-state-dot-breathe-left 1.5s ease-in-out infinite;
-  animation-delay: var(--dsh-state-dot-phase, 0ms);
+  animation: mice-state-dot-breathe-left 1.5s ease-in-out infinite;
+  animation-delay: var(--mice-state-dot-phase, 0ms);
 }
 
 .spinnerClip[data-side='right'] .spinnerArc {
-  right: var(--dsh-state-dot-inset);
+  right: var(--mice-state-dot-inset);
   border-color: currentColor currentColor transparent transparent;
   transform: rotate(-81deg);
-  animation: dsh-state-dot-breathe-right 1.5s ease-in-out infinite;
-  animation-delay: var(--dsh-state-dot-phase, 0ms);
+  animation: mice-state-dot-breathe-right 1.5s ease-in-out infinite;
+  animation-delay: var(--mice-state-dot-phase, 0ms);
 }
 
 /* The component sets this attribute when a start report proves that the
@@ -151,7 +151,7 @@
   }
 }
 
-@keyframes dsh-state-dot-rotate {
+@keyframes mice-state-dot-rotate {
   to { transform: rotate(360deg); }
 }
 
@@ -159,12 +159,12 @@
  * 36deg and by 62.5deg leaves 72.5deg, so the two windows together sweep 72deg
  * of the ring at rest and 145deg at the peak, matching the 20%-40% dash range
  * the SVG animation drew. */
-@keyframes dsh-state-dot-breathe-left {
+@keyframes mice-state-dot-breathe-left {
   0%, 100% { transform: rotate(99deg); }
   50% { transform: rotate(62.5deg); }
 }
 
-@keyframes dsh-state-dot-breathe-right {
+@keyframes mice-state-dot-breathe-right {
   0%, 100% { transform: rotate(-99deg); }
   50% { transform: rotate(-62.5deg); }
 }

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, type Browser } from 'playwright'
-import type {} from '@deepseek-ai/dsh-ptc-runtime'
+import type {} from '@mice-ai/mice-ptc-runtime'
 import { expect, it, onTestFinished } from 'vitest'
 import { captureStableAria, compareOrRefreshGolden, launchWebScaffold, webSnapshotMode, type WebScaffold } from './scaffold.ts'
 import { connectFreshWorkspaceZh, ZH_BROWSER_LOCALE } from './support.ts'
@@ -18,7 +18,7 @@ it('disables unsupported bundles, shows the Host restriction, and refuses direct
     }
   })
   const name = 'host-platform-only'
-  await writeFile(join(root, 'package.json'), JSON.stringify({ name, version: '1.0.0', dsh: { bundle: {
+  await writeFile(join(root, 'package.json'), JSON.stringify({ name, version: '1.0.0', mice: { bundle: {
     patch: './cordis.patch.yml', platforms: ['freebsd'],
   } } }))
   await writeFile(join(root, 'cordis.patch.yml'), '- id: ptc-runtime\n  config:\n    executionMode: persistent-in-memory\n    replScoped: false\n')
@@ -44,13 +44,13 @@ it('disables unsupported bundles, shows the Host restriction, and refuses direct
   expect(scaffold.ctx.ptcRuntime.programFormat).toBe('scoped-repl')
   const refusals: [string, string[]][] = [[name, ['freebsd']]]
   await page.locator('[data-plugin-panel]').getByRole('button', { name: '更多', exact: true }).click()
-  const cua = page.locator('[data-plugin-package="@deepseek-ai/dsh-cua-bundle"]')
+  const cua = page.locator('[data-plugin-package="@mice-ai/mice-cua-bundle"]')
   const cuaSupported = process.platform === 'darwin' || process.platform === 'win32'
   expect(await cua.count()).toBe(cuaSupported ? 1 : 0)
   if (!cuaSupported) {
-    expect((await scaffold.ctx.pluginManager.listBundles()).find(bundle => bundle.name === '@deepseek-ai/dsh-cua-bundle'))
+    expect((await scaffold.ctx.pluginManager.listBundles()).find(bundle => bundle.name === '@mice-ai/mice-cua-bundle'))
       .toMatchObject({ listedByDefault: false, enabled: false, error: { code: 'unsupported-platform', platforms: ['darwin', 'win32'] } })
-    refusals.push(['@deepseek-ai/dsh-cua-bundle', ['darwin', 'win32']])
+    refusals.push(['@mice-ai/mice-cua-bundle', ['darwin', 'win32']])
   }
   for (const [bundle, platforms] of refusals) {
     expect(await scaffold.ctx.pluginManager.setBundleEnabled(bundle, true)).toMatchObject({

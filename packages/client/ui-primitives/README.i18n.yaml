@@ -3,59 +3,59 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/ui-primitives/README.md
 /:
-  en: 76040e81cd119d6a
-  zh: 33b5bacd05ab64e3
-/deepseek-ai-dsh-client-ui-primitives:
-  en: e39769cae26393b8
-  zh: 8743c8cf561fec35
-/deepseek-ai-dsh-client-ui-primitives/summary:
-  en: a05472dce901d64f
-  zh: 6747ad81824a5c0d
-/deepseek-ai-dsh-client-ui-primitives/table-of-contents:
+  en: cff695edf3002717
+  zh: af26cffb9bf4cf3e
+/mice-ai-mice-client-ui-primitives:
+  en: 9619e9b923a28963
+  zh: c9435b0838f53ffb
+/mice-ai-mice-client-ui-primitives/summary:
+  en: 25b9aa16140d1c2b
+  zh: c75346035bfc1665
+/mice-ai-mice-client-ui-primitives/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-client-ui-primitives/use-this-package:
-  en: f8c98dfc44d83f20
-  zh: d2bc9a303100819f
-/deepseek-ai-dsh-client-ui-primitives/use-this-package/component-catalog:
-  en: 4def7704421f4400
-  zh: 518e523daa8cede9
-/deepseek-ai-dsh-client-ui-primitives/use-this-package/controls-and-icons:
-  en: ba57395620c1aab5
-  zh: 551f454132fb4669
-/deepseek-ai-dsh-client-ui-primitives/use-this-package/rendering-agent-output:
-  en: ac9e3611636471ee
-  zh: e15182400fe2dca8
-/deepseek-ai-dsh-client-ui-primitives/use-this-package/localizing-copy:
+/mice-ai-mice-client-ui-primitives/use-this-package:
+  en: fa10ca8f8acd9e97
+  zh: 80ea2ebea52d5280
+/mice-ai-mice-client-ui-primitives/use-this-package/component-catalog:
+  en: f3c37dae606644be
+  zh: 958431fc2e7030d9
+/mice-ai-mice-client-ui-primitives/use-this-package/controls-and-icons:
+  en: 6d2c00fe70e2ecae
+  zh: f5eb6e81663ab5ed
+/mice-ai-mice-client-ui-primitives/use-this-package/rendering-agent-output:
+  en: 470caf849c7cba62
+  zh: 733372c017c4c283
+/mice-ai-mice-client-ui-primitives/use-this-package/localizing-copy:
   en: feafe4919db13609
   zh: 5216b661f4f84220
-/deepseek-ai-dsh-client-ui-primitives/understand-the-implementation:
-  en: 6711120ef56212fb
-  zh: b18541d630196881
-/deepseek-ai-dsh-client-ui-primitives/understand-the-implementation/source-map:
+/mice-ai-mice-client-ui-primitives/understand-the-implementation:
+  en: 051cf7df094f787f
+  zh: 7afb4981254e0e13
+/mice-ai-mice-client-ui-primitives/understand-the-implementation/source-map:
   en: 415043338fe88461
   zh: 6d7c2a3c53a4575d
-/deepseek-ai-dsh-client-ui-primitives/understand-the-implementation/input-modality:
-  en: 9c9bc1ce845e92f9
-  zh: 547b7e0b087088f4
-/deepseek-ai-dsh-client-ui-primitives/understand-the-implementation/streaming-markdown:
+/mice-ai-mice-client-ui-primitives/understand-the-implementation/input-modality:
+  en: 1807ead53085dd06
+  zh: 8617e86fa0d6ba0a
+/mice-ai-mice-client-ui-primitives/understand-the-implementation/streaming-markdown:
   en: 8bbfa14c27f3bfd7
   zh: 88f7548ac3a114e1
-/deepseek-ai-dsh-client-ui-primitives/understand-the-implementation/geometry-and-overflow:
+/mice-ai-mice-client-ui-primitives/understand-the-implementation/geometry-and-overflow:
   en: 45f4cd1ef96bb6d2
   zh: f264d25b780ad1dc
-/deepseek-ai-dsh-client-ui-primitives/further-exploration:
-  en: a2983647e0d66ac1
-  zh: 2a117c313cb9f2c7
-/deepseek-ai-dsh-client-ui-primitives/model-experience:
+/mice-ai-mice-client-ui-primitives/further-exploration:
+  en: d86e1091a0763593
+  zh: 21c9e173f421e72c
+/mice-ai-mice-client-ui-primitives/model-experience:
   en: 3120df665299c634
   zh: 1d9f365d091d0d2a
-/deepseek-ai-dsh-client-ui-primitives/model-experience/kv-cache-effect:
+/mice-ai-mice-client-ui-primitives/model-experience/kv-cache-effect:
   en: ca75c51c89c2c9b0
   zh: de54f3467ef3b9be
-/deepseek-ai-dsh-client-ui-primitives/known-limitations-and-deferred-work:
-  en: 30b4ead6e9f039e7
-  zh: ecb60224b19163cf
-/deepseek-ai-dsh-client-ui-primitives/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-client-ui-primitives/known-limitations-and-deferred-work:
+  en: 917ad8e86a6563cd
+  zh: a4e679fb18d9657e
+/mice-ai-mice-client-ui-primitives/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

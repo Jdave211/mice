@@ -1,10 +1,10 @@
 /** Host registry and HTTP adapter for generic Connection RPC channels. */
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import type { WebRoute } from '@deepseek-ai/dsh-host-webserver'
-import type { PeerScope, Principal } from '@deepseek-ai/dsh-typert-protocol'
+import { Context, Service } from '@mice-ai/cordis'
+import type { WebRoute } from '@mice-ai/mice-host-webserver'
+import type { PeerScope, Principal } from '@mice-ai/mice-typert-protocol'
 import type { ConnectionInteractions } from './connect-protocol.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 import type { ClientRequest, RpcId as RpcIdType } from './rpc.ts'
 import { clientRequestSchema } from './rpc-schema.ts'
 import { bridge } from './http-bridge.ts'
@@ -47,7 +47,7 @@ interface ConnectionServerResponse {
   readonly result: ConnectionRpcResult<unknown>
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@mice-ai/cordis' {
   interface Context {
     /** Host Connection transport and RPC registrations. */
     connection: HostConnectionHandle

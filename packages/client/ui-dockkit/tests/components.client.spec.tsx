@@ -138,7 +138,7 @@ function twoPanes(
   const [first, second] = dockPaneIds(controller.getSnapshot().state)
   if (first === undefined || second === undefined) throw new Error('expected two docked panes')
   const fileTabId = controller.openContent({
-    contentId: 'dsh-resource://file/session/s/a.txt', title: 'a.txt', kind: 'file', paneId: first,
+    contentId: 'mice-resource://file/session/s/a.txt', title: 'a.txt', kind: 'file', paneId: first,
   })
   const seedTabId = getPane(controller.getSnapshot().state, first).tabs[0]
   if (seedTabId === undefined) throw new Error('expected the seeded tab')
@@ -164,12 +164,12 @@ function gestureIntents(intents: ReturnType<typeof spyIntents>): string[] {
 describe('DockSurface', () => {
   it('renders each pane with its tabs and the active tab body', () => {
     const controller = seededController()
-    controller.openContent({ contentId: 'dsh-resource://file/session/s/a.txt', title: 'a.txt', kind: 'file' })
+    controller.openContent({ contentId: 'mice-resource://file/session/s/a.txt', title: 'a.txt', kind: 'file' })
     renderSurface(controller, spyIntents())
 
     // The chip's text is its title alone: the close control is an icon.
     expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Start', 'a.txt'])
-    expect(screen.getByTestId('body').textContent).toBe('dsh-resource://file/session/s/a.txt')
+    expect(screen.getByTestId('body').textContent).toBe('mice-resource://file/session/s/a.txt')
     expect(screen.getByRole('tab', { name: /a\.txt/u }).getAttribute('aria-selected')).toBe('true')
   })
 
@@ -203,7 +203,7 @@ describe('DockSurface', () => {
 
   it('reports one focus intent when a tab is clicked, not when it is pressed, and none for the pane', () => {
     const controller = seededController()
-    controller.openContent({ contentId: 'dsh-resource://file/session/s/a.txt', title: 'a.txt', kind: 'file' })
+    controller.openContent({ contentId: 'mice-resource://file/session/s/a.txt', title: 'a.txt', kind: 'file' })
     const intents = spyIntents()
     renderSurface(controller, intents)
     const tab = screen.getByRole('tab', { name: /Start/u })
@@ -531,7 +531,7 @@ describe('DockSurface', () => {
       // stays clear of a faded edge, is the browser's reading of the box's scroll-padding.
       expect(reveals).toEqual([[seededTab, { block: 'nearest', inline: 'nearest', behavior: 'instant' }]])
       // One strip serves the pane for as long as it is drawn: a later selection or new chip glides.
-      const openedTab = controller.openContent({ contentId: 'dsh-resource://file/session/s/b.txt', title: 'b.txt', kind: 'file' })
+      const openedTab = controller.openContent({ contentId: 'mice-resource://file/session/s/b.txt', title: 'b.txt', kind: 'file' })
       rerender(surface(controller))
       expect(reveals.at(-1)).toEqual([openedTab, { block: 'nearest', inline: 'nearest', behavior: 'auto' }])
       controller.focusTab(seededTab)
@@ -591,7 +591,7 @@ describe('DockSurface', () => {
 
   it('withholds a tab\'s close control and menu close item where the embedder\'s canCloseTab denies, tab by tab', () => {
     const controller = seededController()
-    controller.openContent({ contentId: 'dsh-resource://file/session/s/a.txt', title: 'a.txt', kind: 'file' })
+    controller.openContent({ contentId: 'mice-resource://file/session/s/a.txt', title: 'a.txt', kind: 'file' })
     const snapshot = controller.getSnapshot()
     const seedTabId = getPane(snapshot.state, snapshot.state.activePaneId).tabs[0]
     if (seedTabId === undefined) throw new Error('expected seeded tab')
@@ -644,7 +644,7 @@ describe('DockSurface', () => {
 
   it('lets the embedder render a chip\'s title, and shows the record\'s text when it does not', () => {
     const controller = seededController()
-    controller.openContent({ contentId: 'dsh-resource://file/session/s/a.txt', title: 'a.txt', kind: 'file' })
+    controller.openContent({ contentId: 'mice-resource://file/session/s/a.txt', title: 'a.txt', kind: 'file' })
     const snapshot = controller.getSnapshot()
     render(
       <DockSurface
@@ -1140,8 +1140,8 @@ describe('keyboard tabs', () => {
   /** One pane holding the seed and two files, the last opened selected, with the chips by title. */
   function threeChips(): { intents: ReturnType<typeof spyIntents>; chip: (title: string) => HTMLElement; ids: Record<string, TabId> } {
     const controller = seededController()
-    const a = controller.openContent({ contentId: 'dsh-resource://file/session/s/a.txt', title: 'a.txt', kind: 'file' })
-    const b = controller.openContent({ contentId: 'dsh-resource://file/session/s/b.txt', title: 'b.txt', kind: 'file' })
+    const a = controller.openContent({ contentId: 'mice-resource://file/session/s/a.txt', title: 'a.txt', kind: 'file' })
+    const b = controller.openContent({ contentId: 'mice-resource://file/session/s/b.txt', title: 'b.txt', kind: 'file' })
     const seed = getPane(controller.getSnapshot().state, controller.getSnapshot().state.rootId).tabs[0]
     if (seed === undefined) throw new Error('expected the seeded tab')
     const intents = spyIntents()
@@ -1220,7 +1220,7 @@ describe('divider drags', () => {
     controller.splitPane()
     const [first, second] = dockPaneIds(controller.getSnapshot().state)
     if (first === undefined || second === undefined) throw new Error('expected two docked panes')
-    const opened = controller.openContent({ contentId: 'dsh-resource://file/session/s/a.txt', title: 'a.txt', kind: 'file', paneId: second })
+    const opened = controller.openContent({ contentId: 'mice-resource://file/session/s/a.txt', title: 'a.txt', kind: 'file', paneId: second })
     controller.dropTab(opened, second, 'bottom')
     const state = controller.getSnapshot().state
     const root = state.nodes[state.rootId]
@@ -1336,7 +1336,7 @@ describe('FloatLayer', () => {
     })
     root.setAttribute('data-windows-titlebar', '')
     root.toggleAttribute('data-fullscreen', fullscreen)
-    root.style.setProperty('--dsh-windows-titlebar-height', '40px')
+    root.style.setProperty('--mice-windows-titlebar-height', '40px')
     const { intents, paneId, panel } = floating(undefined, savedY)
     const measure = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect')
     const computedStyle = vi.spyOn(window, 'getComputedStyle')
@@ -1357,8 +1357,8 @@ describe('FloatLayer', () => {
     part: (attribute: string, paneId: PaneId) => Element
   } {
     const controller = seededController()
-    const first = controller.openContent({ contentId: 'dsh-resource://file/session/s/a.txt', title: 'a.txt', kind: 'file' })
-    const second = controller.openContent({ contentId: 'dsh-resource://file/session/s/b.txt', title: 'b.txt', kind: 'file' })
+    const first = controller.openContent({ contentId: 'mice-resource://file/session/s/a.txt', title: 'a.txt', kind: 'file' })
+    const second = controller.openContent({ contentId: 'mice-resource://file/session/s/b.txt', title: 'b.txt', kind: 'file' })
     const lower = controller.floatTab(first, { x: 100, y: 80, width: 300, height: 200 })
     const upper = controller.floatTab(second, { x: 500, y: 80, width: 300, height: 200 })
     const intents = spyIntents()
@@ -1384,7 +1384,7 @@ describe('FloatLayer', () => {
     panel: HTMLElement
   } {
     const controller = seededController()
-    const tabId = controller.openContent({ contentId: 'dsh-resource://file/session/s/a.txt', title: 'a.txt', kind: 'file' })
+    const tabId = controller.openContent({ contentId: 'mice-resource://file/session/s/a.txt', title: 'a.txt', kind: 'file' })
     const paneId = controller.floatTab(tabId, { x: 100, y, width: 300, height: 200 })
     const intents = spyIntents()
     render(
@@ -1450,8 +1450,8 @@ describe('FloatLayer', () => {
 
   it('raises the active panel when another has been drawn over it', () => {
     const controller = seededController()
-    const first = controller.openContent({ contentId: 'dsh-resource://file/session/s/a.txt', title: 'a.txt', kind: 'file' })
-    const second = controller.openContent({ contentId: 'dsh-resource://file/session/s/b.txt', title: 'b.txt', kind: 'file' })
+    const first = controller.openContent({ contentId: 'mice-resource://file/session/s/a.txt', title: 'a.txt', kind: 'file' })
+    const second = controller.openContent({ contentId: 'mice-resource://file/session/s/b.txt', title: 'b.txt', kind: 'file' })
     const lower = controller.floatTab(first, { x: 100, y: 80, width: 300, height: 200 })
     const upper = controller.floatTab(second, { x: 500, y: 80, width: 300, height: 200 })
     // Focus on the lower panel while the upper stays on top: only a recorded
@@ -1469,8 +1469,8 @@ describe('FloatLayer', () => {
 
   it('moves a panel by its grip as one intent, previewing the position and the panel on top', () => {
     const controller = seededController()
-    const first = controller.openContent({ contentId: 'dsh-resource://file/session/s/a.txt', title: 'a.txt', kind: 'file' })
-    const second = controller.openContent({ contentId: 'dsh-resource://file/session/s/b.txt', title: 'b.txt', kind: 'file' })
+    const first = controller.openContent({ contentId: 'mice-resource://file/session/s/a.txt', title: 'a.txt', kind: 'file' })
+    const second = controller.openContent({ contentId: 'mice-resource://file/session/s/b.txt', title: 'b.txt', kind: 'file' })
     const lower = controller.floatTab(first, { x: 100, y: 80, width: 300, height: 200 })
     controller.floatTab(second, { x: 500, y: 80, width: 300, height: 200 })
     const intents = spyIntents()
@@ -1491,7 +1491,7 @@ describe('FloatLayer', () => {
     expect(intents.focusPane).not.toHaveBeenCalled()
     // The recorded rectangle and depth are drawn again once the preview clears.
     expect(panel.style.left).toBe('')
-    expect(panel.style.getPropertyValue('--dsh-dockkit-float-x')).toBe('100px')
+    expect(panel.style.getPropertyValue('--mice-dockkit-float-x')).toBe('100px')
     expect(panel.style.zIndex).toBe('1')
   })
 
@@ -1522,8 +1522,8 @@ describe('FloatLayer', () => {
 
   it('stacks panels in the model z order', () => {
     const controller = seededController()
-    const first = controller.openContent({ contentId: 'dsh-resource://file/session/s/a.txt', title: 'a.txt', kind: 'file' })
-    const second = controller.openContent({ contentId: 'dsh-resource://file/session/s/b.txt', title: 'b.txt', kind: 'file' })
+    const first = controller.openContent({ contentId: 'mice-resource://file/session/s/a.txt', title: 'a.txt', kind: 'file' })
+    const second = controller.openContent({ contentId: 'mice-resource://file/session/s/b.txt', title: 'b.txt', kind: 'file' })
     controller.floatTab(first)
     controller.floatTab(second)
     render(
@@ -1552,7 +1552,7 @@ describe('surface chrome', () => {
     if (rightPaneId === undefined) throw new Error('expected a row split')
     const seeded = controller.getSnapshot().state.nodes[rightPaneId]
     if (seeded === undefined || seeded.kind !== 'pane' || seeded.tabs[0] === undefined) throw new Error('expected a seeded pane')
-    const opened = controller.openContent({ contentId: 'dsh-resource://file/session/s/b.txt', title: 'b.txt', kind: 'file', paneId: seeded.id })
+    const opened = controller.openContent({ contentId: 'mice-resource://file/session/s/b.txt', title: 'b.txt', kind: 'file', paneId: seeded.id })
     controller.dropTab(opened, seeded.id, 'bottom')
 
     const snapshot = controller.getSnapshot()
@@ -1605,7 +1605,7 @@ describe('surface chrome', () => {
   // controls after it are the strip's own children, in this order.
   it('keeps the chips in their own box ahead of the add, split, and chrome controls', () => {
     const controller = seededController()
-    controller.openContent({ contentId: 'dsh-resource://file/session/s/a.txt', title: 'a.txt', kind: 'file' })
+    controller.openContent({ contentId: 'mice-resource://file/session/s/a.txt', title: 'a.txt', kind: 'file' })
     const snapshot = controller.getSnapshot()
     render(
       <DockSurface
@@ -1645,6 +1645,6 @@ describe('a controller satisfies the intent contract', () => {
 
 describe('fileTab', () => {
   it('builds a content tab the kit treats as opaque', () => {
-    expect(fileTab(asTab('t1'), 'dsh-resource://file/session/s/x', 'x').kind).toBe('file')
+    expect(fileTab(asTab('t1'), 'mice-resource://file/session/s/x', 'x').kind).toBe('file')
   })
 })

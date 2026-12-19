@@ -5,15 +5,15 @@
  * only contributes entries, so no SlotMap merge lives here. Live state
  * arrives through the `hooks` compartment (the framework standard kit binds
  * `feedback` into `useFeedback` and `dialog` into `useDialog`).
- * @module @deepseek-ai/dsh-client-ui-message-feedback/client/slots
+ * @module @mice-ai/mice-client-ui-message-feedback/client/slots
  */
 
 import type {
   HostObservable, InjectFace, PropsLocale, PropsRuntime,
-} from '@deepseek-ai/dsh-client-ui-slots/client'
-import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type { MessageId } from '@deepseek-ai/dsh-api-remotes/client'
-import type { MessageFeedbackItem, MessageFeedbackRating } from '@deepseek-ai/dsh-message-feedback/types'
+} from '@mice-ai/mice-client-ui-slots/client'
+import type {} from '@mice-ai/mice-client-ui-conversation/client'
+import type { MessageId } from '@mice-ai/mice-api-remotes/client'
+import type { MessageFeedbackItem, MessageFeedbackRating } from '@mice-ai/mice-message-feedback/types'
 // Type-only: pulls this package's LocaleNamespaceMap merge (the 'feedback' seat).
 import type {} from './locales.ts'
 import type { MessageFeedbackActionResult, MessageFeedbackView } from './controller.ts'

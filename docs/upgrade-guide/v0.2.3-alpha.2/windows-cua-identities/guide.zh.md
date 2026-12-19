@@ -15,6 +15,6 @@ Windows 自动电脑操作保留 `cua.listApps()`、`cua.findApps()` 和 `cua.ge
 
 ## 迁移
 
-1. 使用更新后的 Windows 辅助程序及其构建输出中的全部文件重启 DSH。重启使用同一 profile 的所有 Host。
+1. 使用更新后的 Windows 辅助程序及其构建输出中的全部文件重启 MICE。重启使用同一 profile 的所有 Host。
 2. 通过 `cua.listApps()` 或 `cua.findApps()` 发现应用，将返回的 ID 原样传给 `cua.getApp()`。只有需要跨会话访问时才选择“始终允许”。
 3. 验证在新会话中选择同一应用或其启动器时会复用保存的决定。在自动电脑操作插件页检查条目，撤销不再需要的关联条目。

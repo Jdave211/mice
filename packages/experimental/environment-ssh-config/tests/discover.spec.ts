@@ -29,7 +29,7 @@ afterEach(async () => {
 })
 
 async function source(text: string): Promise<string> {
-  directory = await realpath(await mkdtemp(join(tmpdir(), 'dsh-ssh-aliases-')))
+  directory = await realpath(await mkdtemp(join(tmpdir(), 'mice-ssh-aliases-')))
   fakeHome.path = directory
   const file = join(directory, 'config')
   await writeFile(file, text)

@@ -40,7 +40,7 @@ export interface Harness {
 
 /** Build the producer and fake sink into a scratch directory and load the receiver addon. */
 export async function setupHarness(): Promise<Harness> {
-  const scratch = await mkdtemp(join(tmpdir(), 'dsh-frame-forwarding-backlog-'))
+  const scratch = await mkdtemp(join(tmpdir(), 'mice-frame-forwarding-backlog-'))
   const built = buildFakeSink(scratch)
   const producer = buildFixtureProducer(scratch, 'backlog-producer', built.run)
   let displayAdapter: FrameForwardingAdapterId | null = null

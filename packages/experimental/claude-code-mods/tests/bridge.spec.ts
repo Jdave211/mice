@@ -1,5 +1,5 @@
-import { executeDefinitionFixture, executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import type { ToolDefinition } from '@deepseek-ai/dsh-tools'
+import { executeDefinitionFixture, executeToolFixture } from '@mice-ai/mice-tool-testkit'
+import type { ToolDefinition } from '@mice-ai/mice-tools'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -7,27 +7,27 @@ import { tmpdir } from 'node:os'
 import { pathToFileURL } from 'node:url'
 import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context, type Fiber } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { createLiveSession, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import CommandRuntime from '@deepseek-ai/dsh-commands'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createAssistantMessage, createUserMessage, type ToolCallId as ToolCallIdOf } from '@deepseek-ai/dsh-llm'
-import type { LlmResolvedModelInfo } from '@deepseek-ai/dsh-llm'
-import TokenMeter from '@deepseek-ai/dsh-token-meter'
-import type { ImageAttachmentRef } from '@deepseek-ai/dsh-attachment/types'
-import { scopeOf } from '@deepseek-ai/dsh-scope'
-import type { SessionId, SessionEvent } from '@deepseek-ai/dsh-session'
-import Storage from '@deepseek-ai/dsh-storage'
-import * as StorageDomain from '@deepseek-ai/dsh-storage-domain'
-import * as StorageJson from '@deepseek-ai/dsh-storage-json'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import UserQuestionService from '@deepseek-ai/dsh-user-questions'
+import { Context, type Fiber } from '@mice-ai/cordis'
+import Loader from '@mice-ai/cordis-plugin-loader'
+import type { Agent } from '@mice-ai/mice-agent'
+import AgentLoop from '@mice-ai/mice-agent-loop'
+import { createLiveSession, mountAgentLoopTestDependencies } from '@mice-ai/mice-agent-loop-testkit'
+import CommandRuntime from '@mice-ai/mice-commands'
+import LocalFileSystem from '@mice-ai/mice-fs-local'
+import WorkingDirectory from '@mice-ai/mice-working-directory'
+import { brandString } from '@mice-ai/mice-brand'
+import { createAssistantMessage, createUserMessage, type ToolCallId as ToolCallIdOf } from '@mice-ai/mice-llm'
+import type { LlmResolvedModelInfo } from '@mice-ai/mice-llm'
+import TokenMeter from '@mice-ai/mice-token-meter'
+import type { ImageAttachmentRef } from '@mice-ai/mice-attachment/types'
+import { scopeOf } from '@mice-ai/mice-scope'
+import type { SessionId, SessionEvent } from '@mice-ai/mice-session'
+import Storage from '@mice-ai/mice-storage'
+import * as StorageDomain from '@mice-ai/mice-storage-domain'
+import * as StorageJson from '@mice-ai/mice-storage-json'
+import LocalSubprocessRuntime from '@mice-ai/mice-subprocess-local'
+import { defineContentToolFixture } from '@mice-ai/mice-tool-testkit'
+import UserQuestionService from '@mice-ai/mice-user-questions'
 import ClaudeCodeMods, { defineMod, MODS_API_VERSION, type Config, type ModPlugin, type ModRegister } from '../src/index.ts'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 
@@ -47,7 +47,7 @@ afterEach(async () => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true })
 })
 
-function scratch(prefix = 'dsh-cc-mods-'): string {
+function scratch(prefix = 'mice-cc-mods-'): string {
   const dir = mkdtempSync(join(tmpdir(), prefix))
   dirs.push(dir)
   return dir
@@ -110,7 +110,7 @@ async function harness(
   await mountAgentLoopTestDependencies(ctx, { tools: options.tools ?? {} })
   await ctx.plugin(AgentLoop, { agents: [] })
   await ctx.plugin(CommandRuntime)
-  const workspace = scratch('dsh-cc-mods-ws-')
+  const workspace = scratch('mice-cc-mods-ws-')
   await options.services?.(ctx, workspace)
   if (ctx.get('fs') === undefined) await ctx.plugin(LocalFileSystem, { cwd: workspace })
   await ctx.plugin(WorkingDirectory, { defaultDirectory: workspace })

@@ -6,6 +6,6 @@ recording: authored
 header:
   class: web-search-account-billing
 environment:
-  # No DeepSeek API key, and a fixed DeepSeek origin for the account token.
-  DEEPSEEK_API_KEY: ''
-  DEEPSEEK_BASE_URL: https://api.deepseek.com/anthropic
+  # No Mice API key, and a fixed Mice origin for the account token.
+  MICE_API_KEY: ''
+  MICE_BASE_URL: https://api.mice.ai/anthropic

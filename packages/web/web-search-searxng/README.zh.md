@@ -3,13 +3,13 @@ description: "ctx.web 的自托管 SearXNG 搜索提供方：为小型本地模�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-web-search-searxng
+# @mice-ai/mice-web-search-searxng
 
 [English](README.md) | 中文
 
 ## 概述
 
-使用 `dsh-web-search-searxng` 时，harness 通过自托管 SearXNG 实例的 JSON API 搜索网页，不需要模型 API key。适合搜索必须留在用户自有硬件上的本地模型 profile。它在 `ctx.web` 中注册 `searxng` 搜索提供方；一次 HTTP、超时或 JSON 响应失败会变成结构化的 `WebError`，有效响应则产出按 URL 去重的可引用来源以及 SearXNG 的任何 answers。
+使用 `mice-web-search-searxng` 时，harness 通过自托管 SearXNG 实例的 JSON API 搜索网页，不需要模型 API key。适合搜索必须留在用户自有硬件上的本地模型 profile。它在 `ctx.web` 中注册 `searxng` 搜索提供方；一次 HTTP、超时或 JSON 响应失败会变成结构化的 `WebError`，有效响应则产出按 URL 去重的可引用来源以及 SearXNG 的任何 answers。
 
 ## 目录
 
@@ -24,32 +24,32 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-运行启用 JSON 格式的 SearXNG 实例，然后把该提供方与 `dsh-web`、`dsh-tool-web` 一起挂载（或直接使用随附的 `local`、`local-tui` 与 `local-web` profile）。通过 `baseURL` 或 `DSH_SEARXNG_URL` 配置端点。
+运行启用 JSON 格式的 SearXNG 实例，然后把该提供方与 `mice-web`、`mice-tool-web` 一起挂载（或直接使用随附的 `local`、`local-tui` 与 `local-web` profile）。通过 `baseURL` 或 `MICE_SEARXNG_URL` 配置端点。
 
 ```sh
 # Enable `json` in SearXNG's search.formats setting, then:
-export DSH_SEARXNG_URL=http://127.0.0.1:8080
-dsh --profile local "search for recent releases of Node.js"
+export MICE_SEARXNG_URL=http://127.0.0.1:8080
+mice --profile local "search for recent releases of Node.js"
 ```
 
 ```yaml
-- name: '@deepseek-ai/dsh-web'
+- name: '@mice-ai/mice-web'
   config:
     fetchProvider: http
     searchProvider: searxng
-- name: '@deepseek-ai/dsh-web-fetch-http'
-- name: '@deepseek-ai/dsh-web-search-searxng'
+- name: '@mice-ai/mice-web-fetch-http'
+- name: '@mice-ai/mice-web-search-searxng'
   config:
     baseURL: http://127.0.0.1:8080
     timeoutMs: 15000
     language: en
     safesearch: 0
-- name: '@deepseek-ai/dsh-tool-web'
+- name: '@mice-ai/mice-tool-web'
 ```
 
 | 字段 | 默认值 | 含义 |
 |---|---|---|
-| `baseURL` | `$DSH_SEARXNG_URL` 或 `http://127.0.0.1:8080` | SearXNG 根地址，可包含路径前缀；会追加 `/search`。必须是 http 或 https |
+| `baseURL` | `$MICE_SEARXNG_URL` 或 `http://127.0.0.1:8080` | SearXNG 根地址，可包含路径前缀；会追加 `/search`。必须是 http 或 https |
 | `timeoutMs` | `15000` | 每次搜索的正整数超时毫秒数 |
 | `language` | 省略 | 可选的 SearXNG 语言过滤，例如 `en` 或 `en-US` |
 | `safesearch` | 省略 | 可选的 SearXNG 安全搜索级别：`0` 关闭、`1` 适中、`2` 严格 |
@@ -70,11 +70,11 @@ dsh --profile local "search for recent releases of Node.js"
 
 #### 模型看到什么
 
-该提供方不添加提示词或 schema。[`dsh-tool-web`](../tool-web/README.zh.md) 把返回的来源渲染为 `web_search` 结果；提供方失败会变成 `WebError`，以结构化错误工具结果呈现。提供方描述只出现在提供方选择界面，不进入模型请求。
+该提供方不添加提示词或 schema。[`mice-tool-web`](../tool-web/README.zh.md) 把返回的来源渲染为 `web_search` 结果；提供方失败会变成 `WebError`，以结构化错误工具结果呈现。提供方描述只出现在提供方选择界面，不进入模型请求。
 
 #### Token 影响
 
-零提示词 token。一次搜索只在 `dsh-tool-web` 配置的来源与摘要上限内增加格式化搜索结果。
+零提示词 token。一次搜索只在 `mice-tool-web` 配置的来源与摘要上限内增加格式化搜索结果。
 
 #### KV Cache 影响
 
@@ -85,7 +85,7 @@ dsh --profile local "search for recent releases of Node.js"
 
 - **SearXNG 必须启用 JSON 输出。** 默认禁用了 `search.formats` 中 `json` 的 SearXNG 安装会返回非 JSON 响应，搜索以 `WEB_PROVIDER_ERROR` 失败。
 - **没有可用性探针。** `available()` 只检查配置，因此不可达实例会在调用时而不是工具隐藏时暴露。
-- **每次请求单个查询。** 提供方对每次 `search()` 调用执行一个查询；多查询批处理与去重属于 `dsh-tool-web`。
+- **每次请求单个查询。** 提供方对每次 `search()` 调用执行一个查询；多查询批处理与去重属于 `mice-tool-web`。
 
 <a id="dev-note"></a>
 ### 开发备注

@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-10-08-published-source-and-docs.md
 /agent-note-published-source-maps-and-documentation:
-  en: dbec3958b6bb3a8c
-  zh: f17abeb0533b4191
+  en: 7b8d68da9ab3feca
+  zh: 02c9efb73ef468cf
 /agent-note-published-source-maps-and-documentation/problem:
-  en: 699d35bd0bb12645
-  zh: c9e362c336c6b440
+  en: e9772ba481702398
+  zh: 88d41d1a1efe0ab4
 /agent-note-published-source-maps-and-documentation/decision:
-  en: 6e1a0cae493c36b1
-  zh: b6cb23479237ecfd
+  en: bc04302ec0e6a7fa
+  zh: 62b7cf9091b90a41
 /agent-note-published-source-maps-and-documentation/alternatives-considered:
-  en: 953acd4b427b6698
-  zh: 43426e6213773943
+  en: f496fd3349cb3c6e
+  zh: 22e455dcfc00ece4
 /agent-note-published-source-maps-and-documentation/consequences:
-  en: c59087070e29cd93
-  zh: 44ed162a7f3af964
+  en: bc4a9e321a4c7b96
+  zh: 5a605f81108e8c45

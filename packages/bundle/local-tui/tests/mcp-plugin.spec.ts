@@ -94,7 +94,7 @@ describe('MCP paste detection', () => {
 })
 
 describe('MCP plugin registration', () => {
-  it('inserts one dsh-mcp-client row per server and reports the tool namespace', async () => {
+  it('inserts one mice-mcp-client row per server and reports the tool namespace', async () => {
     const { editor, rows } = fakeEditor()
     const text = await addMcpFromText(editor, JSON.stringify({ mcpServers: { github: { command: 'npx', args: ['-y', '@modelcontextprotocol/server-github'] }, web: { url: 'https://example.com/mcp' } } }))
     expect(rows).toEqual([

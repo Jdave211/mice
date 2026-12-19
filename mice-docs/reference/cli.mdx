@@ -25,13 +25,13 @@ mice models <command>             # local model manager
 | Command | Purpose |
 | --- | --- |
 | `mice models` / `list` | List installed models and mark the selected one |
-| `mice models current` | Print the selected model |
+| `mice models current` | Print the selected or auto-discovered installed model |
 | `mice models info <model>` | Size, context, capabilities, tool support, RAM/disk fit |
 | `mice models profile [model]` | Derived harness profile (tier, category, context, tool mode, thinking) |
-| `mice models guide` | Hardware-aware catalog and rules of thumb |
-| `mice models recommend [--task <task>]` | Catalog models fitting this machine, optionally by task |
-| `mice models pull <model>` | Download one model with streamed progress |
-| `mice models use <model>` | Download if needed, then persist selection |
+| `mice models guide` | Hardware-aware model cards grouped by RAM fit, plus rules of thumb |
+| `mice models recommend [--task <task>]` | Fit-grouped model cards with install commands, optionally filtered by task |
+| `mice models pull <model>` | Start Ollama if needed and download one model with streamed progress |
+| `mice models use <model>` | Start Ollama if needed, download if missing, then persist selection |
 | `mice models delete <model>` | Delete an installed model; clears selection if selected |
 | `mice models eval [options]` | Run eval suites with baseline comparison and gates |
 

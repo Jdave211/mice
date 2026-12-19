@@ -2,9 +2,9 @@
 /** Provider retry-policy fields of the Models editor card. */
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import Schema from '@deepseek-ai/schemastery'
-import type { SettingsNamespaceView } from '@deepseek-ai/dsh-api-remotes/client'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import Schema from '@mice-ai/schemastery'
+import type { SettingsNamespaceView } from '@mice-ai/mice-api-remotes/client'
+import type { JsonValue } from '@mice-ai/mice-util-values'
 import { ProviderEditor } from '../src/client/ProviderEditor.tsx'
 import type { ModelsOperations } from '../src/client/operations.ts'
 import { en } from '../src/client/locales.ts'
@@ -12,7 +12,7 @@ import { settingsSchema } from './settings-schema.client.ts'
 
 afterEach(cleanup)
 
-// The `retryPolicy` schema both adapters embed (`RetryPolicySchema` in dsh-llm).
+// The `retryPolicy` schema both adapters embed (`RetryPolicySchema` in mice-llm).
 const backoff = Schema.object({
   initialDelayMs: Schema.number().min(Number.MIN_VALUE).max(2_147_483_647).default(500),
   maxDelayMs: Schema.number().min(Number.MIN_VALUE).max(2_147_483_647).default(10_000),
@@ -34,15 +34,15 @@ const RetryPolicy = Schema.union([
 
 const json = (schema: Schema): JsonValue => JSON.parse(JSON.stringify(schema.toJSON())) as JsonValue
 
-function deepSeekNamespace(layers: { base?: JsonValue; user?: JsonValue } = {}): SettingsNamespaceView {
+function miceNamespace(layers: { base?: JsonValue; user?: JsonValue } = {}): SettingsNamespaceView {
   return {
-    ns: 'llm-deepseek',
+    ns: 'llm-compat',
     schema: json(Schema.object({
       baseURL: Schema.string(),
       models: Schema.array(Schema.object({ id: Schema.string() })),
       retryPolicy: RetryPolicy,
     })),
-    value: { models: [{ id: 'deepseek-v4-flash' }] },
+    value: { models: [{ id: 'compat-v4-flash' }] },
     base: layers.base ?? {},
     user: layers.user ?? {},
     autoGenerate: true, applies: 'live', secrets: [], revision: 3,
@@ -107,7 +107,7 @@ const settled = () => act(() => new Promise<void>((resolve) => { setTimeout(reso
 
 describe('retry policy fields', () => {
   it('inherits by default and writes an explicitly chosen normal policy', async () => {
-    const { writeSettings, onClose } = setup(deepSeekNamespace())
+    const { writeSettings, onClose } = setup(miceNamespace())
     expect(mode().value).toBe('')
     expect(mode().selectedOptions[0]?.textContent).toBe(`Default (${en.retryModeNormal})`)
     expect(screen.queryByLabelText(en.retryMaxRetries)).toBeNull()
@@ -128,7 +128,7 @@ describe('retry policy fields', () => {
     fireEvent.click(apply())
 
     await waitFor(() => { expect(onClose).toHaveBeenCalledWith(true) })
-    expect(writeSettings).toHaveBeenCalledWith('llm-deepseek', [
+    expect(writeSettings).toHaveBeenCalledWith('llm-compat', [
       { op: 'set', path: ['retryPolicy', 'mode'], value: 'normal' },
       { op: 'set', path: ['retryPolicy', 'maxRetries'], value: 3 },
       { op: 'set', path: ['retryPolicy', 'retryableCodes'], value: ['INVALID_TOOL_ARGUMENTS', 'RATE_LIMIT', 'SERVER'] },
@@ -146,7 +146,7 @@ describe('retry policy fields', () => {
     [en.retryInitialDelay, '20000', en.retryDelayOrder],
     [en.retryJitter, '2', en.retryValueMax.replace('{max}', '1')],
   ])('refuses %s = %s', async (label, value, message) => {
-    const { writeSettings } = setup(deepSeekNamespace())
+    const { writeSettings } = setup(miceNamespace())
     fireEvent.change(mode(), { target: { value: 'normal' } })
     fireEvent.change(input(label), { target: { value } })
     expect(screen.getByText(message)).toBeTruthy()
@@ -167,7 +167,7 @@ describe('retry policy fields', () => {
   })
 
   it('unfolds the advanced settings when Apply is refused for a stored policy, and explains it beside the fields', async () => {
-    const { writeSettings, onClose } = mount(deepSeekNamespace({ user: { retryPolicy: { mode: 'sometimes' } } }))
+    const { writeSettings, onClose } = mount(miceNamespace({ user: { retryPolicy: { mode: 'sometimes' } } }))
     const section = screen.getByRole('region', { name: en.customized })
     const notes = apply().closest('[class*="editorFooter"]')?.querySelector('[class*="editorNotes"]')
 
@@ -205,7 +205,7 @@ describe('retry policy fields', () => {
     ['the inherited mode', { mode: 'always' }, 'always'],
     ['normal mode when nothing is inherited', undefined, 'normal'],
   ])('names %s for a stored policy without a mode', async (_name, inherited, expected) => {
-    const { writeSettings } = setup(deepSeekNamespace({
+    const { writeSettings } = setup(miceNamespace({
       ...inherited === undefined ? {} : { base: { retryPolicy: inherited } },
       user: { retryPolicy: { backoff: { maxDelayMs: 2_000 } } },
     }))
@@ -217,7 +217,7 @@ describe('retry policy fields', () => {
   })
 
   it('removes a stored policy without a mode when Default is chosen', async () => {
-    const { writeSettings } = setup(deepSeekNamespace({ user: { retryPolicy: { backoff: { maxDelayMs: 2_000 } } } }))
+    const { writeSettings } = setup(miceNamespace({ user: { retryPolicy: { backoff: { maxDelayMs: 2_000 } } } }))
     fireEvent.change(mode(), { target: { value: '' } })
     fireEvent.click(apply())
     await waitFor(() => { expect(writeSettings).toHaveBeenCalled() })
@@ -225,7 +225,7 @@ describe('retry policy fields', () => {
   })
 
   it('unsets a cleared field so the inherited value applies again', async () => {
-    const { writeSettings } = setup(deepSeekNamespace({
+    const { writeSettings } = setup(miceNamespace({
       base: { retryPolicy: { mode: 'normal', maxRetries: 7 } },
       user: { retryPolicy: { mode: 'normal', maxRetries: 1 } },
     }))
@@ -242,7 +242,7 @@ describe('retry policy fields', () => {
     ['a numeric code', [500], en.retryCodesInvalid],
     ['a repeated code', ['SERVER', 'SERVER'], en.retryCodesDuplicate],
   ])('refuses a stored policy with %s', async (_name, codes, message) => {
-    const { onClose } = mount(deepSeekNamespace({ user: { retryPolicy: { mode: 'normal', retryableCodes: codes } } }))
+    const { onClose } = mount(miceNamespace({ user: { retryPolicy: { mode: 'normal', retryableCodes: codes } } }))
     // The message waits with its fields inside the folded section.
     expect(failure()).toBeNull()
     fireEvent.click(apply())
@@ -255,7 +255,7 @@ describe('retry policy fields', () => {
   })
 
   it('picks codes from a list, keeps stored custom codes, and inherits an unchanged selection', async () => {
-    const { writeSettings } = setup(deepSeekNamespace({
+    const { writeSettings } = setup(miceNamespace({
       base: { retryPolicy: { mode: 'normal', retryableCodes: ['SERVER', 'CUSTOM'] } },
       user: { retryPolicy: { mode: 'normal' } },
     }))
@@ -276,7 +276,7 @@ describe('retry policy fields', () => {
   })
 
   it('refuses a stored policy that is not an object', async () => {
-    const { onClose } = setup(deepSeekNamespace({ user: { retryPolicy: 'sometimes' } }))
+    const { onClose } = setup(miceNamespace({ user: { retryPolicy: 'sometimes' } }))
     expect(mode().value).toBe('')
     expect(failure()?.textContent).toBeTruthy()
     fireEvent.click(apply())
@@ -285,7 +285,7 @@ describe('retry policy fields', () => {
   })
 
   it('treats a stored null policy as inheriting', async () => {
-    const { onClose } = setup(deepSeekNamespace({ user: { retryPolicy: null } }))
+    const { onClose } = setup(miceNamespace({ user: { retryPolicy: null } }))
     expect(mode().value).toBe('')
     expect(failure()).toBeNull()
     fireEvent.click(apply())
@@ -293,7 +293,7 @@ describe('retry policy fields', () => {
   })
 
   it('offers no retry fields on a namespace without a curated editor', () => {
-    const namespace = deepSeekNamespace({ user: { retryPolicy: { mode: 'sometimes' } } })
+    const namespace = miceNamespace({ user: { retryPolicy: { mode: 'sometimes' } } })
     mount({ ...namespace, ns: 'llm-plain' })
     // Such a card has no advanced settings to unfold, only the pointer to `cordis.patch.yml`.
     expect(screen.getByText(`${en.advancedHint} (llm-plain)`)).toBeTruthy()
@@ -303,7 +303,7 @@ describe('retry policy fields', () => {
   })
 
   it('drops an uncorrectable retry count when switching to always', async () => {
-    const { writeSettings } = setup(deepSeekNamespace())
+    const { writeSettings } = setup(miceNamespace())
     fireEvent.change(mode(), { target: { value: 'normal' } })
     fireEvent.change(input(en.retryMaxRetries), { target: { value: 'many' } })
     fireEvent.change(input(en.retryJitter), { target: { value: '  ' } })
@@ -316,7 +316,7 @@ describe('retry policy fields', () => {
   })
 
   it('shows inherited values and removes the user policy when Default is chosen', async () => {
-    const { writeSettings } = setup(deepSeekNamespace({
+    const { writeSettings } = setup(miceNamespace({
       base: { retryPolicy: { mode: 'always', backoff: { maxDelayMs: 2_000 } } },
       user: { retryPolicy: { mode: 'normal', maxRetries: 1 } },
     }))
@@ -349,7 +349,7 @@ describe('retry policy fields', () => {
   })
 
   it('builds modes and fields from the schema the namespace publishes', async () => {
-    const namespace = deepSeekNamespace()
+    const namespace = miceNamespace()
     const policy = Schema.union([
       Schema.object({
         mode: Schema.const('patient').required(),
@@ -384,7 +384,7 @@ describe('retry policy fields', () => {
   })
 
   it('adds a custom code, ignores blanks and duplicates, keeps it after unchecking, and saves it', async () => {
-    const { writeSettings, onClose } = setup(deepSeekNamespace())
+    const { writeSettings, onClose } = setup(miceNamespace())
     fireEvent.change(mode(), { target: { value: 'normal' } })
     expect(code_('STREAM_CLOSED').checked).toBe(false)
     expect(addCode().disabled).toBe(true)
@@ -421,13 +421,13 @@ describe('retry policy fields', () => {
   })
 
   it('lists a saved custom code when the editor reopens', () => {
-    setup(deepSeekNamespace({ user: { retryPolicy: { mode: 'normal', retryableCodes: ['SERVER', 'Overloaded_529'] } } }))
+    setup(miceNamespace({ user: { retryPolicy: { mode: 'normal', retryableCodes: ['SERVER', 'Overloaded_529'] } } }))
     expect(code_('Overloaded_529').checked).toBe(true)
     expect(code_('RATE_LIMIT').checked).toBe(false)
   })
 
   it('offers only Default when the retry schema declares no mode branches', () => {
-    const namespace = deepSeekNamespace()
+    const namespace = miceNamespace()
     const policy = Schema.union([Schema.object({ backoff: Schema.object({}) }), Schema.const(false)])
     setup({ ...namespace, schema: json(Schema.object({ retryPolicy: policy })) })
     expect(mode().options).toHaveLength(1)
@@ -437,13 +437,13 @@ describe('retry policy fields', () => {
   })
 
   it('lists no inherited codes when the inherited value is not a list', () => {
-    setup(deepSeekNamespace({ base: { retryPolicy: { mode: 'normal', retryableCodes: 'SERVER' } } }))
+    setup(miceNamespace({ base: { retryPolicy: { mode: 'normal', retryableCodes: 'SERVER' } } }))
     fireEvent.change(mode(), { target: { value: 'normal' } })
     expect(code_('SERVER').checked).toBe(false)
   })
 
   it('refuses a stored policy whose mode is not text', async () => {
-    const { onClose } = setup(deepSeekNamespace({ user: { retryPolicy: { mode: 5 } } }))
+    const { onClose } = setup(miceNamespace({ user: { retryPolicy: { mode: 5 } } }))
     expect(mode().value).toBe('')
     expect(failure()?.textContent).toBeTruthy()
     fireEvent.click(apply())
@@ -452,7 +452,7 @@ describe('retry policy fields', () => {
   })
 
   it('keeps only the fields the new mode declares when switching modes', async () => {
-    const { writeSettings } = setup(deepSeekNamespace({
+    const { writeSettings } = setup(miceNamespace({
       user: { retryPolicy: { mode: 'normal', maxRetries: 2, backoff: { maxDelayMs: 2_000 } } },
     }))
     expect(input(en.retryMaxDelay).value).toBe('2000')
@@ -466,7 +466,7 @@ describe('retry policy fields', () => {
   })
 
   it('renders no retry fields when the namespace schema has no retry policy', () => {
-    const namespace = deepSeekNamespace()
+    const namespace = miceNamespace()
     setup({ ...namespace, schema: json(Schema.object({ baseURL: Schema.string() })) })
     expect(screen.queryByRole('group', { name: en.retryPolicy })).toBeNull()
   })

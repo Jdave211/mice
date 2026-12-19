@@ -11,30 +11,30 @@
  * the `set` Remote, whose Session resource the session controller's resolver
  * names from `request.sessionId`.
  *
- * @module dsh-permission-presets
+ * @module mice-permission-presets
  */
-import type {} from '@deepseek-ai/dsh-settings'
-import type {} from '@deepseek-ai/dsh-agent'
+import type {} from '@mice-ai/mice-settings'
+import type {} from '@mice-ai/mice-agent'
 
-import type { Volatile } from '@deepseek-ai/cordis'
+import type { Volatile } from '@mice-ai/cordis'
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { CommandDefinitionId } from '@deepseek-ai/dsh-commands/types'
-import z from '@deepseek-ai/schemastery'
+import { Context, Service } from '@mice-ai/cordis'
+import { brandString } from '@mice-ai/mice-brand'
+import type { CommandDefinitionId } from '@mice-ai/mice-commands/types'
+import z from '@mice-ai/schemastery'
 import { z as zod } from 'zod'
-import { Remote, RemoteError, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
-import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
-import type { SandboxMode } from '@deepseek-ai/dsh-sandbox'
-import { SANDBOX_MODES, setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy'
+import { Remote, RemoteError, TypertRemoteService } from '@mice-ai/mice-typert-protocol'
+import type { Session, SessionEvent } from '@mice-ai/mice-session'
+import type { SandboxMode } from '@mice-ai/mice-sandbox'
+import { SANDBOX_MODES, setSandboxMode } from '@mice-ai/mice-sandbox-policy'
 // Side-effect type import: declaration-merges `ctx.shell` (the capability fact
 // `sandboxMode` this service reads), without a value dependency on the seam.
-import type {} from '@deepseek-ai/dsh-shell'
-import type { ApprovalPolicy } from '@deepseek-ai/dsh-user-approval'
-import { APPROVAL_POLICIES, setApprovalPolicy } from '@deepseek-ai/dsh-user-approval'
+import type {} from '@mice-ai/mice-shell'
+import type { ApprovalPolicy } from '@mice-ai/mice-user-approval'
+import { APPROVAL_POLICIES, setApprovalPolicy } from '@mice-ai/mice-user-approval'
 // Type-only: resolves the required projection service and optional settings/command children.
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
-import type {} from '@deepseek-ai/dsh-commands'
+import type { ProjectionHandle } from '@mice-ai/mice-session-projection'
+import type {} from '@mice-ai/mice-commands'
 import type {
   PermissionCatalog,
   PermissionPresetSetRequest,
@@ -44,13 +44,13 @@ import type {
 
 export type * from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@mice-ai/cordis' {
   interface Context {
     permissionPresets: PermissionPresetService
   }
 }
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@mice-ai/mice-session/types' {
   interface SessionEventMap {
     /**
      * Records the selected preset as durable, log-only user intent. The knob
@@ -277,7 +277,7 @@ export class PermissionPresetService extends TypertRemoteService {
     // activates only when a command registry is composed.
     ctx.inject(['commands'], (commandCtx) => {
       commandCtx.commands.register({
-        definitionId: brandString<CommandDefinitionId>('@deepseek-ai/dsh-permission-presets'),
+        definitionId: brandString<CommandDefinitionId>('@mice-ai/mice-permission-presets'),
         name: 'permission',
         description: 'Switch the permission preset (sandbox mode + approval policy)',
         input: { hint: '<preset>' },

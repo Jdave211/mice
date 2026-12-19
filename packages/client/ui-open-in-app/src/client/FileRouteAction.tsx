@@ -1,9 +1,9 @@
 /** Adapt authorized delivery and changed-file routes to the shared opening control. */
 import { useCallback } from 'react'
-import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type {} from '@deepseek-ai/dsh-client-ui-deliverables/client'
-import { parseNativeFileApplications } from '@deepseek-ai/dsh-native-command/types'
-import type { NativeFileApplication } from '@deepseek-ai/dsh-api-remotes/client'
+import type { InjectFace, PropsLocale, PropsRuntime } from '@mice-ai/mice-client-ui-slots/client'
+import type {} from '@mice-ai/mice-client-ui-deliverables/client'
+import { parseNativeFileApplications } from '@mice-ai/mice-native-command/types'
+import type { NativeFileApplication } from '@mice-ai/mice-api-remotes/client'
 import { useFileApplications } from './file-applications.ts'
 import { OpenTargetButton, type OpenTargetOperation, type OpenTargetReporter } from './OpenTargetButton.tsx'
 import type { NS } from './locales.ts'

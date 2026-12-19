@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-10-12-local-gate-speedups.md
 /agent-note-local-gate-hook-and-test-speed-ups:
-  en: d8edb2c26730e9af
-  zh: fb69bf2e7b602d4c
+  en: 886ae0d93bc0ddf4
+  zh: ec9de8b412b64ad4
 /agent-note-local-gate-hook-and-test-speed-ups/problem:
-  en: 1e2163ec378c44ff
-  zh: d93cb5970896fccb
+  en: 37410c5ebe5fa0b5
+  zh: 2f1bb3afd1a18426
 /agent-note-local-gate-hook-and-test-speed-ups/decision:
   en: 9984b4ad646bfaf2
   zh: 753287ae67e29605
@@ -15,14 +15,14 @@
   en: 7430353afba96352
   zh: 6d2a09619a67ecba
 /agent-note-local-gate-hook-and-test-speed-ups/decision/1-type-checks-generate-typert-declarations-without-bundling:
-  en: e9c08ebd00049b44
-  zh: 36e90dc485b4acb7
+  en: 09cac9cbd5d1c7cb
+  zh: 77c767a59193922a
 /agent-note-local-gate-hook-and-test-speed-ups/decision/2-the-pre-commit-hook-does-not-regenerate-third-party-notices:
-  en: e2e344f184621172
-  zh: 97d8785aaf9105bf
+  en: ce6c315b1dfcaf88
+  zh: f012b1d71383838b
 /agent-note-local-gate-hook-and-test-speed-ups/decision/3-local-default-worker-budget:
-  en: e9649c40d67e26e0
-  zh: c99f22a41c4fc4af
+  en: 8cb6f37921da6425
+  zh: feead5739ac56ea9
 /agent-note-local-gate-hook-and-test-speed-ups/decision/4-repository-reference-candidates-resolve-against-one-object-listing:
   en: 2c945250337c88cf
   zh: d4bfa34cc858782b
@@ -33,8 +33,8 @@
   en: 2f0d35b0a688c938
   zh: 7184fd260c066a01
 /agent-note-local-gate-hook-and-test-speed-ups/decision/7-cli-help-reads-run-concurrently-doc-graph-probes-are-memoized:
-  en: 965503ba8a31c039
-  zh: fe02a394a677d018
+  en: ac8112220d3e1db8
+  zh: 549087c568485ce8
 /agent-note-local-gate-hook-and-test-speed-ups/decision/8-type-model-spec-ts-runs-against-an-in-memory-workspace:
   en: d519ec362903aa2f
   zh: f49ee6547cb954f6
@@ -42,8 +42,8 @@
   en: 7c9388dc859e0f93
   zh: 5df1fc58eb7a46e8
 /agent-note-local-gate-hook-and-test-speed-ups/alternatives-considered:
-  en: 763d94734b8967cf
-  zh: abe980d486e1d7da
+  en: 974cad5446217393
+  zh: 96a754118abb5bcb
 /agent-note-local-gate-hook-and-test-speed-ups/consequences:
   en: ca00b04567d09408
   zh: 97011043c60f4bc9

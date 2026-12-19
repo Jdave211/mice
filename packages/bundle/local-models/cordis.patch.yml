@@ -4,7 +4,7 @@
 
 - insert:
     - id: local-models-app
-      name: '@deepseek-ai/dsh-local-models'
+      name: '@mice-ai/mice-local-models'
       config:
-        baseURL: !!js process.env.DSH_OLLAMA_URL ?? process.env.DSH_LOCAL_BASE_URL ?? 'http://127.0.0.1:11434'
-        selectionFile: !!js dshHomePath('local-model.json')
+        baseURL: !!js process.env.MICE_OLLAMA_URL ?? process.env.MICE_LOCAL_BASE_URL ?? 'http://127.0.0.1:11434'
+        selectionFile: !!js miceHomePath('local-model.json')

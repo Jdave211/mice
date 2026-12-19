@@ -13,7 +13,7 @@ test('video keeps Word page gaps aligned at half and full zoom through scrolling
   await f.flush()
   const scroll = f.area(), content = scroll.firstElementChild as HTMLElement
   const surface = scroll.querySelector<HTMLElement>('[data-office-surface]')!
-  expect(surface.dataset.dshFrameMount).toBe('video')
+  expect(surface.dataset.miceFrameMount).toBe('video')
   const layer = scroll.querySelector<HTMLElement>('[data-office-page-gaps]')!
   expect(layer).not.toBeNull()
   expect(layer.parentElement).toBe(content)
@@ -44,7 +44,7 @@ test('video keeps Word page gaps aligned at half and full zoom through scrolling
       const bounds = content.getBoundingClientRect()
       expect(bounds.top + 18000 * scale).toBeCloseTo(top - offset)
       expect(bounds.left).toBeCloseTo(left)
-      expect(surface.dataset.dshFrameMount).toBe('video')
+      expect(surface.dataset.miceFrameMount).toBe('video')
     }
   }
   await f.emit({ kind: 'callback', type: 2, payload: '150,17900,900,600' })

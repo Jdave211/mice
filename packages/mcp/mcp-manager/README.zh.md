@@ -3,13 +3,13 @@ description: "MCP 服务器管理器：面向需要在运行时添加、修改�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-mcp-manager
+# @mice-ai/mice-mcp-manager
 
 [English](README.md) | 中文
 
 ## 概述
 
-`dsh-mcp-manager` 管理一组实时 MCP 服务器，来源有两个：其 profile 条目 `config.servers` 中的条目（可通过 Settings 编辑），以及插件和 `@deepseek-ai/dsh-mcp-manager/server` 行在自身生命周期内注册的条目。管理器为每个启用的条目挂载一个 `dsh-mcp-client` 实例，并随任一来源变化实时增加、重建、停用与移除实例。`ctx.mcpManager` 汇总每台服务器的连接状态，`restart` 恢复重连预算耗尽的服务器，`probe` 在不触碰活动实例的情况下测试一个条目，`watch` 向 Remote 客户端推送服务器列表。`${credential:REF}` 模板让密钥不进入条目；mcp-client 在各实例内部处理凭据轮换。
+`mice-mcp-manager` 管理一组实时 MCP 服务器，来源有两个：其 profile 条目 `config.servers` 中的条目（可通过 Settings 编辑），以及插件和 `@mice-ai/mice-mcp-manager/server` 行在自身生命周期内注册的条目。管理器为每个启用的条目挂载一个 `mice-mcp-client` 实例，并随任一来源变化实时增加、重建、停用与移除实例。`ctx.mcpManager` 汇总每台服务器的连接状态，`restart` 恢复重连预算耗尽的服务器，`probe` 在不触碰活动实例的情况下测试一个条目，`watch` 向 Remote 客户端推送服务器列表。`${credential:REF}` 模板让密钥不进入条目；mcp-client 在各实例内部处理凭据轮换。
 
 ## 目录
 
@@ -25,11 +25,11 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-每个宿主挂载一次管理器。它自己创建 MCP 客户端宿主，只通过它校验、挂载、探测和授权服务器。Web 与 Desktop profile 将它作为 [`dsh-web-app`](../../bundle/web-app/README.zh.md) 的 `mcp-manager` 行挂载，SDK profile 通过 [`dsh-sdk-app`](../../bundle/sdk-app/README.zh.md) 挂载同一行。其 volatile `config.servers` 存放配置条目；Settings 以所属条目 id 作为命名空间（下例为 `mcp`）。服务器也可以改为管理器行旁边[独立的一行](#declaring-a-server-as-its-own-row)。凭据模板与 OAuth 授权经凭据提供方解析，因此只要条目可能用到它们，就为该行加上 `inject: [credentials]`。
+每个宿主挂载一次管理器。它自己创建 MCP 客户端宿主，只通过它校验、挂载、探测和授权服务器。Web 与 Desktop profile 将它作为 [`mice-web-app`](../../bundle/web-app/README.zh.md) 的 `mcp-manager` 行挂载，SDK profile 通过 [`mice-sdk-app`](../../bundle/sdk-app/README.zh.md) 挂载同一行。其 volatile `config.servers` 存放配置条目；Settings 以所属条目 id 作为命名空间（下例为 `mcp`）。服务器也可以改为管理器行旁边[独立的一行](#declaring-a-server-as-its-own-row)。凭据模板与 OAuth 授权经凭据提供方解析，因此只要条目可能用到它们，就为该行加上 `inject: [credentials]`。
 
 ### 何时选择它
 
-当服务器集合需要在运行时变化——设置编辑或管理界面添加、改配、停用、删除配置的服务器，或已安装插件带来自己的服务器——就选管理器。当部署把服务器钉死在组合里，或某台服务器只属于一个 agent preset 而非整个宿主时，继续用普通的 `dsh-mcp-client` 行；管理器只治理全局面。在受管服务器之中，如果各组合层需要各自添加、修改或开关服务器，就把服务器声明为[独立的一行](#declaring-a-server-as-its-own-row)；由 Settings 编辑的那一组仍放在 `servers` 里。
+当服务器集合需要在运行时变化——设置编辑或管理界面添加、改配、停用、删除配置的服务器，或已安装插件带来自己的服务器——就选管理器。当部署把服务器钉死在组合里，或某台服务器只属于一个 agent preset 而非整个宿主时，继续用普通的 `mice-mcp-client` 行；管理器只治理全局面。在受管服务器之中，如果各组合层需要各自添加、修改或开关服务器，就把服务器声明为[独立的一行](#declaring-a-server-as-its-own-row)；由 Settings 编辑的那一组仍放在 `servers` 里。
 
 ### 最小配置
 
@@ -37,7 +37,7 @@ kind: "package-reference"
 
 ```yaml
 - id: mcp
-  name: '@deepseek-ai/dsh-mcp-manager'
+  name: '@mice-ai/mice-mcp-manager'
   inject: [credentials]
   config:
     servers:
@@ -73,20 +73,20 @@ profile 的 `cordis.patch.yml` 会替换条目的完整 `servers` 映射。需�
 | `startupTimeoutMs` | `30,000` | 模板解析、协商、连接与初次工具发现的预算 |
 | `toolCallTimeoutMs` / `closeTimeoutMs` / `reconnect` / `toolLoading` | mcp-client 默认值 | 逐服务器覆盖；`toolLoading: on-demand` 让 agent [在需要时加载服务器的工具](../mcp-client/README.zh.md#on-demand-tool-loading) |
 
-生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-mcp-manager)是每个可接受字段的详尽出处。
+生成的[配置目录](../../../docs/config-catalog.zh.md#mice-aimice-mcp-manager)是每个可接受字段的详尽出处。
 
 <a id="declaring-a-server-as-its-own-row"></a>
 ### 把服务器声明为独立的一行
 
-一条 `@deepseek-ai/dsh-mcp-manager/server` 行在管理器行旁边声明一台服务器。它的 config 是 `serverName` 加上一个 `servers` 条目除 `enabled` 以外的字段：
+一条 `@mice-ai/mice-mcp-manager/server` 行在管理器行旁边声明一台服务器。它的 config 是 `serverName` 加上一个 `servers` 条目除 `enabled` 以外的字段：
 
 ```yaml
 - id: mcp
-  name: '@deepseek-ai/dsh-mcp-manager'
+  name: '@mice-ai/mice-mcp-manager'
   inject: [credentials]
 
 - id: mcp-server-github
-  name: '@deepseek-ai/dsh-mcp-manager/server'
+  name: '@mice-ai/mice-mcp-manager/server'
   config:
     serverName: github
     transport: stdio
@@ -101,7 +101,7 @@ profile 的 `cordis.patch.yml` 会替换条目的完整 `servers` 映射。需�
 ```yaml
 - insert:
     - id: mcp-server-internal
-      name: '@deepseek-ai/dsh-mcp-manager/server'
+      name: '@mice-ai/mice-mcp-manager/server'
       config:
         serverName: internal
         transport: streamable-http
@@ -128,8 +128,8 @@ Settings 写入经 ConfigEditor 持久化并检查 revision；Loader 更新 vola
 接入某个 MCP 服务的插件注册自己的服务器，而不是写入配置：
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-mcp-manager'
+import type { Context } from '@mice-ai/cordis'
+import type {} from '@mice-ai/mice-mcp-manager'
 
 export const name = 'example-app'
 export const inject = ['mcpManager']
@@ -164,7 +164,7 @@ export function apply(ctx: Context): void {
 
 ### Remote 操作
 
-浏览器客户端经 [`dsh-api-remotes`](../../api/remotes/README.zh.md) 以 `ctx.remote.mcpManager` 访问管理器。`watch(signal)` 在订阅时推送完整服务器列表，之后每次状态或条目变化再推送一次，订阅方尚未读取的变化会合并；中止信号结束该流，管理器销毁结束所有流。`restart(name)` 与 `probe(name, signal)` 执行上述操作。授权、取消与退出只在宿主上执行：插件页经由 [`dsh-mcp-account`](../mcp-account/README.zh.md) 调用它们，因此浏览器从不指定要授权的服务器。配置写入仍走 Settings Remote，管理器不提供写入方法；浏览器只能通过实验性的[“连接器”标签](../../experimental/client-ui-connectors/README.zh.md)定义服务器行的命令，该标签仅限所有者的 Remote 会写入服务器行。
+浏览器客户端经 [`mice-api-remotes`](../../api/remotes/README.zh.md) 以 `ctx.remote.mcpManager` 访问管理器。`watch(signal)` 在订阅时推送完整服务器列表，之后每次状态或条目变化再推送一次，订阅方尚未读取的变化会合并；中止信号结束该流，管理器销毁结束所有流。`restart(name)` 与 `probe(name, signal)` 执行上述操作。授权、取消与退出只在宿主上执行：插件页经由 [`mice-mcp-account`](../mcp-account/README.zh.md) 调用它们，因此浏览器从不指定要授权的服务器。配置写入仍走 Settings Remote，管理器不提供写入方法；浏览器只能通过实验性的[“连接器”标签](../../experimental/client-ui-connectors/README.zh.md)定义服务器行的命令，该标签仅限所有者的 Remote 会写入服务器行。
 
 -----
 
@@ -213,7 +213,7 @@ export function apply(ctx: Context): void {
 - [Settings 包 README](../../settings/settings/README.zh.md) —— 管理器使用的 Config 表单、继承、revision 检查与 profile 写入。
 - [app-boot README](../../boot/app-boot/README.zh.md#profiles) —— 新增、编辑与关闭服务器行所用的组合层与 patch 文件。
 - [Credentials 组 README](../../credentials/README.zh.md) —— `${credential:…}` 模板解析的凭据引用。
-- [生成的配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-mcp-manager) —— 每个可接受的配置字段。
+- [生成的配置目录](../../../docs/config-catalog.zh.md#mice-aimice-mcp-manager) —— 每个可接受的配置字段。
 - [MCP 管理器 Agent Note](../../../.agents/notes/implemented/feature/2026-08-31-mcp-manager-plugin.zh.md) —— 设计决策、同类产品调研与被否决的替代方案。
 - [服务器行 Agent Note](../../../.agents/notes/implemented/architecture/2026-11-24-mcp-manager-server-rows.zh.md) —— 为什么服务器可以在 `servers` 之外独立成行，以及其他备选方案。
 
@@ -222,7 +222,7 @@ export function apply(ctx: Context): void {
 <a id="model-experience"></a>
 ## 模型体验
 
-通过其挂载的 `dsh-mcp-client` 实例间接影响；进入请求的是那些实例的服务器限定工具与 schema，管理器自身不注册任何提示词或工具内容。
+通过其挂载的 `mice-mcp-client` 实例间接影响；进入请求的是那些实例的服务器限定工具与 schema，管理器自身不注册任何提示词或工具内容。
 
 #### KV Cache 影响
 
@@ -234,7 +234,7 @@ export function apply(ctx: Context): void {
 
 这些限制描述今天用本管理器做不到的事。它们是当前包约束，不是任务清单。
 
-- **OAuth 登录界面只随插件账号提供**——[`dsh-mcp-account`](../mcp-account/README.zh.md) 为向它注册的插件服务器在**插件**页面显示账号，实验性的[“连接器”标签](../../experimental/client-ui-connectors/README.zh.md)会注册每个已开启的 OAuth 服务器行；其他服务器没有浏览器界面可以授权，因为授权只经由宿主上的调用方执行。
+- **OAuth 登录界面只随插件账号提供**——[`mice-mcp-account`](../mcp-account/README.zh.md) 为向它注册的插件服务器在**插件**页面显示账号，实验性的[“连接器”标签](../../experimental/client-ui-connectors/README.zh.md)会注册每个已开启的 OAuth 服务器行；其他服务器没有浏览器界面可以授权，因为授权只经由宿主上的调用方执行。
 - **只治理全局面**——agent preset 或静态 `cordis.yml` 行挂载的实例既不被列出也不受治理；静态实例只在受管条目试图复用其名字时以 `serverName` 冲突现身。
 - **重建存在工具空窗**——变更的条目先销毁再重挂，其工具会从模型工具集消失直到新实例完成初次同步；没有旧代继续服务到换代完成的交接。
 - **注册条目由其插件固定**——Settings 无法覆盖注册条目的预算；注册插件需要的可调参数放在它自己的配置中。

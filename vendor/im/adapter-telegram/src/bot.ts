@@ -14,7 +14,7 @@
  * destroys the client (which saves the storage) and waits for the intake work it started. A failed login never marks
  * the bot online; a lost connection after login is reconnected by mtcute, and the bot reports `RECONNECT` meanwhile.
  *
- * @module @deepseek-ai/cordis-plugin-im-adapter-telegram/bot
+ * @module @mice-ai/cordis-plugin-im-adapter-telegram/bot
  */
 
 import {
@@ -22,9 +22,9 @@ import {
   type MessageStream, type Mode, PlatformError, type PrepareContext, type ResolvedResource, type ResourceKind,
   type ResourceRef, type SendContext, type SentPart, type Session, Status, type StreamDriver, type StreamOptions,
   type Target,
-} from '@deepseek-ai/cordis-plugin-im-core'
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/cordis-plugin-http'
+} from '@mice-ai/cordis-plugin-im-core'
+import type { Context } from '@mice-ai/cordis'
+import type {} from '@mice-ai/cordis-plugin-http'
 import { type CallbackQuery, tl, type User } from '@mtcute/core'
 import { BaseTelegramClient, TelegramClient } from '@mtcute/core/client.js'
 import { readStringSession } from '@mtcute/core/utils.js'

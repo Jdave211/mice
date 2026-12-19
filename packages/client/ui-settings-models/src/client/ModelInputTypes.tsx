@@ -1,9 +1,9 @@
-/** Input-type declarations shared by the DeepSeek and pi-ai catalog editors. */
+/** Input-type declarations shared by the Mice and pi-ai catalog editors. */
 
 import { useCallback } from 'react'
 import type { ReactNode } from 'react'
-import { Checkbox } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { DeepSeekModelDraft } from './DeepSeekModelsEditor.tsx'
+import { Checkbox } from '@mice-ai/mice-client-ui-primitives/client'
+import type { MiceModelDraft } from './MiceModelsEditor.tsx'
 import type { ModelsKey } from './locales.ts'
 import styles from './ModelsSection.module.css'
 
@@ -16,17 +16,17 @@ function InputTypeCheckbox({ modality, selected, disabled, model, field, t, onCh
   readonly modality: 'text' | 'image'
   readonly selected: readonly string[]
   readonly disabled: boolean
-  readonly model: DeepSeekModelDraft
+  readonly model: MiceModelDraft
   readonly field: 'inputModalities' | 'input'
   readonly t: (key: ModelsKey) => string
-  readonly onChange: (model: DeepSeekModelDraft) => void
+  readonly onChange: (model: MiceModelDraft) => void
 }) {
   const isChecked = selected.includes(modality)
   const toggle = useCallback((checked: boolean): void => {
     const nextSelected = (['text', 'image'] as const).filter(value =>
       value === modality ? checked : selected.includes(value))
     const next = { ...model, [field]: nextSelected }
-    // DeepSeek rejects image request limits on a text-only model.
+    // Mice rejects image request limits on a text-only model.
     if (field === 'inputModalities' && !nextSelected.includes('image')) {
       Reflect.deleteProperty(next, 'imagePixelBudget')
       Reflect.deleteProperty(next, 'imageTargetBytes')
@@ -46,7 +46,7 @@ function InputTypeCheckbox({ modality, selected, disabled, model, field, t, onCh
 /** Props of {@link ModelInputTypes}. */
 interface ModelInputTypesProps {
   /** Effective model row, including fields outside the curated editor. */
-  model: DeepSeekModelDraft
+  model: MiceModelDraft
   /** Adapter-owned field; pi-ai inherits capabilities when absent or empty. */
   field: 'inputModalities' | 'input'
   /** One-based row position for the accessible group label. */
@@ -58,7 +58,7 @@ interface ModelInputTypesProps {
   /** Section copy. */
   t: (key: ModelsKey) => string
   /** Replace this row, preserving unrelated configuration. */
-  onChange: (model: DeepSeekModelDraft) => void
+  onChange: (model: MiceModelDraft) => void
 }
 
 /**

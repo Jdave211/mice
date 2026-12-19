@@ -10,7 +10,7 @@ When a user opens a Session whose history holds an image, the Web GUI reads each
 
 ## Decision
 
-`base64ToBytes` in [dsh-util-crypto](../../../../packages/util/crypto/README.md) uses `Uint8Array.fromBase64` when the runtime provides it, and otherwise `atob` with an indexed loop that fills a preallocated `Uint8Array`. Both accept the same forgiving base64 syntax and throw on invalid input. Unit tests check the `atob` path against `bytesToBase64` round trips and invalid input, and check that `fromBase64` is used when present. A test that compares the two paths byte for byte, including invalid input, runs only where the runtime provides `fromBase64`, so Node 24 skips it. The Client TypeScript library remains ES2024, so a local type guard declares only `fromBase64`. `readAttachment` returns `Uint8Array<ArrayBuffer>`, and the cache passes that view to `Blob` without a copy.
+`base64ToBytes` in [mice-util-crypto](../../../../packages/util/crypto/README.md) uses `Uint8Array.fromBase64` when the runtime provides it, and otherwise `atob` with an indexed loop that fills a preallocated `Uint8Array`. Both accept the same forgiving base64 syntax and throw on invalid input. Unit tests check the `atob` path against `bytesToBase64` round trips and invalid input, and check that `fromBase64` is used when present. A test that compares the two paths byte for byte, including invalid input, runs only where the runtime provides `fromBase64`, so Node 24 skips it. The Client TypeScript library remains ES2024, so a local type guard declares only `fromBase64`. `readAttachment` returns `Uint8Array<ArrayBuffer>`, and the cache passes that view to `Blob` without a copy.
 
 ### Performance gate
 

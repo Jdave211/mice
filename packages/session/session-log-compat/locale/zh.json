@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Mice 会话日志上传",
+    "description": "启用后，随官方模型 API 请求向 Mice 上传会话日志。"
+  }
+}

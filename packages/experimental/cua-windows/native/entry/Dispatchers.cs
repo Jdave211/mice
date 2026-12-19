@@ -1,11 +1,11 @@
 // UI Automation and clipboard COM objects each stay on their owning apartment.
 using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
-using DeepSeek.Cua.Protocol;
+using Mice.Cua.Protocol;
 using Forms = System.Windows.Forms;
 using Timer = System.Threading.Timer;
 
-namespace DeepSeek.Cua.Windows;
+namespace Mice.Cua.Windows;
 
 internal sealed class MtaDispatcher : IAsyncDisposable
 {
@@ -29,7 +29,7 @@ internal sealed class MtaDispatcher : IAsyncDisposable
             }
             catch (Exception error) { ready.TrySetException(error); }
             finally { if (initialized) Win32.RoUninitialize(); stopped.TrySetResult(null); }
-        }) { IsBackground = true, Name = "dsh-cua-uia" };
+        }) { IsBackground = true, Name = "mice-cua-uia" };
         thread.SetApartmentState(ApartmentState.MTA);
         thread.Start();
     }
@@ -85,7 +85,7 @@ internal sealed class StaDispatcher : IAsyncDisposable
             }
             catch (Exception error) { ready.TrySetException(error); }
             finally { stopped.TrySetResult(null); }
-        }) { IsBackground = true, Name = "dsh-cua-clipboard" };
+        }) { IsBackground = true, Name = "mice-cua-clipboard" };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
     }

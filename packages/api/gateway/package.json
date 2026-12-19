@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-api-gateway",
+  "name": "@mice-ai/mice-api-gateway",
   "description": "Typert Remote Host dispatcher and Client API endpoint",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/api/gateway"
   },
   "type": "module",
@@ -36,11 +36,11 @@
     },
     "./locale/*.json": "./locale/*.json"
   },
-  "dsh": {
+  "mice": {
     "client": {
       "inject": [
-        "@deepseek-ai/dsh-typert-registry",
-        "@deepseek-ai/dsh-client-connection"
+        "@mice-ai/mice-typert-registry",
+        "@mice-ai/mice-client-connection"
       ],
       "platform": "web",
       "immediately": true
@@ -63,27 +63,27 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-deque": "workspace:*",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@mice-ai/mice-deque": "workspace:*",
+    "@mice-ai/mice-timeout": "workspace:*",
+    "@mice-ai/schemastery": "workspace:~",
     "ws": "^8.21.3",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*"
+    "@mice-ai/mice-typert-protocol": "workspace:*",
+    "@mice-ai/mice-util-values": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-api-remote-access": "workspace:*",
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-cmdline": "workspace:*",
-    "@deepseek-ai/dsh-client-connection": "workspace:*",
-    "@deepseek-ai/dsh-host-webserver": "workspace:*",
-    "@deepseek-ai/dsh-remote-mock": "workspace:*",
-    "@deepseek-ai/dsh-typert-registry": "workspace:*",
-    "@deepseek-ai/dsh-util-crypto": "workspace:*",
+    "@mice-ai/mice-api-remote-access": "workspace:*",
+    "@mice-ai/mice-brand": "workspace:*",
+    "@mice-ai/mice-cmdline": "workspace:*",
+    "@mice-ai/mice-client-connection": "workspace:*",
+    "@mice-ai/mice-host-webserver": "workspace:*",
+    "@mice-ai/mice-remote-mock": "workspace:*",
+    "@mice-ai/mice-typert-registry": "workspace:*",
+    "@mice-ai/mice-util-crypto": "workspace:*",
     "@types/ws": "^8.18.1",
-    "@deepseek-ai/cordis": "workspace:~",
+    "@mice-ai/cordis": "workspace:~",
     "zod": "4.6.6"
   }
 }

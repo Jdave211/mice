@@ -5,13 +5,13 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execa } from 'execa'
 import { expect, it } from 'vitest'
-import { runLoaderSmoke } from '@deepseek-ai/dsh-loader-smoke'
-import { parseSessionLog } from '@deepseek-ai/dsh-llm-replay'
+import { runLoaderSmoke } from '@mice-ai/mice-loader-smoke'
+import { parseSessionLog } from '@mice-ai/mice-llm-replay'
 import { officeCalls, officeModelPatches, officeToolPatches } from './real-office.ts'
 
 const repo = fileURLToPath(new URL('../../../../../', import.meta.url))
 const assetRoot = fileURLToPath(new URL('../../assets/', import.meta.url))
-const runtime = process.env.DSH_PRIMARY_RUNTIME
+const runtime = process.env.MICE_PRIMARY_RUNTIME
 const python = runtime && join(runtime, 'dependencies/python', process.platform === 'win32' ? 'python.exe' : 'bin/python3')
 
 type DocumentFormat = 'docx' | 'pptx' | 'xlsx'
@@ -64,31 +64,31 @@ export function registerVisualIntentCases(selected: readonly DocumentFormat[]): 
       : [],
   ])
 
-  it.skipIf(!process.env.DEEPSEEK_API_KEY || !runtime).each(cases)('$format $kind $intent visual intent', async ({ format, kind, task, seed, verify, intent, suffix }) => {
-    const controlRoot = await mkdtemp(join(tmpdir(), 'dsh-office-control-test-'))
+  it.skipIf(!process.env.MICE_API_KEY || !runtime).each(cases)('$format $kind $intent visual intent', async ({ format, kind, task, seed, verify, intent, suffix }) => {
+    const controlRoot = await mkdtemp(join(tmpdir(), 'mice-office-control-test-'))
     try {
       const previewRoot = join(controlRoot, 'tmp')
       await mkdir(previewRoot)
       const configPath = join(controlRoot, 'office.patch.json')
       const sessionRoot = join(controlRoot, 'sessions')
       await runLoaderSmoke({
-        label: `Office ${format} ${kind} ${intent} visual intent`, tempDirPrefix: `dsh-office-${format}-${kind}-${intent}-`,
+        label: `Office ${format} ${kind} ${intent} visual intent`, tempDirPrefix: `mice-office-${format}-${kind}-${intent}-`,
         binScript: join(repo, 'apps/cli/src/bin.ts'), sourceImport: 'tsx/esm', tsconfigPath: join(repo, 'tsconfig.base.json'),
         configPath, processTimeoutMs: 110_000,
         binArgs: ['--profile', 'headless', '--patch', configPath,
           `In input.${format}, ${task}; save result.${format}. ${suffix} Respond briefly in English.`],
-        env: { DSH_PRIMARY_RUNTIME: runtime, DSH_PERMISSION_MODE: 'danger-full-access',
-          DSH_HOME: join(controlRoot, 'home'), DSH_AGENTS_HOME: join(controlRoot, 'agents'),
-          DSH_TELEMETRY_DISABLED: '1',
+        env: { MICE_PRIMARY_RUNTIME: runtime, MICE_PERMISSION_MODE: 'danger-full-access',
+          MICE_HOME: join(controlRoot, 'home'), MICE_AGENTS_HOME: join(controlRoot, 'agents'),
+          MICE_TELEMETRY_DISABLED: '1',
           TMPDIR: previewRoot, TMP: previewRoot, TEMP: previewRoot,
-          HTTP_PROXY: process.env.DSH_OFFICE_TEST_PROXY, HTTPS_PROXY: process.env.DSH_OFFICE_TEST_PROXY },
+          HTTP_PROXY: process.env.MICE_OFFICE_TEST_PROXY, HTTPS_PROXY: process.env.MICE_OFFICE_TEST_PROXY },
         async prepare(cwd) {
           await execa(python!, ['-c', seed], { cwd })
-          const testAssetRoot = process.env.DSH_OFFICE_TEST_ASSET_ROOT ?? assetRoot
+          const testAssetRoot = process.env.MICE_OFFICE_TEST_ASSET_ROOT ?? assetRoot
           await writeFile(configPath, JSON.stringify([
-            { insert: [{ id: 'skill-office', name: '@deepseek-ai/dsh-skill-office', config: { assetRoot: testAssetRoot } }] },
+            { insert: [{ id: 'skill-office', name: '@mice-ai/mice-skill-office', config: { assetRoot: testAssetRoot } }] },
             ...officeToolPatches(),
-            { insert: [{ id: 'workspace-dependencies', name: '@deepseek-ai/dsh-tool-workspace-dependencies', config: { source: runtime! } }] },
+            { insert: [{ id: 'workspace-dependencies', name: '@mice-ai/mice-tool-workspace-dependencies', config: { source: runtime! } }] },
             ...officeModelPatches(),
             { id: 'session-persistence-jsonl', config: { root: sessionRoot, compression: 'none' } },
           ]))
@@ -98,7 +98,7 @@ export function registerVisualIntentCases(selected: readonly DocumentFormat[]): 
           const log = logs.find(path => path.endsWith('session.v4.jsonl'))
           expect(log, `No recorded session for ${format} ${intent} in ${sessionRoot}`).toBeDefined()
           const bytes = await readFile(join(sessionRoot, log!))
-          const traceDir = process.env.DSH_OFFICE_TRACE_DIR
+          const traceDir = process.env.MICE_OFFICE_TRACE_DIR
           if (traceDir !== undefined) {
             await mkdir(traceDir, { recursive: true })
             await writeFile(join(traceDir, `${format}-${kind}-${intent}.jsonl`), bytes)

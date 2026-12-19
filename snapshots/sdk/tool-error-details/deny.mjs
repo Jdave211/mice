@@ -1,5 +1,5 @@
 /** A fixed error producer for SDK transport coverage; it does not enable Auto. */
-import { PtcToolRegistry } from '@deepseek-ai/dsh-tool-registry-ptc'
+import { PtcToolRegistry } from '@mice-ai/mice-tool-registry-ptc'
 
 export const name = 'structured-denial-fixture'
 export const inject = ['tools']
@@ -20,7 +20,7 @@ export function apply(ctx) {
   ctx.on('tools/result', (exec, result) => {
     if (exec.name !== 'bash' || exec.parent !== undefined
       || result.error?.info?.code !== 'AUTO_REVIEW_DENIED' || exec.agent === undefined) return
-    // `run_code` is the reserved entry name; built profiles do not resolve dsh-tools from scenario fixtures.
+    // `run_code` is the reserved entry name; built profiles do not resolve mice-tools from scenario fixtures.
     new PtcToolRegistry(exec.agent.ctx, { name: 'run_code' }).mountRoot()
   })
 }

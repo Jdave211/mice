@@ -10,7 +10,7 @@ Status: implemented
 
 ## 决策
 
-可配置的后台归档（`coldAfterDays`，默认 `30` 天；设为 `0` 禁用）将符合条件的 Session 在 `<database>.cold/` 下保存为单个 Zstandard 12 级压缩的逻辑 JSONL 帧。SQLite 保留事件标识、信封（`codec` 254）和派生行，在同一事务中记录已同步落盘的归档并清除内联内容。任何 `open()`（读或写）以及从已归档父会话 fork 非空前缀的操作都会在返回前恢复内容，合并同进程并发打开请求，并在写打开时直接复用已解码事件。归档不会改动已有的 JSONL 代次。共享的 fork 历史继续内联存储，使共享 Segment 既不必重复存储，也不会连带恢复无关 Session。作为明确的阶段性设计决策，基于独立线程的在线空间整理（`compactStorage()`，在线程中执行 `VACUUM` 与 `PRAGMA wal_checkpoint(TRUNCATE)`，期间本地数据库写入异步排队等待）保留在 `dsh-session-persistence-sqlite` 内部，不纳入 `SessionPersistence` 公共服务契约，因为其他持久化后端不需要 `VACUUM` 式空间回收且尚无统一的外部触发契约。
+可配置的后台归档（`coldAfterDays`，默认 `30` 天；设为 `0` 禁用）将符合条件的 Session 在 `<database>.cold/` 下保存为单个 Zstandard 12 级压缩的逻辑 JSONL 帧。SQLite 保留事件标识、信封（`codec` 254）和派生行，在同一事务中记录已同步落盘的归档并清除内联内容。任何 `open()`（读或写）以及从已归档父会话 fork 非空前缀的操作都会在返回前恢复内容，合并同进程并发打开请求，并在写打开时直接复用已解码事件。归档不会改动已有的 JSONL 代次。共享的 fork 历史继续内联存储，使共享 Segment 既不必重复存储，也不会连带恢复无关 Session。作为明确的阶段性设计决策，基于独立线程的在线空间整理（`compactStorage()`，在线程中执行 `VACUUM` 与 `PRAGMA wal_checkpoint(TRUNCATE)`，期间本地数据库写入异步排队等待）保留在 `mice-session-persistence-sqlite` 内部，不纳入 `SessionPersistence` 公共服务契约，因为其他持久化后端不需要 `VACUUM` 式空间回收且尚无统一的外部触发契约。
 
 ## 考虑过的替代方案
 
@@ -18,7 +18,7 @@ Status: implemented
 - **使用 3 级或 19 级。** 在同一组 154 个 Session 上，仅测压缩时，12 级比 3 级节省约 22 MiB。19 级再节省约 11 MiB，但压缩耗时约为 12 级的 14 倍。
 - **将元数据和内容都移至 JSONL。** 删除事件行会删除其 SQL 索引和事件标识。保留信封后，SQL 不必读取归档就能计数和连接查询。
 - **自动压缩数据库文件。** 将空闲页返还给文件系统需要重写数据库文件；释放的页已进入 SQLite freelist 供后续写入原位复用，无需在活跃工作负载期间强加重写锁和临时磁盘开销。
-- **直接在 `SessionPersistence` 上公开 `compactStorage()`。** 其他持久化后端均不需要 `VACUUM` 式空间回收，且不存在界面、CLI 或调度触发入口。将 `compactStorage()` 保留为 `dsh-session-persistence-sqlite` 内部实现，可避免单一后端过早限定公共服务契约。
+- **直接在 `SessionPersistence` 上公开 `compactStorage()`。** 其他持久化后端均不需要 `VACUUM` 式空间回收，且不存在界面、CLI 或调度触发入口。将 `compactStorage()` 保留为 `mice-session-persistence-sqlite` 内部实现，可避免单一后端过早限定公共服务契约。
 
 ## 后果
 

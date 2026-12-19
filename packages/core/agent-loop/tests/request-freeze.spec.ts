@@ -1,19 +1,19 @@
-import { modelSelectionProjectionDefinition } from '@deepseek-ai/dsh-agent'
+import { modelSelectionProjectionDefinition } from '@mice-ai/mice-agent'
 /** Request immutability through the real loop, including adopted restore graphs. */
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createUnpublishedSession, MemorySessionDataService, mountAgentLoopTestDependencies, replaySessionFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { createAssistantMessage, createUserMessage, isAgentLoopRequest } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, ToolSchema } from '@deepseek-ai/dsh-llm'
-import { type SessionId, SessionLogOffset, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
-import * as values from '@deepseek-ai/dsh-util-values'
+import { Context } from '@mice-ai/cordis'
+import AgentLoop from '@mice-ai/mice-agent-loop'
+import type { Agent } from '@mice-ai/mice-agent'
+import { createUnpublishedSession, MemorySessionDataService, mountAgentLoopTestDependencies, replaySessionFixture } from '@mice-ai/mice-agent-loop-testkit'
+import { createAssistantMessage, createUserMessage, isAgentLoopRequest } from '@mice-ai/mice-llm'
+import type { GenerateOptions, ToolSchema } from '@mice-ai/mice-llm'
+import { type SessionId, SessionLogOffset, SESSION_FORMAT_VERSION } from '@mice-ai/mice-session'
+import * as values from '@mice-ai/mice-util-values'
 import { inboxProjectionDefinition } from '../src/inbox.ts'
 import { ReactLoopAgent } from '../src/agent.ts'
 import { MockAdapter, textResponse } from './mock-adapter.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
 /** An isolated child of `ctx` whose Memory-backed `sessionData` serves unpublished fixtures; `ctx`'s own provider is untouched. */
 async function memoryFixtureContext(ctx: Context): Promise<Context> {

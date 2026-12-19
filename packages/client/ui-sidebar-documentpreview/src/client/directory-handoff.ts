@@ -12,8 +12,8 @@
  * so a tab never trades its failure line for a browser opened at a folder it
  * cannot reveal.
  */
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { relativeDirectoryUnder, resolveWorkspacePath } from '@deepseek-ai/dsh-util-workspace-path'
+import type { SessionId } from '@mice-ai/mice-session/types'
+import { relativeDirectoryUnder, resolveWorkspacePath } from '@mice-ai/mice-util-workspace-path'
 import type { SessionFile } from './rpc.ts'
 
 /** The `files` page's kind. Spelled here, not imported: that page ships in a plugin this one loads without. */

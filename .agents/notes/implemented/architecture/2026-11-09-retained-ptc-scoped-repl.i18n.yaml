@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-09-retained-ptc-scoped-repl.md
 /agent-note-scoped-repl-evaluator-for-retained-ptc:
-  en: ea465612c52ff8a6
-  zh: 1c4021aecb7550c6
+  en: 9865c989b2de4767
+  zh: 88855d79f26177e5
 /agent-note-scoped-repl-evaluator-for-retained-ptc/problem:
-  en: 9e115eb5c8b8d168
-  zh: d47b2a783e154664
+  en: 6fe2e0d804e1ffdc
+  zh: 1c17704619f620d6
 /agent-note-scoped-repl-evaluator-for-retained-ptc/decision:
   en: 02e060e10da7bb75
   zh: d4b01038283943bd
@@ -27,8 +27,8 @@
   en: 5b4209a69447bfac
   zh: 3b1cb6297962b6c1
 /agent-note-scoped-repl-evaluator-for-retained-ptc/decision/exact-behavior/asynchronous-failures-and-lifecycle:
-  en: 70c47aba7a23fc4f
-  zh: 1d7d5f0809e748aa
+  en: a186aacab4c09d4a
+  zh: 4b7a27ecabdabdeb
 /agent-note-scoped-repl-evaluator-for-retained-ptc/decision/comparison-with-node-repl-and-vm-script:
   en: 013bfbf3d3944637
   zh: eba400efadf6229b
@@ -63,8 +63,8 @@
   en: 87fd2d69e87360e0
   zh: cf554858718de2e4
 /agent-note-scoped-repl-evaluator-for-retained-ptc/alternatives-considered:
-  en: b152e409855041fe
-  zh: 61415aaf8270c192
+  en: ec8680fc21019d84
+  zh: b1bac7e6ea797244
 /agent-note-scoped-repl-evaluator-for-retained-ptc/consequences:
   en: d75ef0e16dcdcee2
   zh: 22ae67a41c1461ca

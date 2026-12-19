@@ -18,10 +18,10 @@ import { dirname, join } from 'node:path'
 import { Duplex } from 'node:stream'
 import { pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context, FiberState } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import type { PeerScope } from '@deepseek-ai/dsh-typert-protocol'
+import { Context, FiberState } from '@mice-ai/cordis'
+import Loader from '@mice-ai/cordis-plugin-loader'
+import Include from '@mice-ai/cordis-plugin-include'
+import type { PeerScope } from '@mice-ai/mice-typert-protocol'
 import HttpServer, {
   bindUrlHost, isLoopbackHost, normalizeBindAddress, renderIndexInjections, type TlsConfig, type WebResource, type WebRoute,
   type WebAuthRequest,
@@ -78,7 +78,7 @@ afterEach(async () => {
 
 /** Materialize the generated TLS fixture into a temp root this file cleans up. */
 async function tlsFixture(): Promise<TlsFixture> {
-  tlsRoot ??= await mkdtemp(join(tmpdir(), 'dsh-webserver-tls-'))
+  tlsRoot ??= await mkdtemp(join(tmpdir(), 'mice-webserver-tls-'))
   return materializeTlsFixture(tlsRoot)
 }
 
@@ -94,10 +94,10 @@ async function loadComposition(
   host = '127.0.0.1',
   tls?: Partial<TlsConfig> | null,
 ): Promise<Context> {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-webserver-loader-'))
+  const root = await mkdtemp(join(tmpdir(), 'mice-webserver-loader-'))
   const configPath = join(root, 'cordis.yml')
   await writeFile(configPath, [
-    "- name: '@deepseek-ai/dsh-host-webserver'",
+    "- name: '@mice-ai/mice-host-webserver'",
     '  config:',
     `    host: '${host}'`,
     `    port: ${String(port)}`,
@@ -126,7 +126,7 @@ async function loadComposition(
   await context.plugin(Loader)
   context.loader.builtins.include = Include
   const modules = new Map<string, unknown>([
-    ['@deepseek-ai/dsh-host-webserver', HttpServer],
+    ['@mice-ai/mice-host-webserver', HttpServer],
   ])
   context.loader.internal = {
     version: 'v2',
@@ -145,7 +145,7 @@ async function loadComposition(
 
 /** The webserver row's fiber in a Loaded composition. */
 function webserverFiber(context: Context) {
-  return [...context.loader.entries()].find(entry => entry.options.name === '@deepseek-ai/dsh-host-webserver')?.fiber
+  return [...context.loader.entries()].find(entry => entry.options.name === '@mice-ai/mice-host-webserver')?.fiber
 }
 
 /** The port a started listener bound; a test that reads it before `listen` fails here. */
@@ -192,7 +192,7 @@ async function upgrade(listenerPort: number | undefined, path: string): Promise<
     `GET ${path} HTTP/1.1`,
     `Host: 127.0.0.1:${String(port)}`,
     'Connection: Upgrade',
-    'Upgrade: dsh-test',
+    'Upgrade: mice-test',
     '',
     '',
   ].join('\r\n'))
@@ -237,7 +237,7 @@ function tlsUpgrade(port: number | undefined, path: string, ca: string): Promise
     port: boundPort(port),
     path,
     ca,
-    headers: { Connection: 'Upgrade', Upgrade: 'dsh-test' },
+    headers: { Connection: 'Upgrade', Upgrade: 'mice-test' },
   })
   request.on('upgrade', (response, socket) => {
     resolve({ status: response.statusCode ?? 0, socket })
@@ -259,7 +259,7 @@ describe('real Loader composition', () => {
     expect(response.status).toBe(status)
     expect(response.headers.get('cache-control')).toBe('no-store')
     const upgraded = await rawExchange(ctx.webServer.port,
-      'GET /private HTTP/1.1\r\nHost: localhost\r\nConnection: Upgrade\r\nUpgrade: dsh-test\r\n\r\n')
+      'GET /private HTTP/1.1\r\nHost: localhost\r\nConnection: Upgrade\r\nUpgrade: mice-test\r\n\r\n')
     expect(upgraded).toMatch(new RegExp(`^HTTP/1.1 ${String(status)} `, 'u'))
     expect(upgraded).toContain('\r\nCache-Control: no-store\r\n')
     expect(handler).not.toHaveBeenCalled()
@@ -371,10 +371,10 @@ describe('real Loader composition', () => {
     server.registerUpgrade({ path: '/private', handler(_req, socket, _head, incoming) {
       admitted = incoming
       stages.push('handler')
-      socket.end('HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: dsh-test\r\n\r\n')
+      socket.end('HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: mice-test\r\n\r\n')
     } })
     server.registerUpgrade({ path: '/denied', auth: 'deny', handler() { throw new Error('must not dispatch') } })
-    const exchange = (path: string) => rawExchange(server.port, `GET ${path} HTTP/1.1\r\nHost: localhost\r\nConnection: Upgrade\r\nUpgrade: dsh-test\r\n\r\n`)
+    const exchange = (path: string) => rawExchange(server.port, `GET ${path} HTTP/1.1\r\nHost: localhost\r\nConnection: Upgrade\r\nUpgrade: mice-test\r\n\r\n`)
     expect(await exchange('/private')).toContain('503 Service Unavailable')
     expect(await exchange('/denied')).toContain('403 Forbidden')
     expect(await exchange('/missing')).toBe('')
@@ -440,10 +440,10 @@ describe('real Loader composition', () => {
   it('dispatches anonymous upgrades without a provider and contains selector and handler failures', async () => {
     const ctx = await loadComposition()
     const server = ctx.webServer
-    const exchange = (path: string) => rawExchange(server.port, `GET ${path} HTTP/1.1\r\nHost: localhost\r\nConnection: Upgrade\r\nUpgrade: dsh-test\r\n\r\n`)
+    const exchange = (path: string) => rawExchange(server.port, `GET ${path} HTTP/1.1\r\nHost: localhost\r\nConnection: Upgrade\r\nUpgrade: mice-test\r\n\r\n`)
     server.registerUpgrade({ path: '/public', auth: 'anonymous', handler(_req, socket, _head, peer) {
       expect(peer).toBeUndefined()
-      socket.end('HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: dsh-test\r\n\r\n')
+      socket.end('HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: mice-test\r\n\r\n')
     } })
     expect(await exchange('/public')).toContain('101 Switching Protocols')
     server.registerUpgrade({ path: '/selector', auth() { throw new Error('upgrade selector failed') }, handler() {} })
@@ -810,7 +810,7 @@ describe('real Loader composition', () => {
       path: '/events',
       handler: (_req, socket) => {
         socket.once('close', () => { upgradedServerClosed = true })
-        socket.write('HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: dsh-test\r\n\r\n')
+        socket.write('HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: mice-test\r\n\r\n')
       },
     })
     expect(() => server.registerUpgrade({ auth: 'anonymous', path: '/events', handler: () => {} }))
@@ -836,7 +836,7 @@ describe('real Loader composition', () => {
       'GET /upgrade-error HTTP/1.1',
       `Host: 127.0.0.1:${String(port)}`,
       'Connection: Upgrade',
-      'Upgrade: dsh-test',
+      'Upgrade: mice-test',
       '',
       '',
     ].join('\r\n'))
@@ -1110,7 +1110,7 @@ describe('real Loader composition', () => {
         { kind: 'script', placement: 'head', text: 'window.__Q__=1' },
         { kind: 'script-src', placement: 'head', src: '/plugins/a.js?rev="1"&x=<y>' },
         { kind: 'script-preload', src: '/plugins/b.js?rev="2"&x=<z>' },
-        { kind: 'global', name: '__DSH_BOOT__', value: { rev: '</script><b>' } },
+        { kind: 'global', name: '__MICE_BOOT__', value: { rev: '</script><b>' } },
         { kind: 'style', text: 'body{margin:0}' },
         { kind: 'html', placement: 'head', html: '<meta name="probe">' },
         { kind: 'script', placement: 'body', text: `window.__P__=${JSON.stringify(flag)}` },
@@ -1125,7 +1125,7 @@ describe('real Loader composition', () => {
       '<script>window.__Q__=1</script>',
       '<script src="/plugins/a.js?rev=&quot;1&quot;&amp;x=&lt;y&gt;"></script>',
       '<link rel="preload" as="script" href="/plugins/b.js?rev=&quot;2&quot;&amp;x=&lt;z&gt;">',
-      'globalThis["__DSH_BOOT__"] = {"rev":"\\u003c/script>\\u003cb>"}',
+      'globalThis["__MICE_BOOT__"] = {"rev":"\\u003c/script>\\u003cb>"}',
       '<style>body{margin:0}</style>',
       '<meta name="probe">',
       '<body>',
@@ -1152,7 +1152,7 @@ describe('real Loader composition', () => {
       { kind: 'script', placement: 'head', text: 'H' },
       { kind: 'script', placement: 'body', text: 'B' },
     ])).toBe('<script>H</script><main>x</main><script>B</script>'
-      + '<script>(globalThis.__DSH_BOOT_READY__ ??= Promise.withResolvers()).resolve()</script>')
+      + '<script>(globalThis.__MICE_BOOT_READY__ ??= Promise.withResolvers()).resolve()</script>')
   })
 
   it('serves HTTPS to a verifying client and reports the https protocol', { timeout: 60_000 }, async () => {
@@ -1272,7 +1272,7 @@ describe('real Loader composition', () => {
       path: '/events',
       handler: (_req, socket) => {
         socket.once('close', () => { upgradeClosed = true })
-        socket.write('HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: dsh-test\r\n\r\n')
+        socket.write('HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: mice-test\r\n\r\n')
       },
     })
     server.register({ auth: 'anonymous', kind: 'exact', path: '/probe', handler: (_req, res) => { res.writeHead(200); res.end('EXACT') } })

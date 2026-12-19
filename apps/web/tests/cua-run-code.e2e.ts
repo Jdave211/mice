@@ -5,9 +5,9 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, type Browser } from 'playwright'
 import { expect, it, onTestFailed, onTestFinished } from 'vitest'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-tools'
-import type {} from '@deepseek-ai/dsh-tool-registry-ptc/types'
+import type { SessionEvent } from '@mice-ai/mice-session'
+import type {} from '@mice-ai/mice-tools'
+import type {} from '@mice-ai/mice-tool-registry-ptc/types'
 import {
   assertFixtureInventory, captureStableAria, compareOrRefreshGolden, fixtureUserPrompts,
   launchWebScaffold, selectedSessionFixture, watchConsole, webSnapshotMode, type WebScaffold,
@@ -28,10 +28,10 @@ it.skipIf(mode === 'record')('shows standard CUA programs and their recorded sou
   })
   const patch = join(directory, 'cua-fixture.yml')
   await writeFile(patch, JSON.stringify([{ id: 'agent-default-model', config: {
-    provider: 'deepseek-official', model: 'deepseek-v4-flash-vision-exp',
+    provider: 'compat-official', model: 'compat-v4-flash-vision-exp',
   } }, { insert: [
-    { id: 'computer-use', name: '@deepseek-ai/dsh-computer-use' },
-    { id: 'ui-cua', name: '@deepseek-ai/dsh-cua' },
+    { id: 'computer-use', name: '@mice-ai/mice-computer-use' },
+    { id: 'ui-cua', name: '@mice-ai/mice-cua' },
     { id: 'cua-run-code-fixture', name: fileURLToPath(new URL('../../../snapshots/session/cua-run-code/provider.mjs', import.meta.url)),
       config: { allowedApps: [{ id: 'a'.repeat(64), name: 'Fixture', executablePath: '/fixture/app' }] } },
   ] }]))

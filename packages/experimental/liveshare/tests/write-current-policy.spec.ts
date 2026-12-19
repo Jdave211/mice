@@ -2,27 +2,27 @@
 
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import { MemorySessionDataService, createUnpublishedSession, provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import * as FsObservationPolicy from '@deepseek-ai/dsh-fs-observation-policy'
-import SandboxedFileSystem from '@deepseek-ai/dsh-fs-sandbox'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import SandboxPolicyService, { setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy'
-import { createScope, type Scope } from '@deepseek-ai/dsh-scope'
-import { SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as ToolFs from '@deepseek-ai/dsh-tool-fs'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
+import { Context } from '@mice-ai/cordis'
+import { MemorySessionDataService, createUnpublishedSession, provideWorkingDirectoryFixture } from '@mice-ai/mice-agent-loop-testkit'
+import type { Agent } from '@mice-ai/mice-agent'
+import * as FsObservationPolicy from '@mice-ai/mice-fs-observation-policy'
+import SandboxedFileSystem from '@mice-ai/mice-fs-sandbox'
+import { brandString } from '@mice-ai/mice-brand'
+import type { ToolCallId } from '@mice-ai/mice-llm'
+import SandboxPolicyService, { setSandboxMode } from '@mice-ai/mice-sandbox-policy'
+import { createScope, type Scope } from '@mice-ai/mice-scope'
+import { SESSION_FORMAT_VERSION, type SessionId } from '@mice-ai/mice-session'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import * as ToolFs from '@mice-ai/mice-tool-fs'
+import ToolRuntime from '@mice-ai/mice-tools'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { assertWorkspaceOutsideTemp, outsideTempWorkspaceParent } from '../../../../scripts/snapshot-workspace-parent.ts'
 import { installForkEnforcementForAgent, installSourceSessionAccess } from '../src/host/fork-enforcement.ts'
 import type { ForkToolExecution } from '../src/host/fork-tool-guard.ts'
 import { ForkRegistry } from '../src/host/fork-registry.ts'
 import { executeOneTool } from './tool-call.ts'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import * as NativeToolRegistry from '@mice-ai/mice-tool-registry-native'
 
 const viewer = { providerId: 'feishu', tenantId: 'tenant-a', subjectId: 'viewer' }
 type AccessKind = 'source' | 'fork'
@@ -65,7 +65,7 @@ async function standInAgent(id: SessionId, cwd: string): Promise<Omit<Agent, 'ct
 }
 
 beforeEach(async ({ onTestFinished }) => {
-  base = realpathSync(mkdtempSync(join(outsideTempWorkspaceParent(), '.dsh-liveshare-policy-')))
+  base = realpathSync(mkdtempSync(join(outsideTempWorkspaceParent(), '.mice-liveshare-policy-')))
   ctx = new Context()
   disposeAccess = undefined
   onTestFinished(async () => {

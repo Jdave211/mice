@@ -2,14 +2,14 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { createLiveSession, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { buildSessionHeader, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionData } from '@deepseek-ai/dsh-session-data'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
+import { Context } from '@mice-ai/cordis'
+import { brandString } from '@mice-ai/mice-brand'
+import AgentLoop from '@mice-ai/mice-agent-loop'
+import { createLiveSession, mountAgentLoopTestDependencies } from '@mice-ai/mice-agent-loop-testkit'
+import { buildSessionHeader, SessionSeq } from '@mice-ai/mice-session'
+import type { SessionEvent, SessionId } from '@mice-ai/mice-session'
+import type { SessionData } from '@mice-ai/mice-session-data'
+import * as JsonlSessionPersistence from '@mice-ai/mice-session-persistence-jsonl'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const id = (raw: string): SessionId => brandString<SessionId>(raw)
@@ -32,7 +32,7 @@ async function loop(persistent = false): Promise<Context> {
   contexts.push(ctx)
   await mountAgentLoopTestDependencies(ctx)
   if (persistent) {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-create-from-data-'))
+    const root = await mkdtemp(join(tmpdir(), 'mice-create-from-data-'))
     roots.push(root)
     await ctx.plugin(JsonlSessionPersistence, { root, compression: 'none' })
   }

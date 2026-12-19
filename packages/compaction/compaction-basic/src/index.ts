@@ -1,22 +1,22 @@
 /**
  * Basic replay-aware compaction backend.
  *
- * @module @deepseek-ai/dsh-compaction-basic
+ * @module @mice-ai/mice-compaction-basic
  */
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { CompactionEngine, ManualCompactionError } from '@deepseek-ai/dsh-compaction'
-import type { CompactionResult, CompactionTrigger } from '@deepseek-ai/dsh-compaction'
-import type { EpochHeader, Session, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
-import { CONTEXT_WINDOW_EXCEEDED_CODE, LlmError } from '@deepseek-ai/dsh-llm'
-import type { LlmCallConfig } from '@deepseek-ai/dsh-llm'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
-import type { Agent, ModelSelection, PreStepDecision } from '@deepseek-ai/dsh-agent'
-import type { CommandId } from '@deepseek-ai/dsh-commands/types'
+import { Context, Service } from '@mice-ai/cordis'
+import z from '@mice-ai/schemastery'
+import { CompactionEngine, ManualCompactionError } from '@mice-ai/mice-compaction'
+import type { CompactionResult, CompactionTrigger } from '@mice-ai/mice-compaction'
+import type { EpochHeader, Session, SessionSeq } from '@mice-ai/mice-session'
+import type { ProjectionHandle } from '@mice-ai/mice-session-projection'
+import { CONTEXT_WINDOW_EXCEEDED_CODE, LlmError } from '@mice-ai/mice-llm'
+import type { LlmCallConfig } from '@mice-ai/mice-llm'
+import { assertNever } from '@mice-ai/mice-util-values'
+import type { Agent, ModelSelection, PreStepDecision } from '@mice-ai/mice-agent'
+import type { CommandId } from '@mice-ai/mice-commands/types'
 // Type-only: makes the optional sibling service available to `ctx.get()`.
-import type {} from '@deepseek-ai/dsh-compaction-tool-result-pruner'
+import type {} from '@mice-ai/mice-compaction-tool-result-pruner'
 import { answeredRouteProjectionDefinition } from './answered-route.ts'
 import type { AnsweredRoute } from './answered-route.ts'
 import {

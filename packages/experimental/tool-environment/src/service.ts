@@ -5,16 +5,16 @@
  */
 
 import { isAbsolute } from 'node:path'
-import { Service, type Context } from '@deepseek-ai/cordis'
-import type { EnvironmentRegistry } from '@deepseek-ai/dsh-environment'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import type { Session } from '@deepseek-ai/dsh-session'
-import type { WorkingDirectoryService } from '@deepseek-ai/dsh-working-directory'
+import { Service, type Context } from '@mice-ai/cordis'
+import type { EnvironmentRegistry } from '@mice-ai/mice-environment'
+import { HarnessError } from '@mice-ai/mice-llm'
+import type { Session } from '@mice-ai/mice-session'
+import type { WorkingDirectoryService } from '@mice-ai/mice-working-directory'
 import type { EnvironmentAliases } from './aliases.ts'
 import type { DirectoryRunner } from './change-host.ts'
 import type { EnvironmentSelection } from './selection.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@mice-ai/cordis' {
   interface Context {
     toolEnvironments: ToolEnvironmentService
   }
@@ -26,7 +26,7 @@ export interface ToolEnvironmentHost {
   readonly handle: string
   /** User-facing name. */
   readonly displayName: string
-  /** Whether this is the machine dsh runs on, which always uses the Session's working directory. */
+  /** Whether this is the machine mice runs on, which always uses the Session's working directory. */
   readonly local: boolean
   /**
    * Platform of the host, such as `darwin`; given for the local host only, because another host's platform

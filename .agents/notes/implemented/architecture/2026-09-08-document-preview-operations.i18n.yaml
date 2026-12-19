@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-08-document-preview-operations.md
 /agent-note-document-preview-and-file-addresses:
-  en: fffa621b7586f221
-  zh: d9c7e9bea55fc11f
+  en: 84d0f93395963ed1
+  zh: 1d70142d02a303df
 /agent-note-document-preview-and-file-addresses/problem:
   en: a35075e6babe3f7a
   zh: 3a64ac57761e1009
 /agent-note-document-preview-and-file-addresses/decision:
-  en: efed703b02c2a460
-  zh: 22e5a451991b96fe
+  en: 9adff98477cbd6a1
+  zh: 019158c0ecc15365
 /agent-note-document-preview-and-file-addresses/alternatives-considered:
   en: 8e9616e954df488c
   zh: 10801341ec53bbe8

@@ -6,25 +6,25 @@
  * [assembly-react-test-provider.client.spec.ts](assembly-react-test-provider.client.spec.ts).
  */
 import type {
-  ClientBundleRegistration, ClientModuleLoaderTarget, DshWindow, WebBootGraph,
-} from '@deepseek-ai/dsh-client-modules/client'
-import { createClientModuleSystem } from '@deepseek-ai/dsh-client-modules/client'
-import { AppWebEntry } from '@deepseek-ai/dsh-client-web'
+  ClientBundleRegistration, ClientModuleLoaderTarget, MiceWindow, WebBootGraph,
+} from '@mice-ai/mice-client-modules/client'
+import { createClientModuleSystem } from '@mice-ai/mice-client-modules/client'
+import { AppWebEntry } from '@mice-ai/mice-client-web'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mountReactTestProvider, REACT_TEST_PROVIDER_ID } from '../src/assembly/react-test-provider.ts'
 
-const BOOTSTRAP_ID = '@deepseek-ai/dsh-client-modules'
-const PRODUCT_ROW = '@deepseek-ai/dsh-client-ui-react'
+const BOOTSTRAP_ID = '@mice-ai/mice-client-modules'
+const PRODUCT_ROW = '@mice-ai/mice-client-ui-react'
 const CONSUMER = 'test/react-page-consumer'
 const OTHER_PROVIDER = 'test/other-react-provider'
 
 // The product seed reads compiled manifests this source-only page has none of; the page supplies its registrations.
-vi.mock('@deepseek-ai/dsh-client-web/src/seed.ts', () => ({ getStaticModules: () => [] }))
+vi.mock('@mice-ai/mice-client-web/src/seed.ts', () => ({ getStaticModules: () => [] }))
 
-const win = globalThis as DshWindow
+const win = globalThis as MiceWindow
 
 afterEach(() => {
-  delete win.__DSH_BOOT__
+  delete win.__MICE_BOOT__
   delete win.__ModuleLoader__
   document.body.innerHTML = ''
   vi.restoreAllMocks()
@@ -79,7 +79,7 @@ describe('test React provider on a page', () => {
     // The parser-preloaded batch registers every row's factory; the provider row needs none.
     target.load({ id: CONSUMER, factory: () => ({ apply() {} }) })
     const mounted = mountReactTestProvider(boot, target)
-    win.__DSH_BOOT__ = mounted
+    win.__MICE_BOOT__ = mounted
     const entry = new AppWebEntry(container, {
       loadBundle: async (url) => { throw new Error(`the page loads no script: ${url}`) },
     })

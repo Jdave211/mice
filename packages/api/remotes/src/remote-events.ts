@@ -6,15 +6,15 @@
  * type-only.
  */
 
-import type {} from '@deepseek-ai/dsh-api-session-controller/remote-events'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type {} from '@deepseek-ai/dsh-deepseek-account/types'
-import type {} from '@deepseek-ai/dsh-permission-presets/types'
-import type {} from '@deepseek-ai/dsh-plugin-manager/types'
-import type {} from '@deepseek-ai/dsh-plugin-market/types'
-import type {} from '@deepseek-ai/dsh-schedule/client'
-import type { TypertForwardableEventEntry } from '@deepseek-ai/dsh-typert-protocol'
-import type {} from '@deepseek-ai/dsh-web/types'
+import type {} from '@mice-ai/mice-api-session-controller/remote-events'
+import type { SessionId } from '@mice-ai/mice-session/types'
+import type {} from '@mice-ai/mice-compat-account/types'
+import type {} from '@mice-ai/mice-permission-presets/types'
+import type {} from '@mice-ai/mice-plugin-manager/types'
+import type {} from '@mice-ai/mice-plugin-market/types'
+import type {} from '@mice-ai/mice-schedule/client'
+import type { TypertForwardableEventEntry } from '@mice-ai/mice-typert-protocol'
+import type {} from '@mice-ai/mice-web/types'
 
 /**
  * Host events this application forwards without renaming. The explicit mode is
@@ -33,8 +33,8 @@ export const API_REMOTE_FORWARDED_EVENTS = [
   { event: 'api-session/removed', mode: 'emit', resources: { session: (sessionId): SessionId => sessionId } },
   { event: 'api-session/status', mode: 'emit', resources: { session: (sessionId): SessionId => sessionId } },
   { event: 'commands/change', mode: 'emit' },
-  { event: 'deepseek-account/session-expired', mode: 'emit' },
-  { event: 'deepseek-account/model-sign-in-required', mode: 'emit' },
+  { event: 'compat-account/session-expired', mode: 'emit' },
+  { event: 'compat-account/model-sign-in-required', mode: 'emit' },
   { event: 'credentials/record-updated', mode: 'emit' },
   { event: 'credentials/reference-updated', mode: 'emit' },
   { event: 'goal/activation-changed', mode: 'emit' },

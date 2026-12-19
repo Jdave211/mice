@@ -6,20 +6,20 @@
  * child instance.
  * Isolated file so vi.mock of the MCP SDK doesn't pollute other test suites.
  */
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context, FiberState, type Fiber } from '@deepseek-ai/cordis'
+import { Context, FiberState, type Fiber } from '@mice-ai/cordis'
 import type { Transport } from '@modelcontextprotocol/client'
-import type Settings from '@deepseek-ai/dsh-settings'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { NativeToolRegistry } from '@deepseek-ai/dsh-tools/pipeline'
-import { CredentialProvider, credentialRef } from '@deepseek-ai/dsh-credentials'
+import type Settings from '@mice-ai/mice-settings'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import ToolRuntime from '@mice-ai/mice-tools'
+import { NativeToolRegistry } from '@mice-ai/mice-tools/pipeline'
+import { CredentialProvider, credentialRef } from '@mice-ai/mice-credentials'
 import type {
   CredentialInfo, CredentialKey, CredentialRecord, CredentialRecordEntry, CredentialRecordInfo,
   CredentialRef, ResolvedCredential,
-} from '@deepseek-ai/dsh-credentials'
+} from '@mice-ai/mice-credentials'
 
 const { mockConnect, mockClose, mockListTools, MockClient, MockTransport, instances, transportConfigs } = vi.hoisted(() => {
   const mockConnect = vi.fn<() => Promise<void>>()
@@ -48,6 +48,7 @@ const { mockConnect, mockClose, mockListTools, MockClient, MockTransport, instan
       await mockConnect.call(this)
     }
     close = mockClose
+    setRequestHandler = vi.fn()
     // The probe pages through request(); the supervised connection lists through listTools().
     request = mockRequest
     listTools = mockListTools
@@ -78,11 +79,11 @@ vi.mock('@modelcontextprotocol/client', async importOriginal => ({
   }),
 }))
 
-import { apply as applyMcpClient, Config as ClientConfig } from '@deepseek-ai/dsh-mcp-client'
-import { connectionStatusIn as connectionStatusOf } from '@deepseek-ai/dsh-mcp-client/src/status.ts'
-import McpServerManager from '@deepseek-ai/dsh-mcp-manager/src/index.ts'
-import type { Config, McpManagedServerStatus } from '@deepseek-ai/dsh-mcp-manager/src/index.ts'
-import * as McpServerRow from '@deepseek-ai/dsh-mcp-manager/src/server-row.ts'
+import { apply as applyMcpClient, Config as ClientConfig } from '@mice-ai/mice-mcp-client'
+import { connectionStatusIn as connectionStatusOf } from '@mice-ai/mice-mcp-client/src/status.ts'
+import McpServerManager from '@mice-ai/mice-mcp-manager/src/index.ts'
+import type { Config, McpManagedServerStatus } from '@mice-ai/mice-mcp-manager/src/index.ts'
+import * as McpServerRow from '@mice-ai/mice-mcp-manager/src/server-row.ts'
 import { managerProfile } from './profile-fixture.ts'
 
 /** Minimal real credential provider: reference half backed by a map. */

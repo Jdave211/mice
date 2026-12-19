@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-util-ripgrep",
+  "name": "@mice-ai/mice-util-ripgrep",
   "description": "Packaged ripgrep resolution and subprocess streaming helpers",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/util/ripgrep"
   },
   "type": "module",
@@ -33,11 +33,11 @@
     "@vscode/ripgrep": "^1.18.0"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-subprocess": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-subprocess": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-subprocess": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-subprocess": "workspace:*"
   }
 }

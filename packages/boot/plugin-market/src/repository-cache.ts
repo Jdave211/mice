@@ -10,9 +10,9 @@ import { existsSync, type Dirent } from 'node:fs'
 import { mkdir, mkdtemp, readdir, rename, rm, stat, utimes } from 'node:fs/promises'
 import { join } from 'node:path'
 import { execa } from 'execa'
-import { withFileLock } from '@deepseek-ai/dsh-atomic-write'
-import { scrubbedParentEnv } from '@deepseek-ai/dsh-subprocess'
-import { DetailFailure, readmeName, type FoundFile } from '@deepseek-ai/dsh-plugin-detail'
+import { withFileLock } from '@mice-ai/mice-atomic-write'
+import { scrubbedParentEnv } from '@mice-ai/mice-subprocess'
+import { DetailFailure, readmeName, type FoundFile } from '@mice-ai/mice-plugin-detail'
 
 /**
  * Git deadlines one operation's lock waits for: an operation runs at most a fetch, its SSH retry, and a file read that
@@ -83,7 +83,7 @@ function remoteFailureOf(result: GitResult, label: string): DetailFailure {
 
 /**
  * The SSH form of an http(s) repository URL: `ssh://git@<host>/<path>` on SSH's default port, the form that
- * `sshGitSpec` in `@deepseek-ai/dsh-plugin-manager` gives installation.
+ * `sshGitSpec` in `@mice-ai/mice-plugin-manager` gives installation.
  * @returns undefined for another scheme, or a URL with credentials or a query.
  */
 function sshUrlOf(url: string): string | undefined {
@@ -112,7 +112,7 @@ const STAGING_PREFIX = '.init-'
 
 /**
  * The environment of every Git command: the scrubbed parent environment without Git overrides such as `GIT_DIR`, which a
- * hook that launched DSH can leave, and without prompts or LFS downloads.
+ * hook that launched MICE can leave, and without prompts or LFS downloads.
  */
 function gitEnv(): Record<string, string> {
   const env = Object.fromEntries(Object.entries(scrubbedParentEnv())
@@ -322,10 +322,10 @@ export class RepositoryCache {
     const head = detailHead ? this.heads.get(url) : undefined
     const commit = ref.kind === 'commit' ? ref.id : undefined
     const known = commit ?? (head !== undefined && head.expiresAt > Date.now() ? head.value : undefined)
-    if (known !== undefined && !(await this.git(repository, ['show-ref', '--verify', '--quiet', `refs/dsh/${known}`], signal)).failed) return known
+    if (known !== undefined && !(await this.git(repository, ['show-ref', '--verify', '--quiet', `refs/mice/${known}`], signal)).failed) return known
     await this.fetch(repository, ref.kind === 'branch' ? `refs/heads/${ref.name}` : commit ?? 'HEAD', signal)
     const fetched = commit ?? (await this.run(repository, ['rev-parse', 'FETCH_HEAD'], signal)).toString('utf8').trim()
-    await this.run(repository, ['update-ref', `refs/dsh/${fetched}`, fetched], signal)
+    await this.run(repository, ['update-ref', `refs/mice/${fetched}`, fetched], signal)
     if (detailHead) this.heads.set(url, { value: fetched, expiresAt: Date.now() + this.options.ttlMs })
     return fetched
   }

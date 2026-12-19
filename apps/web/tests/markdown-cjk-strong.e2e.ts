@@ -2,10 +2,10 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import { createMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import { SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { createMessage, createUserMessage } from '@mice-ai/mice-llm'
+import { SESSION_FORMAT_VERSION } from '@mice-ai/mice-session'
 import { openSyntheticSession } from './synthetic-session.ts'
-import type {} from '@deepseek-ai/dsh-session-title'
+import type {} from '@mice-ai/mice-session-title'
 import {
   assertFixtureInventory,
   captureStableAria,
@@ -138,12 +138,12 @@ describe('web e2e: CJK-adjacent Markdown strong emphasis', () => {
       }
       const restoreFont = await page.evaluateHandle(() => {
         const style = document.body.style
-        const before = style.getPropertyValue('--dsh-content-font-size')
-        const priority = style.getPropertyPriority('--dsh-content-font-size')
-        style.setProperty('--dsh-content-font-size', '18px')
+        const before = style.getPropertyValue('--mice-content-font-size')
+        const priority = style.getPropertyPriority('--mice-content-font-size')
+        style.setProperty('--mice-content-font-size', '18px')
         return () => {
-          if (before) style.setProperty('--dsh-content-font-size', before, priority)
-          else style.removeProperty('--dsh-content-font-size')
+          if (before) style.setProperty('--mice-content-font-size', before, priority)
+          else style.removeProperty('--mice-content-font-size')
         }
       })
       try {

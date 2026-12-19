@@ -2,7 +2,7 @@
 
 import type {
   AutoMergeRequest, BranchUpdateRequest, ChangeRequestRef, ForgeActionFailure, ForgeFailure, ForgeReviewerCandidate, ForgeReviewersRequest,
-} from '@deepseek-ai/dsh-experimental-forge'
+} from '@mice-ai/mice-experimental-forge'
 import { z } from 'zod'
 import type { GraphqlReader } from './commits.ts'
 import { MERGE_METHOD_NAMES } from './graphql.ts'

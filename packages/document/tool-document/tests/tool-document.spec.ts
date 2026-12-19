@@ -3,31 +3,31 @@
  * controlled Office service: model-visible content, canonical values, argument rules, output-path refusals, render
  * bounds, read authority, Office service failures, cancellation, PTC dispatch, and disposal.
  */
-import { executeModelToolFixture, executeDefinitionFixture, executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import * as PtcToolRegistry from '@deepseek-ai/dsh-tool-registry-ptc'
-import { createUnpublishedSession, MemorySessionDataService, provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { executeModelToolFixture, executeDefinitionFixture, executeToolFixture } from '@mice-ai/mice-tool-testkit'
+import * as NativeToolRegistry from '@mice-ai/mice-tool-registry-native'
+import * as PtcToolRegistry from '@mice-ai/mice-tool-registry-ptc'
+import { createUnpublishedSession, MemorySessionDataService, provideWorkingDirectoryFixture } from '@mice-ai/mice-agent-loop-testkit'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { access, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { crc32, deflateSync } from 'node:zlib'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import { PtcRuntime, type PtcRunRequest, type PtcRunResult, type PtcRunSpec } from '@deepseek-ai/dsh-ptc-runtime'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { LlmAdapter, LlmRuntime, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmModelInfo, LlmResolvedModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { RUN_CODE_NAME, defineTool } from '@deepseek-ai/dsh-tools'
-import { ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import LocalAttachmentStore from '@deepseek-ai/dsh-attachment-local'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import OfficeKit, { OfficeKitError, type OfficeKitErrorCode, type OfficeImagesRequest, type OfficeImagesResult, type OfficeKitSource } from '@deepseek-ai/dsh-office-kit'
-import { SESSION_FORMAT_VERSION, type SessionHeader, type SessionId } from '@deepseek-ai/dsh-session'
-import type { Session } from '@deepseek-ai/dsh-session-store'
-import { SubagentError } from '@deepseek-ai/dsh-subagent'
+import { Context } from '@mice-ai/cordis'
+import AgentRegistry from '@mice-ai/mice-agent'
+import { PtcRuntime, type PtcRunRequest, type PtcRunResult, type PtcRunSpec } from '@mice-ai/mice-ptc-runtime'
+import { brandString } from '@mice-ai/mice-brand'
+import { LlmAdapter, LlmRuntime, type ToolCallId } from '@mice-ai/mice-llm'
+import type { GenerateOptions, LlmModelInfo, LlmResolvedModelInfo, StreamChunk } from '@mice-ai/mice-llm'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import ToolRuntime, { RUN_CODE_NAME, defineTool } from '@mice-ai/mice-tools'
+import { ToolStep } from '@mice-ai/mice-tools/pipeline'
+import LocalFileSystem from '@mice-ai/mice-fs-local'
+import LocalAttachmentStore from '@mice-ai/mice-attachment-local'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import OfficeKit, { OfficeKitError, type OfficeKitErrorCode, type OfficeImagesRequest, type OfficeImagesResult, type OfficeKitSource } from '@mice-ai/mice-office-kit'
+import { SESSION_FORMAT_VERSION, type SessionHeader, type SessionId } from '@mice-ai/mice-session'
+import type { Session } from '@mice-ai/mice-session-store'
+import { SubagentError } from '@mice-ai/mice-subagent'
 import * as ToolDocument from '../src/index.ts'
 import { renderImagesContent } from '../src/content.ts'
 
@@ -122,8 +122,8 @@ function fakeOfficeKit() {
 let dir: string
 let home: string
 beforeEach(async () => {
-  dir = await realpath(await mkdtemp(join(tmpdir(), 'dsh-tool-document-')))
-  home = await mkdtemp(join(tmpdir(), 'dsh-tool-document-home-'))
+  dir = await realpath(await mkdtemp(join(tmpdir(), 'mice-tool-document-')))
+  home = await mkdtemp(join(tmpdir(), 'mice-tool-document-home-'))
   await writeFile(join(dir, 'deck.pptx'), 'pptx bytes')
   await writeFile(join(dir, 'book.xlsx'), 'xlsx bytes')
   await writeFile(join(dir, 'report.docx'), 'docx bytes')
@@ -154,7 +154,7 @@ async function setup(options: SetupOptions = {}) {
   await ctx.plugin(AgentRegistry)
   await ctx.plugin(LocalFileSystem, { cwd: dir })
   if (options.attachments !== false) {
-    await ctx.plugin(LocalAttachmentStore, { dshHome: home, ...typeof options.attachments === 'object' ? options.attachments : {} })
+    await ctx.plugin(LocalAttachmentStore, { miceHome: home, ...typeof options.attachments === 'object' ? options.attachments : {} })
   }
   if (options.llm !== false) {
     await ctx.plugin(LlmRuntime)
@@ -702,7 +702,7 @@ describe('arguments and paths', () => {
   })
 
   it('reads an input outside the workspace as the read tool does', async () => {
-    const outside = await realpath(await mkdtemp(join(tmpdir(), 'dsh-tool-document-outside-')))
+    const outside = await realpath(await mkdtemp(join(tmpdir(), 'mice-tool-document-outside-')))
     onTestFinished(() => rm(outside, { recursive: true, force: true }))
     await writeFile(join(outside, 'shared.docx'), 'docx bytes')
     const { ctx, kit } = await setup()

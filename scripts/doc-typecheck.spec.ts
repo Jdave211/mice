@@ -8,7 +8,7 @@ import { removeFixtureSafely } from './test-fixture-cleanup.ts'
 import { resolveCompiler } from './typescript-compiler.ts'
 
 it('checks Client examples against their JSX project and rejects invalid props without mixing Host types', () => {
-  const root = mkdtempSync(join(tmpdir(), 'dsh-doc-faces-'))
+  const root = mkdtempSync(join(tmpdir(), 'mice-doc-faces-'))
   try {
     for (const face of ['host', 'client'] as const) {
       const extension = face === 'client' ? 'tsx' : 'ts'

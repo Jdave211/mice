@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { SessionId } from '@mice-ai/mice-session/types'
 import type { DraftSnapshot } from '../src/client/contract/draft-editor.ts'
 import {
   createConversationStore, readConversationDraft, readConversationViewPreference, restoredViewRequest,
 } from '../src/client/stores.ts'
 
-const KEY = 'dsh.conversation'
+const KEY = 'mice.conversation'
 
 beforeEach(() => {
   localStorage.clear()

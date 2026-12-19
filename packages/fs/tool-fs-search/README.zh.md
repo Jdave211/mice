@@ -3,13 +3,13 @@ description: "面向模型的 glob 与 grep 发现工具：供组合或排查 ag
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-tool-fs-search
+# @mice-ai/mice-tool-fs-search
 
 [English](README.md) | 中文
 
 ## 概述
 
-使用 `dsh-tool-fs-search` 为模型提供本地工作区中的 `glob` 文件发现与 `grep` 内容搜索。搜索无需在宿主上安装 `rg`，也无需文件系统提供方；结果相对于工作目录，并包含隐藏与忽略文件但排除 VCS 元数据。可配置上限约束内联输出；挂载可选 spill 存储后，达到上限的结果仍可完整恢复。目标为非本地执行环境的调用则搜索该环境中的文件。若需读取、写入或编辑文件，请选择同级 `dsh-tool-fs` 包。
+使用 `mice-tool-fs-search` 为模型提供本地工作区中的 `glob` 文件发现与 `grep` 内容搜索。搜索无需在宿主上安装 `rg`，也无需文件系统提供方；结果相对于工作目录，并包含隐藏与忽略文件但排除 VCS 元数据。可配置上限约束内联输出；挂载可选 spill 存储后，达到上限的结果仍可完整恢复。目标为非本地执行环境的调用则搜索该环境中的文件。若需读取、写入或编辑文件，请选择同级 `mice-tool-fs` 包。
 
 ## 目录
 
@@ -34,11 +34,11 @@ kind: "package-reference"
 一个子进程后端，然后是工具；spill 后端为可选，使达到上限的结果可完整恢复。
 
 ```yaml
-- name: '@deepseek-ai/dsh-subprocess-local'
-- name: '@deepseek-ai/dsh-tool-fs-search'
+- name: '@mice-ai/mice-subprocess-local'
+- name: '@mice-ai/mice-tool-fs-search'
   config:
     sampleOverCapGlobResults: false
-- name: '@deepseek-ai/dsh-spill-local'
+- name: '@mice-ai/mice-spill-local'
 ```
 
 `sampleOverCapGlobResults` 是必填项且没有回退值：部署必须显式选择超过上限时的排序约定。格式化 spill 成功时，两种模式都会在 spill 产物中保留完整排序列表。
@@ -70,11 +70,11 @@ kind: "package-reference"
 | `stderrMaxBytes` | `65536` | `rg` stderr 的诊断尾部预算 |
 | `searchMetaMaxBytes` | `65536` | 一次搜索序列化 `presentationMeta` 的字节上限；超出部分丢弃尾部的组/路径 |
 
-生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-tool-fs-search)是每个受支持字段及其 JSDoc 的穷尽式真源。
+生成的[配置目录](../../../docs/config-catalog.zh.md#mice-aimice-tool-fs-search)是每个受支持字段及其 JSDoc 的穷尽式真源。
 
 ### 执行环境
 
-两个工具都声明 `environment: 'bound'`。当调用的 `exec.environment` 指向非本地环境时，工具在该机器上运行相同的 ripgrep 参数：一个自包含函数通过可选的 `ctx.environments` 服务（`@deepseek-ai/dsh-environment`，仅以类型导入的开发依赖）运行，经 `env.exec` 启动环境提供方安装的 ripgrep 可执行文件（`env.ripgrep`），附带 `--no-config` 且不带沙箱策略，因为 ripgrep 只读取文件。随后发起调用的 dsh 按与本地搜索相同的规则解释退出状态并解析输出，再执行渲染、采样、展示元数据与格式化结果 spill。相对路径与显示结果基于目标的 `cwd` 解析；目标未指定时使用环境自身的工作目录。未加载 `ctx.environments` 时调用以工具运行时的 `ENVIRONMENT_UNAVAILABLE` 失败；在未安装 ripgrep 的机器上以 `SEARCH_FAILED` 失败，并指出该机器的平台。环境最多保留 ripgrep 输出的 `floor((maxMessageBytes - 4096) / 4)` 字节，在注册表默认配置下约为 16 MiB；被丢弃的输出与超过 `rawOutputMaxBytes` 的原始输出一样，在解析之前以 `SEARCH_RAW_OUTPUT_OVERFLOW` 失败。
+两个工具都声明 `environment: 'bound'`。当调用的 `exec.environment` 指向非本地环境时，工具在该机器上运行相同的 ripgrep 参数：一个自包含函数通过可选的 `ctx.environments` 服务（`@mice-ai/mice-environment`，仅以类型导入的开发依赖）运行，经 `env.exec` 启动环境提供方安装的 ripgrep 可执行文件（`env.ripgrep`），附带 `--no-config` 且不带沙箱策略，因为 ripgrep 只读取文件。随后发起调用的 mice 按与本地搜索相同的规则解释退出状态并解析输出，再执行渲染、采样、展示元数据与格式化结果 spill。相对路径与显示结果基于目标的 `cwd` 解析；目标未指定时使用环境自身的工作目录。未加载 `ctx.environments` 时调用以工具运行时的 `ENVIRONMENT_UNAVAILABLE` 失败；在未安装 ripgrep 的机器上以 `SEARCH_FAILED` 失败，并指出该机器的平台。环境最多保留 ripgrep 输出的 `floor((maxMessageBytes - 4096) / 4)` 字节，在注册表默认配置下约为 16 MiB；被丢弃的输出与超过 `rawOutputMaxBytes` 的原始输出一样，在解析之前以 `SEARCH_RAW_OUTPUT_OVERFLOW` 失败。
 
 ### 部署要求
 
@@ -124,9 +124,9 @@ Node 部署在受支持的 macOS、Linux 与 Windows 目标上获得 `@vscode/ri
 cd packages/fs/tool-fs-search
 node --input-type=module <<'JS'
 import { build } from 'tsdown';
-await build({ config: false, tsconfig: false, dts: false, entry: 'tests/glob-native.perf.ts', outDir: 'tests/.dsh-build', clean: false, deps: { neverBundle: [/^[^./]/] } });
+await build({ config: false, tsconfig: false, dts: false, entry: 'tests/glob-native.perf.ts', outDir: 'tests/.mice-build', clean: false, deps: { neverBundle: [/^[^./]/] } });
 JS
-node tests/.dsh-build/glob-native.perf.mjs
+node tests/.mice-build/glob-native.perf.mjs
 ```
 
 诊断脚本创建 20,000 个无关文件和六个匹配文件，然后通过原生根注册表测量五次 `ctx.tools.execute()` 调用，使用真实 Agent、工作目录服务和本地 subprocess 后端。输出包括原始耗时、中位数，以及完整值、文本和展示元数据的哈希。`--plugin <built-module>` 选择其他搜索包版本；`--workspace <directory>` 显式选择只读的现有工作区，替代合成目录。计时排除初始化、模型生成、UI 和 Session 持久化；不设耗时阈值。
@@ -149,7 +149,7 @@ node tests/.dsh-build/glob-native.perf.mjs
 - [子进程能力](../../../docs/subsystems/subprocess.zh.md)——这些工具执行所经由的 spawn seam。
 - [Spill 存储](../../spill/spill/README.zh.md)——使达到上限结果可完整恢复的可选后端。
 - [超时工具](../../util/timeout/README.zh.md)——终止宽限期的 `MAX_TIMER_DELAY_MS` 上限。
-- [生成工具目录](../../../docs/tool-catalog.zh.md#deepseek-aidsh-tool-fs-search)——本包注册的穷尽式 schema。
+- [生成工具目录](../../../docs/tool-catalog.zh.md#mice-aimice-tool-fs-search)——本包注册的穷尽式 schema。
 
 -----
 
@@ -186,7 +186,7 @@ Use the grep tool — not shell grep or rg — to search file contents. Use read
 
 #### 模型看到的内容
 
-glob 描述声明了配置的超过上限排序方式。生成的 [`glob` 和 `grep` schema](../../../docs/tool-catalog.zh.md#deepseek-aidsh-tool-fs-search) 使用 `sampleOverCapGlobResults: true`；工具无条件注册。
+glob 描述声明了配置的超过上限排序方式。生成的 [`glob` 和 `grep` schema](../../../docs/tool-catalog.zh.md#mice-aimice-tool-fs-search) 使用 `sampleOverCapGlobResults: true`；工具无条件注册。
 
 #### Token 影响
 
@@ -235,7 +235,7 @@ glob 描述声明了配置的超过上限排序方式。生成的 [`glob` 和 `g
 - **打包二进制固定在依赖版本上**——Node 部署使用 `@vscode/ripgrep` 选择的版本；Python 单文件运行时将对应目标的原生版本复制为必需的 `-rg` 伴随文件。不支持的平台或损坏的安装会以 `SEARCH_FAILED` 使调用失败，Python 运行时包则会在启动前拒绝缺少伴随文件的安装。虚拟文件系统需要共置的工作区或另一个搜索消费方。
 - **目录通配符仍遍历工作区**——`src/**/*.ts` 这样的模式不会自动缩小遍历根目录；可显式提供 `path` 来限定范围。
 - **schema 只暴露一个有界页面**——偏移分页、大小写开关、替代输出模式与提供方支撑的发现仍不在本包范围内；达到上限的完整输出需要 spill 后端。
-- **环境搜索按本宿主的路径规则显示路径**——发起调用的 dsh 用自身的 `node:path` 将 ripgrep 在执行环境中输出的路径转换为相对路径，因此 Windows 宿主搜索 POSIX 机器时，绝对路径会以 Windows 分隔符显示。
+- **环境搜索按本宿主的路径规则显示路径**——发起调用的 mice 用自身的 `node:path` 将 ripgrep 在执行环境中输出的路径转换为相对路径，因此 Windows 宿主搜索 POSIX 机器时，绝对路径会以 Windows 分隔符显示。
 - **启用采样时仅按搜索根正下方的第一段路径分组**——超过上限的 `glob` 页面在这些顶层条目之间平衡，因此集中在更深处的结果在该层级之下仍会呈现不均；递归平衡被延期。
 
 <a id="dev-note"></a>

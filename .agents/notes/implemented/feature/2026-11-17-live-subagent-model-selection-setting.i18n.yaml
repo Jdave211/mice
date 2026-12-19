@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-11-17-live-subagent-model-selection-setting.md
 /agent-note-live-subagent-model-selection-setting:
-  en: 01cc7a22f888d43f
-  zh: 7e8db3cb85eb61e5
+  en: 1ae039ac93d27991
+  zh: bcf45d967db29f10
 /agent-note-live-subagent-model-selection-setting/problem:
-  en: 63a11d729aada846
-  zh: a54b5069bb176440
+  en: 2465b65774ff3a6d
+  zh: f075343d011219d1
 /agent-note-live-subagent-model-selection-setting/decision:
   en: e6ea827eaf115283
   zh: 994dd77261bc9f4c

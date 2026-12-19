@@ -3,7 +3,7 @@ description: "进入本地 Git 工作树（不存在时新建）并返回源检�
 kind: "package-bundle"
 ---
 
-# @deepseek-ai/dsh-experimental-tool-worktree
+# @mice-ai/mice-experimental-tool-worktree
 
 [English](README.md) | 中文
 
@@ -25,16 +25,16 @@ kind: "package-bundle"
 <a id="use-this-package"></a>
 ## 使用本包
 
-在 GUI 中启用[变更请求与工作树](../forge-bundle/README.zh.md)。独立组合包在插件页没有卡片。未组合 Web 应用的 profile 可以在 `dsh.profile.bundles` 中选择它；它一起加载[工作树运行时](../worktree/README.zh.md)与本工具。关闭后会移除 `enter_worktree` 与 `exit_worktree`，已有检出目录与分支会保留；已在工作树中的 Session 会留在原处，直到 Host 操作移动它。
+在 GUI 中启用[变更请求与工作树](../forge-bundle/README.zh.md)。独立组合包在插件页没有卡片。未组合 Web 应用的 profile 可以在 `mice.profile.bundles` 中选择它；它一起加载[工作树运行时](../worktree/README.zh.md)与本工具。关闭后会移除 `enter_worktree` 与 `exit_worktree`，已有检出目录与分支会保留；已在工作树中的 Session 会留在原处，直到 Host 操作移动它。
 
 在显式组合中，将此函数插件挂载到工作树运行时和工具注册表之后。
 
 ```yaml
-- name: '@deepseek-ai/dsh-experimental-worktree'
-- name: '@deepseek-ai/dsh-experimental-tool-worktree'
+- name: '@mice-ai/mice-experimental-worktree'
+- name: '@mice-ai/mice-experimental-tool-worktree'
 ```
 
-调用 `enter_worktree({ name?: string, from?: string })`。工具只把这两个字段转给运行时，因此从不执行 fetch。Session 所在检出的工作树池中已有同名的已登记工作树时，调用把 Session 移入其中，分支与文件保持原样，返回它的 `path`、检出了分支时的 `branch`、Session 进入前所在的 `repositoryRoot`，以及 `created: false`。否则从 `from`（默认 HEAD）创建新的分支与检出目录并进入，返回 `path`、`branch`、固定提交 `baseCommit`、`repositoryRoot`，以及 `created: true`。省略 `name` 时总是用生成的名称新建。`from` 表示要新建工作树，所以名称已被占用时以 `WORKTREE_ALREADY_EXISTS` 失败。离开时调用 `exit_worktree()`：它把 Session 送回创建或进入该工作树时所在的检出，并返回该工作树的记录；检出目录与分支会保留。[生成的工具目录](../../../docs/tool-catalog.zh.md#deepseek-aidsh-experimental-tool-worktree)拥有准确的 schema 与面向模型的描述。
+调用 `enter_worktree({ name?: string, from?: string })`。工具只把这两个字段转给运行时，因此从不执行 fetch。Session 所在检出的工作树池中已有同名的已登记工作树时，调用把 Session 移入其中，分支与文件保持原样，返回它的 `path`、检出了分支时的 `branch`、Session 进入前所在的 `repositoryRoot`，以及 `created: false`。否则从 `from`（默认 HEAD）创建新的分支与检出目录并进入，返回 `path`、`branch`、固定提交 `baseCommit`、`repositoryRoot`，以及 `created: true`。省略 `name` 时总是用生成的名称新建。`from` 表示要新建工作树，所以名称已被占用时以 `WORKTREE_ALREADY_EXISTS` 失败。离开时调用 `exit_worktree()`：它把 Session 送回创建或进入该工作树时所在的检出，并返回该工作树的记录；检出目录与分支会保留。[生成的工具目录](../../../docs/tool-catalog.zh.md#mice-aimice-experimental-tool-worktree)拥有准确的 schema 与面向模型的描述。
 
 -----
 
@@ -68,7 +68,7 @@ kind: "package-bundle"
 
 #### 模型看到什么
 
-[工具目录](../../../docs/tool-catalog.zh.md#deepseek-aidsh-experimental-tool-worktree)定义 `enter_worktree` 与 `exit_worktree`。每个成功结果包含所进入或所离开工作树的规范路径与分支，以及 Session 来自的检出的顶层目录；创建以及离开自己创建的工作树时还包含基准提交。`created` 告诉模型 `enter_worktree` 是否新建了工作树。失败调用报告操作错误。
+[工具目录](../../../docs/tool-catalog.zh.md#mice-aimice-experimental-tool-worktree)定义 `enter_worktree` 与 `exit_worktree`。每个成功结果包含所进入或所离开工作树的规范路径与分支，以及 Session 来自的检出的顶层目录；创建以及离开自己创建的工作树时还包含基准提交。`created` 告诉模型 `enter_worktree` 是否新建了工作树。失败调用报告操作错误。
 
 #### Token 影响
 

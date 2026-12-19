@@ -33,13 +33,13 @@ const PROFILE_PATCH = [
 
 const HOME_PATCH = [
   '- insert:',
-  '    - id: llm-pi-ai-dsh-hub-minimax-cn',
-  "      name: '@deepseek-ai/dsh-llm-pi-ai/provider'",
+  '    - id: llm-pi-ai-mice-hub-minimax-cn',
+  "      name: '@mice-ai/mice-llm-pi-ai/provider'",
   '      config:',
   '        provider: minimax-cn',
   '        apiKeyEnv: HUB_MINIMAX_CN_API_KEY',
-  '    - id: llm-pi-ai-dsh-hub-team-gateway',
-  "      name: '@deepseek-ai/dsh-llm-pi-ai/provider'",
+  '    - id: llm-pi-ai-mice-hub-team-gateway',
+  "      name: '@mice-ai/mice-llm-pi-ai/provider'",
   '      config:',
   '        provider: team-gateway',
   '        displayName: Team Gateway',
@@ -67,7 +67,7 @@ describe('web e2e: Models settings page beside a deployment\'s provider rows', (
   }
 
   beforeAll(async () => {
-    home = await mkdtemp(join(tmpdir(), 'dsh-models-deployment-'))
+    home = await mkdtemp(join(tmpdir(), 'mice-models-deployment-'))
     await mkdir(join(home, 'profiles', 'scaffold'), { recursive: true })
     await writeFile(profilePatchPath(), PROFILE_PATCH)
     await writeFile(homePatchPath(), HOME_PATCH)
@@ -141,7 +141,7 @@ describe('web e2e: Models settings page beside a deployment\'s provider rows', (
     await card.getByRole('button', { name: '高级设置', exact: true }).click()
     await card.getByLabel('API 地址', { exact: true }).fill('https://hub.example/v2')
     await card.getByRole('button', { name: '保存', exact: true }).click()
-    await card.getByText('Configuration for "llm-pi-ai-dsh-hub-team-gateway" is overridden by a home patch or command-line overlay', { exact: true }).waitFor()
+    await card.getByText('Configuration for "llm-pi-ai-mice-hub-team-gateway" is overridden by a home patch or command-line overlay', { exact: true }).waitFor()
     expect(await readFile(homePatchPath(), 'utf8')).toBe(HOME_PATCH)
     expect(await readFile(profilePatchPath(), 'utf8')).toBe(profilePatch)
     await card.getByRole('button', { name: '取消', exact: true }).click()
@@ -170,7 +170,7 @@ describe('web e2e: Models settings page beside a deployment\'s provider rows', (
     expect(stored).toContain('baseURL: https://my-proxy.example/v2')
     // The write stays inside the dict: the profile patch gains no provider row.
     expect(stored).toContain('providers:')
-    expect(stored).not.toContain('dsh-llm-pi-ai/provider')
+    expect(stored).not.toContain('mice-llm-pi-ai/provider')
     expect(await readFile(homePatchPath(), 'utf8')).toBe(HOME_PATCH)
     expect(await dialog.getByRole('button', { name: '编辑 Team Gateway (team-gateway)', exact: true }).count()).toBe(1)
     expect(tripwire.pageErrors).toEqual([])

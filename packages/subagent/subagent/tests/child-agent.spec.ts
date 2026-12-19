@@ -1,11 +1,11 @@
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@mice-ai/cordis'
 import { describe, expect, it, onTestFinished } from 'vitest'
-import type { Agent, ModelSelection } from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ReasoningEffortId } from '@deepseek-ai/dsh-llm/types'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import { MemorySessionDataService, createUnpublishedSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import type { Agent, ModelSelection } from '@mice-ai/mice-agent'
+import { brandString } from '@mice-ai/mice-brand'
+import type { ReasoningEffortId } from '@mice-ai/mice-llm/types'
+import { type SessionId } from '@mice-ai/mice-session'
+import type { Session as SessionInterface } from '@mice-ai/mice-session'
+import { MemorySessionDataService, createUnpublishedSession } from '@mice-ai/mice-agent-loop-testkit'
 import { resolveChildAgentOptions, resolveChildDepth } from '../src/child-agent.ts'
 
 async function parentAgent(ctx: Context): Promise<Agent> {

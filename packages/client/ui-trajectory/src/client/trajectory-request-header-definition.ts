@@ -1,7 +1,7 @@
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@mice-ai/cordis'
 import type {
   ConversationLocation, ConversationNodeDefinition, RequestPromptInspector, SystemPromptState, SystemPromptInspector,
-} from '@deepseek-ai/dsh-client-ui-conversation/client'
+} from '@mice-ai/mice-client-ui-conversation/client'
 import { trajectoryNode } from './trajectory-definition-common.ts'
 import type { TrajectoryRequestHeaderState } from './trajectory-contract.ts'
 

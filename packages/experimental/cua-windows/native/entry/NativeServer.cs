@@ -4,9 +4,9 @@ using System.IO.Pipes;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Windows.Automation;
-using DeepSeek.Cua.Protocol;
+using Mice.Cua.Protocol;
 
-namespace DeepSeek.Cua.Windows;
+namespace Mice.Cua.Windows;
 
 internal static class NativeServer
 {

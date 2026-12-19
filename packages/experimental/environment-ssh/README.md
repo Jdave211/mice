@@ -3,7 +3,7 @@ description: "Contribute one execution environment reached through OpenSSH with 
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-environment-ssh
+# @mice-ai/mice-environment-ssh
 
 English | [中文](README.zh.md)
 
@@ -25,11 +25,11 @@ Run environment functions on a machine reachable through OpenSSH. This provider 
 <a id="use-this-package"></a>
 ## Use this package
 
-Install `ssh` and `ssh-keygen` locally. The destination needs an SSH server, a POSIX shell and Node `^24.22.3 || >=26.13.1`. Mount this provider beside the registry. Connections and daemon bootstrap start on first execution. By default, remote Node resolves `os.homedir()` and stores the daemon at `~/.cache/dsh/environment/daemon-<protocol major>.js` for the SSH user, so releases of different protocol majors share one destination; this release speaks protocol 1.0 and uses `daemon-1.js`. Set `daemonPath` to an absolute remote path to override this location.
+Install `ssh` and `ssh-keygen` locally. The destination needs an SSH server, a POSIX shell and Node `^24.22.3 || >=26.13.1`. Mount this provider beside the registry. Connections and daemon bootstrap start on first execution. By default, remote Node resolves `os.homedir()` and stores the daemon at `~/.cache/mice/environment/daemon-<protocol major>.js` for the SSH user, so releases of different protocol majors share one destination; this release speaks protocol 1.0 and uses `daemon-1.js`. Set `daemonPath` to an absolute remote path to override this location.
 
 ```yaml
-- name: '@deepseek-ai/dsh-environment'
-- name: '@deepseek-ai/dsh-environment-ssh'
+- name: '@mice-ai/mice-environment'
+- name: '@mice-ai/mice-environment-ssh'
   config:
     handle: ssh-build
     displayName: Build machine
@@ -41,11 +41,11 @@ Install `ssh` and `ssh-keygen` locally. The destination needs an SSH server, a P
 | `handle` | `ssh-` followed by `host` | Opaque stable registry identifier |
 | `displayName` | `host` | User-facing label; it may repeat |
 | `host` | required | OpenSSH destination or alias |
-| `daemonPath` | Remote `~/.cache/dsh/environment/daemon-<protocol major>.js` | Optional absolute destination path; a missing daemon, and one that predates a required capability, is installed automatically |
+| `daemonPath` | Remote `~/.cache/mice/environment/daemon-<protocol major>.js` | Optional absolute destination path; a missing daemon, and one that predates a required capability, is installed automatically |
 | `node` | `node` | Node executable on the destination |
 | `configFile` | OpenSSH search | Configuration passed with `-F` to every SSH operation |
 | `hostKeys` | `[]` | Verified `SHA256:` fingerprints accepted for unknown hosts |
-| `knownHostsFile` | `$DSH_HOME/state/environment-ssh/known_hosts` | File receiving explicitly trusted keys |
+| `knownHostsFile` | `$MICE_HOME/state/environment-ssh/known_hosts` | File receiving explicitly trusted keys |
 | `ssh`, `sshKeygen` | `ssh`, `ssh-keygen` | Executable argv prefixes without options |
 | `killGraceMs` | 2000 | Grace before forcibly terminating SSH processes |
 | `maxOutputBytes` | 64 KiB | Retained helper output and SSH stderr |
@@ -54,7 +54,7 @@ Install `ssh` and `ssh-keygen` locally. The destination needs an SSH server, a P
 | `downloadStallTimeoutMs` | 5000 | Time one ripgrep tarball download may go without receiving bytes |
 | `ripgrepInstallTimeoutMs` | 20000 | Time the whole ripgrep installation may take, below the registry's `connectTimeoutMs` |
 
-The [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-environment-ssh) owns the exhaustive field reference. Set a distinct handle when separate registrations would otherwise collide. Display names never select an environment.
+The [configuration catalog](../../../docs/config-catalog.md#mice-aimice-environment-ssh) owns the exhaustive field reference. Set a distinct handle when separate registrations would otherwise collide. Display names never select an environment.
 
 ### Host keys
 
@@ -64,7 +64,7 @@ For an unknown host, OpenSSH fetches the offered key through the user's configur
 
 ### Daemon bootstrap
 
-After host trust is established, the provider checks that the configured `node` executable exists, meets the supported version range and provides the required Node built-in modules. It resolves the standalone bundle through the installed `@deepseek-ai/dsh-environment/daemon.js` export. A daemon file's first line carries its package version, protocol `{ major, minor }`, capability names and the Node engine range; the provider validates that line and the complete file's SHA-256 digest without executing anything.
+After host trust is established, the provider checks that the configured `node` executable exists, meets the supported version range and provides the required Node built-in modules. It resolves the standalone bundle through the installed `@mice-ai/mice-environment/daemon.js` export. A daemon file's first line carries its package version, protocol `{ major, minor }`, capability names and the Node engine range; the provider validates that line and the complete file's SHA-256 digest without executing anything.
 
 An installed daemon is reused, without rewriting it, when its protocol major equals the bundle's and its capabilities cover every capability the bundle requires, whatever its release. A different patch version, a newer minor and an identical release stay untouched, so one destination serves Harness releases of the same major and a rolled-back Harness keeps working. A same-release file with different bytes is replaced, because the local build differs. A daemon that lacks a required capability is replaced when it comes from an older release.
 
@@ -72,7 +72,7 @@ If the daemon is absent, or an older one must be replaced, the provider sends th
 
 If the remote installer is killed, a private random `<daemonPath>.upload-*` file or `<daemonPath>.install-lock` directory may remain. The installer never publishes a partially written daemon at the final path. Inspect leftovers and remove them manually only when no installer is using them.
 
-The provider never replaces a daemon of another protocol major, nor a newer daemon that lacks a required capability. It reports `ENVIRONMENT_DAEMON_UPGRADE_REQUIRED` naming both versions and protocols, the missing capabilities, the absolute daemon path and the side to upgrade, then stops opening connections for that environment until the provider reloads; later runs fail with the same report instead of repeating the SSH round trips. Neither case downgrades a file, and no connection mixes protocols. A daemon whose banner names a single-integer protocol, such as the protocol 3 daemon that release 0.2.3-alpha.3 installs at `~/.cache/dsh/environment/daemon.js`, is refused the same way, naming its version and protocol; the default path never names such a file, so only a `daemonPath` shared with that release reaches it. A file that is not a regular file, a symlink, an unreadable or unrecognized banner, or a version that cannot be ordered against the bundle fails with `ENVIRONMENT_SSH_DAEMON_INCOMPATIBLE` and is left unchanged. `SshEnvironmentError` also reports `ENVIRONMENT_SSH_NODE_NOT_FOUND`, `ENVIRONMENT_SSH_NODE_UNSUPPORTED`, `ENVIRONMENT_SSH_DEPENDENCY_MISSING` or `ENVIRONMENT_SSH_BOOTSTRAP_FAILED`, with the missing prerequisite or corrective action.
+The provider never replaces a daemon of another protocol major, nor a newer daemon that lacks a required capability. It reports `ENVIRONMENT_DAEMON_UPGRADE_REQUIRED` naming both versions and protocols, the missing capabilities, the absolute daemon path and the side to upgrade, then stops opening connections for that environment until the provider reloads; later runs fail with the same report instead of repeating the SSH round trips. Neither case downgrades a file, and no connection mixes protocols. A daemon whose banner names a single-integer protocol, such as the protocol 3 daemon that release 0.2.3-alpha.3 installs at `~/.cache/mice/environment/daemon.js`, is refused the same way, naming its version and protocol; the default path never names such a file, so only a `daemonPath` shared with that release reaches it. A file that is not a regular file, a symlink, an unreadable or unrecognized banner, or a version that cannot be ordered against the bundle fails with `ENVIRONMENT_SSH_DAEMON_INCOMPATIBLE` and is left unchanged. `SshEnvironmentError` also reports `ENVIRONMENT_SSH_NODE_NOT_FOUND`, `ENVIRONMENT_SSH_NODE_UNSUPPORTED`, `ENVIRONMENT_SSH_DEPENDENCY_MISSING` or `ENVIRONMENT_SSH_BOOTSTRAP_FAILED`, with the missing prerequisite or corrective action.
 
 ### ripgrep
 

@@ -28,12 +28,12 @@ env:
   # Cloudflare Pages project receiving the upload. Its preview deployments are
   # the surface the Access application protects; the project's production branch
   # is deliberately a name no deployment uses, so no unprotected URL exists.
-  CF_PROJECT: dsh-build-preview
+  CF_PROJECT: mice-build-preview
   # CI runs must never report to the production telemetry endpoint baked into
   # apps/cli/cordis.yml (AppCLIEntry disables the row when set).
-  DSH_TELEMETRY_DISABLED: '1'
+  MICE_TELEMETRY_DISABLED: '1'
   # Experimental TypeScript compiler switch (docs/development.md#typescript-project-layout).
-  DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
+  MICE_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.MICE_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
 
 jobs:
   preview:
@@ -42,7 +42,7 @@ jobs:
     # script check) after the Typert pass. Publishing is best effort: transport,
     # Access, and comment failures warn instead of failing the check.
     runs-on: >-
-      ${{ vars.DSH_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-4vcpu-ubuntu-2404'
+      ${{ vars.MICE_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-4vcpu-ubuntu-2404'
           || 'ubuntu-24.04' }}
     name: cloudflare pages preview
     steps:
@@ -92,12 +92,12 @@ jobs:
 
       - name: Build the preview page and pack the VFS image
         env:
-          DSH_CLIENT_TITLE: DSH preview pr-${{ github.event.pull_request.number }}
-        run: pnpm --filter @deepseek-ai/dsh-web-frontend run build:preview
+          MICE_CLIENT_TITLE: MICE preview pr-${{ github.event.pull_request.number }}
+        run: pnpm --filter @mice-ai/mice-web-frontend run build:preview
 
       # Sourcemaps carry complete sources and stay off the deployment platform.
       # index.html is the served page, which cannot boot without a host
-      # injecting window.__DSH_BOOT__; replacing it with the worker page makes
+      # injecting window.__MICE_BOOT__; replacing it with the worker page makes
       # the deployment root the usable entry instead of a page that never boots.
       - name: Shape the upload
         run: |
@@ -192,7 +192,7 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           SNAPSHOT_DIFF: ${{ steps.snapshot-diff.outcome }}
         run: |
-          marker='<!-- dsh-preview-url -->'
+          marker='<!-- mice-preview-url -->'
           url="https://pr-$PR.${CF_PROJECT}.pages.dev"
           links="[Preview for #$PR]($url)"
           if [ "$SNAPSHOT_DIFF" = success ]; then links="$links · [snapshot changes]($url/snapshot-diff/)"; fi

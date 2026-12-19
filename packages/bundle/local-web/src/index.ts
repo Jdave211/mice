@@ -1,9 +1,9 @@
 /**
- * @deepseek-ai/dsh-local-web — the small-model Web preset bundle.
+ * @mice-ai/mice-local-web — the small-model Web preset bundle.
  * The package's substance is `cordis.patch.yml`, declared by the
- * `dsh.bundle.patch` manifest field and resolved by the profile composer;
+ * `mice.bundle.patch` manifest field and resolved by the profile composer;
  * this module carries no runtime interface.
- * @module @deepseek-ai/dsh-local-web
+ * @module @mice-ai/mice-local-web
  */
 
 export {}

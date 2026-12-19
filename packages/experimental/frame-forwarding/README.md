@@ -3,7 +3,7 @@ description: "Native frame forwarding for Host plugins: transferable channels wh
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-frame-forwarding
+# @mice-ai/mice-frame-forwarding
 
 English | [中文](README.zh.md)
 
@@ -72,7 +72,7 @@ Frame forwarding is the only native-rendering API plugins use; these are its gua
 <a id="understand-the-implementation"></a>
 ## Understand the implementation
 
-The workspace keeps the [native receiver](native/receiver.cc) and transport alongside the plugin. Desktop compiles them for its target architecture. The plugin’s npm package excludes the native sources and binary. Each channel is a stable listener; each producer connection owns its Mach ports or pipe instance, its frames and allocations, its credit, and its relay state, and the [channel note](../../../.agents/notes/implemented/architecture/2026-10-18-frame-forwarding-channels.md) owns the handoff rationale. When the producer's GPU differs from Chromium's, the Windows receiver reads each frame back and uploads it to Chromium's adapter, returning the producer's credit after the readback; a frame the producer marks replaceable (`frame_replaceable`, set by `dsh_frame_forwarding_submit_latest`) then replaces staged replaceable frames whose upload has not begun, while request frames stay queued in order.
+The workspace keeps the [native receiver](native/receiver.cc) and transport alongside the plugin. Desktop compiles them for its target architecture. The plugin’s npm package excludes the native sources and binary. Each channel is a stable listener; each producer connection owns its Mach ports or pipe instance, its frames and allocations, its credit, and its relay state, and the [channel note](../../../.agents/notes/implemented/architecture/2026-10-18-frame-forwarding-channels.md) owns the handoff rationale. When the producer's GPU differs from Chromium's, the Windows receiver reads each frame back and uploads it to Chromium's adapter, returning the producer's credit after the readback; a frame the producer marks replaceable (`frame_replaceable`, set by `mice_frame_forwarding_submit_latest`) then replaces staged replaceable frames whose upload has not begun, while request frames stay queued in order.
 
 Windows relay keeps one import per allocation across staging slots, reusing it only for the same NT object and dimensions. Allocation retirement clears cached imports before returning credit; active GPU copies retain their source until completion.
 
@@ -106,7 +106,7 @@ None.
 - A GPU-process exit, renderer exit, committed navigation, or window closure invalidates the textures on screen and closes their channels as `lost`; the consumer opens a new channel to continue.
 - Producers and receivers of protocol 1, such as the LibreOffice Kit 0.2.3 SDK and earlier, are refused; producers, receivers, and engines upgrade together.
 - On Windows the receiver opens each producer process to duplicate its frame handles, so a producer must run as the Host's user at or below the Host's integrity level. The receiver cannot open a producer elevated above the Host and closes that connection during the handshake without a Host diagnostic.
-- On Windows the receiver keeps one listening pipe instance and opens the next only after it hands a candidate the current one, so a process of the Host's user that connects with a wrong credential every few milliseconds can keep the pipe busy. A producer retries a busy pipe until its connection deadline, 10 seconds by default or the timeout passed to `dsh_frame_forwarding_connect_with_options`, and gives up early only after the pipe name has been absent for 500 ms without interruption; every busy reply restarts that count. Such a storm therefore fails a producer only if it lasts until the deadline, with `receiver unavailable`, or `connection cancelled or timed out` when the producer passed a timeout. A second listening instance would close the gap.
+- On Windows the receiver keeps one listening pipe instance and opens the next only after it hands a candidate the current one, so a process of the Host's user that connects with a wrong credential every few milliseconds can keep the pipe busy. A producer retries a busy pipe until its connection deadline, 10 seconds by default or the timeout passed to `mice_frame_forwarding_connect_with_options`, and gives up early only after the pipe name has been absent for 500 ms without interruption; every busy reply restarts that count. Such a storm therefore fails a producer only if it lasts until the deadline, with `receiver unavailable`, or `connection cancelled or timed out` when the producer passed a timeout. A second listening instance would close the gap.
 - On Windows, when the producer's GPU differs from Chromium's, a producer trimming an invisible view returns its source allocations but not its relay targets and staging surfaces: they keep their GPU memory and their share of `maxBytes` at the largest allocation size until the connection ends.
 
 <a id="dev-note"></a>

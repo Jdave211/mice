@@ -3,13 +3,13 @@ description: "无需密钥的模拟模型路由，用于在没有提供方密钥
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-llm-mock
+# @mice-ai/mice-llm-mock
 
 [English](README.md) | 中文
 
 ## 概述
 
-`dsh-llm-mock` 通过 `ctx.llm` 注册 `mock` 提供方路由，该路由只有一个模型 `mock`。该路由上的每次调用都把配置的 `reply` 作为一个文本块流式返回，然后停止。它不发送网络请求，也不读取凭据，因此部署可以在用户添加提供方密钥之前启动会话。[浏览器 Preview](../webworker-packer/README.zh.md) 把它挂载为默认模型；其他提供方路由仍可在它旁边配置。
+`mice-llm-mock` 通过 `ctx.llm` 注册 `mock` 提供方路由，该路由只有一个模型 `mock`。该路由上的每次调用都把配置的 `reply` 作为一个文本块流式返回，然后停止。它不发送网络请求，也不读取凭据，因此部署可以在用户添加提供方密钥之前启动会话。[浏览器 Preview](../webworker-packer/README.zh.md) 把它挂载为默认模型；其他提供方路由仍可在它旁边配置。
 
 ## 目录
 
@@ -29,17 +29,17 @@ kind: "package-reference"
 
 ```yaml
 - id: llm-mock
-  name: '@deepseek-ai/dsh-llm-mock'
+  name: '@mice-ai/mice-llm-mock'
   config:
     reply: This is a mock model reply.
 - id: agent-default-model
-  name: '@deepseek-ai/dsh-agent-default-model'
+  name: '@mice-ai/mice-agent-default-model'
   config:
     provider: mock
     model: mock
 ```
 
-`reply` 是唯一的设置项；默认值为 `This is a mock model reply.`，且不得为空。模型选择器把该路由列为 **Mock**，模型为 **Mock model**，接受文本输入。[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-llm-mock)列出了可接受的字段。
+`reply` 是唯一的设置项；默认值为 `This is a mock model reply.`，且不得为空。模型选择器把该路由列为 **Mock**，模型为 **Mock model**，接受文本输入。[配置目录](../../../docs/config-catalog.zh.md#mice-aimice-llm-mock)列出了可接受的字段。
 
 -----
 

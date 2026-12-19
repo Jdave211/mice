@@ -62,7 +62,7 @@ describe('tierExternalDeps', () => {
   it('discloses host-bundled OAR as runtime code and applies runtime license checks', () => {
     const { manifests, names } = workspace({
       'packages/experimental/subagent-oar/package.json': {
-        name: '@deepseek-ai/dsh-experimental-subagent-oar',
+        name: '@mice-ai/mice-experimental-subagent-oar',
         devDependencies: { '@botiverse/oar': '0.67.0', 'host-build-tool': '^1' },
       },
     })
@@ -78,7 +78,7 @@ describe('tierExternalDeps', () => {
   it('keeps unrelated OAR development declarations out of runtime disclosure', () => {
     const { manifests, names } = workspace({
       'packages/experimental/unrelated/package.json': {
-        name: '@deepseek-ai/dsh-experimental-unrelated',
+        name: '@mice-ai/mice-experimental-unrelated',
         devDependencies: { '@botiverse/oar': '0.67.0' },
       },
     })
@@ -88,12 +88,12 @@ describe('tierExternalDeps', () => {
   it('rejects an OAR embedding owner that omits its required dependency declaration', () => {
     const { manifests, names } = workspace({
       'packages/experimental/subagent-oar/package.json': {
-        name: '@deepseek-ai/dsh-experimental-subagent-oar',
+        name: '@mice-ai/mice-experimental-subagent-oar',
         devDependencies: { 'host-build-tool': '^1' },
       },
     })
     expect(() => tierExternalDeps(manifests, names))
-      .toThrow('@deepseek-ai/dsh-experimental-subagent-oar embeds @botiverse/oar but does not declare it')
+      .toThrow('@mice-ai/mice-experimental-subagent-oar embeds @botiverse/oar but does not declare it')
   })
 
   it('limits the LibreOffice exception to its reviewed package identity and MPL terms', () => {
@@ -108,7 +108,7 @@ describe('tierExternalDeps', () => {
     }
     for (const dependency of [
       { name: 'unrelated-library', license: 'MPL-2.0' },
-      { name: '@deepseek-ai/dsh-libreoffice-kit', license: 'MPL-2.0' },
+      { name: '@deepseek-ai/libreoffice-kit', license: 'MPL-2.0' },
       { name: '@deepseek-ai/libreoffice-kit-unreviewed', license: 'MPL-2.0' },
       { name: '@deepseek-ai/libreoffice-kit', license: 'GPL-3.0-only' },
       { name: '@deepseek-ai/libreoffice-kit', license: 'UNKNOWN' },
@@ -153,12 +153,12 @@ describe('tierExternalDeps', () => {
     const { manifests, names } = workspace({
       // Root tooling and test infrastructure never ship, whichever section declares them.
       'package.json': { dependencies: { 'root-runtime-looking': '^1' }, devDependencies: { 'lint-tool': '^1' } },
-      'packages/test-support/loader-smoke/package.json': { name: '@deepseek-ai/dsh-loader-smoke', dependencies: { 'smoke-helper': '^1' } },
-      'packages/test-support/client-runtime/package.json': { name: '@deepseek-ai/dsh-client-test-runtime', dependencies: { 'test-lib': '^1' } },
+      'packages/test-support/loader-smoke/package.json': { name: '@mice-ai/mice-loader-smoke', dependencies: { 'smoke-helper': '^1' } },
+      'packages/test-support/client-runtime/package.json': { name: '@mice-ai/mice-client-test-runtime', dependencies: { 'test-lib': '^1' } },
       'website/package.json': { devDependencies: { 'site-tool': '^1' } },
       // A plugin package's runtime dependency ships even when no app mounts it by default.
-      'packages/mcp/mcp-client/package.json': { name: '@deepseek-ai/dsh-mcp-client', dependencies: { 'protocol-sdk': '^1' }, devDependencies: { 'protocol-fixture-server': '^1' } },
-      'apps/cli/package.json': { name: '@deepseek-ai/dsh-cli', dependencies: { 'cli-lib': '^1', '@deepseek-ai/dsh-mcp-client': 'workspace:^' } },
+      'packages/mcp/mcp-client/package.json': { name: '@mice-ai/mice-mcp-client', dependencies: { 'protocol-sdk': '^1' }, devDependencies: { 'protocol-fixture-server': '^1' } },
+      'apps/cli/package.json': { name: '@mice-ai/mice-cli', dependencies: { 'cli-lib': '^1', '@mice-ai/mice-mcp-client': 'workspace:^' } },
     })
 
     expect(tierExternalDeps(manifests, names)).toEqual(new Map([
@@ -177,18 +177,18 @@ describe('tierExternalDeps', () => {
   it('keeps a package runtime when any shipping area declares it, and excludes workspace links', () => {
     const { manifests, names } = workspace({
       'package.json': { devDependencies: { shared: '^1' } },
-      'packages/interaction/tui/package.json': { name: '@deepseek-ai/dsh-tui', dependencies: { shared: '^1', '@deepseek-ai/dsh-cli': 'workspace:^' } },
-      'apps/cli/package.json': { name: '@deepseek-ai/dsh-cli' },
+      'packages/interaction/tui/package.json': { name: '@mice-ai/mice-tui', dependencies: { shared: '^1', '@mice-ai/mice-cli': 'workspace:^' } },
+      'apps/cli/package.json': { name: '@mice-ai/mice-cli' },
     })
 
     expect(tierExternalDeps(manifests, names).get('shared')).toBe(true)
-    expect(tierExternalDeps(manifests, names).has('@deepseek-ai/dsh-cli')).toBe(false)
+    expect(tierExternalDeps(manifests, names).has('@mice-ai/mice-cli')).toBe(false)
   })
 
   it('excludes a repository directory that a manifest links as a dependency', () => {
     const { manifests, names } = workspace({
       'package.json': { devDependencies: { 'tsc-compat': 'link:./scripts/tsc-compat', 'lint-tool': '^1' } },
-      'packages/mcp/mcp-client/package.json': { name: '@deepseek-ai/dsh-mcp-client', dependencies: { 'local-helper': 'link:../../../scripts/local-helper', 'link-named-lib': '^1' } },
+      'packages/mcp/mcp-client/package.json': { name: '@mice-ai/mice-mcp-client', dependencies: { 'local-helper': 'link:../../../scripts/local-helper', 'link-named-lib': '^1' } },
     })
 
     expect(tierExternalDeps(manifests, names)).toEqual(new Map([
@@ -201,7 +201,7 @@ describe('tierExternalDeps', () => {
 
 describe('virtualManifest', () => {
   it('resolves a manifest from an ordinary prefix-matching store directory', () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-notices-prefix-'))
+    const root = mkdtempSync(join(tmpdir(), 'mice-notices-prefix-'))
     try {
       const name = '@scope/pkg'
       const version = '1.0.0'
@@ -217,7 +217,7 @@ describe('virtualManifest', () => {
   })
 
   it('falls back to a content scan when pnpm 11 truncates the store directory name', () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-notices-truncated-'))
+    const root = mkdtempSync(join(tmpdir(), 'mice-notices-truncated-'))
     try {
       const name = '@scope/pkg'
       const version = '2.0.0'
@@ -235,7 +235,7 @@ describe('virtualManifest', () => {
   })
 
   it('selects the requested version when the store retains historical copies', () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-notices-version-'))
+    const root = mkdtempSync(join(tmpdir(), 'mice-notices-version-'))
     try {
       const name = '@scope/pkg'
       const store = join(root, 'store')
@@ -253,7 +253,7 @@ describe('virtualManifest', () => {
   })
 
   it('returns undefined when neither the prefix nor the content scan finds the package', () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-notices-miss-'))
+    const root = mkdtempSync(join(tmpdir(), 'mice-notices-miss-'))
     try {
       const store = join(root, 'store')
       const other = join(store, 'other-pkg@1.0.0', 'node_modules', 'other-pkg')
@@ -273,7 +273,7 @@ describe('parseVendoredRows', () => {
 
     expect(rows.length).toBeGreaterThan(0)
     expect(rows).toContainEqual({
-      npmName: '@deepseek-ai/cordis',
+      npmName: '@mice-ai/cordis',
       upstreamName: 'cordis',
       upstream: 'https://github.com/cordiverse/cordis',
     })
@@ -285,17 +285,17 @@ describe('parseVendoredRows', () => {
     const rows = parseVendoredRows(readFileSync(resolve(root, 'vendor/im/README.md'), 'utf8'))
 
     // A package written in this repository states no upstream project.
-    expect(rows).toContainEqual({ npmName: '@deepseek-ai/cordis-plugin-im-adapter-telegram' })
+    expect(rows).toContainEqual({ npmName: '@mice-ai/cordis-plugin-im-adapter-telegram' })
   })
 
   it('reads a row for a package authored in this repository', () => {
-    expect(parseVendoredRows('| `x/` | `@deepseek-ai/x` | — | 1.0.0 | none: written here | — |\n')).toEqual([
-      { npmName: '@deepseek-ai/x' },
+    expect(parseVendoredRows('| `x/` | `@mice-ai/x` | — | 1.0.0 | none: written here | — |\n')).toEqual([
+      { npmName: '@mice-ai/x' },
     ])
   })
 
   it('yields nothing when the table columns change, so the generator fails loud', () => {
-    expect(parseVendoredRows('| `cordis/` | `@deepseek-ai/cordis` | cordis | 4.0.0 | https://example.com | `abc123` |\n')).toEqual([])
+    expect(parseVendoredRows('| `cordis/` | `@mice-ai/cordis` | cordis | 4.0.0 | https://example.com | `abc123` |\n')).toEqual([])
   })
 
   it.each(VENDORED_TREES)('covers every directory of $directory, so no package can drop out of the notices', ({ directory, readme }) => {
@@ -330,7 +330,7 @@ describe('parsePyprojectRequirements', () => {
       'docs = ["sphinx>=7"]',
       '',
       '[tool.hatch.build.targets.wheel]',
-      'packages = ["src/deepseek_harness"]',
+      'packages = ["src/mice"]',
       '',
       '[tool.pytest.ini_options]',
       'testpaths = ["tests"]',
@@ -387,11 +387,11 @@ describe('collectPythonDependencies', () => {
 
   it('excludes normalized local project names without exempting a third-party prefix', () => {
     const pyprojects = [
-      '[project]\nname = "deepseek-harness-runtime-bin"\ndependencies = ["pydantic"]\n',
-      '[project]\nname = "deepseek-harness-sdk"\ndependencies = ["DeepSeek.Harness_Runtime-Bin", "deepseek-unrelated"]\n',
+      '[project]\nname = "mice-runtime-bin"\ndependencies = ["pydantic"]\n',
+      '[project]\nname = "mice-sdk"\ndependencies = ["Mice.Harness_Runtime-Bin", "compat-unrelated"]\n',
     ]
     expect(() => collectPythonDependencies(pyprojects)).toThrow(
-      'python dependency deepseek-unrelated is missing from PYTHON_METADATA',
+      'python dependency compat-unrelated is missing from PYTHON_METADATA',
     )
   })
 })

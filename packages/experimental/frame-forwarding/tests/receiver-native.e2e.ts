@@ -45,7 +45,7 @@ function channel(bindings: FrameForwardingBindings, readbackTimeoutMs = 10_000, 
 }
 const connection = (value: number) => value as FrameConnectionId
 
-// macOS needs only the Xcode command-line tools. Run `pnpm --filter @deepseek-ai/dsh-desktop run build:native` first.
+// macOS needs only the Xcode command-line tools. Run `pnpm --filter @mice-ai/mice-desktop run build:native` first.
 describe.skipIf(process.platform !== 'darwin')('built frame-forwarding receiver', () => {
   let temporary = ''
   let producer = ''
@@ -96,14 +96,14 @@ describe.skipIf(process.platform !== 'darwin')('built frame-forwarding receiver'
     } finally { if (timer !== undefined) clearTimeout(timer) }
   }
   beforeAll(async () => {
-    temporary = await mkdtemp(join(tmpdir(), 'dsh-office-frame-forwarding-'))
+    temporary = await mkdtemp(join(tmpdir(), 'mice-office-frame-forwarding-'))
     producer = await variant('current')
     expect(existsSync(addon), 'run build:native before native e2e').toBe(true)
     newerProducer = await variant('protocol-v3', ['transport.h',
-      '#define DSH_FRAME_FORWARDING_PROTOCOL_VERSION 2', '#define DSH_FRAME_FORWARDING_PROTOCOL_VERSION 3'])
+      '#define MICE_FRAME_FORWARDING_PROTOCOL_VERSION 2', '#define MICE_FRAME_FORWARDING_PROTOCOL_VERSION 3'])
     // A protocol 1 producer, such as Kit 0.2.3's, names version 1 in a hello the size of the whole fixed packet.
     olderProducer = await variant('protocol-v1', ['transport.h',
-      '#define DSH_FRAME_FORWARDING_PROTOCOL_VERSION 2', '#define DSH_FRAME_FORWARDING_PROTOCOL_VERSION 1'],
+      '#define MICE_FRAME_FORWARDING_PROTOCOL_VERSION 2', '#define MICE_FRAME_FORWARDING_PROTOCOL_VERSION 1'],
     ['transport.cc', 'offsetof(MachMessage, text) + aligned_text', 'offsetof(MachMessage, trailer)'])
     // A producer of an earlier build declares no transferable channel in its hello.
     legacyProducer = await variant('pid-bound', ['fixture-client.cc', 'hello_transferable | hello_producer_local_handles;', '0;'])

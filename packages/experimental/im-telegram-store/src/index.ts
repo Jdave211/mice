@@ -1,5 +1,5 @@
 /**
- * The `telegram-store` service of the Telegram IM adapter over dsh's own durable storage.
+ * The `telegram-store` service of the Telegram IM adapter over mice's own durable storage.
  *
  * What a Telegram account must keep across restarts splits by what losing it means:
  *
@@ -14,11 +14,11 @@
  * The entry mounts the plugin; the record shapes, the domain, the credential keys and the service object live in
  * [`./store.ts`](./store.ts), which the tests read directly.
  *
- * @module @deepseek-ai/dsh-im-telegram-store
+ * @module @mice-ai/mice-im-telegram-store
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
+import type { Context } from '@mice-ai/cordis'
+import z from '@mice-ai/schemastery'
 import { createStore, PLUGIN_NAME, telegramDomain } from './store.ts'
 
 export type {

@@ -2,14 +2,14 @@
 import { createHash } from 'node:crypto'
 import { chmod, mkdir, readFile } from 'node:fs/promises'
 import { join, win32 } from 'node:path'
-import { isWsl, type HostEnvironmentFacts } from '@deepseek-ai/dsh-native-command'
-import { writeFileAtomic } from '@deepseek-ai/dsh-atomic-write'
-import { NativeError } from '@deepseek-ai/dsh-cua/native-client'
-import type { SubprocessRuntime } from '@deepseek-ai/dsh-subprocess'
+import { isWsl, type HostEnvironmentFacts } from '@mice-ai/mice-native-command'
+import { writeFileAtomic } from '@mice-ai/mice-atomic-write'
+import { NativeError } from '@mice-ai/mice-cua/native-client'
+import type { SubprocessRuntime } from '@mice-ai/mice-subprocess'
 import { z } from 'zod'
 import type { NativeArchitecture } from './native-build.ts'
 
-/** DSH execution environment, independently of the Windows desktop it controls. */
+/** MICE execution environment, independently of the Windows desktop it controls. */
 export type WindowsHost = 'windows' | 'wsl'
 
 /**
@@ -55,7 +55,7 @@ async function command(spec: WslPreparation, argv: string[]): Promise<string> {
  * @returns Windows architecture and a WSL-visible cache directory on the Windows filesystem.
  */
 export async function prepareWsl(spec: WslPreparation): Promise<{ architecture: NativeArchitecture; cacheDirectory: string }> {
-  const script = "[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); @{ architecture = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant(); cache = [IO.Path]::Combine([Environment]::GetFolderPath('LocalApplicationData'), 'DeepSeekHarness', 'cua') } | ConvertTo-Json -Compress"
+  const script = "[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); @{ architecture = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant(); cache = [IO.Path]::Combine([Environment]::GetFolderPath('LocalApplicationData'), 'Mice', 'cua') } | ConvertTo-Json -Compress"
   try {
     const output = await command(spec, [spec.powershellPath, '-NoProfile', '-NonInteractive', '-Command', script])
     const result = z.object({ architecture: z.enum(['x64', 'arm64']), cache: z.string().refine(value => win32.isAbsolute(value)) }).strict().parse(JSON.parse(output))
@@ -79,7 +79,7 @@ export async function retainWslHelper(helperPath: string, cacheDirectory: string
   const bytes = await readFile(helperPath, { signal })
   const digest = createHash('sha256').update(bytes).digest('hex')
   const directory = join(cacheDirectory, digest)
-  const retained = join(directory, 'dsh-cua-windows.exe')
+  const retained = join(directory, 'mice-cua-windows.exe')
   await mkdir(directory, { recursive: true })
   let existing: Buffer | undefined
   try { existing = await readFile(retained, { signal }) } catch (error) {

@@ -1,28 +1,28 @@
 /**
  * Single replay-aware token-meter service for request and surface pressure.
  *
- * @module @deepseek-ai/dsh-token-meter
+ * @module @mice-ai/mice-token-meter
  */
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-compaction-image-offload/projection'
-import z from '@deepseek-ai/schemastery'
-import type { LlmImageRequestPricing, LlmRuntime, Message, TokenUsage } from '@deepseek-ai/dsh-llm'
-import { deepFreeze } from '@deepseek-ai/dsh-util-values'
+import { Context, Service } from '@mice-ai/cordis'
+import type {} from '@mice-ai/mice-compaction-image-offload/projection'
+import z from '@mice-ai/schemastery'
+import type { LlmImageRequestPricing, LlmRuntime, Message, TokenUsage } from '@mice-ai/mice-llm'
+import { deepFreeze } from '@mice-ai/mice-util-values'
 import type {
   EpochHeader,
   Session,
   SessionEvent,
   SessionSeq as SessionSeqType,
   SessionLogOffset as SessionLogOffsetType,
-} from '@deepseek-ai/dsh-session'
+} from '@mice-ai/mice-session'
 import {
   isSurfaceEvent,
   SessionLogOffset,
   SessionSeq,
-} from '@deepseek-ai/dsh-session'
-import { canonicalHeader, headerEquals } from '@deepseek-ai/dsh-session-store'
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
+} from '@mice-ai/mice-session'
+import { canonicalHeader, headerEquals } from '@mice-ai/mice-session-store'
+import type { ProjectionHandle } from '@mice-ai/mice-session-projection'
 import type {
   ContextPressureProjection,
   TokenMeasurement,
@@ -76,7 +76,7 @@ function validateConfigKeys(config: TokenMeterConfig): void {
   }
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@mice-ai/cordis' {
   interface Context {
     tokenMeter: TokenMeter
   }

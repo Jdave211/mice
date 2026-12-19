@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/cordis-plugin-im-core",
+  "name": "@mice-ai/cordis-plugin-im-core",
   "description": "Core components of Satorijs",
   "version": "5.0.1-alpha.3",
   "type": "module",
@@ -13,7 +13,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "vendor/im/core"
   },
   "bugs": {
@@ -31,7 +31,7 @@
     "ecosystem": {
       "name": "im",
       "pattern": [
-        "@deepseek-ai/cordis-plugin-im-*"
+        "@mice-ai/cordis-plugin-im-*"
       ]
     },
     "service": {
@@ -41,18 +41,18 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis-plugin-http": "workspace:~"
+    "@mice-ai/cordis-plugin-http": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/satori-element": "workspace:~",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cosmokit": "workspace:~",
+    "@mice-ai/satori-element": "workspace:~",
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/cosmokit": "workspace:~",
     "path-to-regexp": "^8.3.0",
     "path-to-regexp-typed": "^8.0.0",
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@mice-ai/schemastery": "workspace:~"
   },
   "publishConfig": {
     "access": "public"

@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-remote-config",
+  "name": "@mice-ai/mice-remote-config",
   "description": "Periodic remote configuration retrieval with persistent validated snapshots",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/boot/remote-config"
   },
   "type": "module",
@@ -32,25 +32,25 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-storage-domain": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-storage-domain": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-storage-domain": "workspace:*",
-    "@deepseek-ai/dsh-storage": "workspace:*",
-    "@deepseek-ai/dsh-storage-json": "workspace:*",
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-storage-domain": "workspace:*",
+    "@mice-ai/mice-storage": "workspace:*",
+    "@mice-ai/mice-storage-json": "workspace:*",
     "@types/js-yaml": "^4.0.9",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/dsh-deepseek-account": "workspace:*",
-    "@deepseek-ai/dsh-http-proxy": "workspace:*"
+    "@mice-ai/cordis-plugin-loader": "workspace:~",
+    "@mice-ai/cordis-plugin-include": "workspace:~",
+    "@mice-ai/mice-compat-account": "workspace:*",
+    "@mice-ai/mice-http-proxy": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@mice-ai/mice-timeout": "workspace:*",
+    "@mice-ai/schemastery": "workspace:~",
     "js-yaml": "^4.3.2",
     "zod": "4.6.6",
-    "@deepseek-ai/dsh-anonymous-user-id": "workspace:*"
+    "@mice-ai/mice-anonymous-user-id": "workspace:*"
   }
 }

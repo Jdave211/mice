@@ -2,11 +2,11 @@
 /** Confirmed type filters compose with folding, live rows, raw details, and picked-row navigation. */
 
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { bindSnapshotSelector, makeTranslate, sessionSnapshot } from '@deepseek-ai/dsh-client-test-runtime'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { createSnapshotStore } from '@mice-ai/mice-client-store'
+import { bindSnapshotSelector, makeTranslate, sessionSnapshot } from '@mice-ai/mice-client-test-runtime'
+import type { SessionId } from '@mice-ai/mice-session/types'
 import { afterEach, beforeEach, expect, it } from 'vitest'
-import { createDocumentPortal } from '@deepseek-ai/dsh-client-ui-renderer/src/client/document-portal.tsx'
+import { createDocumentPortal } from '@mice-ai/mice-client-ui-renderer/src/client/document-portal.tsx'
 import { InspectorTable, type InspectorTableProps } from '../src/client/views/InspectorTable.tsx'
 import type { InspectorRecord, InspectorRow } from '../src/client/views/table-model.ts'
 import { en } from '../src/client/locales.ts'

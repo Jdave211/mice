@@ -38,7 +38,7 @@ const CONFIG_GLOB = 'packages/*/*/tsdown.config.ts'
 const PLATFORM_SOURCE = 'packages/client/web/src/platform.ts'
 const PARSER_PRELOAD_SOURCE = 'packages/client/modules/src/index.ts'
 const STATIC_PRESET_SOURCE = 'packages/client/tsdown.client.ts'
-const CORDIS = '@deepseek-ai/cordis'
+const CORDIS = '@mice-ai/cordis'
 /** Stylesheet requests the dynamic build preset compiles: CSS Modules, global sheets, and `?inline` text. */
 const STYLESHEET_REQUEST = /\.css(?:\?inline)?$/u
 const INLINE_STYLESHEET_QUERY = /\?inline$/u
@@ -65,13 +65,13 @@ export interface ClientDeclaration {
   readonly name: string
   readonly manifest: string
   readonly dynamic: boolean
-  /** String `dsh.client.platform`; undefined without a row or a string platform. */
+  /** String `mice.client.platform`; undefined without a row or a string platform. */
   readonly platform: string | undefined
-  /** Whether the row declares `dsh.client.immediately: true`. */
+  /** Whether the row declares `mice.client.immediately: true`. */
   readonly immediately: boolean
   readonly external: readonly string[]
   readonly runtimeSourceUses: Readonly<Record<string, readonly string[]>>
-  /** Exact runtime specifiers used to validate `dsh.client.external` declarations. */
+  /** Exact runtime specifiers used to validate `mice.client.external` declarations. */
   readonly runtimeSourceSpecifiers: Readonly<Record<string, readonly string[]>>
   /** Informational package dependencies declared by the row. */
   readonly inject: readonly string[]
@@ -311,7 +311,7 @@ interface ManifestDocument {
 }
 
 /**
- * Repair malformed or redundant `dsh.client` declaration entries.
+ * Repair malformed or redundant `mice.client` declaration entries.
  * @param root - Absolute repository root.
  * @param facts - Facts used by the verification pass.
  * @returns Repository-relative manifests written by the fixer.
@@ -333,8 +333,8 @@ export function fixClientPackageManifests(root: string, facts: ClientPackageFact
   const baseline = baselineRequests(facts)
   for (const declaration of facts.declarations.filter(entry => entry.dynamic)) {
     const target = document(declaration.manifest)
-    const dsh = isRecord(target.manifest.dsh) ? target.manifest.dsh : undefined
-    const client = isRecord(dsh?.client) ? dsh.client : undefined
+    const mice = isRecord(target.manifest.mice) ? target.manifest.mice : undefined
+    const client = isRecord(mice?.client) ? mice.client : undefined
     if (client === undefined) continue
     target.changed = normalizeClientArray(client, 'inject', () => false) || target.changed
     target.changed = normalizeClientArray(
@@ -380,13 +380,13 @@ function collectModeViolations(facts: ClientPackageFacts): string[] {
   for (const pkg of facts.packages) {
     if (pkg.dynamic && pkg.staticLinked) {
       violations.push(
-        pkg.manifest + ': ' + pkg.name + ' declares dsh.client and uses the staticLinked preset;'
+        pkg.manifest + ': ' + pkg.name + ' declares mice.client and uses the staticLinked preset;'
         + ' a client package must be dynamic or statically linked, not both',
       )
     } else if (!pkg.dynamic && !pkg.staticLinked) {
       violations.push(
         pkg.manifest + ': ' + pkg.name + ' has no supported client package mode;'
-        + ' declare dsh.client or use the staticLinked preset',
+        + ' declare mice.client or use the staticLinked preset',
       )
     }
   }
@@ -401,7 +401,7 @@ function collectModeViolations(facts: ClientPackageFacts): string[] {
     violations.push(
       PLATFORM_SOURCE + ': workspace platform module ' + JSON.stringify(specifier)
       + ' belongs to ' + owner + ', whose build does not use the staticLinked preset,'
-      + ' and has no dsh.client row of the same package name with immediately: true',
+      + ' and has no mice.client row of the same package name with immediately: true',
     )
   }
 
@@ -410,7 +410,7 @@ function collectModeViolations(facts: ClientPackageFacts): string[] {
     if (rowPackageOf(specifier, rows) === undefined) {
       violations.push(
         PLATFORM_SOURCE + ': parser-preloaded external ' + JSON.stringify(specifier)
-        + ' has no dynamic dsh.client row',
+        + ' has no dynamic mice.client row',
       )
     }
     if (!facts.parserPreloadIds.includes(stripClientSuffix(specifier))) {
@@ -440,9 +440,9 @@ function collectModuleViolations(facts: ClientPackageFacts): string[] {
     for (const field of ['external', 'inject'] as const) {
       const seen = new Set<string>()
       for (const value of pkg[field]) {
-        if (value === '') violations.push(pkg.manifest + ': dsh.client.' + field + ' contains an empty value')
+        if (value === '') violations.push(pkg.manifest + ': mice.client.' + field + ' contains an empty value')
         else if (seen.has(value)) {
-          violations.push(pkg.manifest + ': dsh.client.' + field + ' lists ' + JSON.stringify(value) + ' twice')
+          violations.push(pkg.manifest + ': mice.client.' + field + ' lists ' + JSON.stringify(value) + ' twice')
         }
         seen.add(value)
       }
@@ -452,18 +452,18 @@ function collectModuleViolations(facts: ClientPackageFacts): string[] {
       if (specifier === '') continue
       if (baseline(specifier)) {
         violations.push(
-          pkg.manifest + ': dsh.client.external repeats baseline module ' + JSON.stringify(specifier)
+          pkg.manifest + ': mice.client.external repeats baseline module ' + JSON.stringify(specifier)
           + '; remove the explicit declaration',
         )
         continue
       }
       const supplier = rowPackageOf(specifier, rows)
       if (supplier === pkg.name) {
-        violations.push(pkg.manifest + ': dsh.client.external names its own row ' + JSON.stringify(specifier))
+        violations.push(pkg.manifest + ': mice.client.external names its own row ' + JSON.stringify(specifier))
       } else if (supplier !== undefined) {
         // The iframe provider shares the registry's Realm error identity; this is an infrastructure edge, not UI composition.
-        const realmProvider = pkg.name === '@deepseek-ai/dsh-client-script-realm-iframe'
-          && specifier === '@deepseek-ai/dsh-client-script-realm/client'
+        const realmProvider = pkg.name === '@mice-ai/mice-client-script-realm-iframe'
+          && specifier === '@mice-ai/mice-client-script-realm/client'
         if (pkg.manifest.startsWith(CLIENT_FEATURE_PREFIX) && !isInfrastructureRow(byName.get(supplier)) && !realmProvider) {
           violations.push(
             pkg.manifest + ': client feature package requests runtime external ' + JSON.stringify(specifier)
@@ -476,7 +476,7 @@ function collectModuleViolations(facts: ClientPackageFacts): string[] {
         if (pkg.runtimeSourceSpecifiers[specifier] === undefined
           && pkg.runtimeSourceSpecifiers[specifier + '/client'] === undefined) {
           violations.push(
-            pkg.manifest + ': dsh.client.external ' + JSON.stringify(specifier)
+            pkg.manifest + ': mice.client.external ' + JSON.stringify(specifier)
             + ' has no runtime import or re-export in production source; remove the stale declaration',
           )
           continue
@@ -485,10 +485,10 @@ function collectModuleViolations(facts: ClientPackageFacts): string[] {
       } else {
         const owner = stripClientSuffix(specifier)
         violations.push(
-          pkg.manifest + ': dsh.client.external ' + JSON.stringify(specifier) + ' has no supplier;'
+          pkg.manifest + ': mice.client.external ' + JSON.stringify(specifier) + ' has no supplier;'
           + (byName.has(owner)
             ? ' workspace package ' + owner
-              + ' declares no dynamic dsh.client row and the shell does not seed this specifier'
+              + ' declares no dynamic mice.client row and the shell does not seed this specifier'
             : ' no dynamic row or PLATFORM_MODULES entry answers it'),
         )
       }
@@ -559,7 +559,7 @@ function formatCycle(
   const entry = cycle[0]
   const chain = cycle.map(edge => edge.from + ' --(' + edge.specifier + ')-->').join(' ')
   const manifest = entry === undefined ? 'packages/client' : byName.get(entry.from)?.manifest ?? entry.from
-  return manifest + ': synchronous dsh.client.external cycle: ' + chain + ' ' + (entry?.from ?? '')
+  return manifest + ': synchronous mice.client.external cycle: ' + chain + ' ' + (entry?.from ?? '')
 }
 
 /** Whether the dynamic build preset builds this package's browser face, the only face that emits package assets. */
@@ -581,7 +581,7 @@ function collectAssetViolations(facts: ClientPackageFacts): string[] {
     }
     if (declared && !covered) {
       violations.push(
-        pkg.manifest + ': ' + pkg.name + ' declares ' + exportKey + ' without a dsh.client row for platform "web";'
+        pkg.manifest + ': ' + pkg.name + ' declares ' + exportKey + ' without a mice.client row for platform "web";'
         + ' only dynamic Web Client packages publish package assets',
       )
     }
@@ -655,7 +655,7 @@ function readClientTypedRoots(root: string): ReadonlySet<string> {
 
 interface Manifest {
   name?: unknown
-  dsh?: unknown
+  mice?: unknown
   exports?: unknown
   dependencies?: Record<string, string>
   peerDependencies?: Record<string, string>
@@ -669,8 +669,8 @@ function readDeclaration(
 ): ClientDeclaration | undefined {
   const manifest = JSON.parse(readFileSync(resolve(root, manifestPath), 'utf8')) as Manifest
   if (typeof manifest.name !== 'string') return undefined
-  const dsh = isRecord(manifest.dsh) ? manifest.dsh : undefined
-  const rawClient = dsh?.client
+  const mice = isRecord(manifest.mice) ? manifest.mice : undefined
+  const rawClient = mice?.client
   const assetExport = isRecord(manifest.exports) ? manifest.exports[PACKAGE_ASSET_EXPORT] : undefined
   const rowless = {
     name: manifest.name, manifest: manifestPath, dynamic: false, platform: undefined, immediately: false,
@@ -679,7 +679,7 @@ function readDeclaration(
   } satisfies ClientDeclaration
   if (rawClient === undefined) return rowless
   if (!isRecord(rawClient)) {
-    malformed.push(manifestPath + ': ' + manifest.name + ' dsh.client must be an object')
+    malformed.push(manifestPath + ': ' + manifest.name + ' mice.client must be an object')
     return rowless
   }
   return {
@@ -706,7 +706,7 @@ function stringArray(
 ): readonly string[] {
   if (value === undefined) return []
   if (!Array.isArray(value) || value.some(entry => typeof entry !== 'string')) {
-    malformed.push(manifestPath + ': ' + packageName + ' dsh.client.' + field + ' must be a string array')
+    malformed.push(manifestPath + ': ' + packageName + ' mice.client.' + field + ' must be a string array')
     return []
   }
   return value as string[]
@@ -724,7 +724,7 @@ async function readStaticLinkedRoster(root: string): Promise<Set<string>> {
     const loaded = await import(pathToFileURL(resolve(root, configPath)).href) as { default?: unknown }
     if (typeof loaded.default !== 'function') continue
     const configs = (loaded.default as (input: { env: Record<string, string> }) => unknown)({
-      env: { DSH_BUILD_FACE: 'client' },
+      env: { MICE_BUILD_FACE: 'client' },
     })
     if (!Array.isArray(configs) || !predicate(configs)) continue
     const manifest = JSON.parse(
@@ -938,7 +938,7 @@ function packageNameOf(specifier: string): string {
  * Whether a specifier is a request every dynamic bundle already makes: a baseline module, or its `/client` subpath,
  * which the build preset and the module table resolve to the same entry.
  * @param facts - Platform module lists.
- * @returns The predicate over declared `dsh.client.external` specifiers.
+ * @returns The predicate over declared `mice.client.external` specifiers.
  */
 function baselineRequests(facts: ClientPackageFacts): (specifier: string) => boolean {
   const baseline = new Set([...facts.platformModules, ...facts.preloadedExternals])

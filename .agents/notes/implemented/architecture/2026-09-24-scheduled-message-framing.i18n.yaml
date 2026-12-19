@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-24-scheduled-message-framing.md
 /agent-note-delivered-reminders-are-framed-as-scheduled-messages-from-the-user:
-  en: f524c3b0ee74c586
-  zh: ec4e85f0fd853532
+  en: 258e1db682bb13be
+  zh: 2d55a7a7a8821a16
 /agent-note-delivered-reminders-are-framed-as-scheduled-messages-from-the-user/problem:
   en: 57f2fb0a35f6a420
   zh: 7174afde673c62d6
 /agent-note-delivered-reminders-are-framed-as-scheduled-messages-from-the-user/decision:
-  en: 136514e302d80f4c
-  zh: b34e140f41547d06
+  en: 170cd044477726f7
+  zh: 65bd3ae46d736293
 /agent-note-delivered-reminders-are-framed-as-scheduled-messages-from-the-user/alternatives-considered:
   en: 49cc4e396052fc09
   zh: adb8b01f29ce76fb

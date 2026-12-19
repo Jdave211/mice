@@ -5,13 +5,13 @@
  * never provider selection or network access.
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { AssembleContext } from '@deepseek-ai/dsh-system-prompt'
-import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
-import type { GenericCallView, ToolResult, WebSearchResultView, WebSource } from '@deepseek-ai/dsh-tools'
-import { truncateWithoutSplittingSurrogatePair } from '@deepseek-ai/dsh-output-retention'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
-import type { WebSearchResult, WebSearchSource } from '@deepseek-ai/dsh-web'
+import type { Context } from '@mice-ai/cordis'
+import type { AssembleContext } from '@mice-ai/mice-system-prompt'
+import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@mice-ai/mice-tools'
+import type { GenericCallView, ToolResult, WebSearchResultView, WebSource } from '@mice-ai/mice-tools'
+import { truncateWithoutSplittingSurrogatePair } from '@mice-ai/mice-output-retention'
+import type { JsonValue } from '@mice-ai/mice-util-values'
+import type { WebSearchResult, WebSearchSource } from '@mice-ai/mice-web'
 import { EXTERNAL_WEB_CONTENT_NOTICE } from './trust.ts'
 import { addWhenRouteReady } from './readiness.ts'
 
@@ -26,7 +26,7 @@ export const WEB_SEARCH_MAX_QUERIES = 10
 
 /**
  * Default cap on one source summary, in characters: the upper end of the
- * 600–800 character range the DeepSeek Search guide gives for summaries meant
+ * 600–800 character range the Mice Search guide gives for summaries meant
  * for model reading. One call's summaries total at most this cap times the
  * source cap.
  */
@@ -342,7 +342,7 @@ function mergeSearchResults(
  * @param maxQueries - the deployment's query cap enforced before provider calls.
  * @param summaryMaxChars - the deployment's per-source summary cap in the output value.
  * @param timeoutMs - the cooperative tool-call budget (ms) attached as the tool's
- *   `ToolDefinition.timeoutMs` for `@deepseek-ai/dsh-tool-call-timeout-policy` to enforce.
+ *   `ToolDefinition.timeoutMs` for `@mice-ai/mice-tool-call-timeout-policy` to enforce.
  * @param fetchOffered - whether this plugin currently gives the assembling scope `web_fetch`,
  *   which the guidance then recommends as the follow-up tool.
  */

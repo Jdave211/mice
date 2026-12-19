@@ -3,7 +3,7 @@ import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { WebBootGraph } from '@deepseek-ai/dsh-client-modules'
+import type { WebBootGraph } from '@mice-ai/mice-client-modules'
 import { chromium } from 'playwright'
 import { expect, it, onTestFailed, onTestFinished } from 'vitest'
 import { launchWebScaffold, watchConsole } from './scaffold.ts'
@@ -13,12 +13,12 @@ const OVERLAY = fileURLToPath(new URL('./client-isolation.overlay.yml', import.m
 const FORGE = new URL('../../../packages/experimental/forge-bundle/', import.meta.url)
 const FIXTURE = fileURLToPath(new URL('./fixtures/plugins/fixture-live-client', import.meta.url))
 const LIVE = '@fixture/live-client'
-const SCHEDULE = '@deepseek-ai/dsh-client-ui-schedule'
-const FORGE_UI = '@deepseek-ai/dsh-experimental-client-ui-forge'
-const SIDEBAR = '@deepseek-ai/dsh-client-ui-sidebar'
+const SCHEDULE = '@mice-ai/mice-client-ui-schedule'
+const FORGE_UI = '@mice-ai/mice-experimental-client-ui-forge'
+const SIDEBAR = '@mice-ai/mice-client-ui-sidebar'
 
 it('keeps each opted-in package in its own iframe across rebuilds until the package is removed', async () => {
-  const fixture = await mkdtemp(join(tmpdir(), 'dsh-client-isolation-'))
+  const fixture = await mkdtemp(join(tmpdir(), 'mice-client-isolation-'))
   onTestFinished(() => rm(fixture, { recursive: true, force: true }))
   await cp(FIXTURE, fixture, { recursive: true })
   const file = join(fixture, 'client.js')
@@ -57,7 +57,7 @@ it('keeps each opted-in package in its own iframe across rebuilds until the pack
     })
   }
   const boot = await page.evaluate(() => {
-    const { entries, batches } = (window as { __DSH_BOOT__?: WebBootGraph }).__DSH_BOOT__!
+    const { entries, batches } = (window as { __MICE_BOOT__?: WebBootGraph }).__MICE_BOOT__!
     return {
       isolated: Object.fromEntries(entries.filter(row => row.isolation !== undefined).map(row => [row.id, row.isolation])),
       batched: batches.flatMap(batch => batch.entries),

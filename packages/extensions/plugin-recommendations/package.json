@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-plugin-recommendations",
+  "name": "@mice-ai/mice-plugin-recommendations",
   "description": "Official plugin suggestions with explicit user activation and persistent conversation decisions",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/extensions/plugin-recommendations"
   },
   "type": "module",
@@ -37,35 +37,35 @@
   },
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-plugin-manager": "workspace:*",
-    "@deepseek-ai/dsh-app-boot": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-skill": "workspace:*"
+    "@mice-ai/mice-plugin-manager": "workspace:*",
+    "@mice-ai/mice-app-boot": "workspace:*",
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-typert-protocol": "workspace:*",
+    "@mice-ai/mice-llm": "workspace:*",
+    "@mice-ai/mice-skill": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-store": "workspace:*",
-    "@deepseek-ai/dsh-plugin-manager": "workspace:*",
-    "@deepseek-ai/dsh-app-boot": "workspace:*",
-    "@deepseek-ai/dsh-package-manifest": "workspace:*",
-    "@deepseek-ai/dsh-api-remote-access": "workspace:*",
-    "@deepseek-ai/dsh-skill": "workspace:*",
-    "@deepseek-ai/dsh-session-data-persisted": "workspace:*"
+    "@mice-ai/mice-brand": "workspace:*",
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-typert-protocol": "workspace:*",
+    "@mice-ai/mice-llm": "workspace:*",
+    "@mice-ai/mice-agent": "workspace:*",
+    "@mice-ai/mice-session": "workspace:*",
+    "@mice-ai/mice-session-store": "workspace:*",
+    "@mice-ai/mice-plugin-manager": "workspace:*",
+    "@mice-ai/mice-app-boot": "workspace:*",
+    "@mice-ai/mice-package-manifest": "workspace:*",
+    "@mice-ai/mice-api-remote-access": "workspace:*",
+    "@mice-ai/mice-skill": "workspace:*",
+    "@mice-ai/mice-session-data-persisted": "workspace:*"
   },
   "dependencies": {
     "zod": "4.6.6",
-    "@deepseek-ai/dsh-client-ui-plugin-recommendations": "workspace:*",
-    "@deepseek-ai/dsh-action-cards": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-action-cards": "workspace:*",
-    "@deepseek-ai/dsh-official-bundles": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*"
+    "@mice-ai/mice-client-ui-plugin-recommendations": "workspace:*",
+    "@mice-ai/mice-action-cards": "workspace:*",
+    "@mice-ai/mice-client-ui-action-cards": "workspace:*",
+    "@mice-ai/mice-official-bundles": "workspace:*",
+    "@mice-ai/mice-util-values": "workspace:*"
   },
   "files": [
     "icon.svg",

@@ -3,13 +3,13 @@ description: "通过托管的 Node 进程提供本地执行环境。"
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-environment-local
+# @mice-ai/mice-environment-local
 
 [English](README.md) | 中文
 
 ## 概述
 
-在本地 Node 进程中运行环境函数，origin 回调仍在 dsh 中执行。该提供方向共享注册表贡献稳定的环境标识、显示名称和传输实现。文件系统和进程操作使用配置的本地工作目录，以及执行进程的权限。执行进程在首次使用时启动，并复用至连接断开或提供方卸载。该包具有实验性，需要显式组合。
+在本地 Node 进程中运行环境函数，origin 回调仍在 mice 中执行。该提供方向共享注册表贡献稳定的环境标识、显示名称和传输实现。文件系统和进程操作使用配置的本地工作目录，以及执行进程的权限。执行进程在首次使用时启动，并复用至连接断开或提供方卸载。该包具有实验性，需要显式组合。
 
 ## 目录
 
@@ -28,8 +28,8 @@ kind: "package-reference"
 挂载注册表和提供方，然后将贡献的环境标识传给 `ctx.environments.define` 返回的运行器。多个提供方实例可以贡献不同的本地环境。
 
 ```yaml
-- name: '@deepseek-ai/dsh-environment'
-- name: '@deepseek-ai/dsh-environment-local'
+- name: '@mice-ai/mice-environment'
+- name: '@mice-ai/mice-environment-local'
   config:
     handle: local
     displayName: Local workspace
@@ -46,7 +46,7 @@ kind: "package-reference"
 | `killGraceMs` | 2000 | 在为 `exec` 进程组预留协商的宽限时间后，终止守护进程的额外宽限时间 |
 | `maxStderrBytes` | 64 KiB | 保留的守护进程 stderr 字节数 |
 
-[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-environment-local)提供完整的字段参考。默认守护进程是已安装的 `dsh-environment` 打包产物，需要 Node 24。卸载提供方会移除环境标识并关闭其连接。强制终止守护进程前，提供方预留注册表为 `exec` 进程组协商的宽限时间，再加上本提供方的额外 `killGraceMs`。注册表负责取消、结果校验和 origin 回调，与 SSH 环境一致。
+[配置目录](../../../docs/config-catalog.zh.md#mice-aimice-environment-local)提供完整的字段参考。默认守护进程是已安装的 `mice-environment` 打包产物，需要 Node 24。卸载提供方会移除环境标识并关闭其连接。强制终止守护进程前，提供方预留注册表为 `exec` 进程组协商的宽限时间，再加上本提供方的额外 `killGraceMs`。注册表负责取消、结果校验和 origin 回调，与 SSH 环境一致。
 
 -----
 
@@ -56,7 +56,7 @@ kind: "package-reference"
 <details>
 <summary>实现细节——点击展开</summary>
 
-传输实现每次打开通道时，均通过 `ctx.subprocess` 启动全新的 `daemon.js serve --stdio` 进程；通道保持活跃期间，注册表复用该进程。该进程以 `--ripgrep` 接收本宿主打包的 ripgrep，即本地 `glob` 和 `grep` 运行的可执行文件；无法解析该可执行文件时，进程不带它启动，提供方记录一条写明原因的警告，`glob` 和 `grep` 在该环境中以 `SEARCH_FAILED` 失败。传输实现负责进程的启动和终止。标准输入和输出承载注册表的通用协议。守护进程提供其自身进程中的文件系统和进程 API，注册表则在 dsh 中分发 origin 回调。提供方保留有大小上限的 stderr，以说明启动和连接失败的原因。将 Electron 可执行文件用作 Node 可执行文件时，会为其设置 `ELECTRON_RUN_AS_NODE=1`。
+传输实现每次打开通道时，均通过 `ctx.subprocess` 启动全新的 `daemon.js serve --stdio` 进程；通道保持活跃期间，注册表复用该进程。该进程以 `--ripgrep` 接收本宿主打包的 ripgrep，即本地 `glob` 和 `grep` 运行的可执行文件；无法解析该可执行文件时，进程不带它启动，提供方记录一条写明原因的警告，`glob` 和 `grep` 在该环境中以 `SEARCH_FAILED` 失败。传输实现负责进程的启动和终止。标准输入和输出承载注册表的通用协议。守护进程提供其自身进程中的文件系统和进程 API，注册表则在 mice 中分发 origin 回调。提供方保留有大小上限的 stderr，以说明启动和连接失败的原因。将 Electron 可执行文件用作 Node 可执行文件时，会为其设置 `ELECTRON_RUN_AS_NODE=1`。
 
 [`src/index.ts`](src/index.ts) 负责提供方配置、进程创建和注册表登记。
 

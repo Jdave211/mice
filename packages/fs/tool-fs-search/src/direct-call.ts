@@ -1,7 +1,7 @@
-/** Shared top-level-call post-policy selection for search result spill. @module dsh-tool-fs-search/direct-call */
+/** Shared top-level-call post-policy selection for search result spill. @module mice-tool-fs-search/direct-call */
 
-import type { PostToolDecision, ToolDefinition, ToolExecution, ToolExecutionResult } from '@deepseek-ai/dsh-tools'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import type { PostToolDecision, ToolDefinition, ToolExecution, ToolExecutionResult } from '@mice-ai/mice-tools'
+import type { JsonValue } from '@mice-ai/mice-util-values'
 
 /**
  * Return the accepted canonical value only when this tool's definition, or an entry a root derived from it

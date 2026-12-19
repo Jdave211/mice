@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-10-public-package-manifest.md
 /agent-note-public-package-manifest-fields:
-  en: 1ea0f036c6d0ba67
-  zh: 3e885b6827315f74
+  en: d4ecb7f9340a0723
+  zh: 97d863e653679601
 /agent-note-public-package-manifest-fields/problem:
-  en: e4bafc2b26cae6d2
-  zh: f8226b200b627c55
+  en: f87de13b72b2a83a
+  zh: c2966176033faefb
 /agent-note-public-package-manifest-fields/decision:
-  en: 8586a9687da8e327
-  zh: 2dcd1c1fdb856412
+  en: f6c185771759339c
+  zh: f4a0c995c4e0ca43
 /agent-note-public-package-manifest-fields/alternatives-considered:
-  en: 656ef2c1e7853d01
-  zh: 21c525fda71c6def
+  en: 001899c9ff49f23e
+  zh: 7d386122d701de32
 /agent-note-public-package-manifest-fields/consequences:
-  en: 7221805e563eceb2
-  zh: d171144ecef841e9
+  en: badfee07e684c8d1
+  zh: 74c6f6f04a63bc65

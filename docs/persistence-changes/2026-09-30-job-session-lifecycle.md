@@ -28,11 +28,11 @@ baseline: false
 changes:
   - root: "event:job/registered"
     previous: null
-    after: "f5520c1d261ca86ea03735799c311a0a9ede8babb588cf0a65422576d2ee0ad1"
+    after: "999b23e9be2684f2bd1d1baa29429ab510389769b9cd46f806d39d7f51f42c45"
     decision: same-version
   - root: "event:job/settled"
     previous: null
-    after: "edd37b1e4974af648633014435572089b1e8fb71910468a0767a7e28fdd22abf"
+    after: "a412d9d2d0c8dd5df177da885e90828747d8e24d50fd0db3b6a541127d3d32f5"
     decision: same-version
 ```
 

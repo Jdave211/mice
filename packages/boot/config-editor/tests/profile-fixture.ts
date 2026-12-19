@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader, { type Entry, type EntryOptions } from '@deepseek-ai/cordis-plugin-loader'
-import { initProfile, mountRootInclude, PROFILE_PATCH_FILENAME, readProfilePatches, type ProfileContext } from '@deepseek-ai/dsh-app-boot'
+import { Context } from '@mice-ai/cordis'
+import Loader, { type Entry, type EntryOptions } from '@mice-ai/cordis-plugin-loader'
+import { initProfile, mountRootInclude, PROFILE_PATCH_FILENAME, readProfilePatches, type ProfileContext } from '@mice-ai/mice-app-boot'
 import ConfigEditor from '../src/index.ts'
 
 /** Module name of the probe row plugin: its `Config` rejects a config that sets `invalid`, and its start throws a config's `fail` text. */
@@ -17,7 +17,7 @@ export const PROBE = 'cordis:probe'
 export const WAITING = 'cordis:waiting'
 
 /** The profile patch of a new profile: the header comment above an empty patch list. */
-export const TEMPLATE = `# Your patch layer for this dsh profile, applied after every bundle layer:
+export const TEMPLATE = `# Your patch layer for this mice profile, applied after every bundle layer:
 # a top-level YAML array of loader patch entries (id-targeted config
 # overrides, disables, and insert lists; \`!!js\` expressions allowed).
 []
@@ -36,7 +36,7 @@ type ProbeConfig = Record<string, unknown>
  * for one row, for the warnings logged so far, and for the profile patch.
  */
 export async function editorProfile(options: { bundle?: EntryOptions[]; patch?: string; home?: string } = {}) {
-  const home = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-config-editor-')))
+  const home = realpathSync(mkdtempSync(join(tmpdir(), 'mice-config-editor-')))
   const ctx = new Context()
   onTestFinished(async () => {
     await ctx.fiber.dispose()
@@ -47,7 +47,7 @@ export async function editorProfile(options: { bundle?: EntryOptions[]; patch?: 
   const bundle = join(dir, 'node_modules', 'test-bundle')
   mkdirSync(bundle, { recursive: true })
   writeFileSync(join(home, 'package.json'), '{"name":"test-installation"}\n')
-  writeFileSync(join(bundle, 'package.json'), JSON.stringify({ name: 'test-bundle', version: '1.0.0', dsh: { bundle: { patch: PROFILE_PATCH_FILENAME } } }))
+  writeFileSync(join(bundle, 'package.json'), JSON.stringify({ name: 'test-bundle', version: '1.0.0', mice: { bundle: { patch: PROFILE_PATCH_FILENAME } } }))
   writeFileSync(join(bundle, PROFILE_PATCH_FILENAME), JSON.stringify([{ insert: options.bundle ?? [] }]))
   writeFileSync(join(dir, 'cordis.yml'), '[]\n')
   const profile: ProfileContext = {
@@ -64,7 +64,7 @@ export async function editorProfile(options: { bundle?: EntryOptions[]; patch?: 
     name: 'probe',
     Config: { '~standard': {
       version: 1,
-      vendor: 'dsh-config-editor-tests',
+      vendor: 'mice-config-editor-tests',
       validate: (value: ProbeConfig) => value.invalid === undefined ? { value } : { issues: [{ message: 'invalid is not a probe field' }] },
     } },
     apply(_ctx: Context, config: ProbeConfig) {

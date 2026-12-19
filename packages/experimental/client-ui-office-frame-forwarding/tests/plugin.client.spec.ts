@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 /** Default Desktop Office contributions and their Remote namespace belong to the Client plugin lifecycle. */
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 import type { OfficeDocumentId } from '../src/types.ts'
 import { officeLease } from './helpers/office-lease.client.ts'
-import { Context, Service } from '@deepseek-ai/cordis'
-import type { TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
+import { Context, Service } from '@mice-ai/cordis'
+import type { TypertRemoteContribution } from '@mice-ai/mice-typert-protocol'
 import { afterEach, expect, test, vi } from 'vitest'
 import * as plugin from '../src/client/mount.ts'
 import type { OfficePreviewClient } from '../src/client/service.ts'
@@ -13,7 +13,7 @@ import { fakeFrameForwarding } from './helpers/frame-forwarding.client.ts'
 
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks() })
 
-const contribution: TypertRemoteContribution = { package: '@deepseek-ai/dsh-client-ui-office-frame-forwarding', descriptors: [] }
+const contribution: TypertRemoteContribution = { package: '@mice-ai/mice-client-ui-office-frame-forwarding', descriptors: [] }
 
 test('exports only the mount and its injections at runtime', () => {
   expect(Object.keys(plugin).sort()).toEqual(['inject', 'mountOfficePreview'])

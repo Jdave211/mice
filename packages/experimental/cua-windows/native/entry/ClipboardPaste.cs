@@ -1,9 +1,9 @@
 // Paste publishes clipboard data immediately and leaves it available after dispatching Control+V.
 using System.Runtime.InteropServices;
 using System.Text;
-using DeepSeek.Cua.Protocol;
+using Mice.Cua.Protocol;
 
-namespace DeepSeek.Cua.Windows;
+namespace Mice.Cua.Windows;
 
 internal sealed class ClipboardPaste
 {

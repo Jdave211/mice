@@ -1,0 +1,68 @@
+# SDK-profile patch for a deterministic parent model that selects a route for
+# a separate SDK child runtime. Both runtimes persist their request headers.
+
+- id: llm-compat
+  name: '@mice-ai/mice-llm-compat-api-key'
+  disabled: true
+
+- id: tool-subagent
+  name: '@mice-ai/mice-tool-subagent'
+  disabled: true
+
+- id: sdk-jsonrpc-server
+  name: '@mice-ai/mice-sdk-jsonrpc-server'
+  disabled: true
+
+- id: session-persistence-jsonl
+  name: '@mice-ai/mice-session-persistence-jsonl'
+  config:
+    root: !!js miceHomePath('sessions')
+    compression: none
+
+- insert:
+    - id: mock-llm
+      name: '../../../packages/subagent/subagent-mice-sdk/tests/fixtures/loader/mock-delegating-llm.ts'
+      disabled: !!js process.env.MICE_SNAPSHOT !== 'record'
+
+    - id: subagent-mice-sdk
+      name: '@mice-ai/mice-subagent-mice-sdk'
+      config:
+        profile: sdk
+        patches: !!js JSON.parse(process.env.MICE_TEST_CHILD_PATCHES ?? '[]')
+        miceHome: !!js process.env.MICE_TEST_CHILD_HOME
+        provider: mock
+        model: mock-routed
+        env:
+          MICE_TELEMETRY_DISABLED: '1'
+
+    - id: subagent-model-selection-settings
+      name: '@mice-ai/mice-tool-subagent/model-selection-settings'
+      config:
+        enabled: true
+        allowedModels:
+          - provider: mock
+            model: mock-routed
+
+    - id: tool-subagent-mice-sdk
+      name: '../../../packages/subagent/subagent-mice-sdk/tests/fixtures/loader/scoped-tool-subagent.ts'
+      config:
+        provider: mice-sdk
+        toolName: subagent
+        agentOptions:
+          maxTokens: 777
+        maxDepth: 'provider-managed'
+
+    - id: sdk-jsonrpc-server-dynamic-live
+      name: '@mice-ai/mice-sdk-jsonrpc-server'
+      inject: [sdkAppStartup, loader]
+      disabled: !!js process.env.MICE_SNAPSHOT !== 'record'
+      config:
+        maxTokensAsSuccess: true
+
+- id: session-log-compat
+  config:
+    enabled: false
+
+- insert:
+    - id: await-external-subagents
+      name: '../../../packages/test-support/session-snapshot/tests/fixtures/subagent-settlement-barrier.ts'

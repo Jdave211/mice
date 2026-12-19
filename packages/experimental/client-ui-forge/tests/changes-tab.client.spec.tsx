@@ -4,12 +4,12 @@ import { useSyncExternalStore } from 'react'
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import './fonts-dom.client.ts'
-import type { PaneId, SidebarRightTabActions, SidebarRightTabInfo, TabId } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { bindSnapshotSelector, makeTranslate, responsiveHooks } from '@deepseek-ai/dsh-client-test-runtime'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { RemoteError, type RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
-import { fileAddressFor } from '@deepseek-ai/dsh-util-workspace-path'
+import type { PaneId, SidebarRightTabActions, SidebarRightTabInfo, TabId } from '@mice-ai/mice-client-ui-sidebar-right/client'
+import { createSnapshotStore } from '@mice-ai/mice-client-store'
+import { bindSnapshotSelector, makeTranslate, responsiveHooks } from '@mice-ai/mice-client-test-runtime'
+import type { SessionId } from '@mice-ai/mice-session/types'
+import { RemoteError, type RemoteResult } from '@mice-ai/mice-typert-protocol'
+import { fileAddressFor } from '@mice-ai/mice-util-workspace-path'
 import { CHANGES_KIND, changesAddress, type ChangesParams, type ChangesSource } from '../src/client/changes-address.ts'
 import * as DiffFileModule from '../src/client/DiffFile.tsx'
 import type { ReviewActions } from '../src/client/ReviewComposer.tsx'
@@ -35,10 +35,10 @@ import type {
 import type {
   ChangeRequestKey, ForgeCheckId, ForgeCommitList, ForgeReviewData, ForgeReviewId, ForgeReviewThread, ForgeReviewWriteResult,
   ForgeThreadId,
-} from '@deepseek-ai/dsh-experimental-forge/types'
+} from '@mice-ai/mice-experimental-forge/types'
 import { check, entry, hostCopy, ready, snapshot } from './client-fixtures.client.ts'
 import { reviewComment, reviewThread } from './thread-fixtures.client.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
 const english = makeTranslate(en)
 /** Copy of a view of a GitHub pull request, which names the code host and the noun. */
@@ -585,9 +585,9 @@ describe('ChangesTab tooltips', () => {
     Object.defineProperty(name, 'scrollWidth', { value: 240, configurable: true })
     Object.defineProperty(name, 'clientWidth', { value: 120, configurable: true })
     fireEvent.pointerEnter(row)
-    expect([name.hasAttribute('data-marquee'), name.style.getPropertyValue('--dsh-marquee-range')]).toEqual([true, '120px'])
+    expect([name.hasAttribute('data-marquee'), name.style.getPropertyValue('--mice-marquee-range')]).toEqual([true, '120px'])
     fireEvent.pointerLeave(row)
-    expect([name.hasAttribute('data-marquee'), name.style.getPropertyValue('--dsh-marquee-range')]).toEqual([false, ''])
+    expect([name.hasAttribute('data-marquee'), name.style.getPropertyValue('--mice-marquee-range')]).toEqual([false, ''])
   })
 
   it('repeats a badge in a tooltip only where its words are cut, on hover or pinned by a press', async () => {
@@ -898,7 +898,7 @@ describe('ChangesTab local reads', () => {
     m.view.unmount()
 
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    expect(() => mount({ contentId: 'dsh-resource://forge-changes/s1/remote' })).toThrow('not a changes address')
+    expect(() => mount({ contentId: 'mice-resource://forge-changes/s1/remote' })).toThrow('not a changes address')
   })
 })
 

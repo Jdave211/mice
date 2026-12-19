@@ -1,7 +1,7 @@
 /**
  * Desktop Host side of the shared-texture channel: one connection to Main's `shared-texture-ingress.node` endpoint
  * that sends DSTX v3 present requests and settles each from Main's replies. Requests come from native modules in the
- * Host through the `dsh_shared_texture_sink_v2` ABI in `shared-texture-sink.h` and are answered through its C
+ * Host through the `mice_shared_texture_sink_v2` ABI in `shared-texture-sink.h` and are answered through its C
  * callbacks; JavaScript opens and closes the connection and hands its `sink` to such a module. A reader thread
  * receives replies, enforces each request's delivery deadline, and settles every outstanding request as invalidated
  * when Main disconnects or JavaScript closes the connection. The platform transport lives in `hop-darwin.cc` (Mach
@@ -11,10 +11,10 @@
  * endpoint, the pipe broke, the ingress port became a dead name, or Main dropped the connection because a reply could
  * not be delivered), whether the reader observes it or a send runs into it, the connection is disconnected: every
  * unsettled request settles as invalidated (after a failed delivery when it had none), JavaScript then receives
- * exactly one `disconnected` event, and every later `present` returns DSH_SHARED_TEXTURE_PRESENT_DISCONNECTED. A
+ * exactly one `disconnected` event, and every later `present` returns MICE_SHARED_TEXTURE_PRESENT_DISCONNECTED. A
  * JavaScript `close` has the same effect without the event. A request whose send succeeded is settled this way even
- * when the connection ended during that send, and its `present` still returns DSH_SHARED_TEXTURE_PRESENT_OK. Any other
- * refusal (the 128-request limit, invalid frame fields, a send timeout) returns DSH_SHARED_TEXTURE_PRESENT_REJECTED and
+ * when the connection ended during that send, and its `present` still returns MICE_SHARED_TEXTURE_PRESENT_OK. Any other
+ * refusal (the 128-request limit, invalid frame fields, a send timeout) returns MICE_SHARED_TEXTURE_PRESENT_REJECTED and
  * leaves the connection usable.
  */
 #include <node_api.h>
@@ -72,7 +72,7 @@ bool valid_frame(const Frame& frame) {
 }
 
 struct Pending {
-  dsh_shared_texture_callbacks_v2 callbacks{};
+  mice_shared_texture_callbacks_v2 callbacks{};
   /** Local to the Host: Main never sees it, and its expiry fails only the delivery while the slot stays held. */
   Clock::time_point deadline;
   /** The request left the Host: its send succeeded or a reply arrived. An unsent request belongs to its `present` call. */
@@ -82,7 +82,7 @@ struct Pending {
 
 /** One completion to report after the state lock is released. */
 struct Completion {
-  dsh_shared_texture_callbacks_v2 callbacks{};
+  mice_shared_texture_callbacks_v2 callbacks{};
   bool settled = false;   // false: delivered
   bool failed = false;    // delivered with `error`
   std::string error;
@@ -92,8 +92,8 @@ struct Completion {
 class Connection {
  public:
   explicit Connection(std::unique_ptr<hop::Transport> transport) : transport_(std::move(transport)) {
-    sink.magic = DSH_SHARED_TEXTURE_SINK_MAGIC;
-    sink.version = DSH_SHARED_TEXTURE_SINK_VERSION;
+    sink.magic = MICE_SHARED_TEXTURE_SINK_MAGIC;
+    sink.version = MICE_SHARED_TEXTURE_SINK_VERSION;
     sink.ctx = this;
     sink.retain = [](void* ctx) { static_cast<Connection*>(ctx)->retain(); };
     sink.release = [](void* ctx) { static_cast<Connection*>(ctx)->release(); };
@@ -113,18 +113,18 @@ class Connection {
 
   /**
    * Admit, send, and track one request.
-   * @returns DSH_SHARED_TEXTURE_PRESENT_OK when the request reached Main. Otherwise the request did not leave the Host,
-   *   no completion follows, and `error` holds the reason: DSH_SHARED_TEXTURE_PRESENT_DISCONNECTED when the connection
-   *   was closed or lost, DSH_SHARED_TEXTURE_PRESENT_REJECTED when only this request was refused.
+   * @returns MICE_SHARED_TEXTURE_PRESENT_OK when the request reached Main. Otherwise the request did not leave the Host,
+   *   no completion follows, and `error` holds the reason: MICE_SHARED_TEXTURE_PRESENT_DISCONNECTED when the connection
+   *   was closed or lost, MICE_SHARED_TEXTURE_PRESENT_REJECTED when only this request was refused.
    */
-  int present(const Frame& frame, const dsh_shared_texture_callbacks_v2& callbacks, std::string& error) {
-    if (!valid_frame(frame)) { error = kInvalidFrame; return DSH_SHARED_TEXTURE_PRESENT_REJECTED; }
+  int present(const Frame& frame, const mice_shared_texture_callbacks_v2& callbacks, std::string& error) {
+    if (!valid_frame(frame)) { error = kInvalidFrame; return MICE_SHARED_TEXTURE_PRESENT_REJECTED; }
     hop::Transport* transport = nullptr;
     uint64_t request_id = 0;
     {
       std::lock_guard<std::mutex> lock(mutex_);
-      if (!open_ || stop_requested_ || broken_) { error = kNotOpen; return DSH_SHARED_TEXTURE_PRESENT_DISCONNECTED; }
-      if (pending_.size() >= kMaxPending) { error = kLimit; return DSH_SHARED_TEXTURE_PRESENT_REJECTED; }
+      if (!open_ || stop_requested_ || broken_) { error = kNotOpen; return MICE_SHARED_TEXTURE_PRESENT_DISCONNECTED; }
+      if (pending_.size() >= kMaxPending) { error = kLimit; return MICE_SHARED_TEXTURE_PRESENT_REJECTED; }
       request_id = next_request_id.fetch_add(1);
       Pending entry;
       entry.callbacks = callbacks;
@@ -153,21 +153,21 @@ class Connection {
     }
     const auto found = pending_.find(request_id);
     // A request a reply already answered reached Main even when its send reported failure.
-    if (found == pending_.end() || found->second.sent) return DSH_SHARED_TEXTURE_PRESENT_OK;
+    if (found == pending_.end() || found->second.sent) return MICE_SHARED_TEXTURE_PRESENT_OK;
     if (!sent) {
       pending_.erase(found);
-      if (outcome == hop::Sent::Broken) return DSH_SHARED_TEXTURE_PRESENT_DISCONNECTED;
+      if (outcome == hop::Sent::Broken) return MICE_SHARED_TEXTURE_PRESENT_DISCONNECTED;
       // A failed send refuses only this request unless the connection ended meanwhile.
       if (!open_ || stop_requested_ || broken_) {
         error = kNotOpen;
-        return DSH_SHARED_TEXTURE_PRESENT_DISCONNECTED;
+        return MICE_SHARED_TEXTURE_PRESENT_DISCONNECTED;
       }
-      return DSH_SHARED_TEXTURE_PRESENT_REJECTED;
+      return MICE_SHARED_TEXTURE_PRESENT_REJECTED;
     }
     // Sent requests stay tracked even when the connection closed meanwhile: the reader settles them after this send.
     found->second.sent = true;
     if (open_ && found->second.deadline < wait_until_ && transport_) transport_->wake();
-    return DSH_SHARED_TEXTURE_PRESENT_OK;
+    return MICE_SHARED_TEXTURE_PRESENT_OK;
   }
 
   /** Start the reader thread; it owns one reference and the single thread slot of `events`. */
@@ -192,16 +192,16 @@ class Connection {
     if (reader_.joinable()) reader_.join();
   }
 
-  dsh_shared_texture_sink_v2 sink{};
+  mice_shared_texture_sink_v2 sink{};
   bool closed = false;            // JavaScript thread only.
   bool cleanup_registered = false;  // JavaScript thread only.
 
  private:
-  static int present_from_sink(void* ctx, const dsh_shared_texture_frame_v2* input, const dsh_shared_texture_callbacks_v2* callbacks,
+  static int present_from_sink(void* ctx, const mice_shared_texture_frame_v2* input, const mice_shared_texture_callbacks_v2* callbacks,
                                char* err_buf, size_t err_cap) {
     std::string error;
     Frame frame;
-    int result = DSH_SHARED_TEXTURE_PRESENT_REJECTED;
+    int result = MICE_SHARED_TEXTURE_PRESENT_REJECTED;
     if (!input || !callbacks || !callbacks->on_delivered || !callbacks->on_settled || (!input->metadata_json && input->metadata_len)
         || input->metadata_len > dstx::kMaxMetadataBytes) {
       error = kInvalidFrame;
@@ -213,7 +213,7 @@ class Connection {
       frame.pixel_format = input->pixel_format;
       if (input->metadata_len) frame.metadata = std::string_view(input->metadata_json, input->metadata_len);
       result = static_cast<Connection*>(ctx)->present(frame, *callbacks, error);
-      if (result == DSH_SHARED_TEXTURE_PRESENT_OK) return result;
+      if (result == MICE_SHARED_TEXTURE_PRESENT_OK) return result;
     }
     if (err_buf && err_cap) std::snprintf(err_buf, err_cap, "%s", error.c_str());
     return result;
@@ -406,7 +406,7 @@ napi_value connect(napi_env env, napi_callback_info info) {
   auto connection = new Connection(std::move(transport));
   napi_threadsafe_function events = nullptr;
   connection->retain();
-  if (napi_create_threadsafe_function(env, args[1], nullptr, string(env, "DSH shared-texture hop"), 0, 1, connection,
+  if (napi_create_threadsafe_function(env, args[1], nullptr, string(env, "MICE shared-texture hop"), 0, 1, connection,
       [](napi_env, void* data, void*) { static_cast<Connection*>(data)->release(); }, nullptr, dispatch, &events) != napi_ok) {
     connection->release();
     connection->release();
@@ -432,7 +432,7 @@ napi_value connect(napi_env env, napi_callback_info info) {
   }
   connection->retain();
   if (napi_create_external(env, &connection->sink, [](napi_env, void* data, void*) {
-    auto sink = static_cast<dsh_shared_texture_sink_v2*>(data);
+    auto sink = static_cast<mice_shared_texture_sink_v2*>(data);
     sink->release(sink->ctx);
   }, nullptr, &sink) != napi_ok) {
     connection->release();

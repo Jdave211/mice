@@ -5,36 +5,36 @@
 /:
   en: 8148fef9eb6f852e
   zh: f4419bed153c9760
-/deepseek-ai-dsh-sdk-app:
-  en: 1393fc0c2c6cf60c
-  zh: 61e2f2c46463101b
-/deepseek-ai-dsh-sdk-app/summary:
-  en: 5583f814d74d685f
-  zh: 7d52ecc2cdcd78d4
-/deepseek-ai-dsh-sdk-app/table-of-contents:
+/mice-ai-mice-sdk-app:
+  en: 7e986a7d94af291e
+  zh: 0cdacb8662758b85
+/mice-ai-mice-sdk-app/summary:
+  en: 67c3ddd4f8135788
+  zh: 22da6024efed20da
+/mice-ai-mice-sdk-app/table-of-contents:
   en: 4e53164159b5ce41
   zh: 89582dc0294d0776
-/deepseek-ai-dsh-sdk-app/use-this-package:
-  en: 00ad84c64b625aeb
-  zh: 4241b463fdd18870
-/deepseek-ai-dsh-sdk-app/model-experience:
+/mice-ai-mice-sdk-app/use-this-package:
+  en: 0ab511d35cf67bd2
+  zh: 8c780b552bf5efb0
+/mice-ai-mice-sdk-app/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
-/deepseek-ai-dsh-sdk-app/model-experience/sdk-model-context:
+/mice-ai-mice-sdk-app/model-experience/sdk-model-context:
   en: 4f88e647c6df4f42
   zh: 2bd3e4b0bdfe9412
-/deepseek-ai-dsh-sdk-app/model-experience/sdk-model-context/what-the-model-sees:
-  en: 602988e126aa3500
-  zh: 725916e7d71bacbf
-/deepseek-ai-dsh-sdk-app/model-experience/sdk-model-context/token-effect:
-  en: 9a273e12c82fcc16
-  zh: f2478542e8484c39
-/deepseek-ai-dsh-sdk-app/model-experience/sdk-model-context/kv-cache-effect:
-  en: 5e19e674e1bed26b
-  zh: dda083b85020f33a
-/deepseek-ai-dsh-sdk-app/known-limitations-and-deferred-work:
-  en: a7c9c2fe9bd0deae
-  zh: 675b70d6f41eb9d6
-/deepseek-ai-dsh-sdk-app/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-sdk-app/model-experience/sdk-model-context/what-the-model-sees:
+  en: 06f36856499fe2ec
+  zh: 7c66dd91ca858f43
+/mice-ai-mice-sdk-app/model-experience/sdk-model-context/token-effect:
+  en: bd69dfea046bb0fc
+  zh: bdf42c0de1355b02
+/mice-ai-mice-sdk-app/model-experience/sdk-model-context/kv-cache-effect:
+  en: b90ef832b6a6428d
+  zh: 5c09b979080a602c
+/mice-ai-mice-sdk-app/known-limitations-and-deferred-work:
+  en: adefc5049c5a3bcd
+  zh: 0861b4dd243a11d7
+/mice-ai-mice-sdk-app/known-limitations-and-deferred-work/dev-note:
   en: d4728807367f8c1c
   zh: f610e8c78eb71683

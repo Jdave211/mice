@@ -1,8 +1,8 @@
 // Held keys and buttons share one dispatch order across all connections to this desktop executor.
 using System.Globalization;
-using DeepSeek.Cua.Protocol;
+using Mice.Cua.Protocol;
 
-namespace DeepSeek.Cua.Windows;
+namespace Mice.Cua.Windows;
 
 internal sealed class HeldInputs(Action<Win32.Input> send)
 {

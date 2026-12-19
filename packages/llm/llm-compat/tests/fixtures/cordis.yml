@@ -1,0 +1,27 @@
+- name: '@mice-ai/mice-llm'
+- name: '@mice-ai/mice-session-store'
+- name: '@mice-ai/mice-session-data-persisted'
+- name: '@mice-ai/mice-session-projection'
+- name: '@mice-ai/mice-system-prompt'
+- name: '@mice-ai/mice-tools'
+- name: '@mice-ai/mice-tool-registry-native'
+- name: '@mice-ai/mice-agent'
+- name: '@mice-ai/mice-agent-loop'
+  config:
+    agents: []
+- name: '@mice-ai/mice-credentials-local'
+  config:
+    path: {{credentials}}
+    watch: false
+- name: '@mice-ai/mice-compat-auth'
+- name: '@mice-ai/mice-llm-compat-api-key'
+  config:
+    apiKeyEnv: MICE_API_KEY
+    baseURL: {{endpoint}}
+    thinking: enabled
+    reasoningEffort: high
+    maxTokens: 256000
+    streamIdleTimeoutMs: 300000
+- name: '@mice-ai/mice-llm-compat-account'
+  config:
+    baseURL: {{endpoint}}

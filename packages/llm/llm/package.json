@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-llm",
-  "description": "Provider-neutral LLM service interface for the DeepSeek Harness",
+  "name": "@mice-ai/mice-llm",
+  "description": "Provider-neutral LLM service interface for the Mice",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/llm/llm"
   },
   "type": "module",
@@ -58,22 +58,22 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-error": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/mice-error": "workspace:*",
+    "@mice-ai/cordis": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-util-crypto": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@mice-ai/mice-util-crypto": "workspace:*",
+    "@mice-ai/schemastery": "workspace:~",
     "zod": "4.6.6",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*"
+    "@mice-ai/mice-timeout": "workspace:*",
+    "@mice-ai/mice-brand": "workspace:*",
+    "@mice-ai/mice-util-values": "workspace:*",
+    "@mice-ai/mice-typert-protocol": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-attachment": "workspace:*",
-    "@deepseek-ai/dsh-error": "workspace:*",
-    "@deepseek-ai/dsh-package-manifest": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/mice-attachment": "workspace:*",
+    "@mice-ai/mice-error": "workspace:*",
+    "@mice-ai/mice-package-manifest": "workspace:*",
+    "@mice-ai/cordis": "workspace:~"
   }
 }

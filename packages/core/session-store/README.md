@@ -3,13 +3,13 @@ description: "The event-sourced session log and in-memory store for users and ma
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-session-store
+# @mice-ai/mice-session-store
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-session-store` records every model-visible fact in an append-only session log and derives model history from that record. Consumers can inspect, replay, fork, and flush sessions while preserving historical events; compaction hides superseded entries from the active conversation without deleting them. Sessions remain in memory unless a persistence backend is added, and durability checkpoints wait for configured backends. Choose this package wherever an agent needs a reconstructable session record; it does not call models.
+`mice-session-store` records every model-visible fact in an append-only session log and derives model history from that record. Consumers can inspect, replay, fork, and flush sessions while preserving historical events; compaction hides superseded entries from the active conversation without deleting them. Sessions remain in memory unless a persistence backend is added, and durability checkpoints wait for configured backends. Choose this package wherever an agent needs a reconstructable session record; it does not call models.
 
 ## Table of Contents
 
@@ -25,13 +25,13 @@ English | [中文](README.zh.md)
 <a id="use-this-package"></a>
 ## Use this package
 
-Mount `dsh-session-store` wherever a session must exist. It creates and holds event-sourced `Session` instances in memory; durable storage is layered on by a persistence plugin that subscribes to the `session/event` feed.
+Mount `mice-session-store` wherever a session must exist. It creates and holds event-sourced `Session` instances in memory; durable storage is layered on by a persistence plugin that subscribes to the `session/event` feed.
 
-Session Store builds `Session` and `SessionStore` on the data layer in [`dsh-session-data`](../session-data/README.md). Writable data comes from `ctx.sessionData` (`create`, `open`, and `fork`). `Session.fromData(data, options)` constructs a detached Session and `SessionStore.prepare(data, options)` constructs a store-owned, unentered Session over caller-owned data with the shared `SessionConstructionOptions` (`{ mode: 'create' | 'restore' }`). Publication stays explicit: after `await data.flush()`, the owner enters and announces the Session under its fiber effect and closes the data after teardown. These members reach the definition interfaces through module augmentation, so a program that calls them declares `@deepseek-ai/dsh-session-data` as a dependency.
+Session Store builds `Session` and `SessionStore` on the data layer in [`mice-session-data`](../session-data/README.md). Writable data comes from `ctx.sessionData` (`create`, `open`, and `fork`). `Session.fromData(data, options)` constructs a detached Session and `SessionStore.prepare(data, options)` constructs a store-owned, unentered Session over caller-owned data with the shared `SessionConstructionOptions` (`{ mode: 'create' | 'restore' }`). Publication stays explicit: after `await data.flush()`, the owner enters and announces the Session under its fiber effect and closes the data after teardown. These members reach the definition interfaces through module augmentation, so a program that calls them declares `@mice-ai/mice-session-data` as a dependency.
 
 ### When to choose it
 
-This plugin is the only provider of `ctx.sessions` on the Host: a plugin that injects `sessions` stays pending until this plugin loads. A package that only reads, names, or checks Session data imports [`@deepseek-ai/dsh-session`](../session/README.md) and needs no row. A package that imports this package in production code declares it in `peerDependencies`, so that it uses the `Session` class and the validation of the installed store; a bundle whose patch lists the row declares it in `dependencies`.
+This plugin is the only provider of `ctx.sessions` on the Host: a plugin that injects `sessions` stays pending until this plugin loads. A package that only reads, names, or checks Session data imports [`@mice-ai/mice-session`](../session/README.md) and needs no row. A package that imports this package in production code declares it in `peerDependencies`, so that it uses the `Session` class and the validation of the installed store; a bundle whose patch lists the row declares it in `dependencies`.
 
 ### Minimal configuration
 
@@ -39,19 +39,19 @@ A composition loads the plugin with one row. The plugin has no configuration fie
 
 ```yaml
 - id: session
-  name: '@deepseek-ai/dsh-session-store'
+  name: '@mice-ai/mice-session-store'
 ```
 
-Shipped profiles give this row the id `session`, and a patch addresses the row by that id. A row that names `@deepseek-ai/dsh-session` does not load, because that package exports no plugin: the Loader logs `invalid plugin, expect function or object with an "apply" method, received object` for the row, and every plugin that injects `sessions` stays pending.
+Shipped profiles give this row the id `session`, and a patch addresses the row by that id. A row that names `@mice-ai/mice-session` does not load, because that package exports no plugin: the Loader logs `invalid plugin, expect function or object with an "apply" method, received object` for the row, and every plugin that injects `sessions` stays pending.
 
 Code that creates a `Context` without the Loader mounts the default export:
 
 ```ts
-import { Context } from '@deepseek-ai/cordis'
-import { buildSessionHeader, type SessionId } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionStore from '@deepseek-ai/dsh-session-store'
+import { Context } from '@mice-ai/cordis'
+import { buildSessionHeader, type SessionId } from '@mice-ai/mice-session'
+import { brandString } from '@mice-ai/mice-brand'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import SessionStore from '@mice-ai/mice-session-store'
 
 const ctx = new Context()
 await ctx.plugin(PersistedSessionDataService)
@@ -63,7 +63,7 @@ const session = ctx.sessions.prepare(data, { mode: 'create' })
 
 ### Exports
 
-The package has one entry, its root. Apart from `SessionPreparationOptions`, the types that these exports name, such as `SessionEvent` and `SessionId`, come from [`@deepseek-ai/dsh-session`](../session/README.md).
+The package has one entry, its root. Apart from `SessionPreparationOptions`, the types that these exports name, such as `SessionEvent` and `SessionId`, come from [`@mice-ai/mice-session`](../session/README.md).
 
 | Export | Use |
 |---|---|
@@ -94,12 +94,12 @@ ctx.sessions.list()              // every live session, in creation order
 
 ### Interface and class names
 
-`ctx.sessions` and its methods return `interface Session`, which [`@deepseek-ai/dsh-session`](../session/README.md) declares, and the functions of this package that accept a Session take that interface. `Session.fromData(data, options)` returns the class this package exports under the same name. The class has private members, so TypeScript accepts it where the interface is required and rejects the interface where the class is required. A file that uses both names imports them under different local names:
+`ctx.sessions` and its methods return `interface Session`, which [`@mice-ai/mice-session`](../session/README.md) declares, and the functions of this package that accept a Session take that interface. `Session.fromData(data, options)` returns the class this package exports under the same name. The class has private members, so TypeScript accepts it where the interface is required and rejects the interface where the class is required. A file that uses both names imports them under different local names:
 
 ```ts
-import { Session } from '@deepseek-ai/dsh-session-store'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import type { SessionData } from '@deepseek-ai/dsh-session-data'
+import { Session } from '@mice-ai/mice-session-store'
+import type { Session as SessionInterface } from '@mice-ai/mice-session'
+import type { SessionData } from '@mice-ai/mice-session-data'
 
 export function detached(data: SessionData): SessionInterface {
   return Session.fromData(data, { mode: 'create' })
@@ -110,7 +110,7 @@ export function detached(data: SessionData): SessionInterface {
 
 ### Validate a log
 
-`validateSessionLog(header, events?, inheritedEventCount?, eventState?, projections?)` runs every check that constructing a Session performs, in the same two-phase order and with the same errors as that construction, without constructing one. Without `eventState` it checks borrowed seed values that were copied before validation; with `detached` or `shared-frozen` it validates and deeply freezes the adopted header in place and leaves events uncopied. The Session identity comes from `header.id`, and no in-memory inherited marker is appended. `checkSessionLog` in `dsh-session` runs the header, event-envelope, sequence, and inherited-cut checks; surface replay runs afterwards, when the Session is constructed or inside `validateSessionLog`, so a log that is invalid in several places can report a different first error than an interleaved per-event check.
+`validateSessionLog(header, events?, inheritedEventCount?, eventState?, projections?)` runs every check that constructing a Session performs, in the same two-phase order and with the same errors as that construction, without constructing one. Without `eventState` it checks borrowed seed values that were copied before validation; with `detached` or `shared-frozen` it validates and deeply freezes the adopted header in place and leaves events uncopied. The Session identity comes from `header.id`, and no in-memory inherited marker is appended. `checkSessionLog` in `mice-session` runs the header, event-envelope, sequence, and inherited-cut checks; surface replay runs afterwards, when the Session is constructed or inside `validateSessionLog`, so a log that is invalid in several places can report a different first error than an interleaved per-event check.
 
 <a id="append-and-derive"></a>
 
@@ -138,7 +138,7 @@ The [log format](../session/README.md#event-types-and-the-log-format) defines th
 
 `appendPluginRecord(session, type, data)` appends one plugin record for a package under `packages/experimental/`; the `verify-plugin-record-callers` check rejects any other production caller in this repository. Plugins outside this repository must not call it either, although no repository check can inspect them.
 
-Declare each record in `PluginRecordMap` through `@deepseek-ai/dsh-session/types`, with a description and an explicit payload type annotation in the owning experimental package's `src/`. Names use `plugin:<owner>/<record>`, where `owner` is the package name after removing the legacy `@deepseek-ai/dsh-experimental-` prefix when present, otherwise `@deepseek-ai/dsh-`; for example, `plugin:pi-extensions/entry`. TypeScript checks each name and payload against its declaration; the writer's runtime JSON snapshot rejects values that cannot be preserved losslessly. Put extension-defined or other dynamic names inside the payload of a declared record.
+Declare each record in `PluginRecordMap` through `@mice-ai/mice-session/types`, with a description and an explicit payload type annotation in the owning experimental package's `src/`. Names use `plugin:<owner>/<record>`, where `owner` is the package name after removing the legacy `@mice-ai/mice-experimental-` prefix when present, otherwise `@mice-ai/mice-`; for example, `plugin:pi-extensions/entry`. TypeScript checks each name and payload against its declaration; the writer's runtime JSON snapshot rejects values that cannot be preserved losslessly. Put extension-defined or other dynamic names inside the payload of a declared record.
 
 The [experimental persistence catalog](../../../docs/experimental-persistence-catalog.md) lists current plugin-record declarations with their owners, descriptions, payload type annotations, and source files. These declarations remain separate from `SessionEventMap`, expanded persistence schemas, released type history, and `KNOWN_SESSION_EVENT_TYPES`. Records carry `ignorable: true`: a build that does not recognize one retains and skips it on read. Records never enter the model-visible surface. Resume and fork carry them with the rest of the log; Session format migration keeps them on a best-effort basis.
 
@@ -150,7 +150,7 @@ The [experimental persistence catalog](../../../docs/experimental-persistence-ca
 
 `data.fork(childId, { at, meta? })` on writable or read-only Session data creates writable child data through that data context's `sessionData` service. `at` is the required inclusive source event seq: the child inherits `[0..at]`, receives the tagged inherited marker, and closes an open tail with forked tool results and step/turn closers. Read-only data bounds the shared parent prefix by `persistedEventCount` when that is smaller.
 
-Hand the child to `ctx.agents.createFromData(child, options)` or publish it through `ctx.sessions.prepare(child, { mode: 'create' })`, `await child.flush()`, `enter`, and `announce`; the caller owns the data and closes it after teardown. A rejected boundary throws `SessionForkError` with code `INVALID_BOUNDARY` from `@deepseek-ai/dsh-session`; array data without a service rejects with `SESSION_DATA_SERVICE_UNAVAILABLE`.
+Hand the child to `ctx.agents.createFromData(child, options)` or publish it through `ctx.sessions.prepare(child, { mode: 'create' })`, `await child.flush()`, `enter`, and `announce`; the caller owns the data and closes it after teardown. A rejected boundary throws `SessionForkError` with code `INVALID_BOUNDARY` from `@mice-ai/mice-session`; array data without a service rejects with `SESSION_DATA_SERVICE_UNAVAILABLE`.
 
 `SessionHeader.isSeeded` reports whether fork history exists without exposing a positional integer. `Session.inheritedEventCount` retains the exact checked `SessionLogOffset`; `ownEvents()` returns events at and after that cut, and `isOwnSeq(seq)` accepts only an existing child-owned position.
 
@@ -184,8 +184,8 @@ The package is built on event sourcing: a `Session` is an append-only log of typ
 | [`src/request-header.ts`](src/request-header.ts) | `request/header` folding and reconstruction |
 | [`src/tool-history.ts`](src/tool-history.ts) | Tool definitions and updates reconstructed from request headers and developer messages |
 | [`src/preparation.ts`](src/preparation.ts) | `SessionPreparation`: ownership of one unpublished Session |
-| [`dsh-session`](../session/README.md) | Event types, the `Session` and `SessionStore` interfaces, validators, fork seed, and repair |
-| [`dsh-util-values`](../../util/values/README.md) | Shared lossless JSON validation and detached snapshots |
+| [`mice-session`](../session/README.md) | Event types, the `Session` and `SessionStore` interfaces, validators, fork seed, and repair |
+| [`mice-util-values`](../../util/values/README.md) | Shared lossless JSON validation and detached snapshots |
 
 ### Append validation
 
@@ -195,7 +195,7 @@ Every append uses the shared iterative `snapshotJsonValue()` pass, which reads, 
 
 ### Derived history
 
-`deriveMessages()` caches deep-frozen projections and returns a fresh array per call. Plugin-owned projections change derived content without mutating recorded messages. Replacements and projection decisions invalidate the cache. [`deriveEventMessage`](../session/README.md#derived-history) in `@deepseek-ai/dsh-session` defines the message that each event derives to.
+`deriveMessages()` caches deep-frozen projections and returns a fresh array per call. Plugin-owned projections change derived content without mutating recorded messages. Replacements and projection decisions invalidate the cache. [`deriveEventMessage`](../session/README.md#derived-history) in `@mice-ai/mice-session` defines the message that each event derives to.
 
 `surface.systemNodes` exposes current system sequences and whether their logged content arrays are empty, in surface order. Each read scans the current surface nodes, so the list reflects actual replaced positions; citations outside a replaced range do not remove nodes.
 

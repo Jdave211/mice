@@ -3,7 +3,7 @@ description: "通过 present 声明交付可访问的文件；配置、Session �
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-tool-present
+# @mice-ai/mice-tool-present
 
 [English](README.md) | 中文
 
@@ -25,7 +25,7 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-共用的输出与文件链接指导由 [`dsh-deliverable-file-references`](../deliverable-file-references/README.zh.md) 提供，Web 与 SDK bundle 单独挂载该插件。
+共用的输出与文件链接指导由 [`mice-deliverable-file-references`](../deliverable-file-references/README.zh.md) 提供，Web 与 SDK bundle 单独挂载该插件。
 
 `present` 按 Session 的当前工作目录校验路径并记录绝对路径，因此后续目录切换不会让已交付文件指向其他位置。
 
@@ -34,7 +34,7 @@ kind: "package-reference"
 在 Agent 的 Cordis 组合中挂载，并提供 `tools`、`fs` 和 `turnBoundary` Session 投影：
 
 ```yaml
-- name: '@deepseek-ai/dsh-tool-present'
+- name: '@mice-ai/mice-tool-present'
   config:
     maxFiles: 8
 ```

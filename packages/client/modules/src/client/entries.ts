@@ -1,7 +1,7 @@
 /** Page-owned Loader entries; transport-independent reconciliation, retries and code replacement. */
-import type { FiberState } from '@deepseek-ai/cordis'
-import type { Entry, Loader } from '@deepseek-ai/cordis-plugin-loader'
-import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
+import type { FiberState } from '@mice-ai/cordis'
+import type { Entry, Loader } from '@mice-ai/cordis-plugin-loader'
+import type { ObservableSnapshot } from '@mice-ai/mice-client-store'
 import { parseBootManifest, readRelease } from './manifest.ts'
 import type { BootManifest, ClientModuleLoader } from './manifest.ts'
 import { ISOLATED_REALM_PROVIDER_ROWS } from './isolated-realms.ts'

@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-24-inbox-returns-claims-for-an-unopened-step.md
 /agent-note-the-inbox-returns-claims-for-an-unopened-step:
-  en: 81ec156a8858dca8
-  zh: e1df8434740ec7ed
+  en: 742a4830e6a059e1
+  zh: 808326f945f7334e
 /agent-note-the-inbox-returns-claims-for-an-unopened-step/problem:
   en: 667606a473836db2
   zh: 739a1c89fb03bd8d

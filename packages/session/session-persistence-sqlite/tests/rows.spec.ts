@@ -5,11 +5,11 @@ import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { zstdCompressSync } from 'node:zlib'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { SESSION_FORMAT_VERSION, SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionHeader } from '@deepseek-ai/dsh-session'
-import { SessionPersistenceCorruptionError } from '@deepseek-ai/dsh-session-persistence'
+import { Context } from '@mice-ai/cordis'
+import { createUserMessage } from '@mice-ai/mice-llm'
+import { SESSION_FORMAT_VERSION, SessionId, SessionLogOffset, SessionSeq } from '@mice-ai/mice-session'
+import type { SessionEvent, SessionHeader } from '@mice-ai/mice-session'
+import { SessionPersistenceCorruptionError } from '@mice-ai/mice-session-persistence'
 import * as plugin from '../src/index.ts'
 import { SqliteSessionPersistence } from '../src/persistence.ts'
 import { EVENT_CODEC_JSON, EVENT_CODEC_ZSTD, decodeRow, encodeRow, eventRow } from '../src/row.ts'
@@ -50,7 +50,7 @@ const sized = (length: number): SessionEvent<'session/title'> => {
 }
 
 async function fixture(overrides: Partial<SqliteStoreOptions> = {}) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-sqlite-rows-')), path = join(root, 'sessions.sqlite')
+  const root = await mkdtemp(join(tmpdir(), 'mice-sqlite-rows-')), path = join(root, 'sessions.sqlite')
   const logs = sqliteLogs(path, root, overrides)
   onTestFinished(async () => { try { await logs.close() } finally { await rm(root, { recursive: true, force: true }) } })
   const inspect = (): DatabaseSync => {
@@ -166,7 +166,7 @@ describe('plugin configuration', () => {
   })
 
   it('compresses large values and keeps the built-in derived tables when constructed without a compression setting', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-sqlite-row-defaults-'))
+    const root = await mkdtemp(join(tmpdir(), 'mice-sqlite-row-defaults-'))
     const ctx = new Context()
     onTestFinished(async () => { await ctx.fiber.dispose(); await rm(root, { recursive: true, force: true }) })
     const provider = new SqliteSessionPersistence(ctx, ctx, { root }, {

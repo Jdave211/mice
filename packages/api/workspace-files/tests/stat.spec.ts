@@ -2,14 +2,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mkdir, symlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { FsVersion } from '@deepseek-ai/dsh-fs'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import type { FsVersion } from '@mice-ai/mice-fs'
+import { brandString } from '@mice-ai/mice-brand'
 import { failureOf, openWorkspace, signal, type Harness } from './harness.ts'
 
 let harness: Harness
 
 beforeEach(async () => {
-  harness = await openWorkspace('dsh-workspace-files-stat-')
+  harness = await openWorkspace('mice-workspace-files-stat-')
 })
 
 afterEach(async () => {

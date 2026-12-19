@@ -1,6 +1,6 @@
 /**
  * Test-only Node-API addon standing in for Desktop's `shared-texture-hop.node` sink: it implements the
- * `dsh_shared_texture_sink_v2` ABI of Desktop's `shared-texture-sink.h`, records each presentation under an identifier
+ * `mice_shared_texture_sink_v2` ABI of Desktop's `shared-texture-sink.h`, records each presentation under an identifier
  * of its own (its position among accepted presentations, from "1"), and lets the test answer each one with a delivery
  * and a settlement from a native thread, refuse the next presentation with a chosen result, answer presentations inside
  * `present`, and read the sink's reference counts. On Windows it also names the default hardware adapter the way the
@@ -32,16 +32,16 @@ struct Presented {
   uintptr_t handle = 0;
   uint32_t width = 0, height = 0, timeout_ms = 0;
   uint8_t pixel_format = 0;
-  dsh_shared_texture_callbacks_v2 callbacks{};
+  mice_shared_texture_callbacks_v2 callbacks{};
 };
 
 struct FakeSink {
-  dsh_shared_texture_sink_v2 sink{};
+  mice_shared_texture_sink_v2 sink{};
   std::atomic<int> refs{1}, retains{0}, releases{0};
   std::mutex mutex;
   std::vector<Presented> presented;
   /** Requests that have not settled, by identifier. */
-  std::map<std::string, dsh_shared_texture_callbacks_v2> pending;
+  std::map<std::string, mice_shared_texture_callbacks_v2> pending;
   std::string refuse;
   /** Result of the refused presentation: 1 rejects only that frame, 2 reports a lost connection. */
   int refuse_code = 1;
@@ -74,7 +74,7 @@ void release(void* ctx) {
   auto fake = static_cast<FakeSink*>(ctx);
   fake->releases++; fake->refs--;
 }
-int present(void* ctx, const dsh_shared_texture_frame_v2* frame, const dsh_shared_texture_callbacks_v2* callbacks, char* err_buf, size_t err_cap) {
+int present(void* ctx, const mice_shared_texture_frame_v2* frame, const mice_shared_texture_callbacks_v2* callbacks, char* err_buf, size_t err_cap) {
   auto fake = static_cast<FakeSink*>(ctx);
   Presented entry;
   if (frame->metadata_len) entry.metadata.assign(frame->metadata_json, frame->metadata_len);
@@ -106,7 +106,7 @@ napi_value create(napi_env env, napi_callback_info info) {
   napi_value arg; size_t count = 1;
   napi_get_cb_info(env, info, &count, &arg, nullptr, nullptr);
   auto fake = new FakeSink;
-  fake->sink = {DSH_SHARED_TEXTURE_SINK_MAGIC, DSH_SHARED_TEXTURE_SINK_VERSION, fake, retain, release, present};
+  fake->sink = {MICE_SHARED_TEXTURE_SINK_MAGIC, MICE_SHARED_TEXTURE_SINK_VERSION, fake, retain, release, present};
   if (count == 1) {
     napi_valuetype type; napi_typeof(env, arg, &type);
     if (type == napi_object) {
@@ -122,7 +122,7 @@ napi_value create(napi_env env, napi_callback_info info) {
   napi_value result, sink, native;
   // The test process ends before the fake would be freed; its callbacks stay valid for late settlements.
   napi_create_external(env, &fake->sink, [](napi_env, void* data, void*) {
-    auto sink = static_cast<dsh_shared_texture_sink_v2*>(data);
+    auto sink = static_cast<mice_shared_texture_sink_v2*>(data);
     sink->release(sink->ctx);
   }, nullptr, &sink);
   napi_create_external(env, fake, nullptr, nullptr, &native);
@@ -164,7 +164,7 @@ napi_value answer(napi_env env, napi_callback_info info) {
   napi_get_cb_info(env, info, &count, args, nullptr, nullptr);
   auto fake = fake_of(env, args[0]);
   const auto id = string_of(env, args[1]), kind = string_of(env, args[2]);
-  dsh_shared_texture_callbacks_v2 callbacks;
+  mice_shared_texture_callbacks_v2 callbacks;
   {
     std::lock_guard<std::mutex> lock(fake->mutex);
     const auto found = fake->pending.find(id);

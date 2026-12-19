@@ -10,7 +10,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@mice-ai/cordis'
 import { OwnerAuthorizations } from '../src/host/owner-authorization.ts'
 import { registerOwnerHttpRoutes } from '../src/host/owner-http-routes.ts'
 
@@ -146,7 +146,7 @@ describe('a credential imported by one host', () => {
 })
 
 describe('a sign-in the Relay holds for this host', () => {
-  const PAGE = 'https://dsh.example.test'
+  const PAGE = 'https://mice.example.test'
   /** The start route's answer fields this group reads. */
   type Started = { readonly state: string; readonly authorizeUrl: string }
   const start = async (h: Harness, origin?: string): Promise<Started> =>

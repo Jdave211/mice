@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-util-file-operations",
+  "name": "@mice-ai/mice-util-file-operations",
   "description": "The FileSystem file-operation rules as one self-contained function over a machine's node:fs, plus the FileSystem methods built on it",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/util/file-operations"
   },
   "type": "module",
@@ -30,14 +30,14 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-fs-patch": "workspace:*"
+    "@mice-ai/mice-fs-patch": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-fs": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-fs": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-fs": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-fs": "workspace:*"
   }
 }

@@ -21,16 +21,16 @@ import {
   IconWrapFillRegular,
   Menu, Modal, Tooltip,
   type MenuEntry,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@mice-ai/mice-client-ui-primitives/client'
 import type {
   GlobalStandardProps, HostObservable, InjectFace, PropsLocale, PropsRenderSlots, PropsRuntime, PropsStore,
-} from '@deepseek-ai/dsh-client-ui-slots/client'
+} from '@mice-ai/mice-client-ui-slots/client'
 // Type-only: the `useMediaQuery` standard prop merge.
-import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
-import type { SidebarRightTabInfo } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
-import { fileAddressFor, pathPartsOf } from '@deepseek-ai/dsh-util-workspace-path'
+import type {} from '@mice-ai/mice-client-ui-responsive/client'
+import type { SidebarRightTabInfo } from '@mice-ai/mice-client-ui-sidebar-right/client'
+import type { RemoteResult } from '@mice-ai/mice-typert-protocol'
+import { assertNever } from '@mice-ai/mice-util-values'
+import { fileAddressFor, pathPartsOf } from '@mice-ai/mice-util-workspace-path'
 import type {
   ForgeBaseBranch, ForgeBaseBranches, ForgeChangeCommits, ForgeChangeRequestDiff, ForgeCommitRange, ForgeDiffFile, ForgeExtensionState,
   ForgeLensFrame, ForgeLensKeep, ForgeLensRequest, ForgeLocalCommits, ForgeLocalDiff, ForgeLocalScope, ForgeLocalWrite,
@@ -41,7 +41,7 @@ import { lensVersion } from '../lens-version.ts'
 import type {
   ForgeCommitList, ForgeReviewData, ForgeReviewRequest, ForgeReviewResult, ForgeReviewThread, ForgeReviewWrite, ForgeReviewWriteResult,
   ForgeThreadId, ForgeViewedFiles, ForgeViewedRequest,
-} from '@deepseek-ai/dsh-experimental-forge/types'
+} from '@mice-ai/mice-experimental-forge/types'
 import { sameReviewSource, type RemovedRecord, type ReviewQueue } from './review-queue.ts'
 import { ReviewThread, useFileReview } from './ReviewThread.tsx'
 import type { ReviewActions } from './ReviewComposer.tsx'

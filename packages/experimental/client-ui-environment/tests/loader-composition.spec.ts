@@ -8,41 +8,41 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Include, { parseEntryYaml, type PatchOptions } from '@deepseek-ai/cordis-plugin-include'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import EnvironmentRegistry from '@deepseek-ai/dsh-environment'
-import * as SshConfigEnvironment from '@deepseek-ai/dsh-environment-ssh-config'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import LocalSandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import LocalSubprocess from '@deepseek-ai/dsh-subprocess-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as ToolEnvironment from '@deepseek-ai/dsh-tool-environment'
-import * as NativeRoot from '@deepseek-ai/dsh-tool-registry-native'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
+import { Context } from '@mice-ai/cordis'
+import Include, { parseEntryYaml, type PatchOptions } from '@mice-ai/cordis-plugin-include'
+import Loader from '@mice-ai/cordis-plugin-loader'
+import { createUnpublishedSession, MemorySessionDataService } from '@mice-ai/mice-agent-loop-testkit'
+import { brandString } from '@mice-ai/mice-brand'
+import EnvironmentRegistry from '@mice-ai/mice-environment'
+import * as SshConfigEnvironment from '@mice-ai/mice-environment-ssh-config'
+import LocalFileSystem from '@mice-ai/mice-fs-local'
+import LocalSandbox from '@mice-ai/mice-sandbox-local'
+import SandboxPolicy from '@mice-ai/mice-sandbox-policy'
+import type { SessionId } from '@mice-ai/mice-session'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import LocalSubprocess from '@mice-ai/mice-subprocess-local'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import * as ToolEnvironment from '@mice-ai/mice-tool-environment'
+import * as NativeRoot from '@mice-ai/mice-tool-registry-native'
+import ToolRuntime from '@mice-ai/mice-tools'
+import WorkingDirectory from '@mice-ai/mice-working-directory'
 import EnvironmentOptionService from '../src/index.ts'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
   name: string
   dependencies: Record<string, string>
-  dsh: { bundle: { patch: string } }
+  mice: { bundle: { patch: string } }
 }
-const patches = parseEntryYaml(readFileSync(join(root, manifest.dsh.bundle.patch), 'utf8')) as PatchOptions[]
+const patches = parseEntryYaml(readFileSync(join(root, manifest.mice.bundle.patch), 'utf8')) as PatchOptions[]
 const rows = patches.flatMap(patch => patch.insert ?? [])
 
 /** The plugin each row of the bundle patch names, as the Loader builtin that stands in for its installed package. */
 const PLUGINS: Record<string, unknown> = {
-  '@deepseek-ai/dsh-environment': EnvironmentRegistry,
-  '@deepseek-ai/dsh-environment-ssh-config': SshConfigEnvironment,
-  '@deepseek-ai/dsh-tool-environment': ToolEnvironment,
-  '@deepseek-ai/dsh-client-ui-environment': EnvironmentOptionService,
+  '@mice-ai/mice-environment': EnvironmentRegistry,
+  '@mice-ai/mice-environment-ssh-config': SshConfigEnvironment,
+  '@mice-ai/mice-tool-environment': ToolEnvironment,
+  '@mice-ai/mice-client-ui-environment': EnvironmentOptionService,
 }
 
 let context: Context | undefined
@@ -61,7 +61,7 @@ afterEach(async () => {
  * @returns the root context, the Include entry id of the profile, and the Session's local directory.
  */
 async function boot(): Promise<{ ctx: Context; profile: string; local: string }> {
-  directory = await realpath(await mkdtemp(join(tmpdir(), 'dsh-environment-bundle-')))
+  directory = await realpath(await mkdtemp(join(tmpdir(), 'mice-environment-bundle-')))
   const local = join(directory, 'project')
   await mkdir(local)
   const sshConfig = join(directory, 'ssh_config')
@@ -109,10 +109,10 @@ describe('Environment bundle', () => {
   it('inserts the registry, SSH discovery, tool routing and the option, each a runtime dependency, with no configuration', () => {
     expect(patches.map(patch => Object.keys(patch))).toEqual([['insert']])
     expect(rows.map(row => [row.id, row.name])).toEqual([
-      ['environment', '@deepseek-ai/dsh-environment'],
-      ['environment-ssh-config', '@deepseek-ai/dsh-environment-ssh-config'],
-      ['tool-environment', '@deepseek-ai/dsh-tool-environment'],
-      ['client-ui-environment', '@deepseek-ai/dsh-client-ui-environment'],
+      ['environment', '@mice-ai/mice-environment'],
+      ['environment-ssh-config', '@mice-ai/mice-environment-ssh-config'],
+      ['tool-environment', '@mice-ai/mice-tool-environment'],
+      ['client-ui-environment', '@mice-ai/mice-client-ui-environment'],
     ])
     // tool-environment keeps allowHostSwitch at false, and discovery reads the user's own SSH configuration.
     expect(rows.filter(row => row.config !== undefined || row.disabled !== undefined)).toEqual([])
@@ -121,7 +121,7 @@ describe('Environment bundle', () => {
     }
     // Discovery starts each alias through the single-destination SSH provider as a child plugin, so the bundle
     // installs that package without a row of its own.
-    expect(manifest.dependencies).toHaveProperty('@deepseek-ai/dsh-environment-ssh')
+    expect(manifest.dependencies).toHaveProperty('@mice-ai/mice-environment-ssh')
   })
 
   it('offers each concrete SSH Host alias in the option without change_host, and unloads with the profile', async () => {

@@ -1,6 +1,6 @@
 /** In-memory login link and clipboard outcomes, independent of the QR invitation. */
-import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { TypertClientRemote } from '@deepseek-ai/dsh-typert-protocol'
+import { createSnapshotStore, type SnapshotStore } from '@mice-ai/mice-client-store'
+import type { TypertClientRemote } from '@mice-ai/mice-typert-protocol'
 
 /** Link readiness and clipboard feedback; credentials must never be persisted or logged. */
 export interface LoginLinkState {

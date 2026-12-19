@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/web-server.md
 /http-server:
-  en: 6301c301934bb10e
-  zh: 2defa534b930f0b8
+  en: 8ce86ab521387591
+  zh: 4a74200a7f76d8ef
 /http-server/routes:
-  en: ccf0695b9a7b6366
-  zh: 169ad948af43f881
+  en: 57b460426a744c78
+  zh: 0808ee3bd1773cf0
 /http-server/config:
-  en: 09c37ab771e95a9c
-  zh: d79927c7eb52e78e
+  en: bb08ae651a6d7d76
+  zh: 8f8f5673071bd621
 /http-server/the-service:
-  en: 2173f75581032b02
-  zh: 854c41d589c119ef
+  en: d88a1e5b36ab5615
+  zh: 090a7e0462edb910

@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-alpha.3/office-skill-resources/guide.md
 /:
-  en: be76cf53968415f9
-  zh: e641c2ede9b53fcd
+  en: 1ae9d07d0643c7ed
+  zh: e1433b76f55e35a2
 /office-skills-load-from-the-packaged-assets:
-  en: 9dadceb35e48b91c
-  zh: 5c7103427581a6bd
+  en: 0601a8a3cd807646
+  zh: 08a9744247f23756
 /office-skills-load-from-the-packaged-assets/change:
-  en: da134862e17a7bd2
-  zh: dc31dc816c669add
+  en: 3ec8830a2fb0dbd5
+  zh: fbe54a935693e73a
 /office-skills-load-from-the-packaged-assets/migration:
-  en: e9c9fc8e2ec5a9b0
-  zh: e736d57c47fb111c
+  en: cc70a75c9a2ddd1e
+  zh: 9a8700609c51c516

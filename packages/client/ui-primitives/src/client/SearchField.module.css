@@ -4,7 +4,7 @@
   align-items: center;
   gap: 6px;
   width: 100%;
-  height: calc(var(--dsh-search-field-height, 32px) + 3px + 0.5px);
+  height: calc(var(--mice-search-field-height, 32px) + 3px + 0.5px);
   margin: 0;
   margin-block-end: 3px;
   padding: 0 8px 3px;

@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace DeepSeek.Cua.Windows;
+namespace Mice.Cua.Windows;
 
 // Native permission query failures return null, which is treated as insufficient permission.
 internal static class ProcessIntegrity

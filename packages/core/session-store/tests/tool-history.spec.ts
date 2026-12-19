@@ -1,15 +1,15 @@
 import { memoryContext } from './context.ts'
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@mice-ai/cordis'
 import { fixtureRestored, fixtureSession } from './fixtures.ts'
 /** Capability-independent tool history folded from committed headers and developer messages. */
 import { describe, expect, it } from 'vitest'
-import { createDeveloperMessage, projectToolUpdates } from '@deepseek-ai/dsh-llm'
-import type { ContentBlock, ToolHistory, ToolSchema } from '@deepseek-ai/dsh-llm'
-import { type SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface, SessionEvent } from '@deepseek-ai/dsh-session'
-import { Session } from '@deepseek-ai/dsh-session-store'
+import { createDeveloperMessage, projectToolUpdates } from '@mice-ai/mice-llm'
+import type { ContentBlock, ToolHistory, ToolSchema } from '@mice-ai/mice-llm'
+import { type SessionId, SessionLogOffset, SessionSeq } from '@mice-ai/mice-session'
+import type { Session as SessionInterface, SessionEvent } from '@mice-ai/mice-session'
+import { Session } from '@mice-ai/mice-session-store'
 import { snapshotToolHistory, toolHistoryStateDefinition, type ToolHistoryState } from '../src/tool-history.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
 const search: ToolSchema = { name: 'search', description: 'Search', parameters: {} }
 const fetch: ToolSchema = { name: 'fetch', description: 'Fetch', parameters: {} }

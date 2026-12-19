@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-web",
-  "description": "Abstract web access capability seam (ctx.web) for the DeepSeek Harness — search/fetch provider registry, registration-order-independent selection, request/result vocabulary, and the WebError taxonomy",
+  "name": "@mice-ai/mice-web",
+  "description": "Abstract web access capability seam (ctx.web) for the Mice — search/fetch provider registry, registration-order-independent selection, request/result vocabulary, and the WebError taxonomy",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/web/web"
   },
   "type": "module",
@@ -50,16 +50,16 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-error": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-error": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-package-manifest": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*"
+    "@mice-ai/mice-package-manifest": "workspace:*",
+    "@mice-ai/schemastery": "workspace:~",
+    "@mice-ai/mice-typert-protocol": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-error": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-error": "workspace:*"
   }
 }

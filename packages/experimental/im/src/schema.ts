@@ -1,12 +1,12 @@
 /**
  * Model-facing input and output schemas of the `im_*` tools.
  *
- * Inputs are the `parameters` of each tool (`dsh-tools` parameter objects: one required `true` per mandatory
+ * Inputs are the `parameters` of each tool (`mice-tools` parameter objects: one required `true` per mandatory
  * property); outputs are canonical JSON values, so a tool result is replayable from the session log. Every tool
  * declares `oneOf: [<its payload>, errorValue]`: an IM refusal (unknown chat, missing grant, empty text …) is a
  * declared value the model can act on, not an opaque tool failure.
  */
-import type { ParameterSchemaSpec, ValueSchemaSpec } from '@deepseek-ai/dsh-tools'
+import type { ParameterSchemaSpec, ValueSchemaSpec } from '@mice-ai/mice-tools'
 
 // ---------------------------------------------------------------------------------------------------------------
 // Inputs

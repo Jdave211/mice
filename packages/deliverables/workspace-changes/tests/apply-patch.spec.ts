@@ -1,24 +1,24 @@
 /** Real file tools preserve Review baselines without depending on git or model observations. */
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
 import { readFile, realpath, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createLiveSession, provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { FsError } from '@deepseek-ai/dsh-fs'
-import { LocalFileSystem } from '@deepseek-ai/dsh-fs-local'
-import * as FsPolicy from '@deepseek-ai/dsh-fs-observation-policy'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, createAssistantMessage, createToolResultMessage } from '@deepseek-ai/dsh-llm'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as ToolFs from '@deepseek-ai/dsh-tool-fs'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
+import { Context } from '@mice-ai/cordis'
+import { createLiveSession, provideWorkingDirectoryFixture } from '@mice-ai/mice-agent-loop-testkit'
+import { FsError } from '@mice-ai/mice-fs'
+import { LocalFileSystem } from '@mice-ai/mice-fs-local'
+import * as FsPolicy from '@mice-ai/mice-fs-observation-policy'
+import { brandString } from '@mice-ai/mice-brand'
+import { type ToolCallId, createAssistantMessage, createToolResultMessage } from '@mice-ai/mice-llm'
+import { type SessionId } from '@mice-ai/mice-session'
+import SessionStore from '@mice-ai/mice-session-store'
+import LocalSubprocessRuntime from '@mice-ai/mice-subprocess-local'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import * as ToolFs from '@mice-ai/mice-tool-fs'
+import { executeToolFixture } from '@mice-ai/mice-tool-testkit'
+import * as NativeToolRegistry from '@mice-ai/mice-tool-registry-native'
+import ToolRuntime from '@mice-ai/mice-tools'
 import * as captures from '../src/capture.ts'
 import * as WorkspaceChanges from '../src/index.ts'
 import { changes, endTurn, scratchDir, settle, startTurn } from './support.ts'
@@ -38,7 +38,7 @@ const move = (path: string, destination: string, before = 'old') =>
   `*** Update File: ${path}\n*** Move to: ${destination}\n@@\n-${before}\n+moved`
 
 async function boot(environment: string) {
-  const cwd = await realpath(await scratchDir('dsh-patch-review-', cleanups))
+  const cwd = await realpath(await scratchDir('mice-patch-review-', cleanups))
   const ctx = new Context()
   cleanups.push(() => ctx.fiber.dispose())
   await ctx.plugin(SessionStore)
@@ -71,7 +71,7 @@ async function boot(environment: string) {
     session.append('assistant/message', {
       stream: [], turn: 1, step: 1,
       message: createAssistantMessage({ content: [{ type: 'tool-call', id: callId, name, arguments: serialized }],
-        source: { provider: 'deepseek-official', model: 'deepseek-v4-flash' } }),
+        source: { provider: 'compat-official', model: 'compat-v4-flash' } }),
     }, { surfaceOp: 'append' })
     const source = session.append('tool/call', { turn: 1, step: 1, callId, name, arguments: serialized })
     const result = await executeToolFixture(ctx, { signal, callId, name, arguments: args,

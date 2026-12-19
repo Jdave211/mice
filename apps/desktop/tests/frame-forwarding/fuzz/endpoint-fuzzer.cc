@@ -23,7 +23,7 @@
 
 #include "transport.cc"
 
-using namespace dsh_frame_forwarding;
+using namespace mice_frame_forwarding;
 
 namespace {
 

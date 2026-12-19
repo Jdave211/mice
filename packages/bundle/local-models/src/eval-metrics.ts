@@ -2,7 +2,7 @@
  * Pure eval metrics, baseline comparison, and regression-gate helpers for
  * `mice models eval`. Kept separate from the command so thresholds and trace
  * history behavior are unit-testable without an Ollama server.
- * @module @deepseek-ai/dsh-local-models/eval-metrics
+ * @module @mice-ai/mice-local-models/eval-metrics
  */
 
 /** One persisted eval result record from `evals.jsonl`. */

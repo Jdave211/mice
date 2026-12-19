@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { execa } from 'execa'
 import { describe, expect, it } from 'vitest'
-import { FiberState } from '@deepseek-ai/cordis'
+import { FiberState } from '@mice-ai/cordis'
 
 const repoRoot = fileURLToPath(new URL('../../../../../../', import.meta.url))
 const bin = join(repoRoot, 'apps/cli/lib/bin.js')
@@ -25,7 +25,7 @@ const failures = [
 type Failure = typeof failures[number][0]
 
 function fixture() {
-  const root = mkdtempSync(join(tmpdir(), 'dsh-web-failure-matrix-'))
+  const root = mkdtempSync(join(tmpdir(), 'mice-web-failure-matrix-'))
   const home = join(root, 'home')
   mkdirSync(home)
   const events = join(root, 'events')
@@ -117,7 +117,7 @@ function fixture() {
 function start(f: ReturnType<typeof fixture>, extra: string[] = [], nodeArgs: string[] = []) {
   const child = execa(process.execPath, [...nodeArgs, bin, '--profile', 'web', '--patch', f.watcher, ...extra, '--no-open', '--port', '0'], {
     cwd: f.root,
-    env: { ...process.env, DSH_HOME: f.home, DSH_AGENTS_HOME: join(f.root, '.agents'), DSH_TELEMETRY_DISABLED: '1', DEEPSEEK_API_KEY: 'keyless-matrix-no-call', NODE_NO_WARNINGS: '1' },
+    env: { ...process.env, MICE_HOME: f.home, MICE_AGENTS_HOME: join(f.root, '.agents'), MICE_TELEMETRY_DISABLED: '1', MICE_API_KEY: 'keyless-matrix-no-call', NODE_NO_WARNINGS: '1' },
     input: '', reject: false, timeout: 110_000, killSignal: 'SIGKILL',
   })
   let stdout = ''
@@ -135,8 +135,8 @@ function start(f: ReturnType<typeof fixture>, extra: string[] = [], nodeArgs: st
     } catch (cause) { throw new Error(`Web condition failed\n${stdout}\n${stderr}\n${readFileSync(f.diagnostics, 'utf8')}\n${readFileSync(f.events, 'utf8')}`, { cause }) }
   }
   async function serves(currentServer = false) {
-    await wait(() => /dsh web: http:\/\//u.test(stdout))
-    const publishedUrl = /dsh web: (http:\/\/[^\s]+)/u.exec(stdout)?.[1]
+    await wait(() => /mice web: http:\/\//u.test(stdout))
+    const publishedUrl = /mice web: (http:\/\/[^\s]+)/u.exec(stdout)?.[1]
     if (!publishedUrl) throw new Error('Missing Web URL')
     const url = new URL(currentServer ? readFileSync(f.serverUrl, 'utf8') : publishedUrl)
     // The real token plugin publishes once per process; HMR can replace the listener.
@@ -147,7 +147,7 @@ function start(f: ReturnType<typeof fixture>, extra: string[] = [], nodeArgs: st
     const response = await fetch(new URL('/', url), { headers: { cookie }, signal: AbortSignal.timeout(10_000) })
     expect(response.status).toBe(200)
     const html = await response.text()
-    expect(html).toContain('__DSH_BOOT__')
+    expect(html).toContain('__MICE_BOOT__')
     const bundlePath = /<script src="(plugins\/[^"]+)"/u.exec(html)?.[1]?.replaceAll('&amp;', '&')
     if (!bundlePath) throw new Error('Missing bootstrap bundle URL')
     const bundle = await fetch(new URL(bundlePath, url), { headers: { cookie }, signal: AbortSignal.timeout(10_000) })
@@ -205,7 +205,7 @@ describe.skipIf(!built)('Web process failure matrix', () => {
 
   it('rejects a non-loopback zone bind through the required Web runtime before readiness', async () => {
     const f = fixture()
-    const host = 'fe80::1%dsh-test'
+    const host = 'fe80::1%mice-test'
     const network = join(f.root, 'zone-listen.mjs')
     // Mock only the OS bind: the real WebServer retains its configured zone,
     // and the shipped runtime row, Loader dependencies, and boot audit stay real.
@@ -224,11 +224,11 @@ describe.skipIf(!built)('Web process failure matrix', () => {
     try {
       const result = await app.child
       exit(result, 1)
-      expect(result.stderr).toContain('dsh: startup failed: 1 required plugin did not activate')
-      expect(result.stderr).toContain('  web-runtime (required)\n    Package: @deepseek-ai/dsh-web-app')
+      expect(result.stderr).toContain('mice: startup failed: 1 required plugin did not activate')
+      expect(result.stderr).toContain('  web-runtime (required)\n    Package: @mice-ai/mice-web-app')
       expect(result.stderr).toContain(`bind address "${host}" carries an interface zone id`)
       expect(result.stderr).toContain('pass --public-url')
-      expect(result.stdout).not.toContain('dsh web: http')
+      expect(result.stdout).not.toContain('mice web: http')
       expect(app.events()).toBe('witness apply 0\nwitness dispose 0\n')
     } finally {
       exit(await app.close(), 1)
@@ -245,7 +245,7 @@ describe.skipIf(!built)('Web process failure matrix', () => {
         if (required) {
           const result = await app.child
           exit(result, 1)
-          expect(result.stdout).not.toContain('dsh web: http://')
+          expect(result.stdout).not.toContain('mice web: http://')
           expect(result.stderr).toContain('startup failed:')
           expect(app.events()).toBe('witness apply 1\nwitness dispose 1\n')
         } else {
@@ -307,7 +307,7 @@ describe.skipIf(!built)('Web process failure matrix', () => {
       const result = await app.child
       exit(result, 1)
       expect(result.stderr).toContain(diagnostic)
-      expect(result.stdout).not.toContain('dsh web: http://')
+      expect(result.stdout).not.toContain('mice web: http://')
       expect(app.events()).toBe('')
     } finally { exit(await app.close(), 1) }
   })

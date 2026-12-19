@@ -6,8 +6,9 @@ description: "Every interactive command supported by the Mice terminal."
 | Command | Arguments | Effect |
 | --- | --- | --- |
 | `/help` | — | Show help |
-| `/model` | `[tag]` | Show or switch session model |
-| `/models` | — | List installed local models |
+| `/model` | `[tag\|use <tag>\|pull <tag>\|available [filter]]` | Show current model and hints, switch to an installed tag, download and switch with `use <tag>`, download only with `pull <tag>`, or list downloadable models as fit-grouped cards with installed badges and in-session plus shell commands |
+| `/models` | `[use\|pull\|delete <tag>\|recommend [task]\|guide]` | List installed local models; `use <tag>` downloads if missing, switches the session, and saves the default; `pull <tag>` downloads only; `delete <tag>` deletes an installed model (switching to another installed model when the active one is removed); `recommend [task]` and `guide` render hardware-aware model cards; when `/models` is empty it points to `/model available` |
+| `/connect`, `/connectors` | `[id\|<id> off]` | List curated remote MCP connectors with live status; `/connect <id>` connects GitHub, Linear, Notion, Slack, Google Workspace, and others; `/connect <id> off` disconnects and removes the local server row/credential. See [Connectors and tools](/guides/connectors) |
 | `/plugin` | `list\|add\|remove\|enable\|disable\|rows\|toggle\|mcp …` | Manage profile bundles, plugin rows, and MCP servers |
 | `/remember` | `<fact>` | Save a durable user preference/fact |
 | `/learn` | `<title>: <steps>` | Save a reusable procedure skill |
@@ -15,7 +16,7 @@ description: "Every interactive command supported by the Mice terminal."
 | `/memory` | `[query\|recent\|status\|consolidate\|forget <id>\|clear]` | Inspect, search, consolidate, or clear memory |
 | `/context` | — | Show structured working-memory slots |
 | `/trace` | `[on\|off\|spans]` | Toggle inline tool trace or show recent spans |
-| `/think` | `[on\|off]` | Toggle model thinking output when supported |
+| `/think` | `[on\|off]` | Toggle the `▸ mice · thinking` output block when supported |
 | `/browser` | `[status\|on [headless\|headed]\|off]` | Toggle opt-in Playwright browser session |
 | `/search` | `[status\|json]` | Search provider status/health or SearXNG patch help |
 | `/profile` | — | Show model context, output cap, modalities, thinking |

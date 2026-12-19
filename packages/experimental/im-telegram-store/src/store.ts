@@ -6,12 +6,12 @@
  * names, so these values stay in this module: the plugin's own tests import them from here
  * ([package surface](../../../../docs/defensive-patterns/package-surface.md)).
  *
- * @module @deepseek-ai/dsh-im-telegram-store/store
+ * @module @mice-ai/mice-im-telegram-store/store
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { type CredentialKey, credentialKey } from '@deepseek-ai/dsh-credentials'
-import { defineDomain, type Domain, domainTable } from '@deepseek-ai/dsh-storage-domain'
+import type { Context } from '@mice-ai/cordis'
+import { type CredentialKey, credentialKey } from '@mice-ai/mice-credentials'
+import { defineDomain, type Domain, domainTable } from '@mice-ai/mice-storage-domain'
 import * as zod from 'zod'
 
 /** This package's registered name: the plugin name and the scope of the credential records it writes. */

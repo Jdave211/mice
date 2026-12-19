@@ -5,63 +5,63 @@
 /:
   en: 5609ff124a8402a2
   zh: dbe8216d8a5cad0a
-/deepseek-ai-dsh-session-reference:
-  en: ac4de1b73582661f
-  zh: 348c1ee18d356ced
-/deepseek-ai-dsh-session-reference/summary:
-  en: 3f295289f31296b6
-  zh: 8246ede26b9699fc
-/deepseek-ai-dsh-session-reference/table-of-contents:
+/mice-ai-mice-session-reference:
+  en: 7b89551e39b03a13
+  zh: 59e66b784dedbaba
+/mice-ai-mice-session-reference/summary:
+  en: beeb2bea8bbdb3bc
+  zh: d369502570a1779f
+/mice-ai-mice-session-reference/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-session-reference/use-this-package:
+/mice-ai-mice-session-reference/use-this-package:
   en: 5204d64418ff8969
   zh: d7cabc99294e480e
-/deepseek-ai-dsh-session-reference/use-this-package/mention-syntax:
-  en: d25be7f4b82afe02
-  zh: 6ad886a864d584b2
-/deepseek-ai-dsh-session-reference/use-this-package/what-the-agent-gets:
+/mice-ai-mice-session-reference/use-this-package/mention-syntax:
+  en: d7ff5304bca2e569
+  zh: e018c660e24a2241
+/mice-ai-mice-session-reference/use-this-package/what-the-agent-gets:
   en: 0942e28bfd0d07da
   zh: ca109508b18b4c14
-/deepseek-ai-dsh-session-reference/use-this-package/finding-sessions-to-reference:
-  en: a2e89081a84b9aeb
-  zh: b85f189a1deccdac
-/deepseek-ai-dsh-session-reference/use-this-package/configuration:
-  en: 5dfb1f0c52d300bf
-  zh: ae731dd6fcd93027
-/deepseek-ai-dsh-session-reference/understand-the-implementation:
+/mice-ai-mice-session-reference/use-this-package/finding-sessions-to-reference:
+  en: 68ca6e30838dd465
+  zh: f468eaa8f2b52189
+/mice-ai-mice-session-reference/use-this-package/configuration:
+  en: 7032ea51778f539f
+  zh: 714081daccc04e47
+/mice-ai-mice-session-reference/understand-the-implementation:
   en: db349483e453caf7
   zh: 70035c291e1efe84
-/deepseek-ai-dsh-session-reference/understand-the-implementation/design-concept:
+/mice-ai-mice-session-reference/understand-the-implementation/design-concept:
   en: 78b772a1050bf8ad
   zh: 8afe3b28ce696313
-/deepseek-ai-dsh-session-reference/understand-the-implementation/source-map:
-  en: 7c7b413082507150
-  zh: 0229eb73d441b305
-/deepseek-ai-dsh-session-reference/understand-the-implementation/main-flow:
+/mice-ai-mice-session-reference/understand-the-implementation/source-map:
+  en: 58adeba4622c0b1c
+  zh: 6d28170588d17106
+/mice-ai-mice-session-reference/understand-the-implementation/main-flow:
   en: 019e5e19f9b3d7fd
   zh: 52ccf291f53d41fc
-/deepseek-ai-dsh-session-reference/further-exploration:
-  en: 2b0244f6ac3626d2
-  zh: 88ef45b405a8b8a2
-/deepseek-ai-dsh-session-reference/model-experience:
+/mice-ai-mice-session-reference/further-exploration:
+  en: 52a7da70fd949a2b
+  zh: 79c955d07db28a87
+/mice-ai-mice-session-reference/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
-/deepseek-ai-dsh-session-reference/model-experience/referenced-session-background:
+/mice-ai-mice-session-reference/model-experience/referenced-session-background:
   en: 05d3418d162640be
   zh: 3dd8407f2dc61586
-/deepseek-ai-dsh-session-reference/model-experience/referenced-session-background/what-the-model-sees:
+/mice-ai-mice-session-reference/model-experience/referenced-session-background/what-the-model-sees:
   en: 375550519407bc3d
   zh: 037324246f4fb515
-/deepseek-ai-dsh-session-reference/model-experience/referenced-session-background/token-effect:
+/mice-ai-mice-session-reference/model-experience/referenced-session-background/token-effect:
   en: f3d69ed47a577be0
   zh: 196a872914778634
-/deepseek-ai-dsh-session-reference/model-experience/referenced-session-background/kv-cache-effect:
+/mice-ai-mice-session-reference/model-experience/referenced-session-background/kv-cache-effect:
   en: 530d6417585b5c9e
   zh: abf1597589e8de17
-/deepseek-ai-dsh-session-reference/known-limitations-and-deferred-work:
+/mice-ai-mice-session-reference/known-limitations-and-deferred-work:
   en: fce2f29b6a71b7f4
   zh: 31440d93a112d5de
-/deepseek-ai-dsh-session-reference/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-session-reference/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

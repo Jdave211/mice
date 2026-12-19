@@ -3,19 +3,19 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { prepareStoredSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { buildSessionHeader, SessionLogOffset, checkSessionLog } from '@deepseek-ai/dsh-session'
-import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
-import { Service, type Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ModelSelection as AgentModelSelection } from '@deepseek-ai/dsh-agent'
+import { prepareStoredSession } from '@mice-ai/mice-agent-loop-testkit'
+import { buildSessionHeader, SessionLogOffset, checkSessionLog } from '@mice-ai/mice-session'
+import { ArraySessionData } from '@mice-ai/mice-session-data'
+import { Service, type Context } from '@mice-ai/cordis'
+import { brandString } from '@mice-ai/mice-brand'
+import type { ModelSelection as AgentModelSelection } from '@mice-ai/mice-agent'
 import type {
   AdmittedPromptContentPart,
   AttachmentAdmissionPart,
   ImageAttachmentLimits,
-} from '@deepseek-ai/dsh-attachment'
-import type { Session, SessionEvent, SessionHeader, SessionHeaderMeta, SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionObservation } from '@deepseek-ai/dsh-session-query'
+} from '@mice-ai/mice-attachment'
+import type { Session, SessionEvent, SessionHeader, SessionHeaderMeta, SessionId } from '@mice-ai/mice-session'
+import type { SessionObservation } from '@mice-ai/mice-session-query'
 import type { SessionProjectionsValue } from '../src/types.ts'
 import {
   SessionPersistenceNotFoundError,
@@ -28,18 +28,18 @@ import {
   type SessionPersistenceOpenOptions,
   type SessionPersistenceSnapshot,
   type SessionPersistenceStatOptions,
-} from '@deepseek-ai/dsh-session-persistence'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionQueryEngine from '@deepseek-ai/dsh-session-query'
+} from '@mice-ai/mice-session-persistence'
+import * as JsonlSessionPersistence from '@mice-ai/mice-session-persistence-jsonl'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import SessionQueryEngine from '@mice-ai/mice-session-query'
 import { vi } from 'vitest'
 import {
   RemoteError,
   remoteErrorOf,
   type RemoteResult,
-} from '@deepseek-ai/dsh-typert-protocol'
-import RemoteAccessService from '@deepseek-ai/dsh-api-remote-access'
+} from '@mice-ai/mice-typert-protocol'
+import RemoteAccessService from '@mice-ai/mice-api-remote-access'
 import SessionController from '../src/index.ts'
 import type {
   SessionAttachmentRequest,
@@ -242,7 +242,7 @@ export async function createServiceBackedSession(ctx: Context, id: SessionId, me
  * @returns the backend's session root directory.
  */
 export async function mountTestPersistence(ctx: Context): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-session-controller-'))
+  const root = await mkdtemp(join(tmpdir(), 'mice-session-controller-'))
   ctx.effect(() => () => rm(root, { recursive: true, force: true }), 'test-remote.mountTestPersistence()')
   const sessions = join(root, 'sessions')
   await ctx.plugin(JsonlSessionPersistence, { root: sessions, compression: 'none' })

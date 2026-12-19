@@ -14,9 +14,9 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed, onTestFinished } from 'vitest'
-import { createLaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { createLaunchEnvironmentSnapshot } from '@mice-ai/mice-launch-environment'
+import type { SessionId } from '@mice-ai/mice-session'
+import { brandString } from '@mice-ai/mice-brand'
 import { launchWebScaffold, seedSession, watchConsole, webSnapshotMode, type WebScaffold } from './scaffold.ts'
 import { saveFailureShot } from './support.ts'
 
@@ -72,11 +72,11 @@ function panelState(page: Page): Promise<PanelState> {
     if (probe === null || scroll === null || toggle === null) throw new Error('dock probe, scrollport, or panel toggle is missing')
     const scrollStyle = getComputedStyle(scroll)
     return {
-      room: getComputedStyle(probe).getPropertyValue('--dsh-session-panel-reserve-room').trim(),
+      room: getComputedStyle(probe).getPropertyValue('--mice-session-panel-reserve-room').trim(),
       probe: probe.getBoundingClientRect().width,
-      inset: scrollStyle.getPropertyValue('--dsh-chat-end-inset').trim(),
+      inset: scrollStyle.getPropertyValue('--mice-chat-end-inset').trim(),
       padding: scrollStyle.paddingInlineEnd,
-      pinned: localStorage.getItem('dsh.sessionPanel.pinned') !== 'false',
+      pinned: localStorage.getItem('mice.sessionPanel.pinned') !== 'false',
       presentation: panel?.dataset['sessionPanel'] ?? null,
       motion: panel?.dataset['sessionPanelMotion'] ?? null,
       opacity: panel === null ? null : Number(getComputedStyle(panel).opacity),
@@ -244,7 +244,7 @@ describe.skipIf(MODE === 'record')('web e2e: Session panel layout', () => {
       const scroll = document.querySelector<HTMLElement>('[data-conversation-scroll]')
       const frame = document.querySelector<HTMLElement>('[data-chat-aside]')
       if (body === null || scroll === null || frame === null) return null
-      const published = body.style.getPropertyValue('--dsh-conversation-viewport-width')
+      const published = body.style.getPropertyValue('--mice-conversation-viewport-width')
       return published === `${scroll.clientWidth}px` ? frame.getBoundingClientRect().width : null
     }), { timeout: 10_000 }).toBe(width)
   }
@@ -256,7 +256,7 @@ describe.skipIf(MODE === 'record')('web e2e: Session panel layout', () => {
 
   /** Forget a dragged transcript width, so the next resize publishes the default again. */
   function forgetWidth(): Promise<void> {
-    return page.evaluate(() => { localStorage.removeItem('dsh.conversation.contentWidth') })
+    return page.evaluate(() => { localStorage.removeItem('mice.conversation.contentWidth') })
   }
 
   beforeAll(async () => {
@@ -351,7 +351,7 @@ describe.skipIf(MODE === 'record')('web e2e: Session panel layout', () => {
     await openSession()
     const toggle = page.locator('[data-session-panel-toggle]')
     // A stored width holds the column at 880px in these frames, so the boundary is 880 + 32 + 348.
-    await page.evaluate(() => { localStorage.setItem('dsh.conversation.contentWidth', '880') })
+    await page.evaluate(() => { localStorage.setItem('mice.conversation.contentWidth', '880') })
     onTestFinished(forgetWidth)
 
     // The narrowest frame that makes room leaves the column its 32px side inset at the start edge.
@@ -406,7 +406,7 @@ describe.skipIf(MODE === 'record')('web e2e: Session panel layout', () => {
       await page.mouse.down()
       await page.mouse.move(x + dx, 400)
       await page.mouse.up()
-      await expect.poll(() => page.evaluate(() => localStorage.getItem('dsh.conversation.contentWidth'))).toBe(stored)
+      await expect.poll(() => page.evaluate(() => localStorage.getItem('mice.conversation.contentWidth'))).toBe(stored)
     }
     const beside = { presentation: 'docked', panel: { width: 300, clear: 40, edge: 8 } }
 
@@ -642,7 +642,7 @@ describe.skipIf(MODE === 'record')('web e2e: Session panel layout', () => {
     const order = (): Promise<(string | null)[]> => panel.evaluate(element => [...element.querySelectorAll('[data-session-panel-section]')]
       .filter(node => getComputedStyle(node).display !== 'none').map(node => node.getAttribute('data-session-panel-section')))
     const stored = async (): Promise<unknown> =>
-      JSON.parse(await page.evaluate(() => localStorage.getItem('dsh.sessionPanel.sectionOrder')) ?? 'null')
+      JSON.parse(await page.evaluate(() => localStorage.getItem('mice.sessionPanel.sectionOrder')) ?? 'null')
     const registered = ['environment', 'subagents', 'background-jobs']
     await expect.poll(order, { timeout: 20_000 }).toEqual(registered)
     expect(await panel.locator('[data-session-panel-section]:visible').evaluateAll(sections => sections.map(element => [
@@ -893,7 +893,7 @@ describe.skipIf(MODE === 'record')('web e2e: Session panel layout', () => {
                   if (target.matches('[data-chat-aside]')) return 'aside'
                   return 'scroll'
                 }).sort(),
-                room: getComputedStyle(probe).getPropertyValue('--dsh-session-panel-reserve-room').trim(),
+                room: getComputedStyle(probe).getPropertyValue('--mice-session-panel-reserve-room').trim(),
                 probe: probe.getBoundingClientRect().width,
                 padding: getComputedStyle(scroll).paddingInlineEnd,
                 motion: panel.dataset['sessionPanelMotion'] ?? null,
@@ -944,7 +944,7 @@ describe.skipIf(MODE === 'record')('web e2e: Session panel layout', () => {
     const fractional = await newPanelPage(browser)
     onTestFinished(() => fractional.close())
     await fractional.setViewportSize({ width: 2560, height: 1000 })
-    await fractional.addInitScript(() => { localStorage.setItem('dsh.conversation.contentWidth', '880') })
+    await fractional.addInitScript(() => { localStorage.setItem('mice.conversation.contentWidth', '880') })
     await fractional.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
     await openSeed(fractional)
     /*
@@ -957,7 +957,7 @@ describe.skipIf(MODE === 'record')('web e2e: Session panel layout', () => {
     await expect.poll(() => fractional.evaluate(() => {
       const body = document.querySelector<HTMLElement>('[data-conversation-content]')
       const scroll = document.querySelector<HTMLElement>('[data-conversation-scroll]')
-      return scroll !== null && scroll.clientWidth === 1260 && body?.style.getPropertyValue('--dsh-conversation-viewport-width') === '1260px'
+      return scroll !== null && scroll.clientWidth === 1260 && body?.style.getPropertyValue('--mice-conversation-viewport-width') === '1260px'
     }), { timeout: 10_000 }).toBe(true)
     await shows(fractional, 'docked')
     const readSpace = () => fractional.evaluate(() => {
@@ -970,15 +970,15 @@ describe.skipIf(MODE === 'record')('web e2e: Session panel layout', () => {
       const box = panel?.getBoundingClientRect()
       const property = (element: Element, name: string): string => getComputedStyle(element).getPropertyValue(name).trim()
       return {
-        published: body.style.getPropertyValue('--dsh-conversation-viewport-width').trim(),
-        reserveMax: property(body, '--dsh-chat-end-reserve-max'),
-        inset: property(body, '--dsh-chat-end-inset'),
+        published: body.style.getPropertyValue('--mice-conversation-viewport-width').trim(),
+        reserveMax: property(body, '--mice-chat-end-reserve-max'),
+        inset: property(body, '--mice-chat-end-inset'),
         padding: property(scroll, 'padding-inline-end'),
         clientWidth: scroll.clientWidth,
         // Border box less borders and scrollbar: the scrollport's width before DOM rounds clientWidth to a whole pixel.
         unroundedClientWidth: scroll.getBoundingClientRect().width - (scroll.offsetWidth - scroll.clientWidth),
         layerWidth: layer.getBoundingClientRect().width,
-        room: property(probe, '--dsh-session-panel-reserve-room'),
+        room: property(probe, '--mice-session-panel-reserve-room'),
         probe: probe.getBoundingClientRect().width,
         presentation: panel?.dataset['sessionPanel'] ?? null,
         panelWidth: box?.width ?? null,

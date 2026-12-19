@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-skill-filesystem",
-  "description": "Local filesystem skill provider for the DeepSeek Harness",
+  "name": "@mice-ai/mice-skill-filesystem",
+  "description": "Local filesystem skill provider for the Mice",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/skill/skill-filesystem"
   },
   "type": "module",
@@ -32,25 +32,25 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-error": "workspace:*",
-    "@deepseek-ai/dsh-fs": "workspace:*",
-    "@deepseek-ai/dsh-home-paths": "workspace:*",
-    "@deepseek-ai/dsh-skill": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/mice-error": "workspace:*",
+    "@mice-ai/mice-fs": "workspace:*",
+    "@mice-ai/mice-home-paths": "workspace:*",
+    "@mice-ai/mice-skill": "workspace:*",
+    "@mice-ai/cordis": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-fs-env": "workspace:*",
+    "@mice-ai/mice-fs-env": "workspace:*",
     "chokidar": "5.0.0",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@mice-ai/schemastery": "workspace:~",
     "yaml": "^2.4.2"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-error": "workspace:*",
-    "@deepseek-ai/dsh-environment": "workspace:*",
-    "@deepseek-ai/dsh-fs": "workspace:*",
-    "@deepseek-ai/dsh-home-paths": "workspace:*",
-    "@deepseek-ai/dsh-skill": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/mice-brand": "workspace:*",
+    "@mice-ai/mice-error": "workspace:*",
+    "@mice-ai/mice-environment": "workspace:*",
+    "@mice-ai/mice-fs": "workspace:*",
+    "@mice-ai/mice-home-paths": "workspace:*",
+    "@mice-ai/mice-skill": "workspace:*",
+    "@mice-ai/cordis": "workspace:~"
   }
 }

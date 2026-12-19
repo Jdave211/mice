@@ -1,4 +1,4 @@
-import { defineProperty, type Awaitable, type Promisify } from '@deepseek-ai/cosmokit'
+import { defineProperty, type Awaitable, type Promisify } from '@mice-ai/cosmokit'
 import { Context } from './context.ts'
 import { Fiber, FiberState, resolveConfig } from './fiber.ts'
 import { DisposableList, isObject, symbols } from './utils.ts'
@@ -196,7 +196,7 @@ export class EventsService {
   /**
    * Resolve bound callbacks using the event's context filter.
    *
-   * DSH retains callback enumeration so a caller can contain each observer
+   * MICE retains callback enumeration so a caller can contain each observer
    * failure separately. A callback whose listener was unregistered before it
    * is called does not run; in `waterfall` mode it calls `next` instead.
    *

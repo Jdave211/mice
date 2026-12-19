@@ -3,13 +3,13 @@ description: "Native directory-picker surface: provider of the directory.browser
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-client-ui-directory-picker-native
+# @mice-ai/mice-client-ui-directory-picker-native
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-This package provides the native directory-picking surface as the reusable Component Factory `directory.browser.native`. Its renderless definition opens the operating system's own chooser on the local machine for each workspace directory request and reports one outcome: a picked path, a cancellation, or a failure. The web-app roster registers it in every browser; [`dsh-host-directory-picker-auto`](../../host/directory-picker-auto/README.md)'s browser half selects it and fills the three directory-flow holes declared by `ui-workspace` when the Host serves native picking.
+This package provides the native directory-picking surface as the reusable Component Factory `directory.browser.native`. Its renderless definition opens the operating system's own chooser on the local machine for each workspace directory request and reports one outcome: a picked path, a cancellation, or a failure. The web-app roster registers it in every browser; [`mice-host-directory-picker-auto`](../../host/directory-picker-auto/README.md)'s browser half selects it and fills the three directory-flow holes declared by `ui-workspace` when the Host serves native picking.
 
 ## Table of Contents
 
@@ -25,7 +25,7 @@ This package provides the native directory-picking surface as the reusable Compo
 <a id="use-this-package"></a>
 ## Use this package
 
-Compose the web-app bundle only. Its roster already carries this Factory; the adaptive `directory-picker` row inside the bundle mounts a backend and the browser half of [`dsh-host-directory-picker-auto`](../../host/directory-picker-auto/README.md) selects this Factory on a host that resolves to `native`. Adding a concrete backend row beside the adaptive row fails loud (duplicate `directoryPicker` service). When a workspace add or picker flow opens a directory request, the user sees the operating system's folder dialog; the picked path is adopted by the workspace flow, and cancelling closes the dialog.
+Compose the web-app bundle only. Its roster already carries this Factory; the adaptive `directory-picker` row inside the bundle mounts a backend and the browser half of [`mice-host-directory-picker-auto`](../../host/directory-picker-auto/README.md) selects this Factory on a host that resolves to `native`. Adding a concrete backend row beside the adaptive row fails loud (duplicate `directoryPicker` service). When a workspace add or picker flow opens a directory request, the user sees the operating system's folder dialog; the picked path is adopted by the workspace flow, and cancelling closes the dialog.
 
 In the local Electron application, this flow uses the narrow preload directory-picker bridge. Cancellation and failure never retry through the Host chooser. Ordinary Web uses the Host call; the separate browse composition always lists Host directories.
 
@@ -54,7 +54,7 @@ Access: the Factory definition is registered only while the current Peer may cal
 
 Read these pages when the picking surface is not enough. They move from the browser half to the host backend and the slots it fills.
 
-- [dsh-host-directory-picker-native](../../host/directory-picker-native/README.md) — the OS chooser backend this surface drives.
+- [mice-host-directory-picker-native](../../host/directory-picker-native/README.md) — the OS chooser backend this surface drives.
 - [ui-workspace](../ui-workspace/README.md) — declares the directory-flow slots and owns the picking conversation.
 - [ui-directory-picker-browse](../ui-directory-picker-browse/README.md) — the in-app browsing alternative for remote and in-process deployments.
 - [Web client architecture](../../../docs/subsystems/web-client.md) — how browser plugin rows load and register slots.

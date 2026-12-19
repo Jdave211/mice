@@ -1,11 +1,11 @@
 /** JSON-safe records and events of the plugin market Remote namespace. */
-import type { MarketIndexMetadata, MarketInstallTarget, MarketPlugin, MarketVersion } from '@deepseek-ai/dsh-plugin-market-index'
-import type { LocalizedText } from '@deepseek-ai/dsh-package-manifest'
-import type { Branded } from '@deepseek-ai/dsh-brand'
-import type {} from '@deepseek-ai/dsh-typert-protocol'
-import type { DetailFailureReason } from '@deepseek-ai/dsh-plugin-detail/types'
+import type { MarketIndexMetadata, MarketInstallTarget, MarketPlugin, MarketVersion } from '@mice-ai/mice-plugin-market-index'
+import type { LocalizedText } from '@mice-ai/mice-package-manifest'
+import type { Branded } from '@mice-ai/mice-brand'
+import type {} from '@mice-ai/mice-typert-protocol'
+import type { DetailFailureReason } from '@mice-ai/mice-plugin-detail/types'
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@mice-ai/mice-typert-protocol' {
   interface RemoteErrorDetailsMap {
     /** An index address is invalid for its HTTP(S) or Git source. */
     'plugin-market/invalid-index-url': { readonly url: string; readonly reason: string }
@@ -43,7 +43,7 @@ export interface MarketIndexSummary {
 
 /**
  * How a plugin relates to the profile's bundles, matched by package name and measured against its default version, or
- * its highest version when it has no default: `provided` when the DSH installation ships the package,
+ * its highest version when it has no default: `provided` when the MICE installation ships the package,
  * `update-available` when that version is greater than the installed one, `different-version` when the installed
  * version is unknown, not valid SemVer, or greater.
  */
@@ -55,13 +55,13 @@ export interface MarketInstallation {
   readonly installedVersion?: string
 }
 
-/** Whether the running DSH version satisfies a version's `engines.dsh`, as DSH's installation check evaluates it. */
+/** Whether the running MICE version satisfies a version's `engines.mice`, as MICE's installation check evaluates it. */
 export type MarketCompatibility =
   | { readonly compatible: true }
   | {
     readonly compatible: false
     readonly runtimeVersion: string
-    /** The unmet requirement, keyed `engines.dsh`. */
+    /** The unmet requirement, keyed `engines.mice`. */
     readonly requirements: Readonly<Record<string, string>>
     /** Whether the profile holds a version exemption for this exact package and runtime version. */
     readonly exempted: boolean
@@ -74,7 +74,7 @@ export interface MarketListingVersion extends MarketVersion {
   /**
    * Whether `pluginManager.updateBundle` accepts this version for the installed copy: the copy came from a Git commit
    * (`pluginManager` lists it with `update: 'git'`), this version is newer, and it pins a commit in the same repository
-   * and `path:` directory. `compatibility` reports separately whether the running DSH accepts it.
+   * and `path:` directory. `compatibility` reports separately whether the running MICE accepts it.
    */
   readonly update: boolean
 }
@@ -165,7 +165,7 @@ export type PluginDetail =
   }
   | { readonly status: 'none' }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@mice-ai/cordis' {
   interface Events {
     /**
      * The configured index sources changed.

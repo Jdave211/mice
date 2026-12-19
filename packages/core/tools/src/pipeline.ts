@@ -1,13 +1,13 @@
 /** Shared tool invocation policy, cancellation, and result settlement. @module */
-import type { Context } from '@deepseek-ai/cordis'
-import type { ScopeKey } from '@deepseek-ai/dsh-scope'
-import { scopeTarget } from '@deepseek-ai/dsh-scope'
-import type { ContentBlock } from '@deepseek-ai/dsh-llm'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import { errorMessage } from '@deepseek-ai/dsh-error'
-import type { UserMessage } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-user-approval'
-import { assertNever, deepFreeze, snapshotJsonValue, type JsonValue } from '@deepseek-ai/dsh-util-values'
+import type { Context } from '@mice-ai/cordis'
+import type { ScopeKey } from '@mice-ai/mice-scope'
+import { scopeTarget } from '@mice-ai/mice-scope'
+import type { ContentBlock } from '@mice-ai/mice-llm'
+import { HarnessError } from '@mice-ai/mice-llm'
+import { errorMessage } from '@mice-ai/mice-error'
+import type { UserMessage } from '@mice-ai/mice-session'
+import type {} from '@mice-ai/mice-user-approval'
+import { assertNever, deepFreeze, snapshotJsonValue, type JsonValue } from '@mice-ai/mice-util-values'
 import { EnvironmentUnsupportedError, TOOL_ABORTED, TOOL_ABORTED_BEFORE_DISPATCH, ToolCompositionError, ToolNotFoundError, ToolOutputError } from './contracts.ts'
 import { APPROVAL_CANCELLED, APPROVAL_ERROR_NAME, APPROVAL_REJECTED, APPROVAL_UNAVAILABLE, type ApprovalErrorCode } from './error-codes.ts'
 import { validateJsonSchemaValue } from './json-schema.ts'
@@ -834,7 +834,7 @@ function isMessagelessObject(error: unknown): boolean {
 
 /** Mint a same-process correlation token whose identity is its value. */
 function createExecutionToken(): ToolExecutionToken {
-  return Symbol('dsh.tool.execution') as ToolExecutionToken
+  return Symbol('mice.tool.execution') as ToolExecutionToken
 }
 
 function toolErrorResult(error: unknown, info = errorInfo(error)): ToolExecutionResult {

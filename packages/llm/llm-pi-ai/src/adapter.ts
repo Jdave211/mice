@@ -23,7 +23,7 @@
  * so a configuration change rebuilds the collection without forgetting who is
  * signed in.
  *
- * @module dsh-llm-pi-ai/adapter
+ * @module mice-llm-pi-ai/adapter
  */
 
 import type {
@@ -43,7 +43,7 @@ import {
   contentHasImage,
   LlmAdapter,
   LlmError,
-} from '@deepseek-ai/dsh-llm'
+} from '@mice-ai/mice-llm'
 import type {
   GenerateOptions,
   ImageAttachmentAccess,
@@ -55,10 +55,10 @@ import type {
   ResolvedRetryPolicy,
   StreamChunk,
   ToolSchema,
-} from '@deepseek-ai/dsh-llm'
-import type { AttachmentStore, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { idleWatchdog, timeoutOf } from '@deepseek-ai/dsh-timeout'
+} from '@mice-ai/mice-llm'
+import type { AttachmentStore, ImageAttachmentRef } from '@mice-ai/mice-attachment'
+import { brandString } from '@mice-ai/mice-brand'
+import { idleWatchdog, timeoutOf } from '@mice-ai/mice-timeout'
 import type { ResolvedPiAiProviderProfile } from './config.ts'
 import { requestImageTarget, toPiContext } from './context.ts'
 import { resolveImageRequestBudget } from './image-policy.ts'

@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-16-separate-instruction-chain-budgets.md
 /agent-note-separate-byte-budgets-for-the-user-global-and-project-instruction-chains:
-  en: 8ad05eb6bd0511b9
-  zh: bd0658fa58edc70d
+  en: 088a59457ac53e73
+  zh: b12115ac2322a25a
 /agent-note-separate-byte-budgets-for-the-user-global-and-project-instruction-chains/problem:
-  en: 77f3bb05053ce59f
-  zh: 4a1759900b71cc44
+  en: bf2a531f8f140ebb
+  zh: 2a43ee3734fca80a
 /agent-note-separate-byte-budgets-for-the-user-global-and-project-instruction-chains/decision:
   en: 5dd811039ee2fef3
   zh: c9c1dc27890ff204
@@ -15,5 +15,5 @@
   en: 157837c9fbc377cb
   zh: 32fb2d8427529772
 /agent-note-separate-byte-budgets-for-the-user-global-and-project-instruction-chains/consequences:
-  en: 186092d64376de0c
-  zh: 92fe504ff77cba71
+  en: 3950d1c334c169dc
+  zh: 5b64ed79c4f4e5f6

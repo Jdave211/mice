@@ -4,12 +4,12 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import type { AgentHandle } from '@deepseek-ai/dsh-agent'
-import { createUserMessage, LlmAdapter } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm'
-import type { SessionId, SessionId as SessionIdValue } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-subagent'
-import type {} from '@deepseek-ai/dsh-workspace'
+import type { AgentHandle } from '@mice-ai/mice-agent'
+import { createUserMessage, LlmAdapter } from '@mice-ai/mice-llm'
+import type { GenerateOptions, StreamChunk } from '@mice-ai/mice-llm'
+import type { SessionId, SessionId as SessionIdValue } from '@mice-ai/mice-session'
+import type {} from '@mice-ai/mice-subagent'
+import type {} from '@mice-ai/mice-workspace'
 import {
   assertFixtureInventory,
   captureStableAria,
@@ -22,16 +22,16 @@ import {
 import {
   connectFreshWorkspace, dismissSessionPanel, newEnglishPage, saveFailureShot, sessionPanelToggle, showSessionPanel,
 } from './support.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
 const SNAPSHOT_DIR = fileURLToPath(new URL('./expected/sidebar-subagent-activity', import.meta.url))
 const RUNNING_OWNER_EXPECTED = join(SNAPSHOT_DIR, 'owner-running.expected.md')
 const MODE = webSnapshotMode()
 const HOLD_PROVIDER = 'web-test-hold'
 const HOLD_MODEL = 'hold'
-const PANEL = '@deepseek-ai/dsh-client-ui-session-panel'
-const SUBAGENTS = '@deepseek-ai/dsh-client-ui-subagent'
-const JOBS = '@deepseek-ai/dsh-client-ui-jobs'
+const PANEL = '@mice-ai/mice-client-ui-session-panel'
+const SUBAGENTS = '@mice-ai/mice-client-ui-subagent'
+const JOBS = '@mice-ai/mice-client-ui-jobs'
 /** Declares style isolation for the three packages above before the Host starts. */
 const STYLE_ISOLATION_OVERLAY = fileURLToPath(new URL('./session-panel-style-isolation.overlay.yml', import.meta.url))
 

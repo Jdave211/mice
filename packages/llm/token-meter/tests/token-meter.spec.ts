@@ -1,18 +1,18 @@
 import { describe, expect, expectTypeOf, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { AssistantStreamAccumulator, createAssistantMessage, createUserMessage, createSystemMessage, type ToolCallId, createMessage } from '@deepseek-ai/dsh-llm'
-import type { ContentBlock, Message, TokenUsage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import { type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import SessionStore, { type Session, canonicalHeader } from '@deepseek-ai/dsh-session-store'
-import type { EpochHeader, SessionEvent, SessionSeq as SessionSeqType } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import TokenMeter from '@deepseek-ai/dsh-token-meter'
-import type { TokenMeasurement, TokenMeterConfig } from '@deepseek-ai/dsh-token-meter'
-import { createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@mice-ai/cordis'
+import { brandString } from '@mice-ai/mice-brand'
+import { AssistantStreamAccumulator, createAssistantMessage, createUserMessage, createSystemMessage, type ToolCallId, createMessage } from '@mice-ai/mice-llm'
+import type { ContentBlock, Message, TokenUsage } from '@mice-ai/mice-llm'
+import type { ContextFormed } from '@mice-ai/mice-llm'
+import { type SessionId, SessionSeq } from '@mice-ai/mice-session'
+import SessionStore, { type Session, canonicalHeader } from '@mice-ai/mice-session-store'
+import type { EpochHeader, SessionEvent, SessionSeq as SessionSeqType } from '@mice-ai/mice-session'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import TokenMeter from '@mice-ai/mice-token-meter'
+import type { TokenMeasurement, TokenMeterConfig } from '@mice-ai/mice-token-meter'
+import { createLiveSession, createUnpublishedSession, MemorySessionDataService } from '@mice-ai/mice-agent-loop-testkit'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@mice-ai/mice-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }
@@ -243,7 +243,7 @@ describe('TokenMeter pricing', () => {
       content: [{ type: 'text', text: 'question' }],
       source: { kind: 'user' },
     }), { surfaceOp: 'append' })
-    appendHeader(session, header('deepseek-v4-flash', { tools: [READ_TOOL] }))
+    appendHeader(session, header('compat-v4-flash', { tools: [READ_TOOL] }))
     const result = service.measure(session)
     expect(result.baseline.kind).toBe('estimated')
     expect(result.totalTokens).toBeGreaterThan(result.surfaceTokens)
@@ -322,7 +322,7 @@ describe('replay anchors and surface folds', () => {
       content: [{ type: 'text', text: 'before' }],
       source: { kind: 'user' },
     }), { surfaceOp: 'append' })
-    appendSuccessfulCall(session, header('deepseek-v4-flash'), {
+    appendSuccessfulCall(session, header('compat-v4-flash'), {
       providerText: 'short',
       durableText: 'a much longer rewritten durable assistant answer',
       usage: USAGE,
@@ -341,7 +341,7 @@ describe('replay anchors and surface folds', () => {
     const service = meter()
     const session = await createUnpublishedSession(ctx, { id: brandString<SessionId>('low-usage-anchor') })
     appendSystem(session, 'system context')
-    appendSuccessfulCall(session, header('deepseek-v4-flash'), {
+    appendSuccessfulCall(session, header('compat-v4-flash'), {
       providerText: 'abcd'.repeat(512),
       usage: { inputTokens: 20, outputTokens: 7 },
     })
@@ -370,7 +370,7 @@ describe('replay anchors and surface folds', () => {
     const ctx = meterContext()
     const service = meter()
     const session = await createUnpublishedSession(ctx, { id: brandString<SessionId>('missing-usage') })
-    appendSuccessfulCall(session, header('deepseek-v4-flash'), {
+    appendSuccessfulCall(session, header('compat-v4-flash'), {
       providerText: 'provider',
       durableText: 'rewritten',
     })
@@ -411,10 +411,10 @@ describe('replay anchors and surface folds', () => {
     const ctx = meterContext()
     const service = meter()
     const session = await createUnpublishedSession(ctx, { id: brandString<SessionId>('envelope') })
-    const anchoredHeader = header('deepseek-v4-flash')
+    const anchoredHeader = header('compat-v4-flash')
     appendSuccessfulCall(session, anchoredHeader, { usage: USAGE })
     expect(service.measure(session, { ...anchoredHeader, tools: [] }).baseline.kind).toBe('usage')
-    expect(service.measure(session, header('deepseek-v4-pro')).baseline.kind)
+    expect(service.measure(session, header('compat-v4-pro')).baseline.kind)
       .toBe('estimated')
     expect(service.measure(session, {
       ...anchoredHeader,
@@ -427,9 +427,9 @@ describe('replay anchors and surface folds', () => {
   it('folds the latest full header snapshot into the effective envelope', async () => {
     const ctx = meterContext()
     const session = await createUnpublishedSession(ctx, { id: brandString<SessionId>('header-snapshot') })
-    appendHeader(session, header('deepseek-v4-flash'))
+    appendHeader(session, header('compat-v4-flash'))
     session.append('request/header', {
-      header: header('deepseek-v4-pro'),
+      header: header('compat-v4-pro'),
       reason: 'change',
     })
     const result = meter().measure(session)
@@ -441,7 +441,7 @@ describe('replay anchors and surface folds', () => {
     const ctx = meterContext()
     const service = meter()
     const original = await createUnpublishedSession(ctx, { id: brandString<SessionId>('surface-original') })
-    appendSuccessfulCall(original, header('deepseek-v4-flash'), {
+    appendSuccessfulCall(original, header('compat-v4-flash'), {
       usage: USAGE,
       providerText: 'long provider answer '.repeat(100),
     })
@@ -477,7 +477,7 @@ describe('replay anchors and surface folds', () => {
   it('prices an empty assistant surface anchor as zero', async () => {
     const ctx = meterContext()
     const session = await createUnpublishedSession(ctx, { id: brandString<SessionId>('empty-assistant') })
-    appendSuccessfulCall(session, header('deepseek-v4-flash'), {
+    appendSuccessfulCall(session, header('compat-v4-flash'), {
       providerText: '',
       durableText: '',
     })
@@ -498,7 +498,7 @@ describe('malformed replay and listener lifecycle', () => {
   it('rejects an assistant without its step boundary transactionally', async () => {
     const ctx = meterContext()
     const session = await createUnpublishedSession(ctx, { id: brandString<SessionId>('bad-step') })
-    appendHeader(session, header('deepseek-v4-flash'))
+    appendHeader(session, header('compat-v4-flash'))
     session.append('assistant/message', {
       stream: [],
       turn: 1,
@@ -508,7 +508,7 @@ describe('malformed replay and listener lifecycle', () => {
         content: [{ type: 'text', text: 'bad' }],
         source: {
           kind: 'model',
-          ...{ provider: 'mock', model: 'deepseek-v4-flash' },
+          ...{ provider: 'mock', model: 'compat-v4-flash' },
         },
       }),
     }, { surfaceOp: 'append' })
@@ -520,7 +520,7 @@ describe('malformed replay and listener lifecycle', () => {
     // A valid append plan whose anchor validation throws: only commit
     // ordering keeps the surface from double-counting across retries.
     const session = await createUnpublishedSession(ctx, { id: brandString<SessionId>('bad-step-surface') })
-    appendHeader(session, header('deepseek-v4-flash'))
+    appendHeader(session, header('compat-v4-flash'))
     session.append('assistant/message', {
       stream: [],
       turn: 1,
@@ -530,7 +530,7 @@ describe('malformed replay and listener lifecycle', () => {
         content: [{ type: 'text', text: 'planned but never committed' }],
         source: {
           kind: 'model',
-          ...{ provider: 'mock', model: 'deepseek-v4-flash' },
+          ...{ provider: 'mock', model: 'compat-v4-flash' },
         },
       }),
     }, { surfaceOp: 'append' })
@@ -556,7 +556,7 @@ describe('malformed replay and listener lifecycle', () => {
 
     const late = await createUnpublishedSession(ctx, { id: brandString<SessionId>('late-assistant') })
     late.append('step/start', { turn: 1, step: 1 })
-    appendHeader(late, header('deepseek-v4-flash'))
+    appendHeader(late, header('compat-v4-flash'))
     late.append('step/end', { turn: 1, step: 1 })
     late.append('assistant/message', {
       stream: [],
@@ -567,7 +567,7 @@ describe('malformed replay and listener lifecycle', () => {
         content: [],
         source: {
           kind: 'model',
-          ...{ provider: 'mock', model: 'deepseek-v4-flash' },
+          ...{ provider: 'mock', model: 'compat-v4-flash' },
         },
       }),
     }, { surfaceOp: 'append' })
@@ -594,7 +594,7 @@ describe('malformed replay and listener lifecycle', () => {
       content: [{ type: 'text', text: 'head' }],
       source: { kind: 'user' },
     }), { surfaceOp: 'append' }).seq
-    appendHeader(session, header('deepseek-v4-flash'))
+    appendHeader(session, header('compat-v4-flash'))
     appendUnchecked(session, {
       type: 'assistant/message',
       seq: SessionSeq(session.seq),
@@ -608,7 +608,7 @@ describe('malformed replay and listener lifecycle', () => {
           content: [{ type: 'text', text: 'replacement' }],
           source: {
             kind: 'model',
-            ...{ provider: 'mock', model: 'deepseek-v4-flash' },
+            ...{ provider: 'mock', model: 'compat-v4-flash' },
           },
         }),
       },

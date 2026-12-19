@@ -3,17 +3,17 @@
 import {
   isAppendSurfaceEvent,
   SessionLogOffset,
-} from '@deepseek-ai/dsh-session'
+} from '@mice-ai/mice-session'
 import type {
   SessionEvent,
   SessionHeader,
   SessionId,
   SessionLogOffset as SessionLogOffsetType,
   SessionSeqCursor,
-} from '@deepseek-ai/dsh-session'
-import type { SessionObservation } from '@deepseek-ai/dsh-session-query'
-import type {} from '@deepseek-ai/dsh-subagent'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
+} from '@mice-ai/mice-session'
+import type { SessionObservation } from '@mice-ai/mice-session-query'
+import type {} from '@mice-ai/mice-subagent'
+import { RemoteError } from '@mice-ai/mice-typert-protocol'
 import type {
   SessionAddress,
   SessionEventEntry,

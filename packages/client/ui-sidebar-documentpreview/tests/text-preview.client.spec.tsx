@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { contextMenuHook } from '@deepseek-ai/dsh-client-test-runtime'
+import { contextMenuHook } from '@mice-ai/mice-client-test-runtime'
 /**
  * What the body draws from its pages and the file's metadata, and what it does
  * with a navigation: load until the asked line is held, jump to it once, then
@@ -12,10 +12,10 @@ import { contextMenuHook } from '@deepseek-ai/dsh-client-test-runtime'
  */
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
-import { RemoteError } from '@deepseek-ai/dsh-client-test-runtime'
-import type { FileNavigatorInput } from '@deepseek-ai/dsh-client-ui-sidebar-files/client'
-import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
-import type { OwnerOf } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { RemoteError } from '@mice-ai/mice-client-test-runtime'
+import type { FileNavigatorInput } from '@mice-ai/mice-client-ui-sidebar-files/client'
+import type { TabId } from '@mice-ai/mice-client-ui-dockkit/client'
+import type { OwnerOf } from '@mice-ai/mice-client-ui-slots/client'
 import { TextPreview } from '../src/client/TextPreview.tsx'
 import type { TextPreviewProps } from '../src/client/TextPreview.tsx'
 import { CodeBody } from '../src/client/code/CodeBody.tsx'
@@ -285,7 +285,7 @@ describe('TextPreview — pages', () => {
     const h = harness(
       { 1: failure('workspace-file/not-regular-file', { path: outside, kind: 'directory' }) },
       TAB_ID,
-      `dsh-resource://file/session/${SESSION}${outside}`,
+      `mice-resource://file/session/${SESSION}${outside}`,
     )
     const view = render(<TextPreview {...h.props()} />)
     await settle()
@@ -824,14 +824,14 @@ it('opens a path menu with the preview pane and requested line', async () => {
   const p = h.props()
   const info = p.useTabInfo()
   view.rerender(<TextPreview {...p} useContextMenu={contextMenuHook(openFileMenu)} useDocumentPreviews={selector => selector([])}
-    useTabInfo={() => ({ ...info, tab: { ...info.tab, contentId: 'dsh-resource://file/session/s/archive.zip',
-      navigation: { address: 'dsh-resource://file/session/s/archive.zip', revision: 2, params: undefined } } })} />)
+    useTabInfo={() => ({ ...info, tab: { ...info.tab, contentId: 'mice-resource://file/session/s/archive.zip',
+      navigation: { address: 'mice-resource://file/session/s/archive.zip', revision: 2, params: undefined } } })} />)
   fireEvent.contextMenu(view.container.querySelector('[data-textpreview-path]')!, { clientX: 55, clientY: 66 })
   expect(openFileMenu).toHaveBeenLastCalledWith({ kind: 'file', value: { sessionId: SESSION, path: ABSOLUTE_PATH, paneId: 'pane-1' } }, { x: 55, y: 66 })
   view.rerender(<TextPreview {...h.props({ revision: 3, params: { line: 42 } })}
     useContextMenu={contextMenuHook(openFileMenu)} useDocumentPreviews={selector => selector([])}
-    useTabInfo={() => ({ ...info, tab: { ...info.tab, contentId: 'dsh-resource://file/session/s/archive.zip',
-      navigation: { address: 'dsh-resource://file/session/s/archive.zip', revision: 3, params: { line: 42 } } } })} />)
+    useTabInfo={() => ({ ...info, tab: { ...info.tab, contentId: 'mice-resource://file/session/s/archive.zip',
+      navigation: { address: 'mice-resource://file/session/s/archive.zip', revision: 3, params: { line: 42 } } } })} />)
   fireEvent.keyDown(view.container.querySelector('[data-textpreview-path]')!, { key: 'F10', shiftKey: true })
   expect(openFileMenu).toHaveBeenLastCalledWith({ kind: 'file', value: {
     sessionId: SESSION, path: ABSOLUTE_PATH, line: 42, paneId: 'pane-1',
@@ -978,8 +978,8 @@ describe('TextPreview — workspace navigator Factories', () => {
     render(<TextPreview {...props} useTabInfo={useTabInfo} renderFactorySlot={renderFactorySlot} />)
     await settle()
     expect(open).toBeTypeOf('function')
-    open!('dsh-resource://file/session/s-1/b.txt')
-    expect(openResource).toHaveBeenCalledExactlyOnceWith('dsh-resource://file/session/s-1/b.txt', { replaceTab: true })
+    open!('mice-resource://file/session/s-1/b.txt')
+    expect(openResource).toHaveBeenCalledExactlyOnceWith('mice-resource://file/session/s-1/b.txt', { replaceTab: true })
   })
 
   it('starts a text preview without a notice with its header', async () => {
@@ -995,7 +995,7 @@ describe('TextPreview — workspace navigator Factories', () => {
     const h = harness({ 1: page(1, ['a'], true) })
     const base = h.props()
     const info = base.useTabInfo()
-    const address = 'dsh-resource://file/session/s-1/work/clip.mp4'
+    const address = 'mice-resource://file/session/s-1/work/clip.mp4'
     const useTabInfo: TextPreviewProps['useTabInfo'] = () => (
       { ...info, tab: { ...info.tab, contentId: address, navigation: { ...info.tab.navigation, address } } }
     )

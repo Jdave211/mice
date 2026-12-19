@@ -1,7 +1,7 @@
 /** Complete-prompt transitions between recorded model requests. */
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-system-prompt'
-import type {} from '@deepseek-ai/dsh-tools'
+import type { Context } from '@mice-ai/cordis'
+import type {} from '@mice-ai/mice-system-prompt'
+import type {} from '@mice-ai/mice-tools'
 
 export const name = 'complete-prompt-update'
 export const inject = ['systemPrompt']

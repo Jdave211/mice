@@ -17,7 +17,7 @@ import { z } from 'zod'
 const BIND_HOST = 'https://q.qq.com'
 
 /** The `source` the bind page shows the integration as; agreed with the QQ open platform. */
-export const BIND_SOURCE = 'dsh-qqbot'
+export const BIND_SOURCE = 'mice-qqbot'
 
 /** Wait between polls, in milliseconds; the interval the platform's own client polls at. */
 const POLL_INTERVAL_MS = 2000

@@ -6,11 +6,11 @@
  * under `tests/fixtures/*.json` are real event envelopes, loaded by name.
  */
 import { readFileSync } from 'node:fs'
-import { Context } from '@deepseek-ai/cordis'
-import Http from '@deepseek-ai/cordis-plugin-http'
-import { Satori } from '@deepseek-ai/cordis-plugin-im-core'
-import LarkBot, { Config, type LarkConfig } from '@deepseek-ai/cordis-plugin-im-adapter-lark'
-import * as Markdown from '@deepseek-ai/cordis-plugin-im-markdown'
+import { Context } from '@mice-ai/cordis'
+import Http from '@mice-ai/cordis-plugin-http'
+import { Satori } from '@mice-ai/cordis-plugin-im-core'
+import LarkBot, { Config, type LarkConfig } from '@mice-ai/cordis-plugin-im-adapter-lark'
+import * as Markdown from '@mice-ai/cordis-plugin-im-markdown'
 
 /** The bot's own open id; the handshake route answers with it. */
 export const SELF_ID = 'ou_bot'

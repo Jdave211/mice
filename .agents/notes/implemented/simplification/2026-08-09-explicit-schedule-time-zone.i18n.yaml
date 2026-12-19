@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/simplification/2026-08-09-explicit-schedule-time-zone.md
 /agent-note-explicit-schedule-time-zone-boundary:
-  en: 475b5512c7155605
-  zh: e564e8c4f718f0c0
+  en: 4f539f2228ae5810
+  zh: cc3c5e2ead41eb3f
 /agent-note-explicit-schedule-time-zone-boundary/problem:
   en: 4a7e52f6a16dec96
   zh: d558db30801355d9
 /agent-note-explicit-schedule-time-zone-boundary/decision:
-  en: ab632daa5d687c77
-  zh: b406216a5b35e5ac
+  en: d516a7ae9d7ad050
+  zh: 06723b2da0f87326
 /agent-note-explicit-schedule-time-zone-boundary/alternatives-considered:
   en: 982fe0b8d24a66ce
   zh: e6dceee1ce776d21

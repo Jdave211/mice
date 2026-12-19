@@ -8,7 +8,7 @@ import type { DesktopHostChannel, DesktopHostChild } from '../host-process.ts'
 import type { SharedTextureHostLink } from './presenter.ts'
 import type {
   SharedTextureHostMessage, SharedTextureHostRequest, SharedTextureMainReply,
-} from '@deepseek-ai/dsh-desktop-host/types'
+} from '@mice-ai/mice-desktop-host/types'
 
 const SHARED_TEXTURE_MESSAGE = 'shared-texture' satisfies SharedTextureHostMessage['type']
 
@@ -45,7 +45,7 @@ export function createSharedTextureChannel(
         if (typeof message !== 'object' || message === null || !('type' in message) || message.type !== SHARED_TEXTURE_MESSAGE) return false
         if (!('requestId' in message) || typeof message.requestId !== 'number' || !Number.isSafeInteger(message.requestId) || message.requestId < 1
           || !('request' in message)) {
-          host.fail(new Error('dsh desktop host sent invalid shared-texture control'))
+          host.fail(new Error('mice desktop host sent invalid shared-texture control'))
           child.kill('SIGTERM')
           return true
         }

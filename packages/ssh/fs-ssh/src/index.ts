@@ -1,13 +1,13 @@
 /** Filesystem provider preserving remote identities and helper-owned atomic mutations. */
 import { posix } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { FS_ERROR_CODES, FileSystem, FsError } from '@deepseek-ai/dsh-fs'
-import type { FsDeleteOutcome, FsMoveOutcome, FsDirEntry, FsEditOutcome, FsEditRequest, FsErrorCode, FsInfo, FsPathInfo, FsTarget, FsVersion, FsWriteIntent, FsWriteBytesOutcome, FsWriteOutcome } from '@deepseek-ai/dsh-fs'
-import type { SandboxExecutionPolicy, SandboxMode } from '@deepseek-ai/dsh-sandbox'
-import type {} from '@deepseek-ai/dsh-sandbox-policy'
-import type {} from '@deepseek-ai/dsh-ssh'
-import { RemoteOperationError } from '@deepseek-ai/dsh-ssh/protocol'
-import { MAX_BYTE_WRITE_BYTES, deleteResultSchema, moveResultSchema, editResultSchema, entriesSchema, infoSchema, pathInfoSchema, targetSchema, textStreamIdSchema, writeBytesResultSchema, writeResultSchema } from '@deepseek-ai/dsh-ssh/schemas'
+import { FS_ERROR_CODES, FileSystem, FsError } from '@mice-ai/mice-fs'
+import type { FsDeleteOutcome, FsMoveOutcome, FsDirEntry, FsEditOutcome, FsEditRequest, FsErrorCode, FsInfo, FsPathInfo, FsTarget, FsVersion, FsWriteIntent, FsWriteBytesOutcome, FsWriteOutcome } from '@mice-ai/mice-fs'
+import type { SandboxExecutionPolicy, SandboxMode } from '@mice-ai/mice-sandbox'
+import type {} from '@mice-ai/mice-sandbox-policy'
+import type {} from '@mice-ai/mice-ssh'
+import { RemoteOperationError } from '@mice-ai/mice-ssh/protocol'
+import { MAX_BYTE_WRITE_BYTES, deleteResultSchema, moveResultSchema, editResultSchema, entriesSchema, infoSchema, pathInfoSchema, targetSchema, textStreamIdSchema, writeBytesResultSchema, writeResultSchema } from '@mice-ai/mice-ssh/schemas'
 import { z } from 'zod'
 
 const errorCodes = new Set<string>(FS_ERROR_CODES)

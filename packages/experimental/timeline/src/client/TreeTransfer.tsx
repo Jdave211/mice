@@ -1,8 +1,8 @@
-import { randomUUID } from '@deepseek-ai/dsh-util-crypto'
+import { randomUUID } from '@mice-ai/mice-util-crypto'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Button, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { Button, Modal } from '@mice-ai/mice-client-ui-primitives/client'
+import type { PropsLocale } from '@mice-ai/mice-client-ui-slots/client'
 import { Checkpoint, CHECKPOINT_BYTES } from '../checkpoint.ts'
 import type { Tree, TimelineView } from '../records.ts'
 import type { ImportRequest } from './actions.ts'
@@ -18,7 +18,7 @@ export interface TreeTransferActions {
 
 /** Download the acknowledged plan; no model request or host filesystem write is needed. */
 export function exportTree(tree: Tree, annotations: TimelineView['annotations'], sessionId: string): void {
-  const text = Checkpoint.fromTree(tree, annotations, Date.now(), sessionId, process.env.DSH_CLIENT_VERSION).toString()
+  const text = Checkpoint.fromTree(tree, annotations, Date.now(), sessionId, process.env.MICE_CLIENT_VERSION).toString()
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
   try {
     const anchor = document.createElement('a')

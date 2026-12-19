@@ -9,9 +9,9 @@
     "./client": "./client.js"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "*"
+    "@mice-ai/schemastery": "*"
   },
-  "dsh": {
+  "mice": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     },

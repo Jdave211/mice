@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/cookbook/adding-a-settings-card.md
 /cookbook-live-configuration-forms:
-  en: ce4e603c0a07dd43
-  zh: 8609e754f25bdc0c
+  en: 31c36aa8bcbd053f
+  zh: 375c715d50c6ef11
 /cookbook-live-configuration-forms/1-declare-live-fields:
   en: a758ea63530ecf34
   zh: 0ce644333a8a4e85
@@ -12,11 +12,11 @@
   en: 9c2680c175632a58
   zh: 46927fca484b5df0
 /cookbook-live-configuration-forms/3-verify-editing:
-  en: cf8d614d67a0ade6
-  zh: 92a7b53ce83e967a
+  en: d326b2598be53b9f
+  zh: 51ea6440f85c4497
 /cookbook-live-configuration-forms/4-contribute-to-another-plugin-s-page:
   en: 0abb582a1a25b3d9
   zh: 6078a707324ec515
 /cookbook-live-configuration-forms/5-where-the-browser-half-rides:
-  en: 9f0f3808b442dd35
-  zh: a6082cbbe8be3aa6
+  en: bdb25f4571091b25
+  zh: 6ee00f262ee51cd4

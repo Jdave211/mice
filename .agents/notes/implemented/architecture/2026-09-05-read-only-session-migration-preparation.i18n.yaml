@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-05-read-only-session-migration-preparation.md
 /agent-note-historical-session-reads-prepare-before-write-publication:
-  en: 9b0c300b8c4ea348
-  zh: fb248e39c7c82d21
+  en: 4e1eab08aa01131b
+  zh: 5761084b36b1e17e
 /agent-note-historical-session-reads-prepare-before-write-publication/problem:
   en: 1064c02bdd0829f6
   zh: b8804a72c487d7f6
@@ -48,5 +48,5 @@
   en: 4482da434feb62a0
   zh: 38bf9bbb99d3e246
 /agent-note-historical-session-reads-prepare-before-write-publication/alternatives-considered:
-  en: c9e08390fde06347
-  zh: b00ae700ae83c94f
+  en: c5ac05d32203043b
+  zh: 0b365ae1d89ba9ad

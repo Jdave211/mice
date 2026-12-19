@@ -3,14 +3,14 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Storage from '@deepseek-ai/dsh-storage'
-import { DomainFacility } from '@deepseek-ai/dsh-storage-domain'
-import { JsonStorageBackend } from '@deepseek-ai/dsh-storage-json'
+import { Context } from '@mice-ai/cordis'
+import Storage from '@mice-ai/mice-storage'
+import { DomainFacility } from '@mice-ai/mice-storage-domain'
+import { JsonStorageBackend } from '@mice-ai/mice-storage-json'
 import { scheduleDomain } from '../src/storage.ts'
 import { createAtScheduleRecord } from '../src/domain.ts'
 import type { ScheduleId } from '../src/types.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
 const roots: string[] = []
 const contexts: Context[] = []
@@ -20,7 +20,7 @@ afterEach(async () => {
 })
 
 async function open() {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-schedule-malformed-')); roots.push(root)
+  const root = await mkdtemp(join(tmpdir(), 'mice-schedule-malformed-')); roots.push(root)
   const ctx = new Context(); contexts.push(ctx)
   await ctx.plugin(Storage)
   const backend = new JsonStorageBackend(root)

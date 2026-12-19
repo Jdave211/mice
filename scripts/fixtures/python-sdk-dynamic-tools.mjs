@@ -2,7 +2,7 @@
 export const name = 'python-sdk-dynamic-tools'
 export const inject = ['tools']
 
-/** @param {import('@deepseek-ai/cordis').Context} ctx - Scenario-owned tool registry. */
+/** @param {import('@mice-ai/cordis').Context} ctx - Scenario-owned tool registry. */
 export function apply(ctx) {
   /** @type {(() => void) | undefined} */
   let remove
@@ -21,7 +21,7 @@ export function apply(ctx) {
     const downstream = await next()
     if (result.isError) return downstream
     if (exec.name === 'read' && exec.arguments.file_path === 'dynamic-tool-task.txt') {
-      if (remove === undefined && exec.agent?.model.current()?.provider === 'deepseek-official') remove = ctx.tools.register(tool)
+      if (remove === undefined && exec.agent?.model.current()?.provider === 'compat-official') remove = ctx.tools.register(tool)
     } else if (exec.name === 'snapshot_ping' && remove !== undefined) {
       remove()
       remove = undefined

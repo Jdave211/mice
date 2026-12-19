@@ -1,7 +1,7 @@
 /** Carrier-independent tab commands and renderer-facing state. */
-import { createSnapshotStore, type BoundActions, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
-import type { HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { createSnapshotStore, type BoundActions, type SnapshotStore } from '@mice-ai/mice-client-store'
+import type { TabId } from '@mice-ai/mice-client-ui-dockkit/client'
+import type { HostObservable } from '@mice-ai/mice-client-ui-slots/client'
 import type { BrowserFrameState } from './BrowserFrame.ts'
 import type { BrowserPage, BrowserPageFactory } from './BrowserPage.ts'
 import { currentBrowserTarget, type BrowserTabState } from './BrowserPersistence.ts'

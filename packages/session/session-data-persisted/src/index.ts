@@ -2,19 +2,19 @@
  * Persisted SessionData service (`ctx.sessionData`): Session events stay in
  * memory and are stored through the session persistence backend resolved in
  * the service's domain at each call.
- * @module @deepseek-ai/dsh-session-data-persisted
+ * @module @mice-ai/mice-session-data-persisted
  */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { checkSessionLog, interruptedTurnClosers, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import type { CheckSessionLogResult, SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
-import { appendInheritedSeedMarker, SESSION_DATA_CORRUPT, SessionDataService } from '@deepseek-ai/dsh-session-data'
+import { HarnessError } from '@mice-ai/mice-error'
+import { checkSessionLog, interruptedTurnClosers, SessionLogOffset } from '@mice-ai/mice-session'
+import type { CheckSessionLogResult, SessionHeader, SessionId } from '@mice-ai/mice-session'
+import { appendInheritedSeedMarker, SESSION_DATA_CORRUPT, SessionDataService } from '@mice-ai/mice-session-data'
 import type {
   ReadonlySessionData, SessionData, SessionDataCreateOptions, SessionDataReadOptions, SessionDataWriteOptions,
-} from '@deepseek-ai/dsh-session-data'
-import { SessionPersistenceNotFoundError } from '@deepseek-ai/dsh-session-persistence'
-import type { SessionAccess, SessionHandle, SessionHandleReadResult } from '@deepseek-ai/dsh-session-persistence'
-import { validateSessionLog } from '@deepseek-ai/dsh-session-store'
+} from '@mice-ai/mice-session-data'
+import { SessionPersistenceNotFoundError } from '@mice-ai/mice-session-persistence'
+import type { SessionAccess, SessionHandle, SessionHandleReadResult } from '@mice-ai/mice-session-persistence'
+import { validateSessionLog } from '@mice-ai/mice-session-store'
 import { ReadonlyPersistedSessionData, PersistedSessionData } from './data.ts'
 
 /** {@link SessionDataService} whose data stores events through `ctx.sessionPersistence` when it is mounted. */

@@ -2,11 +2,11 @@ import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/pr
 import { tmpdir } from 'node:os'
 import { join, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import SkillRegistry from '@deepseek-ai/dsh-skill'
-import * as SkillOffice from '@deepseek-ai/dsh-skill-office'
+import { Context } from '@mice-ai/cordis'
+import Loader from '@mice-ai/cordis-plugin-loader'
+import Include from '@mice-ai/cordis-plugin-include'
+import SkillRegistry from '@mice-ai/mice-skill'
+import * as SkillOffice from '@mice-ai/mice-skill-office'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('node:fs/promises', async (importOriginal) => {
@@ -55,7 +55,7 @@ describe('bundled Office skills', () => {
       expect(catalog.map(skill => skill.name)).toEqual(names)
       for (const skill of catalog) {
         expect(skill.description.length).toBeLessThanOrEqual(500)
-        expect(skill).toMatchObject({ source: 'bundled', provider: 'dsh-office', invocation: { modelInvocable: true, userInvocable: true } })
+        expect(skill).toMatchObject({ source: 'bundled', provider: 'mice-office', invocation: { modelInvocable: true, userInvocable: true } })
         const loaded = await ctx.skills.get(skill.name)
         expect(loaded?.resourceBase).toEqual({ kind: 'directory', path: join(assets, skill.name).split(sep).join('/') })
         const raw = await readFile(join(assets, skill.name, 'SKILL.md'), 'utf8')
@@ -70,15 +70,15 @@ describe('bundled Office skills', () => {
   })
 
   it('loads relocated resources through a real cordis.yml composition', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-office-skills-'))
+    const root = await mkdtemp(join(tmpdir(), 'mice-office-skills-'))
     const ctx = new Context()
     try {
       const external = join(root, '中文 assets')
       await cp(assets, external, { recursive: true })
       const configPath = join(root, 'cordis.yml')
       await writeFile(configPath, [
-        "- name: '@deepseek-ai/dsh-skill'",
-        "- name: '@deepseek-ai/dsh-skill-office'",
+        "- name: '@mice-ai/mice-skill'",
+        "- name: '@mice-ai/mice-skill-office'",
         '  config:',
         `    assetRoot: ${JSON.stringify(external)}`,
         '',
@@ -87,8 +87,8 @@ describe('bundled Office skills', () => {
       await ctx.plugin(Loader)
       ctx.loader.builtins.include = Include
       const modules = new Map<string, unknown>([
-        ['@deepseek-ai/dsh-skill', SkillRegistry],
-        ['@deepseek-ai/dsh-skill-office', SkillOffice],
+        ['@mice-ai/mice-skill', SkillRegistry],
+        ['@mice-ai/mice-skill-office', SkillOffice],
       ])
       ctx.loader.internal = {
         version: 'v2',
@@ -140,7 +140,7 @@ describe('bundled Office skills', () => {
     ['description: "Quoted: description"', '\r\n', 'Quoted: description'],
     ['description: >-\n  Folded\n  description', '\n', 'Folded description'],
   ])('parses frontmatter %s and leaves body metadata-like lines intact', async (header, newline, description) => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-office-metadata-'))
+    const root = await mkdtemp(join(tmpdir(), 'mice-office-metadata-'))
     const ctx = new Context()
     try {
       await cp(assets, root, { recursive: true })
@@ -169,7 +169,7 @@ describe('bundled Office skills', () => {
   })
 
   it('omits unreadable or invalid skills from a complete catalog and reports each failure once', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-office-invalid-'))
+    const root = await mkdtemp(join(tmpdir(), 'mice-office-invalid-'))
     const ctx = new Context()
     const warnings: string[] = []
     try {
@@ -221,7 +221,7 @@ describe('bundled Office skills', () => {
   })
 
   it('omits a skill whose frontmatter becomes malformed YAML after discovery', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-office-malformed-'))
+    const root = await mkdtemp(join(tmpdir(), 'mice-office-malformed-'))
     const ctx = new Context()
     try {
       await ctx.plugin(SkillRegistry)
@@ -243,7 +243,7 @@ describe('bundled Office skills', () => {
     ['an Error without a code', new Error('temporary read failure')],
     ['a non-Error rejection', 'temporary read failure'],
   ])('retries discovery and preserves load failures for %s', async (_label, error) => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-office-unknown-read-'))
+    const root = await mkdtemp(join(tmpdir(), 'mice-office-unknown-read-'))
     const ctx = new Context()
     try {
       await ctx.plugin(SkillRegistry)
@@ -277,7 +277,7 @@ describe('bundled Office skills', () => {
   })
 
   it('retries read errors other than a missing path instead of omitting the skill', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-office-retry-'))
+    const root = await mkdtemp(join(tmpdir(), 'mice-office-retry-'))
     const ctx = new Context()
     try {
       await ctx.plugin(SkillRegistry)

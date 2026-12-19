@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Gestor de modelos locales",
+    "description": "Gestor local de modelos Ollama de Mice: enumera, descarga, cambia, perfila, guía, recomienda, evalúa y elimina los modelos instalados."
+  }
+}

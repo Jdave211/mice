@@ -1,5 +1,5 @@
-import type { Branded } from '@deepseek-ai/dsh-brand'
-import type { PluginLocalizedMeta } from '@deepseek-ai/dsh-package-manifest'
+import type { Branded } from '@mice-ai/mice-brand'
+import type { PluginLocalizedMeta } from '@mice-ai/mice-package-manifest'
 
 /** Stable Loader-tree identity of one configured plugin entry. */
 export type PluginEntryId = Branded<'PluginEntryId'>

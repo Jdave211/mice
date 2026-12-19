@@ -5,69 +5,69 @@
 /:
   en: ac7eacf5f9b1e727
   zh: 61461cb68f91fcce
-/deepseek-ai-dsh-cordis-host-runner:
-  en: ac416c2eb5e0a00f
-  zh: 924964cf4466b874
-/deepseek-ai-dsh-cordis-host-runner/summary:
-  en: 932a68b9368c7a4c
-  zh: 08ae87b564c6f40d
-/deepseek-ai-dsh-cordis-host-runner/table-of-contents:
+/mice-ai-mice-cordis-host-runner:
+  en: f605f85cf05f5e89
+  zh: 832597aab68bd55a
+/mice-ai-mice-cordis-host-runner/summary:
+  en: 57817947c31696bf
+  zh: d31d94ae3ceb9989
+/mice-ai-mice-cordis-host-runner/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-cordis-host-runner/use-this-package:
+/mice-ai-mice-cordis-host-runner/use-this-package:
   en: a52faa043c3b253f
   zh: adf53bb005915e18
-/deepseek-ai-dsh-cordis-host-runner/use-this-package/minimal-configuration:
-  en: 6ec0ef172b567509
-  zh: 0708a227548ac09c
-/deepseek-ai-dsh-cordis-host-runner/use-this-package/host-inspect-providers:
-  en: d96219123f4e1d1e
-  zh: 5ff3743edf9ab9e6
-/deepseek-ai-dsh-cordis-host-runner/use-this-package/client-inspection:
+/mice-ai-mice-cordis-host-runner/use-this-package/minimal-configuration:
+  en: 71b84b5092c2efa6
+  zh: 1e47e42035d0fbaa
+/mice-ai-mice-cordis-host-runner/use-this-package/host-inspect-providers:
+  en: 2985cd85a5d3b052
+  zh: b3ed20f1c0b6bfd0
+/mice-ai-mice-cordis-host-runner/use-this-package/client-inspection:
   en: 020438ac524974b4
   zh: 9f073882a68df78c
-/deepseek-ai-dsh-cordis-host-runner/use-this-package/what-a-run-does:
+/mice-ai-mice-cordis-host-runner/use-this-package/what-a-run-does:
   en: a3c86c081974a710
   zh: 180e1b7824c070d4
-/deepseek-ai-dsh-cordis-host-runner/use-this-package/what-happens-to-definitions:
+/mice-ai-mice-cordis-host-runner/use-this-package/what-happens-to-definitions:
   en: efa6222fe868860d
   zh: b44cdfd210660faf
-/deepseek-ai-dsh-cordis-host-runner/use-this-package/trust-stance:
-  en: 1d5b8cbdd77f3ba4
-  zh: c86a69f6115ba204
-/deepseek-ai-dsh-cordis-host-runner/understand-the-implementation:
+/mice-ai-mice-cordis-host-runner/use-this-package/trust-stance:
+  en: 5c7de179f87e874d
+  zh: 4d1295439577b57a
+/mice-ai-mice-cordis-host-runner/understand-the-implementation:
   en: b0a536c0d00cbdb8
   zh: 08e5d813aa6a612a
-/deepseek-ai-dsh-cordis-host-runner/understand-the-implementation/design-philosophy:
+/mice-ai-mice-cordis-host-runner/understand-the-implementation/design-philosophy:
   en: 2193b1c446b388fc
   zh: 6173e0e3e2df6812
-/deepseek-ai-dsh-cordis-host-runner/understand-the-implementation/source-map:
+/mice-ai-mice-cordis-host-runner/understand-the-implementation/source-map:
   en: 74b58af9244c13f3
   zh: 2308bb25beb303ce
-/deepseek-ai-dsh-cordis-host-runner/understand-the-implementation/how-a-run-flows:
-  en: 40d63d9a75d233e6
-  zh: 96954bf346c6d9e6
-/deepseek-ai-dsh-cordis-host-runner/further-exploration:
-  en: 9e0336f0ce64a122
-  zh: 354df24d5938e77b
-/deepseek-ai-dsh-cordis-host-runner/model-experience:
+/mice-ai-mice-cordis-host-runner/understand-the-implementation/how-a-run-flows:
+  en: cad59494107102dc
+  zh: 4d5a1ead021350fc
+/mice-ai-mice-cordis-host-runner/further-exploration:
+  en: 28989bdb10eda8cf
+  zh: 514d8d0d0de3aa79
+/mice-ai-mice-cordis-host-runner/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
-/deepseek-ai-dsh-cordis-host-runner/model-experience/run-outcomes-refusals-and-diagnostics-relayed-to-the-owning-session:
+/mice-ai-mice-cordis-host-runner/model-experience/run-outcomes-refusals-and-diagnostics-relayed-to-the-owning-session:
   en: f53130bb645f50df
   zh: 603361c566527789
-/deepseek-ai-dsh-cordis-host-runner/model-experience/run-outcomes-refusals-and-diagnostics-relayed-to-the-owning-session/what-the-model-sees:
-  en: b9414b3873d6b29c
-  zh: e83f4b2b8e3f27d4
-/deepseek-ai-dsh-cordis-host-runner/model-experience/run-outcomes-refusals-and-diagnostics-relayed-to-the-owning-session/token-effect:
+/mice-ai-mice-cordis-host-runner/model-experience/run-outcomes-refusals-and-diagnostics-relayed-to-the-owning-session/what-the-model-sees:
+  en: 0536f545f7792e7f
+  zh: 120e49297656554b
+/mice-ai-mice-cordis-host-runner/model-experience/run-outcomes-refusals-and-diagnostics-relayed-to-the-owning-session/token-effect:
   en: c7ef63dd8179a97e
   zh: e66545088d00956a
-/deepseek-ai-dsh-cordis-host-runner/model-experience/run-outcomes-refusals-and-diagnostics-relayed-to-the-owning-session/kv-cache-effect:
+/mice-ai-mice-cordis-host-runner/model-experience/run-outcomes-refusals-and-diagnostics-relayed-to-the-owning-session/kv-cache-effect:
   en: bbc4338c3035757a
   zh: f51f4848786d5606
-/deepseek-ai-dsh-cordis-host-runner/known-limitations-and-deferred-work:
+/mice-ai-mice-cordis-host-runner/known-limitations-and-deferred-work:
   en: d6a71409b13abe23
   zh: 67102759635dea31
-/deepseek-ai-dsh-cordis-host-runner/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-cordis-host-runner/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

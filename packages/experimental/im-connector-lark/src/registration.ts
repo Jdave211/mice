@@ -10,12 +10,12 @@
  * until it carries `client_id` and `client_secret`. A poll whose `user_info.tenant_brand` names the other product
  * moves polling to that product's accounts host once, immediately; the credentials belong to the product they were issued on.
  */
-import type { LarkPlatform } from '@deepseek-ai/cordis-plugin-im-adapter-lark'
+import type { LarkPlatform } from '@mice-ai/cordis-plugin-im-adapter-lark'
 import { z } from 'zod'
 import { encodeAddons, LARK_HOSTS, type LarkRequirements } from './manifest.ts'
 
 /** The `source` the creation page records for this integration. */
-export const REGISTRATION_SOURCE = 'deepseek-harness'
+export const REGISTRATION_SOURCE = 'mice'
 
 /** Route of the registration endpoint below an accounts host. */
 const REGISTRATION_PATH = '/oauth/v1/app/registration'

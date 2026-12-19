@@ -21,25 +21,25 @@ function declarations(selector: string): string[] {
 describe('DisclosureRow.module.css font-size axis', () => {
   it('sizes the title from the secondary content tier on the shared row line', () => {
     expect(declarations('.title')).toEqual(expect.arrayContaining([
-      'font-size: var(--dsh-content-font-size-secondary, 13px)',
-      'line-height: calc(24px + var(--dsh-content-font-delta, 0px))',
+      'font-size: var(--mice-content-font-size-secondary, 13px)',
+      'line-height: calc(24px + var(--mice-content-font-delta, 0px))',
     ]))
   })
 
   it('moves the row height and leading box by the same delta', () => {
     expect(declarations('.row')).toEqual(expect.arrayContaining([
-      'height: calc(24px + var(--dsh-content-font-delta, 0px))',
+      'height: calc(24px + var(--mice-content-font-delta, 0px))',
     ]))
     expect(declarations('.leading')).toEqual(expect.arrayContaining([
-      'width: calc(16px + var(--dsh-content-font-delta, 0px))',
-      'height: calc(16px + var(--dsh-content-font-delta, 0px))',
+      'width: calc(16px + var(--mice-content-font-delta, 0px))',
+      'height: calc(16px + var(--mice-content-font-delta, 0px))',
     ]))
   })
 
   it('scales leading glyphs via the svg edge', () => {
     expect(declarations('.leading svg')).toEqual(expect.arrayContaining([
-      'width: calc(14px + var(--dsh-content-font-delta, 0px))',
-      'height: calc(14px + var(--dsh-content-font-delta, 0px))',
+      'width: calc(14px + var(--mice-content-font-delta, 0px))',
+      'height: calc(14px + var(--mice-content-font-delta, 0px))',
     ]))
   })
 })

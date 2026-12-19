@@ -9,8 +9,8 @@
  * Relay-asserted author.
  */
 
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { SlotTestRuntime } from '@deepseek-ai/dsh-client-test-runtime'
+import { LocaleRuntime } from '@mice-ai/mice-client-locale/client'
+import { SlotTestRuntime } from '@mice-ai/mice-client-test-runtime'
 import { cleanup, render } from '@testing-library/react'
 import { createElement } from 'react'
 import { afterEach, describe, expect, it, onTestFinished } from 'vitest'

@@ -5,48 +5,48 @@
 /:
   en: aceaa4f1e64f54b1
   zh: 0f43a543e01f0778
-/deepseek-ai-dsh-client-ui-sidebar-browser:
-  en: a84cb48a92ad07c9
-  zh: 8c87b76cbe4c2f53
-/deepseek-ai-dsh-client-ui-sidebar-browser/summary:
+/mice-ai-mice-client-ui-sidebar-browser:
+  en: 150364465318c2b7
+  zh: 5616c84472868df1
+/mice-ai-mice-client-ui-sidebar-browser/summary:
   en: 6da22559ff372e95
   zh: 8ad8f2b4ed655878
-/deepseek-ai-dsh-client-ui-sidebar-browser/table-of-contents:
+/mice-ai-mice-client-ui-sidebar-browser/table-of-contents:
   en: d152484eb41ac6b4
   zh: de4a2a92773d135e
-/deepseek-ai-dsh-client-ui-sidebar-browser/use-this-package:
-  en: 8cf8739a3e4c3504
-  zh: a893ba17036fd8f7
-/deepseek-ai-dsh-client-ui-sidebar-browser/use-this-package/when-to-choose-it:
-  en: fb79cb7d59bc01af
-  zh: 5f6202d8b0b62d7d
-/deepseek-ai-dsh-client-ui-sidebar-browser/use-this-package/minimal-configuration:
-  en: abf28ea63777e2a8
-  zh: 1b68bdf5729de71e
-/deepseek-ai-dsh-client-ui-sidebar-browser/understand-the-implementation:
+/mice-ai-mice-client-ui-sidebar-browser/use-this-package:
+  en: 74047abe767e8e20
+  zh: f75bf4cf7d4c19e5
+/mice-ai-mice-client-ui-sidebar-browser/use-this-package/when-to-choose-it:
+  en: efa60c5800352ca9
+  zh: 990409c4fd28103a
+/mice-ai-mice-client-ui-sidebar-browser/use-this-package/minimal-configuration:
+  en: ff82a0797ec2e823
+  zh: 8baecedad86e1c6b
+/mice-ai-mice-client-ui-sidebar-browser/understand-the-implementation:
   en: 42b15ac6321706aa
   zh: e15901d8462ec7c7
-/deepseek-ai-dsh-client-ui-sidebar-browser/understand-the-implementation/protocol-policy:
-  en: dfcf047442eaa96e
-  zh: a1fc57195f4c2425
-/deepseek-ai-dsh-client-ui-sidebar-browser/understand-the-implementation/iframe-carrier:
-  en: e535f7330bb62a79
-  zh: 485932298fdabaa3
-/deepseek-ai-dsh-client-ui-sidebar-browser/understand-the-implementation/controller:
+/mice-ai-mice-client-ui-sidebar-browser/understand-the-implementation/protocol-policy:
+  en: 0990691e59992327
+  zh: 60ef2d4c925cb8ae
+/mice-ai-mice-client-ui-sidebar-browser/understand-the-implementation/iframe-carrier:
+  en: 34a19dcef1697e9f
+  zh: b5576daef0f24528
+/mice-ai-mice-client-ui-sidebar-browser/understand-the-implementation/controller:
   en: 6ddc24ffe34846cd
   zh: aa81157d18f850cd
-/deepseek-ai-dsh-client-ui-sidebar-browser/further-exploration:
-  en: 4ebd881b4ade9d8f
-  zh: 715f2553210c08e6
-/deepseek-ai-dsh-client-ui-sidebar-browser/model-experience:
+/mice-ai-mice-client-ui-sidebar-browser/further-exploration:
+  en: 9ba046ad29375209
+  zh: 85a5952effac26d8
+/mice-ai-mice-client-ui-sidebar-browser/model-experience:
   en: 69e711858e7d9ebc
   zh: d84610491e69a35b
-/deepseek-ai-dsh-client-ui-sidebar-browser/model-experience/kv-cache-effect:
+/mice-ai-mice-client-ui-sidebar-browser/model-experience/kv-cache-effect:
   en: e17a5fd3d5405745
   zh: db957a16dddce770
-/deepseek-ai-dsh-client-ui-sidebar-browser/known-limitations-and-deferred-work:
+/mice-ai-mice-client-ui-sidebar-browser/known-limitations-and-deferred-work:
   en: 307604babbe74f38
   zh: 7d7a5aa4b99964d0
-/deepseek-ai-dsh-client-ui-sidebar-browser/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-client-ui-sidebar-browser/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: e88aeb617ffb74ea

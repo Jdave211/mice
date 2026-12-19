@@ -1,9 +1,9 @@
 /**
- * Build and verify native addons that runtime packages compile from shipped sources. A DeepSeek Harness package
- * (`@deepseek-ai/dsh-*`) opts in with `package.json` `dsh.native`; packaging ignores the declaration in any other
+ * Build and verify native addons that runtime packages compile from shipped sources. A Mice package
+ * (`@mice-ai/mice-*`) opts in with `package.json` `mice.native`; packaging ignores the declaration in any other
  * package, so no third-party build script runs. `build` names a Node script, relative to the package root, that the
  * packager runs on the target operating system as `node <build> --arch <arch>`, on Windows inside the MSVC developer
- * environment `vcvarsall.bat` sets up for the target, with `DSH_NODE_API_HEADERS` naming the root of Desktop's
+ * environment `vcvarsall.bat` sets up for the target, with `MICE_NODE_API_HEADERS` naming the root of Desktop's
  * `node-api-headers` package (`include/` headers, `def/` Windows symbol lists); `addons` lists the produced files relative to the package root,
  * with `{platform}` and `{arch}` expanded to the target. The build writes a record beside each addon, the addon path
  * with `.node` replaced by `.json`, holding at least `{ platform, sha256 }`. Packaging owns presence, record, hash, and
@@ -15,10 +15,10 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 
-/** Only packages with this name prefix may declare `dsh.native`. */
-const NATIVE_PACKAGE_PREFIX = '@deepseek-ai/dsh-'
+/** Only packages with this name prefix may declare `mice.native`. */
+const NATIVE_PACKAGE_PREFIX = '@mice-ai/mice-'
 /** Separates `vcvarsall.bat` output from the environment it leaves. */
-const ENVIRONMENT_MARKER = '--- dsh native build environment ---'
+const ENVIRONMENT_MARKER = '--- mice native build environment ---'
 
 /**
  * Whether an addon's object header matches the packaged operating system and CPU.
@@ -40,9 +40,9 @@ export function matchingArchitecture(bytes, target) {
 }
 
 /**
- * Validate one package's `dsh.native` declaration.
+ * Validate one package's `mice.native` declaration.
  * @param {string} name - Package name for diagnostics.
- * @param {unknown} value - Raw `dsh.native` value.
+ * @param {unknown} value - Raw `mice.native` value.
  * @returns {{ build: string, addons: string[] }} The declaration.
  */
 function nativeDeclaration(name, value) {
@@ -51,27 +51,27 @@ function nativeDeclaration(name, value) {
   if (typeof value !== 'object' || value === null || !relativePath(declaration.build)
     || !Array.isArray(declaration.addons) || declaration.addons.length === 0
     || !declaration.addons.every(addon => relativePath(addon) && addon.endsWith('.node'))) {
-    throw new Error(`desktop runtime: ${name} declares an invalid dsh.native; expected { build, addons: ["<relative>.node", ...] }`)
+    throw new Error(`desktop runtime: ${name} declares an invalid mice.native; expected { build, addons: ["<relative>.node", ...] }`)
   }
   return { build: /** @type {string} */ (declaration.build), addons: /** @type {string[]} */ (declaration.addons) }
 }
 
 /**
- * Read the `dsh.native` declaration of one package directory.
+ * Read the `mice.native` declaration of one package directory.
  * @param {string} root - Package directory containing `package.json`.
  * @returns {{ name: string, root: string, build: string, addons: string[] } | undefined} The declaration, or undefined when
- *   the package declares none or is not a DeepSeek Harness package.
+ *   the package declares none or is not a Mice package.
  */
 export function nativePackageBuildAt(root) {
   const manifestPath = join(root, 'package.json')
   if (!existsSync(manifestPath)) return undefined
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
-  if (manifest.dsh?.native === undefined || typeof manifest.name !== 'string' || !manifest.name.startsWith(NATIVE_PACKAGE_PREFIX)) return undefined
-  return { name: manifest.name, root, ...nativeDeclaration(manifest.name, manifest.dsh.native) }
+  if (manifest.mice?.native === undefined || typeof manifest.name !== 'string' || !manifest.name.startsWith(NATIVE_PACKAGE_PREFIX)) return undefined
+  return { name: manifest.name, root, ...nativeDeclaration(manifest.name, manifest.mice.native) }
 }
 
 /**
- * Installed packages under a runtime root that declare `dsh.native`, including nested `node_modules`.
+ * Installed packages under a runtime root that declare `mice.native`, including nested `node_modules`.
  * @param {string} runtimeRoot - Desktop runtime root containing `node_modules`.
  * @returns {{ name: string, root: string, build: string, addons: string[] }[]} Declarations in directory order.
  */
@@ -129,14 +129,14 @@ export function parseDeveloperEnvironment(output) {
 /**
  * The environment native builds for a target run in: the packaging environment, or on Windows the MSVC developer
  * environment that `vcvarsall.bat` of the newest Visual Studio installation with the target's C++ tools sets up, with
- * `DSH_NODE_API_HEADERS` added.
+ * `MICE_NODE_API_HEADERS` added.
  * @param {string} arch - Target architecture.
  * @param {NodeJS.ProcessEnv} environment - Packaging environment.
  * @returns {NodeJS.ProcessEnv} The build environment; throws when Windows lacks the target's C++ tools.
  */
 export function nativeBuildEnvironment(arch, environment = process.env) {
   const headers = dirname(createRequire(import.meta.url).resolve('node-api-headers/package.json'))
-  return { ...toolchainEnvironment(arch, environment), DSH_NODE_API_HEADERS: headers }
+  return { ...toolchainEnvironment(arch, environment), MICE_NODE_API_HEADERS: headers }
 }
 
 /**
@@ -211,7 +211,7 @@ export function verifyNativePackages(runtimeRoot, target) {
   for (const declaration of nativePackageBuilds(runtimeRoot)) {
     for (const declared of declaration.addons) {
       const addon = join(declaration.root, targetPath(declared, target))
-      if (!existsSync(addon)) throw new Error(`desktop runtime: ${addon} is missing; prepare:dsh builds ${declaration.name} for the target`)
+      if (!existsSync(addon)) throw new Error(`desktop runtime: ${addon} is missing; prepare:mice builds ${declaration.name} for the target`)
       const bytes = readFileSync(addon)
       const recordPath = addon.replace(/\.node$/u, '.json')
       const record = existsSync(recordPath) ? JSON.parse(readFileSync(recordPath, 'utf8')) : undefined

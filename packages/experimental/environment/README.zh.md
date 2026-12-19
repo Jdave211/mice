@@ -3,13 +3,13 @@ description: "在提供方提供的执行环境中运行自包含函数，并通
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-environment
+# @mice-ai/mice-environment
 
 [English](README.md) | 中文
 
 ## 概述
 
-在选定的执行环境中运行工具的文件和进程操作，同时将状态和结果格式化保留在发起端 dsh 中。提供方提供稳定的句柄、显示名称和传输方式；注册表在所有传输方式上使用同一套函数协议。SSH、SSH 配置发现和本地提供方可分别使用。函数可使用文件系统和进程 API，以及调用发起端的类型化回调。一次运行可以携带调用方的沙箱策略，由目标机器强制执行，否则拒绝运行。此能力为实验性功能，需要显式组合；现有工具继续使用各自当前的执行提供方。
+在选定的执行环境中运行工具的文件和进程操作，同时将状态和结果格式化保留在发起端 mice 中。提供方提供稳定的句柄、显示名称和传输方式；注册表在所有传输方式上使用同一套函数协议。SSH、SSH 配置发现和本地提供方可分别使用。函数可使用文件系统和进程 API，以及调用发起端的类型化回调。一次运行可以携带调用方的沙箱策略，由目标机器强制执行，否则拒绝运行。此能力为实验性功能，需要显式组合；现有工具继续使用各自当前的执行提供方。
 
 ## 目录
 
@@ -30,15 +30,15 @@ kind: "package-reference"
 ### 配置
 
 ```yaml
-- name: '@deepseek-ai/dsh-environment'
-- name: '@deepseek-ai/dsh-environment-ssh'
+- name: '@mice-ai/mice-environment'
+- name: '@mice-ai/mice-environment-ssh'
   config:
     handle: ssh-build
     displayName: Build machine
     host: build-box
 ```
 
-无依赖的 `lib/daemon.js` 打包文件通过 `./daemon.js` 导出，需要 Node `^24.22.3 || >=26.13.1`。[单目标 SSH 提供方](../environment-ssh/README.zh.md)默认在远程 `~/.cache/dsh/environment/daemon-<协议 major>.js` 安装缺失的守护进程，协议 1.0 对应 `daemon-1.js`；可选的 `daemonPath` 可指定其他绝对路径。校验、复用和替换规则，以及它如何在守护进程旁安装固定版本的 ripgrep，见该提供方文档。[SSH 配置提供方](../environment-ssh-config/README.zh.md)和[本地提供方](../environment-local/README.zh.md)各自独立提供环境。
+无依赖的 `lib/daemon.js` 打包文件通过 `./daemon.js` 导出，需要 Node `^24.22.3 || >=26.13.1`。[单目标 SSH 提供方](../environment-ssh/README.zh.md)默认在远程 `~/.cache/mice/environment/daemon-<协议 major>.js` 安装缺失的守护进程，协议 1.0 对应 `daemon-1.js`；可选的 `daemonPath` 可指定其他绝对路径。校验、复用和替换规则，以及它如何在守护进程旁安装固定版本的 ripgrep，见该提供方文档。[SSH 配置提供方](../environment-ssh-config/README.zh.md)和[本地提供方](../environment-local/README.zh.md)各自独立提供环境。
 
 | 注册表字段 | 默认值 | 含义 |
 |---|---|---|
@@ -49,7 +49,7 @@ kind: "package-reference"
 | `killGraceMs` | 2000 | 对剩余执行进程组发送 SIGTERM 后，等待发送 SIGKILL 的时间 |
 | `connectTimeoutMs` | 30000 | 连接和握手的时限，不计人工信任确认耗时 |
 
-两个字节上限均不得小于 1024，且 `maxFrameBytes` 不得大于 `maxMessageBytes`。完整字段参考见生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-environment)。
+两个字节上限均不得小于 1024，且 `maxFrameBytes` 不得大于 `maxMessageBytes`。完整字段参考见生成的[配置目录](../../../docs/config-catalog.zh.md#mice-aimice-environment)。
 
 ### 注册表与执行
 
@@ -60,9 +60,9 @@ kind: "package-reference"
 `ctx.environments.define(fn, options)` 绑定函数、其结果校验和发起端处理函数，并返回 `EnvironmentRunner`。发起端方法名称是定义时 `options.handlers` 的自有属性名；之后添加到该对象上的名称不会成为发起端方法，对这些名称的调用也不会得到处理，而每次发起端调用都在到达时从该对象上查找其处理函数。使用环境句柄、参数和 `{ signal }` 调用该运行器时，函数在该环境中最多运行一次。定义时不与任何环境通信，也不要求环境已注册，因此插件加载时创建的定义可用于之后在任意环境中的每次调用。注册表为每个注册项复用一个连接，并独立连接不同环境。注销提供方会移除其元数据并关闭连接。同一定义之后以同一句柄进行的调用会解析到该句柄的新注册项；已在进行的运行不会切换到替代注册项。
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-environment'
-import { defineTool } from '@deepseek-ai/dsh-tools'
+import type { Context } from '@mice-ai/cordis'
+import type {} from '@mice-ai/mice-environment'
+import { defineTool } from '@mice-ai/mice-tools'
 import { z } from 'zod'
 
 export const inject = ['environments', 'tools']
@@ -96,9 +96,9 @@ export function apply(ctx: Context): void {
 }
 ```
 
-一次运行可以通过 `sandbox` 选项携带来自 `@deepseek-ai/dsh-sandbox` 的 `SandboxExecutionPolicy`，其中的路径是目标机器上的绝对路径；缺省表示 `danger-full-access`，而 `sessionId` 留在本机。`ctx.environments.capabilities(handle, { signal })` 打开或复用该环境的连接，并报告其守护进程强制执行什么：守护进程的 `platform`、其 `cwd`（未指名目录的调用应使用的 workspace 根目录），以及 `EnvironmentSandboxCapability`——其 `runners` 按偏好顺序列出可用的 `bwrap` 或 `landlock` runner，并且仅当其中之一可用时其 `enforcement` 才是 `full`。报告 `none` 的守护进程仍会执行受限模式的运行：该次运行的写入受其文件围栏约束，而该次运行启动的每个命令都会以 `SANDBOX_UNAVAILABLE` 失败并指名模式和平台，而不是不加约束地运行。
+一次运行可以通过 `sandbox` 选项携带来自 `@mice-ai/mice-sandbox` 的 `SandboxExecutionPolicy`，其中的路径是目标机器上的绝对路径；缺省表示 `danger-full-access`，而 `sessionId` 留在本机。`ctx.environments.capabilities(handle, { signal })` 打开或复用该环境的连接，并报告其守护进程强制执行什么：守护进程的 `platform`、其 `cwd`（未指名目录的调用应使用的 workspace 根目录），以及 `EnvironmentSandboxCapability`——其 `runners` 按偏好顺序列出可用的 `bwrap` 或 `landlock` runner，并且仅当其中之一可用时其 `enforcement` 才是 `full`。报告 `none` 的守护进程仍会执行受限模式的运行：该次运行的写入受其文件围栏约束，而该次运行启动的每个命令都会以 `SANDBOX_UNAVAILABLE` 失败并指名模式和平台，而不是不加约束地运行。
 
-注册表和处理函数在发起端 dsh 进程中运行。只有函数源码和处理函数名称（由 `define` 读取一次并计算哈希）以及每次调用的参数会传到执行进程。`EnvironmentContext` 提供该进程的 `fs`、`path`、`cwd`、`platform`、`sandbox`、不经 shell 的 `exec`、`signal`、`limits` 和 `origin`，以及 `ripgrep`：守护进程启动时指定的 ripgrep 可执行文件的绝对路径，提供方未安装时不存在该字段。`env.sandbox` 以只读方式报告本次运行的策略——其 `mode`、`enforcement`、`workspaceRoot`、`additionalWritableRoots` 和 `canWrite(path)`——而 `env.fs` 以该策略围栏每一个写入类操作：围栏先解析目标的真实路径，因此即使路径通过 `..`、符号链接或硬链接逃逸，可写根目录之外的目标仍会以 `SANDBOX_DENIED` 被拒绝。读取不受限制，`danger-full-access` 跳过该检查。函数只能引用自身参数、`EnvironmentContext` 和其 `node:vm` 上下文中的全局变量。每次运行都在 worker 线程中获得全新的上下文，其中没有 `require`、`import` 或 `process`；除 JavaScript 内置对象外，上下文还提供 `setTimeout`、`clearTimeout`、`setInterval`、`clearInterval`、`queueMicrotask`、`Buffer`、`TextEncoder`、`TextDecoder`、`URL`、`URLSearchParams`、`structuredClone`、`AbortController`、`AbortSignal`、`atob`、`btoa` 和 `performance`。这些实用 API、函数的参数和 `env` 返回的值都来自 worker 的 realm，因此用该上下文自身的内置对象（如 `Uint8Array`）对这些对象执行 `instanceof` 检查时，结果可能为 false。一个 worker 每次只执行一个运行，同一 worker 上的所有运行共享相同的 worker realm 对象，例如 `Buffer`、`URL`、`env.fs` 和 `env.path`；函数若修改这些对象（例如为其属性赋值），该修改会影响该 worker 之后的运行。运行通过 `setTimeout`、`setInterval` 或 `AbortSignal.timeout` 启动、且在运行结束时仍未触发的定时器不会再触发。上下文还为 esbuild 的 `keepNames` 提供空操作 `__name`；其他生成的辅助函数必须自包含。
+注册表和处理函数在发起端 mice 进程中运行。只有函数源码和处理函数名称（由 `define` 读取一次并计算哈希）以及每次调用的参数会传到执行进程。`EnvironmentContext` 提供该进程的 `fs`、`path`、`cwd`、`platform`、`sandbox`、不经 shell 的 `exec`、`signal`、`limits` 和 `origin`，以及 `ripgrep`：守护进程启动时指定的 ripgrep 可执行文件的绝对路径，提供方未安装时不存在该字段。`env.sandbox` 以只读方式报告本次运行的策略——其 `mode`、`enforcement`、`workspaceRoot`、`additionalWritableRoots` 和 `canWrite(path)`——而 `env.fs` 以该策略围栏每一个写入类操作：围栏先解析目标的真实路径，因此即使路径通过 `..`、符号链接或硬链接逃逸，可写根目录之外的目标仍会以 `SANDBOX_DENIED` 被拒绝。读取不受限制，`danger-full-access` 跳过该检查。函数只能引用自身参数、`EnvironmentContext` 和其 `node:vm` 上下文中的全局变量。每次运行都在 worker 线程中获得全新的上下文，其中没有 `require`、`import` 或 `process`；除 JavaScript 内置对象外，上下文还提供 `setTimeout`、`clearTimeout`、`setInterval`、`clearInterval`、`queueMicrotask`、`Buffer`、`TextEncoder`、`TextDecoder`、`URL`、`URLSearchParams`、`structuredClone`、`AbortController`、`AbortSignal`、`atob`、`btoa` 和 `performance`。这些实用 API、函数的参数和 `env` 返回的值都来自 worker 的 realm，因此用该上下文自身的内置对象（如 `Uint8Array`）对这些对象执行 `instanceof` 检查时，结果可能为 false。一个 worker 每次只执行一个运行，同一 worker 上的所有运行共享相同的 worker realm 对象，例如 `Buffer`、`URL`、`env.fs` 和 `env.path`；函数若修改这些对象（例如为其属性赋值），该修改会影响该 worker 之后的运行。运行通过 `setTimeout`、`setInterval` 或 `AbortSignal.timeout` 启动、且在运行结束时仍未触发的定时器不会再触发。上下文还为 esbuild 的 `keepNames` 提供空操作 `__name`；其他生成的辅助函数必须自包含。
 
 函数第一个参数的类型决定每次调用接受的参数；接口与类型字面量同样适用，未标注类型的参数接受任意 `EnvironmentValue`。`env.origin` 的自有方法来自所属定义的 `handlers`，这些处理函数供每次调用使用，并且只接收函数发送的参数。因此，属于单次调用的发起端状态（例如某次工具调用的后台任务）需要专为该次调用创建的定义；为每次调用分别定义时，定义操作只读取处理函数名称，并对函数源码连同这些名称计算哈希，源码和处理函数名称都相同且名称顺序一致的定义共用连接中的定义缓存。这些方法的参数类型和 `await` 后的结果类型会自动推导；方法可脱离对象调用，无需接收者。请为内联处理函数的每个参数标注类型，使用 `signal` 时也须标注 `signal: AbortSignal`，以便 TypeScript 在检查函数前推导处理函数类型。TypeScript 允许标注返回 `void` 的函数返回被丢弃的值，因此其调用结果类型为 `EnvironmentValue`。接收不可信输入的处理函数应接受 `unknown` 并自行校验。
 
@@ -118,7 +118,7 @@ export function apply(ctx: Context): void {
 
 ### 执行守护进程
 
-独立构建产物以 `// dsh-environment-daemon ` 开头，后接包含 `version`、`protocol`、`capabilities` 和 `node` 字段的 JSON，分别取自环境包版本、协议版本（`{ major, minor }`）、守护进程实现的能力以及仓库的 Node 引擎版本范围。协议 `major` 变化会改变已有消息的含义，两端必须一致；`minor` 变化只追加能力名称，因此对端会忽略自己不认识的名称。本版本使用协议 1.0，不列出任何能力。提供方无需执行守护进程即可检查首行；SSH 提供方还会校验整个打包文件的 SHA-256 摘要。
+独立构建产物以 `// mice-environment-daemon ` 开头，后接包含 `version`、`protocol`、`capabilities` 和 `node` 字段的 JSON，分别取自环境包版本、协议版本（`{ major, minor }`）、守护进程实现的能力以及仓库的 Node 引擎版本范围。协议 `major` 变化会改变已有消息的含义，两端必须一致；`minor` 变化只追加能力名称，因此对端会忽略自己不认识的名称。本版本使用协议 1.0，不列出任何能力。提供方无需执行守护进程即可检查首行；SSH 提供方还会校验整个打包文件的 SHA-256 摘要。
 
 `node daemon.js serve --stdio` 通过标准输入输出服务一个连接。入口仅接受 `serve --stdio`，可选参数为 `--auth-timeout-ms` 和 `--ripgrep <绝对路径>`，后者指定运行通过 `env.ripgrep` 读取的可执行文件。SSH 和本地提供方均为每个新连接启动全新的守护进程；复用活跃通道时保留同一进程。守护进程没有常驻监听器，也不在连接之间共享状态。
 
@@ -128,7 +128,7 @@ export function apply(ctx: Context): void {
 
 `auth` 请求开启每个连接。它给出 host 的协议 `{ major, minor }`、host 对守护进程要求的能力（本版本没有）、host 自身的包版本（供拒绝消息使用），以及该连接的机制与限制。应答给出守护进程的协议与能力清单、它的身份——包版本、Node 版本、平台和产物路径——以及它能强制执行什么。两个方向都会丢弃自己不认识的字段，因此追加字段的发布仍能连接。判定结果对该连接固定：两端都要求协议 `major` 相同且所要求的能力齐备，能力清单读取自握手而不再次询问。无法完成握手的守护进程会以 `ENVIRONMENT_PROTOCOL_UNSUPPORTED` 拒绝；注册表以该错误码报告双方的版本与协议、缺失的能力、守护进程的绝对路径以及应采取的动作。
 
-应答还会报告守护进程的 `platform`、其工作目录以及它能强制执行什么，注册表为连接的整个生命周期缓存这些事实。一次运行的策略在其 worker 存在之前就在守护进程上解析完成；无论那里是否有可用的 runner，在 `read-only` 和 `workspace-write` 下该次运行的每次写入都受其文件围栏约束。受限运行的每个 `exec` 调用由被选中的 runner 包装——Linux 上是 `bwrap`，profile 由 `@deepseek-ai/dsh-util-bwrap` 构建，`dsh-sandbox-local` 也使用它——因此命令在该机器上的受限方式与本机完全一致。每个 `exec` 结果报告 `sandbox`：运行的 `mode`、runner 包装该命令时的 `enforcement`，以及 `denied`——当该命令自身的失败是 runner 拒绝的文件效果时为真。在没有可用 runner 的守护进程上，以及 runner 无法启动命令时，该次 `exec` 会以 `SANDBOX_UNAVAILABLE` 拒绝，绝不退化为不加约束地运行命令。
+应答还会报告守护进程的 `platform`、其工作目录以及它能强制执行什么，注册表为连接的整个生命周期缓存这些事实。一次运行的策略在其 worker 存在之前就在守护进程上解析完成；无论那里是否有可用的 runner，在 `read-only` 和 `workspace-write` 下该次运行的每次写入都受其文件围栏约束。受限运行的每个 `exec` 调用由被选中的 runner 包装——Linux 上是 `bwrap`，profile 由 `@mice-ai/mice-util-bwrap` 构建，`mice-sandbox-local` 也使用它——因此命令在该机器上的受限方式与本机完全一致。每个 `exec` 结果报告 `sandbox`：运行的 `mode`、runner 包装该命令时的 `enforcement`，以及 `denied`——当该命令自身的失败是 runner 拒绝的文件效果时为真。在没有可用 runner 的守护进程上，以及 runner 无法启动命令时，该次 `exec` 会以 `SANDBOX_UNAVAILABLE` 拒绝，绝不退化为不加约束地运行命令。
 
 `transport` 认证机制信任提供方提供的通道。SSH 验证用户和目标机器；本地提供方管理子进程及其管道。调用方必须信任提供方、守护进程文件和执行机器。网络传输必须先认证其通道，才能使用此机制。
 

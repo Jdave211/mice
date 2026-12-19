@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-alpha.2/fs-observation-policy-default-off/guide.md
 /:
-  en: 94b863d7f57ffb37
-  zh: 158af8a6f172ee5f
+  en: bf5b78fdd3898639
+  zh: a3253cc27ea32fc7
 /filesystem-mutations-no-longer-require-a-prior-read-by-default:
-  en: e6dd0c06f99737e4
-  zh: a706b0bbdea94aac
+  en: 734d81a12f8ca906
+  zh: c020d2850bd2e32f
 /filesystem-mutations-no-longer-require-a-prior-read-by-default/change:
-  en: d7a64f82068f7869
-  zh: 8a42e9c0a56cd3e5
+  en: ba05298af7c94b19
+  zh: d28040ed259b18ff
 /filesystem-mutations-no-longer-require-a-prior-read-by-default/migration:
-  en: c156c11ab737f75a
-  zh: faadea98c8558d07
+  en: acd4d5d26ea51b2a
+  zh: 8398cc5e8d20d446

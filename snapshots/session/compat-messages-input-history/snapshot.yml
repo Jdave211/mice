@@ -1,0 +1,10 @@
+version: 1
+scenario: compat-messages-input-history
+profile: headless
+composition: compat-messages-input-history
+recording: authored
+header:
+  class: compat-messages-input-history
+  pin: true
+  systemPromptSource: text-turn
+  toolSchemasSource: text-turn

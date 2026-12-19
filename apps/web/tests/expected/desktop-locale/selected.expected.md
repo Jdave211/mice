@@ -44,7 +44,7 @@
     - button "Edit shortcuts"
   - region "Data management":
     - heading "Data management" [level=3]
-    - text: Upload session log when using the official model API Help improve DeepSeek models and products.
+    - text: Upload session log when using the official model API Help improve Mice models and products.
     - switch "Upload session log when using the official model API"
   - region "Version and updates":
     - heading "Version and updates" [level=3]

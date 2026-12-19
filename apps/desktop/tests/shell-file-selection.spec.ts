@@ -63,12 +63,12 @@ it.each([
   }
   await writeFile(join(appDir, 'package.json'), JSON.stringify(manifest))
   const desktopConfig = createElectronBuilderConfig({
-    DSH_DESKTOP_APP_ID: 'com.example.shell-files',
-    DSH_DESKTOP_MANDATORY_UPDATE_TEST_ORIGIN: 'https://policy.example.com',
-    DSH_DESKTOP_MANDATORY_UPDATE_CONFIG: JSON.stringify({ allowedAuthOrigins: ['https://login.example.com'] }),
-    DSH_DESKTOP_UNSIGNED: platform === 'win32' ? '1' : '0',
-    DSH_DESKTOP_MACOS_SIGNING_IDENTITY: 'Example Company (TEAMID1234)',
-    DSH_DESKTOP_MACOS_TEAM_ID: 'TEAMID1234',
+    MICE_DESKTOP_APP_ID: 'com.example.shell-files',
+    MICE_DESKTOP_MANDATORY_UPDATE_TEST_ORIGIN: 'https://policy.example.com',
+    MICE_DESKTOP_MANDATORY_UPDATE_CONFIG: JSON.stringify({ allowedAuthOrigins: ['https://login.example.com'] }),
+    MICE_DESKTOP_UNSIGNED: platform === 'win32' ? '1' : '0',
+    MICE_DESKTOP_MACOS_SIGNING_IDENTITY: 'Example Company (TEAMID1234)',
+    MICE_DESKTOP_MACOS_TEAM_ID: 'TEAMID1234',
     APPLE_KEYCHAIN_PROFILE: 'shell-files-test',
     DOWNLOAD_TEST_ORIGIN: 'https://desktop-updates.example.com',
     DOWNLOAD_TEST_RELEASE_ID: '0123456789abcdef0123456789abcdef',
@@ -124,9 +124,9 @@ it.each([
   expect(names).toEqual(['shared-texture-hop', 'shared-texture-ingress', 'frame-forwarding'])
   const paths = [...names.map(name => `lib/native/${platform}-${arch}/${name}.node`), `lib/native/${platform}-${arch}/frame-forwarding.json`]
   const desktopConfig = createElectronBuilderConfig({
-    DSH_DESKTOP_APP_ID: 'com.example.texture-files', DSH_DESKTOP_UNSIGNED: '1',
-    DSH_DESKTOP_MANDATORY_UPDATE_TEST_ORIGIN: 'https://policy.example.com',
-    DSH_DESKTOP_MANDATORY_UPDATE_CONFIG: JSON.stringify({ allowedAuthOrigins: ['https://login.example.com'] }),
+    MICE_DESKTOP_APP_ID: 'com.example.texture-files', MICE_DESKTOP_UNSIGNED: '1',
+    MICE_DESKTOP_MANDATORY_UPDATE_TEST_ORIGIN: 'https://policy.example.com',
+    MICE_DESKTOP_MANDATORY_UPDATE_CONFIG: JSON.stringify({ allowedAuthOrigins: ['https://login.example.com'] }),
   }, platform, arch)
   expect(desktopConfig.files).toEqual(expect.arrayContaining(paths))
   const config: Configuration = {

@@ -22,10 +22,10 @@ private func fixtureApplication(_ directory: URL, name: String, identifier: Stri
 
 @Test(arguments: ["process-query", "authorization", "metadata", "ambiguity"])
 func failedLaunchInspectionInvalidatesThePendingHandle(failure: String) async throws {
-    let root = FileManager.default.temporaryDirectory.appendingPathComponent("dsh-cua-launch-" + UUID().uuidString)
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("mice-cua-launch-" + UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: root) }
     let executable = try NativePlatform.executablePathResult(getpid()).get()
-    let app = try fixtureApplication(root, name: "Fixture", identifier: "test.dsh.launch." + UUID().uuidString,
+    let app = try fixtureApplication(root, name: "Fixture", identifier: "test.mice.launch." + UUID().uuidString,
                                      executableTarget: failure == "authorization" ? URL(fileURLWithPath: executable) : nil)
     let worker = AXWorker(cancellation: CancellationLatch(), axTimeout: 1, textEventInterval: 0, maxClickHoldMs: 5000,
                           sessionState: { false })
@@ -71,9 +71,9 @@ func failedLaunchInspectionInvalidatesThePendingHandle(failure: String) async th
 
 @Test(arguments: ["identifier", "executable"])
 func launchRejectsInstallationsWhoseBundleMetadataChanged(change: String) throws {
-    let root = FileManager.default.temporaryDirectory.appendingPathComponent("dsh-cua-launch-instance-" + UUID().uuidString)
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("mice-cua-launch-instance-" + UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: root) }
-    let app = try fixtureApplication(root, name: "Fixture", identifier: "test.dsh.instance." + UUID().uuidString)
+    let app = try fixtureApplication(root, name: "Fixture", identifier: "test.mice.instance." + UUID().uuidString)
     let process = ApplicationInfo(pid: 42, name: app.name, bundleID: app.bundleID, path: app.path,
                                   executablePath: app.executablePath, regular: true)
     #expect(try ApplicationDiscovery.installedApplication(for: process) == app)
@@ -81,7 +81,7 @@ func launchRejectsInstallationsWhoseBundleMetadataChanged(change: String) throws
     let plist = url.appendingPathComponent("Contents/Info.plist")
     var info = try #require(PropertyListSerialization.propertyList(from: Data(contentsOf: plist), format: nil) as? [String: String])
     switch change {
-    case "identifier": info["CFBundleIdentifier"] = "test.dsh.replacement"
+    case "identifier": info["CFBundleIdentifier"] = "test.mice.replacement"
     case "executable":
         info["CFBundleExecutable"] = "replacement"
         try Data("replacement".utf8).write(to: url.appendingPathComponent("Contents/MacOS/replacement"))
@@ -97,7 +97,7 @@ func launchRejectsInstallationsWhoseBundleMetadataChanged(change: String) throws
 }
 
 @Test func launchAppPlansANewInstanceWithoutRebindingTheSelectedHandle() async throws {
-    let root = FileManager.default.temporaryDirectory.appendingPathComponent("dsh-cua-launch-instance-" + UUID().uuidString)
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("mice-cua-launch-instance-" + UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: root) }
     let executable = try NativePlatform.executablePathResult(getpid()).get()
     let executablePath = URL(fileURLWithPath: executable).resolvingSymlinksInPath().path
@@ -145,7 +145,7 @@ func launchRejectsInstallationsWhoseBundleMetadataChanged(change: String) throws
         #expect(reselected["appHandle"].string == handle)
         let plist = URL(fileURLWithPath: app.path).appendingPathComponent("Contents/Info.plist")
         var info = try #require(PropertyListSerialization.propertyList(from: Data(contentsOf: plist), format: nil) as? [String: String])
-        info["CFBundleIdentifier"] = (identifier ?? "test.dsh.changed") + ".changed"
+        info["CFBundleIdentifier"] = (identifier ?? "test.mice.changed") + ".changed"
         try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0).write(to: plist)
         do {
             _ = try await worker.execute("launchApp", deadline: .now + .seconds(30), params: parameters("launchApp", ["appHandle": .string(handle)]),
@@ -160,7 +160,7 @@ func launchRejectsInstallationsWhoseBundleMetadataChanged(change: String) throws
 }
 
 @Test func launchRequiresTheSelectedAuthorizationWhenTheProcessReportsNoBundleIdentifier() throws {
-    let root = FileManager.default.temporaryDirectory.appendingPathComponent("dsh-cua-launch-auth-" + UUID().uuidString)
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("mice-cua-launch-auth-" + UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: root) }
     let app = try fixtureApplication(root, name: "Fixture", identifier: nil)
     let selected = try ApplicationAuthorization.describeInstalled(app)
@@ -172,7 +172,7 @@ func launchRejectsInstallationsWhoseBundleMetadataChanged(change: String) throws
     } catch let error as NativeFailure { #expect(error.code == "STALE_APP") }
     let plist = URL(fileURLWithPath: app.path).appendingPathComponent("Contents/Info.plist")
     var info = try #require(PropertyListSerialization.propertyList(from: Data(contentsOf: plist), format: nil) as? [String: String])
-    info["CFBundleIdentifier"] = "test.dsh.changed"
+    info["CFBundleIdentifier"] = "test.mice.changed"
     try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0).write(to: plist)
     do {
         try ApplicationAuthorization.requireLaunchSelection(selected, application: app)
@@ -204,9 +204,9 @@ func launchRejectsInstallationsWhoseBundleMetadataChanged(change: String) throws
 }
 
 @Test @MainActor func findsStoppedApplicationsAndIdentifiesRunningMatchesWithoutLaunching() throws {
-    let root = FileManager.default.temporaryDirectory.appendingPathComponent("dsh-cua-apps-" + UUID().uuidString)
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("mice-cua-apps-" + UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: root) }
-    let app = try fixtureApplication(root, name: "Fixture Editor", identifier: "test.dsh.cua." + UUID().uuidString)
+    let app = try fixtureApplication(root, name: "Fixture Editor", identifier: "test.mice.cua." + UUID().uuidString)
     let matches = try ApplicationDiscovery.applications(matching: "fixture editor", exact: true, limit: 2,
                                                        cancellation: CancellationLatch(), roots: [root])
     #expect(matches == [app])
@@ -220,9 +220,9 @@ func launchRejectsInstallationsWhoseBundleMetadataChanged(change: String) throws
 }
 
 @Test func distinctInstallationsOfOneBundleKeepDistinctIdentities() throws {
-    let root = FileManager.default.temporaryDirectory.appendingPathComponent("dsh-cua-apps-" + UUID().uuidString)
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("mice-cua-apps-" + UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: root) }
-    let identifier = "test.dsh.cua.installations." + UUID().uuidString
+    let identifier = "test.mice.cua.installations." + UUID().uuidString
     let first = try fixtureApplication(root.appendingPathComponent("One"), name: "Editor", identifier: identifier)
     let second = try fixtureApplication(root.appendingPathComponent("Two"), name: "Editor", identifier: identifier)
     let catalog = ApplicationCatalogSnapshot(applications: [], frontPID: nil)
@@ -240,10 +240,10 @@ func launchRejectsInstallationsWhoseBundleMetadataChanged(change: String) throws
 }
 
 @Test func listAppsReportsIdentityAndAcceptsTheBundlePathAsASelector() async throws {
-    let root = FileManager.default.temporaryDirectory.appendingPathComponent("dsh-cua-apps-" + UUID().uuidString)
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("mice-cua-apps-" + UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: root) }
     let executable = try NativePlatform.executablePathResult(getpid()).get()
-    let installed = try fixtureApplication(root, name: "Listed Editor", identifier: "test.dsh.listed." + UUID().uuidString)
+    let installed = try fixtureApplication(root, name: "Listed Editor", identifier: "test.mice.listed." + UUID().uuidString)
     let alias = root.appendingPathComponent("Alias")
     try FileManager.default.createSymbolicLink(at: alias, withDestinationURL: root)
     let aliasedBundle = alias.appendingPathComponent(URL(fileURLWithPath: installed.path).lastPathComponent).path
@@ -292,7 +292,7 @@ func launchRejectsInstallationsWhoseBundleMetadataChanged(change: String) throws
     let executable = try NativePlatform.executablePathResult(getpid()).get()
     let canonical = URL(fileURLWithPath: executable).resolvingSymlinksInPath().path
     let installed = InstalledApplication(path: "/Fixture/Calculator.app", executablePath: canonical,
-                                        name: "Calculator", bundleID: "test.dsh.calculator")
+                                        name: "Calculator", bundleID: "test.mice.calculator")
     func process(_ pid: Int32, executablePath: String) -> ApplicationInfo {
         ApplicationInfo(pid: pid, name: "计算器", bundleID: installed.bundleID, path: nil,
                         executablePath: executablePath, regular: true)
@@ -337,10 +337,10 @@ func launchRejectsInstallationsWhoseBundleMetadataChanged(change: String) throws
 }
 
 @Test @MainActor func emptySearchListsAllApplicationsWhileBroadQueriesReject() throws {
-    let root = FileManager.default.temporaryDirectory.appendingPathComponent("dsh-cua-apps-" + UUID().uuidString)
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("mice-cua-apps-" + UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: root) }
-    _ = try fixtureApplication(root, name: "Fixture One", identifier: "test.dsh.one." + UUID().uuidString)
-    _ = try fixtureApplication(root, name: "Fixture Two", identifier: "test.dsh.two." + UUID().uuidString)
+    _ = try fixtureApplication(root, name: "Fixture One", identifier: "test.mice.one." + UUID().uuidString)
+    _ = try fixtureApplication(root, name: "Fixture Two", identifier: "test.mice.two." + UUID().uuidString)
     let all = try ApplicationDiscovery.applications(matching: "", exact: false, limit: 1,
                                                    cancellation: CancellationLatch(), roots: [root])
     #expect(all.map(\.name) == ["Fixture One", "Fixture Two"])
@@ -355,7 +355,7 @@ func launchRejectsInstallationsWhoseBundleMetadataChanged(change: String) throws
 }
 
 @Test(arguments: [nil, ""] as [String?]) func applicationsWithoutBundleIdentifiersRetainPathConsentAcrossUpdates(identifier: String?) throws {
-    let root = FileManager.default.temporaryDirectory.appendingPathComponent("dsh-cua-apps-" + UUID().uuidString)
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("mice-cua-apps-" + UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: root) }
     let app = try fixtureApplication(root, name: "Fixture", identifier: identifier)
     let before = try ApplicationAuthorization.describeInstalled(app)
@@ -371,9 +371,9 @@ func launchRejectsInstallationsWhoseBundleMetadataChanged(change: String) throws
 }
 
 @Test func unsignedVersionsShareConsentOnlyForTheSameBundleIdentifier() throws {
-    let root = FileManager.default.temporaryDirectory.appendingPathComponent("dsh-cua-apps-" + UUID().uuidString)
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("mice-cua-apps-" + UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: root) }
-    let identifier = "test.dsh.consent." + UUID().uuidString
+    let identifier = "test.mice.consent." + UUID().uuidString
     let first = try fixtureApplication(root, name: "Editor One", identifier: identifier)
     let second = try fixtureApplication(root, name: "Editor Two", identifier: identifier)
     let other = try fixtureApplication(root, name: "Other", identifier: identifier + ".other")
@@ -390,9 +390,9 @@ func launchRejectsInstallationsWhoseBundleMetadataChanged(change: String) throws
 
 @Test(arguments: ["identifier", "missing-identifier", "executable", "missing-plist"])
 func changedBundleMetadataInvalidatesACachedSelection(change: String) throws {
-    let root = FileManager.default.temporaryDirectory.appendingPathComponent("dsh-cua-apps-" + UUID().uuidString)
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("mice-cua-apps-" + UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: root) }
-    let selected = try fixtureApplication(root, name: "Fixture", identifier: "test.dsh.consent." + UUID().uuidString)
+    let selected = try fixtureApplication(root, name: "Fixture", identifier: "test.mice.consent." + UUID().uuidString)
     let url = URL(fileURLWithPath: selected.path)
     let plist = url.appendingPathComponent("Contents/Info.plist")
     let cachedBundle = try #require(Bundle(url: url))
@@ -400,7 +400,7 @@ func changedBundleMetadataInvalidatesACachedSelection(change: String) throws {
     _ = try ApplicationAuthorization.describeInstalled(selected)
     var info = try #require(PropertyListSerialization.propertyList(from: Data(contentsOf: plist), format: nil) as? [String: String])
     switch change {
-    case "identifier": info["CFBundleIdentifier"] = "test.dsh.replacement"
+    case "identifier": info["CFBundleIdentifier"] = "test.mice.replacement"
     case "missing-identifier": info.removeValue(forKey: "CFBundleIdentifier")
     case "executable":
         info["CFBundleExecutable"] = "replacement"

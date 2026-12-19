@@ -1,10 +1,10 @@
 /** Workspace command registration and browser-owned opening requests. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { SessionForkError } from '@deepseek-ai/dsh-api-session-controller/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { ShortcutCommand, ShortcutCommandId } from '@deepseek-ai/dsh-client-shortcuts/client'
-import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { Context } from '@mice-ai/cordis'
+import type { SessionForkError } from '@mice-ai/mice-api-session-controller/client'
+import { createSnapshotStore } from '@mice-ai/mice-client-store'
+import type { ShortcutCommand, ShortcutCommandId } from '@mice-ai/mice-client-shortcuts/client'
+import type { SnapshotStore } from '@mice-ai/mice-client-store'
+import type { SessionId } from '@mice-ai/mice-session/types'
 import type { UiWorkspace } from './navigation.ts'
 
 /** Transient requests consumed by the existing workspace browser. */

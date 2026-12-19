@@ -5,27 +5,27 @@
  */
 
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { GoalId } from '@deepseek-ai/dsh-goal/types'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed, MessageSource } from '@deepseek-ai/dsh-llm'
+import { Context } from '@mice-ai/cordis'
+import AgentRegistry from '@mice-ai/mice-agent'
+import { createUnpublishedSession, MemorySessionDataService } from '@mice-ai/mice-agent-loop-testkit'
+import { brandString } from '@mice-ai/mice-brand'
+import type { GoalId } from '@mice-ai/mice-goal/types'
+import { createUserMessage } from '@mice-ai/mice-llm'
+import type { ContextFormed, MessageSource } from '@mice-ai/mice-llm'
 import {
   SESSION_FORMAT_VERSION,
   type SessionEvent,
   type SessionId,
   SessionLogOffset,
   SessionSeq,
-} from '@deepseek-ai/dsh-session'
-import SessionStore, { type Session } from '@deepseek-ai/dsh-session-store'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { ProjectionCheckpoint, ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
-import { goalToolTurnProjectionDefinition } from '@deepseek-ai/dsh-tool-goal/src/projection.ts'
-import type { GoalToolTurnState } from '@deepseek-ai/dsh-tool-goal/src/projection.ts'
+} from '@mice-ai/mice-session'
+import SessionStore, { type Session } from '@mice-ai/mice-session-store'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import type { ProjectionCheckpoint, ProjectionHandle } from '@mice-ai/mice-session-projection'
+import { goalToolTurnProjectionDefinition } from '@mice-ai/mice-tool-goal/src/projection.ts'
+import type { GoalToolTurnState } from '@mice-ai/mice-tool-goal/src/projection.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@mice-ai/mice-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }

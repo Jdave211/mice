@@ -5,63 +5,63 @@
 /:
   en: e562521af5095c9b
   zh: f879f7db6ee3c2b9
-/deepseek-ai-dsh-tool-workspace-dependencies:
-  en: 36dcf46cd91bba1f
-  zh: 576d796ea71f640c
-/deepseek-ai-dsh-tool-workspace-dependencies/summary:
+/mice-ai-mice-tool-workspace-dependencies:
+  en: 47c86118770f37f8
+  zh: 1dc28f65933e2f5b
+/mice-ai-mice-tool-workspace-dependencies/summary:
   en: 564382de2022c781
   zh: 22657ad5d2c8efd2
-/deepseek-ai-dsh-tool-workspace-dependencies/table-of-contents:
+/mice-ai-mice-tool-workspace-dependencies/table-of-contents:
   en: d152484eb41ac6b4
   zh: 43ad67236ccda19a
-/deepseek-ai-dsh-tool-workspace-dependencies/use-this-package:
-  en: d847797c4f42fe96
-  zh: 947fff5718bed313
-/deepseek-ai-dsh-tool-workspace-dependencies/use-this-package/minimal-configuration:
+/mice-ai-mice-tool-workspace-dependencies/use-this-package:
+  en: 3a5c95998bd85e67
+  zh: e5367966b68bc6d5
+/mice-ai-mice-tool-workspace-dependencies/use-this-package/minimal-configuration:
   en: 97b1f99b4e9c2569
   zh: bf6c6ce74073413f
-/deepseek-ai-dsh-tool-workspace-dependencies/use-this-package/payload-layout:
-  en: 5037827dbda5bd81
-  zh: 3d176d6404163b7c
-/deepseek-ai-dsh-tool-workspace-dependencies/use-this-package/build-a-carrier-payload:
-  en: 40e14ab104153a9d
-  zh: 34da896f77184227
-/deepseek-ai-dsh-tool-workspace-dependencies/understand-the-implementation:
+/mice-ai-mice-tool-workspace-dependencies/use-this-package/payload-layout:
+  en: ca21010fb02915d9
+  zh: 3566c01b24055783
+/mice-ai-mice-tool-workspace-dependencies/use-this-package/build-a-carrier-payload:
+  en: 192ca733fc09cd6a
+  zh: 458988f56c65453f
+/mice-ai-mice-tool-workspace-dependencies/understand-the-implementation:
   en: 0121e57a754cb26f
   zh: 2933fc0415da013d
-/deepseek-ai-dsh-tool-workspace-dependencies/further-exploration:
-  en: e78508a7d92652c4
-  zh: 5788b94b7af15ada
-/deepseek-ai-dsh-tool-workspace-dependencies/model-experience:
+/mice-ai-mice-tool-workspace-dependencies/further-exploration:
+  en: ee0f43d588f3c9ce
+  zh: 5287888c36fab994
+/mice-ai-mice-tool-workspace-dependencies/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
-/deepseek-ai-dsh-tool-workspace-dependencies/model-experience/tool-schema:
+/mice-ai-mice-tool-workspace-dependencies/model-experience/tool-schema:
   en: e4c7376d4f29dbd5
   zh: 6b7a9eaf69c9ea53
-/deepseek-ai-dsh-tool-workspace-dependencies/model-experience/tool-schema/what-the-model-sees:
-  en: 5e004798009885c4
-  zh: e80c616c7ece2b08
-/deepseek-ai-dsh-tool-workspace-dependencies/model-experience/tool-schema/token-effect:
+/mice-ai-mice-tool-workspace-dependencies/model-experience/tool-schema/what-the-model-sees:
+  en: 78814e74b0f8ba8f
+  zh: 804bf2d46fc9e815
+/mice-ai-mice-tool-workspace-dependencies/model-experience/tool-schema/token-effect:
   en: 615cce9c7fcb746d
   zh: 6b9f58e263a38d61
-/deepseek-ai-dsh-tool-workspace-dependencies/model-experience/tool-schema/kv-cache-effect:
+/mice-ai-mice-tool-workspace-dependencies/model-experience/tool-schema/kv-cache-effect:
   en: 4ee92571a5f8a71a
   zh: 6fa2a5b21b9f0150
-/deepseek-ai-dsh-tool-workspace-dependencies/model-experience/tool-result:
+/mice-ai-mice-tool-workspace-dependencies/model-experience/tool-result:
   en: f8ffc2b983f05ffc
   zh: 8573891441963be4
-/deepseek-ai-dsh-tool-workspace-dependencies/model-experience/tool-result/what-the-model-sees:
+/mice-ai-mice-tool-workspace-dependencies/model-experience/tool-result/what-the-model-sees:
   en: c25c9db51e7d06da
   zh: a4cdcd37bd501503
-/deepseek-ai-dsh-tool-workspace-dependencies/model-experience/tool-result/token-effect:
+/mice-ai-mice-tool-workspace-dependencies/model-experience/tool-result/token-effect:
   en: 0efada793d1e65b1
   zh: 3eed908f43174b88
-/deepseek-ai-dsh-tool-workspace-dependencies/model-experience/tool-result/kv-cache-effect:
+/mice-ai-mice-tool-workspace-dependencies/model-experience/tool-result/kv-cache-effect:
   en: 42325f307b6c259d
   zh: d53a45f1c00ba16f
-/deepseek-ai-dsh-tool-workspace-dependencies/known-limitations-and-deferred-work:
+/mice-ai-mice-tool-workspace-dependencies/known-limitations-and-deferred-work:
   en: 8aeacc5404854231
   zh: 43d970fa23ac2473
-/deepseek-ai-dsh-tool-workspace-dependencies/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-tool-workspace-dependencies/known-limitations-and-deferred-work/dev-note:
   en: f57d5fcd5b2e8a44
   zh: b210a0dce56f2e8a

@@ -3,44 +3,44 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/testing/2026-07-24-web-gui-browser-e2e-lane.md
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui:
-  en: acbf72f6a3c5bea9
-  zh: 4d655027ac2b78db
+  en: c3b16851a9f73d3a
+  zh: 0a8a7f8f9b3ead8a
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/problem:
-  en: 63a2f51853b2c530
-  zh: 2babef0ecce89b21
+  en: ff79de01b303dc46
+  zh: fb8a1bd3e4cc576e
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/decision:
-  en: c2f86db5f0b6b5a4
-  zh: dd07b529cc65e7d2
+  en: 25eb805c1aa575fa
+  zh: ffcd867e4644a757
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/decision/scaffold-apps-web-tests-scaffold-ts:
-  en: 3d09cd693966a674
-  zh: 4cda02850961f8d0
+  en: a6885e7744e608d9
+  zh: 11326e2819966bb8
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/decision/determinism-rules:
-  en: 41790d8d79b7ada3
-  zh: 1fc7e85a1accd806
+  en: 4e64cafc80e5498a
+  zh: 8e026f84a4f92d3e
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/decision/expected-outputs:
   en: ca1ae9ccbeab8c01
   zh: 662cd5d98ee20ccc
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/decision/modes-and-fixtures:
-  en: 54f10befeaaade72
-  zh: 3a7726c1f4be51cc
+  en: 295e05abd50ca43f
+  zh: 53d6e7e2a4b226e7
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/decision/coverage-contract:
   en: c529437d4fbaeeb3
   zh: fe13551e56cba7df
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/decision/ci-stance:
-  en: 2e5329f8291bd365
-  zh: fb8c72b71232847d
+  en: 9117f17acedc1fc4
+  zh: 079c99da65a738c6
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/prior-art:
-  en: 7472e212043721dd
-  zh: 61dd9f5a8e12730b
+  en: 90d2b45ac96cb711
+  zh: 9c0c4a9614bfd716
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/alternatives-considered:
-  en: 5bd57b3dbacd8380
-  zh: a154f27d93930f77
+  en: 3eb91c99d0d05009
+  zh: 57da9cbb776f0910
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/testing:
-  en: f4459a24f56c9cfe
-  zh: a15bdc45785ed7e8
+  en: 9870f05fff5a00ff
+  zh: cd5adf5033d2fbee
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/deferred:
   en: aef84d3933bb72a1
   zh: 1cc5e2f1c9bcccf9
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/consequences:
-  en: 30928e1b547ddc34
-  zh: 068bd12b2ac119dc
+  en: c69f35141b5f0ed8
+  zh: e6150aeb3be9329b

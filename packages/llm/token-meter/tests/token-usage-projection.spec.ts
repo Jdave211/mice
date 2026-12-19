@@ -1,20 +1,20 @@
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { TokenUsage } from '@deepseek-ai/dsh-llm'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { Session, SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import TokenMeter from '@deepseek-ai/dsh-token-meter'
-import type { ContextPressureProjection, TokenUsageProjection } from '@deepseek-ai/dsh-token-meter/client'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { RetryId } from '@deepseek-ai/dsh-llm-retry/types'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import type { CompactionId } from '@deepseek-ai/dsh-compaction/types'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@mice-ai/cordis'
+import { createMessage, createUserMessage } from '@mice-ai/mice-llm'
+import type { TokenUsage } from '@mice-ai/mice-llm'
+import SessionStore from '@mice-ai/mice-session-store'
+import type { Session, SessionId, SessionSeq } from '@mice-ai/mice-session'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import TokenMeter from '@mice-ai/mice-token-meter'
+import type { ContextPressureProjection, TokenUsageProjection } from '@mice-ai/mice-token-meter/client'
+import { brandString } from '@mice-ai/mice-brand'
+import type { RetryId } from '@mice-ai/mice-llm-retry/types'
+import type { ContextFormed } from '@mice-ai/mice-llm'
+import type { CompactionId } from '@mice-ai/mice-compaction/types'
+import { createLiveSession } from '@mice-ai/mice-agent-loop-testkit'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@mice-ai/mice-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }

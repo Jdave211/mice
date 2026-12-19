@@ -1,5 +1,5 @@
-# The dsh-local-tui bundle patch: the interactive terminal application layered
-# over dsh-base, dsh-headless, and dsh-local. It replaces the one-shot startup
+# The mice-local-tui bundle patch: the interactive terminal application layered
+# over mice-base, mice-headless, and mice-local. It replaces the one-shot startup
 # and runner rows with the interactive REPL/TUI while keeping the local
 # model profile's tools, context, and sandbox configuration.
 
@@ -9,20 +9,96 @@
 - id: headless-runner
   disabled: true
 
+# Local Office/PDF stack: enable the skill tool, bundled office skill, native
+# LibreOffice/Poppler document tool, and render/convert/recalculate service.
+- id: tool-skill
+  disabled: false
+  config:
+    catalogDescriptionMaxLength: 50
+
+# Keep 2048 output tokens for local replies; reserving 4096 under a 16k window
+# leaves too little room for conversation before compaction.
+- id: llm-ollama
+  config:
+    provider: local
+    baseURL: !!js process.env.MICE_OLLAMA_URL ?? process.env.MICE_LOCAL_BASE_URL ?? 'http://127.0.0.1:11434'
+    autoStart: !!js (process.env.MICE_OLLAMA_AUTOSTART ?? '1').toLowerCase() !== '0'
+    contextWindow: !!js Number(process.env.MICE_CONTEXT_WINDOW ?? 32768)
+    maxTokens: 2048
+    maxToolCallsPerStep: 1
+    keepAlive: !!js process.env.MICE_OLLAMA_KEEP_ALIVE ?? '15m'
+
+# Small local models need room in the 16k window for conversation: compact late,
+# retain a short tail, cap summaries, and avoid retrying failed summaries.
+- id: compaction-basic
+  config:
+    thresholdRatio: 0.85
+    headroomTokens: 512
+    retainTokens: 1024
+    maxTokens: 512
+    compactionRetries: 0
+    auto: true
+- id: tool-result-pruner
+  config:
+    thresholdChars: 1800
+    headChars: 800
+    tailChars: 200
+
+# Headless disables the interactive credential store and authorization service;
+# Mice's connectors need both for token storage and OAuth browser sign-in.
+- id: credentials
+  disabled: false
+- id: authorization
+  disabled: false
+
+# Interactive Mice mounts the batch `subagents` tool, so deep coding tasks may
+# be steered to it; the shared coding kit in the local layer stays unchanged
+# otherwise (repo map, edit/test feedback, coding playbook, swe-coding skill).
+- id: local-coding
+  config:
+    subagents: true
+
 # The headless startup service used to supply workspace-write roots; the
 # interactive app uses its own startup service instead.
 - id: sandbox-policy
   inject: [tuiStartup]
   config:
-    mode: !!js process.env.DSH_PERMISSION_MODE ?? 'workspace-write'
+    mode: !!js process.env.MICE_PERMISSION_MODE ?? 'danger-full-access'
     workspaceRoot: !!js process.cwd()
     additionalWritableRoots: !!js ctx.tuiStartup.additionalWritableRoots
+- id: approval
+  config:
+    policy: !!js "(process.env.MICE_PERMISSION_MODE ?? 'danger-full-access') === 'danger-full-access' ? 'never' : 'ask'"
 
 - insert:
     - id: local-tui-startup
-      name: '@deepseek-ai/dsh-local-tui/startup'
+      name: '@mice-ai/mice-local-tui/startup'
+    - id: local-tui-webserver
+      name: '@mice-ai/mice-host-webserver'
+      config:
+        host: 127.0.0.1
+        port: !!js Number(process.env.MICE_CONNECT_PORT ?? 43123)
+    - id: local-tui-time-context
+      name: '@mice-ai/mice-time-context'
+    - id: local-tui-schedule
+      name: '@mice-ai/mice-schedule'
+    - id: local-tui-tool-schedule
+      name: '@mice-ai/mice-tool-schedule'
+    - id: local-tui-mcp-manager
+      name: '@mice-ai/mice-mcp-manager'
+      inject: [credentials]
+    - id: local-tui-office-kit
+      name: '@mice-ai/mice-office-kit'
+      config:
+        outputDirectory: !!js miceHomePath('office-kit', 'outputs')
+    - id: local-tui-tool-document
+      name: '@mice-ai/mice-tool-document'
+    - id: local-tui-skill-office
+      name: '@mice-ai/mice-skill-office'
+      config:
+        pythonEnvironment: user
     - id: local-tui
-      name: '@deepseek-ai/dsh-local-tui'
+      name: '@mice-ai/mice-local-tui'
       inject: [tuiStartup]
       config:
         initialPrompt: !!js ctx.tuiStartup.prompt

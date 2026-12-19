@@ -4,15 +4,15 @@
  * selection itself is read from `ctx.workingDirectory.environment()`.
  * @module
  */
-import type { Context } from '@deepseek-ai/cordis'
-import type { Session } from '@deepseek-ai/dsh-session'
-import { pluginRecordOf } from '@deepseek-ai/dsh-session-store'
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import type { ToolEnvironmentId, ToolEnvironmentTarget } from '@deepseek-ai/dsh-tools'
+import type { Context } from '@mice-ai/cordis'
+import type { Session } from '@mice-ai/mice-session'
+import { pluginRecordOf } from '@mice-ai/mice-session-store'
+import type { ProjectionHandle } from '@mice-ai/mice-session-projection'
+import { brandString } from '@mice-ai/mice-brand'
+import { HarnessError } from '@mice-ai/mice-llm'
+import type { ToolEnvironmentId, ToolEnvironmentTarget } from '@mice-ai/mice-tools'
 import { z } from 'zod'
-import type { WorkingDirectoryService } from '@deepseek-ai/dsh-working-directory'
+import type { WorkingDirectoryService } from '@mice-ai/mice-working-directory'
 
 /** A Session whose log records worktree use may not select a host. */
 export class WorktreeSessionError extends HarnessError {

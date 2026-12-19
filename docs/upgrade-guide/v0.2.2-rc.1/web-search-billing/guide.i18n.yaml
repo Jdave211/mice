@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-rc.1/web-search-billing/guide.md
 /:
-  en: d5f047c8126e2039
-  zh: 921852a96d5fdaf2
-/deepseek-web-search-and-fetch-choose-their-credential-by-billing:
-  en: 5b4ad8a6553f2017
-  zh: 33d0dbee4bbadad8
-/deepseek-web-search-and-fetch-choose-their-credential-by-billing/change:
-  en: c479258a05c03e30
-  zh: 9479ed43eebd03c2
-/deepseek-web-search-and-fetch-choose-their-credential-by-billing/migration:
-  en: f02650a1b0730ecf
-  zh: e6ddb011af754005
+  en: c5e9379790464a79
+  zh: 85383f7c21d2090f
+/mice-web-search-and-fetch-choose-their-credential-by-billing:
+  en: baf381691a147204
+  zh: ede0cebcf748e363
+/mice-web-search-and-fetch-choose-their-credential-by-billing/change:
+  en: e41466720f5fb91f
+  zh: 2935b772320a21a8
+/mice-web-search-and-fetch-choose-their-credential-by-billing/migration:
+  en: c3153a858bcb2ee7
+  zh: 8f4a123408727b2b

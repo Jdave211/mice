@@ -18,14 +18,14 @@ The three `directory-flow` holes declared by `ui-workspace` carry one owner conv
 
 | Package | Factory name | Definition | Input props |
 |---|---|---|---|
-| `dsh-client-ui-directory-picker-browse` | `directory.browser.web` | in-app directory dialog driving `list`/`createDirectory` | `DirectoryFlowOwnerProps` |
-| `dsh-client-ui-directory-picker-native` | `directory.browser.native` | renderless driver of the desktop bridge or Host OS chooser | `DirectoryFlowOwnerProps` |
+| `mice-client-ui-directory-picker-browse` | `directory.browser.web` | in-app directory dialog driving `list`/`createDirectory` | `DirectoryFlowOwnerProps` |
+| `mice-client-ui-directory-picker-native` | `directory.browser.native` | renderless driver of the desktop bridge or Host OS chooser | `DirectoryFlowOwnerProps` |
 
 Both definitions live for their own plugin fiber, whether or not any backend is mounted and whether or not any occurrence renders them. The native definition keeps its existing access gate: `ctx.remoteAccess.whenAccess('directoryPicker/pick', …)` registers it only while the current Peer may invoke the picker at all. Each package declares its Factory in `SlotFactoryMap`; other packages read that declaration with `import type` only and never runtime-import a surface's values.
 
 ### `directory-picker-auto` is a dual-face package; its Host half mounts only the backend
 
-The package keeps its name and Loader row. `src/index.ts` is the Host face, `src/client/index.ts` the browser face declared through the package's `dsh.client` manifest; both compile from one source tree with separate Host and Client compiler leaves and one `clientBundle(…, { hostPhase: true })` build. The Host face no longer mounts any client entry and exports no surface package map.
+The package keeps its name and Loader row. `src/index.ts` is the Host face, `src/client/index.ts` the browser face declared through the package's `mice.client` manifest; both compile from one source tree with separate Host and Client compiler leaves and one `clientBundle(…, { hostPhase: true })` build. The Host face no longer mounts any client entry and exports no surface package map.
 
 The boot decision is unchanged: `resolveDirectoryPickerBackend` samples host facts once and anything ambiguous resolves to `browse`. The Host face reads only host facts; there is no Config field or other runtime override for the interaction. Tests and deployments arrange the facts that select the interaction they need. The Host face mounts exactly one backend as an ordinary in-memory Loader entry and owns only that entry's teardown. Each activation samples once: these are launch facts, so a different environment means a new Host process, and a Loader restart of the Host face samples again while already-open pages keep the advertisement they booted with.
 
@@ -34,10 +34,10 @@ The boot decision is unchanged: `resolveDirectoryPickerBackend` samples host fac
 The Host face registers a `webserver/index-inject` listener that appends one structured row to every rendered index page:
 
 ```ts
-const advertisement = { kind: 'global', name: '__DSH_DIRECTORY_PICKER_BACKEND__', value: { kind: 'native' } }
+const advertisement = { kind: 'global', name: '__MICE_DIRECTORY_PICKER_BACKEND__', value: { kind: 'native' } }
 ```
 
-The key and value type are owned by `packages/host/directory-picker-auto/src/advertisement.ts`, shared by both faces. `__DSH_DIRECTORY_PICKER__` is already the desktop preload's directory-picker bridge object, so the advertisement must never use that name. The value is a boot fact computed from launch facts at activation, is JSON-serializable, and carries no filesystem data. It arrives with the page exactly like `__DSH_BOOT__` and `__DSH_REMOTE_ACCESS__`, so the browser half reads it synchronously during plugin activation and boot ordering is unchanged: no request, no promise, no pending state.
+The key and value type are owned by `packages/host/directory-picker-auto/src/advertisement.ts`, shared by both faces. `__MICE_DIRECTORY_PICKER__` is already the desktop preload's directory-picker bridge object, so the advertisement must never use that name. The value is a boot fact computed from launch facts at activation, is JSON-serializable, and carries no filesystem data. It arrives with the page exactly like `__MICE_BOOT__` and `__MICE_REMOTE_ACCESS__`, so the browser half reads it synchronously during plugin activation and boot ordering is unchanged: no request, no promise, no pending state.
 
 `workspace-controller`, its `DirectoryPickerController`, and the generated `ctx.remote.directoryPicker` namespace are untouched. The operational verbs remain the only picker traffic on the wire.
 
@@ -66,7 +66,7 @@ Access behavior is per provider and unchanged: browse occupies for every Peer, w
 
 ## What deliberately does not change
 
-`ui-renderer`, `ui-slots`, `ui-workspace`, `workspace-controller`, and the seam and backend packages `dsh-host-directory-picker`, `-native`, and `-browse` are untouched. No renderer primitive such as a definition-liveness hook was added: the unified Factory exists exactly when the selector accepts the advertisement, and nested `renderFactorySlot` already provides the rest.
+`ui-renderer`, `ui-slots`, `ui-workspace`, `workspace-controller`, and the seam and backend packages `mice-host-directory-picker`, `-native`, and `-browse` are untouched. No renderer primitive such as a definition-liveness hook was added: the unified Factory exists exactly when the selector accepts the advertisement, and nested `renderFactorySlot` already provides the rest.
 
 ## Alternatives considered
 

@@ -1,0 +1,20 @@
+- insert:
+    - id: compat-fetch-fixture
+      name: './compat-fetch-fixture.mjs'
+
+- id: web
+  name: '@mice-ai/mice-web'
+  config:
+    searchProvider: compat-search-api
+    fetchProvider: compat-fetch-api
+
+- id: web-compat-api
+  name: '@mice-ai/mice-web-compat-api'
+  config:
+    fetchApiKeyEnv: MICE_SNAPSHOT_FETCH_KEY
+    fetchBaseURL: http://127.0.0.1:43118/api/v1/tools
+
+- id: tool-web
+  name: '@mice-ai/mice-tool-web'
+  config:
+    search: false

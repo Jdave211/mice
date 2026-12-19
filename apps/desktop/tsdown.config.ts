@@ -23,14 +23,14 @@ const preloadImports = { packages: new Set(['electron', 'events', 'timers', 'url
 const REPOSITORY_ROOT = fileURLToPath(new URL('../..', import.meta.url))
 
 /** Use the client environment this build already received, otherwise the repository's own version and commit. */
-const clientEnvironment = resolveClientBuildEnvironment(process.env.DSH_CLIENT_VERSION === undefined
+const clientEnvironment = resolveClientBuildEnvironment(process.env.MICE_CLIENT_VERSION === undefined
   ? repositoryClientBuildEnvironment(REPOSITORY_ROOT, process.env)
   : process.env)
-const clientVersion = clientEnvironment.DSH_CLIENT_VERSION
-if (clientVersion === undefined) throw new Error('desktop build: the client environment carries no DSH_CLIENT_VERSION')
+const clientVersion = clientEnvironment.MICE_CLIENT_VERSION
+if (clientVersion === undefined) throw new Error('desktop build: the client environment carries no MICE_CLIENT_VERSION')
 
 /** Inline the one public build value the Node entry reads; every other variable stays a runtime lookup. */
-const clientVersionDefine = { 'process.env.DSH_CLIENT_VERSION': JSON.stringify(clientVersion) }
+const clientVersionDefine = { 'process.env.MICE_CLIENT_VERSION': JSON.stringify(clientVersion) }
 
 export default defineConfig([
   {
@@ -51,7 +51,7 @@ export default defineConfig([
     clean: false,
     codeSplitting: false,
     // The standalone worker has no node_modules; inline even production dependencies.
-    deps: { alwaysBundle: ['@deepseek-ai/dsh-atomic-write', '@deepseek-ai/dsh-error'] },
+    deps: { alwaysBundle: ['@mice-ai/mice-atomic-write', '@mice-ai/mice-error'] },
   },
   {
     entry: ['lib/types/main.js'],

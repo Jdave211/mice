@@ -3,17 +3,17 @@
 import { useSyncExternalStore } from 'react'
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { Context } from '@deepseek-ai/cordis'
-import type { PaneId, TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
+import { brandString } from '@mice-ai/mice-brand'
+import { Context } from '@mice-ai/cordis'
+import type { PaneId, TabId } from '@mice-ai/mice-client-ui-dockkit/client'
 import { Preview, type PreviewProps } from '../src/client/Preview.tsx'
-import { observableHook } from '@deepseek-ai/dsh-client-ui-renderer/src/client/bindings.tsx'
+import { observableHook } from '@mice-ai/mice-client-ui-renderer/src/client/bindings.tsx'
 import { RetainedViews } from '../src/client/RetainedViews.tsx'
 import { OfficePreviewClient } from '../src/client/service.ts'
 import { createPresentationStore } from '../src/client/presentation-store.ts'
 import { en } from '../src/client/locales.ts'
 import type { OfficeOpenedDocument, OfficeDocumentId, OfficePagePreviewRequest } from '../src/types.ts'
-import type { FrameRxId } from '@deepseek-ai/dsh-frame-forwarding/types'
+import type { FrameRxId } from '@mice-ai/mice-frame-forwarding/types'
 import css from '../src/client/Editor.module.css'
 import { mountEnvironment } from './helpers/mount-environment.client.ts'
 import { fakeVideoFrame, fakeFrameForwarding } from './helpers/frame-forwarding.client.ts'
@@ -81,7 +81,7 @@ function fixture() {
   })
   const entries = formats.map((format) => {
     const controller = new AbortController()
-    const address = `dsh-resource://file/session/fixture/file.${format.extension}`
+    const address = `mice-resource://file/session/fixture/file.${format.extension}`
     const info: ReturnType<PreviewProps['useTabInfo']> = {
       sidebar: { expanded: true, fullscreen: false }, panel: { id: brandString<PaneId>('pane'), isFloating: false },
       tab: { id: brandString<TabId>(format.extension), title: `file.${format.extension}`, kind: 'file',

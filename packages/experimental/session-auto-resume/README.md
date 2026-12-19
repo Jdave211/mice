@@ -3,7 +3,7 @@ description: "Resume the Sessions a Host restart interrupted: continue them afte
 kind: "package-bundle"
 ---
 
-# @deepseek-ai/dsh-session-auto-resume
+# @mice-ai/mice-session-auto-resume
 
 English | [中文](README.zh.md)
 
@@ -29,7 +29,7 @@ The bundle inserts one Host row, which an explicit composition can also mount:
 
 ```yaml
 - id: session-auto-resume
-  name: '@deepseek-ai/dsh-session-auto-resume'
+  name: '@mice-ai/mice-session-auto-resume'
 ```
 
 The Host half injects `agents`, `sessions`, `storageDomain`, `sessionController`, `sessionProjections`, and `typert`. The browser half injects `remote`, `remoteAccess`, `slots`, `locale`, and `uiWorkspace`, and registers the card in the frame-wide `shell.overlay` list slot only while the Peer may call `sessionAutoResume/watch`; only the owner may, unless a Remote access policy grants it.
@@ -120,7 +120,7 @@ The message is appended after the existing history, so the prefix stays reusable
 - **Stopping does not end the work** — under `policy: resume`, stopping the Host does not end interrupted work: the next start continues it. Use `policy: ask` to confirm every restart.
 - **Disposal while running** — a Turn cancelled because its Agent was disposed while the Host kept running, for example by a configuration reload, resumes at the next service start: a Host start or a reload of this plugin.
 - **Late crash counts as settled** — a process that runs past `settleMs` after its start and its latest restoration, and then crashes, counts as settled.
-- **One Host per home** — processes sharing a DSH home share the markers and the settle flag. Restoring a Session another process is running fails with `session/writer-held`, and the marker stays.
+- **One Host per home** — processes sharing a MICE home share the markers and the settle flag. Restoring a Session another process is running fails with `session/writer-held`, and the marker stays.
 - **Stale markers reach the card** — a marker that was not deleted when its Turn completed, for example because the Host stopped first, is listed under `ask` like an interrupted Session; it is forgotten when the user continues or dismisses it, and under `resume` at restoration, in both cases without sending anything. A marker of a Session that no longer exists is forgotten at restoration.
 - **Unmarked last moments** — a Turn that starts moments before a crash may have no durable marker yet and is not resumed. A failed restoration is not retried.
 - **English diagnostics** — a failure without one of the localized codes shows the Host's English message after "Could not continue:".

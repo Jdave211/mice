@@ -3,7 +3,7 @@ description: "通过独立发布的 kit 在 Host 渲染、转换 Office 文档�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-office-kit
+# @mice-ai/mice-office-kit
 
 [English](README.md) | 中文
 
@@ -25,9 +25,9 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用此包
 
-[Web bundle](../../bundle/web-app/README.zh.md)和 [SDK bundle](../../bundle/sdk-app/README.zh.md)以 `office-kit` 条目挂载此提供方；[Office 工具](../tool-document/README.zh.md)是其面向模型的消费方。独立组合通过 `cordis.yml` 条目挂载 `@deepseek-ai/dsh-office-kit`。
+[Web bundle](../../bundle/web-app/README.zh.md)和 [SDK bundle](../../bundle/sdk-app/README.zh.md)以 `office-kit` 条目挂载此提供方；[Office 工具](../tool-document/README.zh.md)是其面向模型的消费方。独立组合通过 `cordis.yml` 条目挂载 `@mice-ai/mice-office-kit`。
 
-调用方提交已授权源的标识、版本、可选字节数、延迟的有界读取、输入扩展名；PDF 转换还指定调度优先级，图片渲染、格式转换和重算以前台优先级运行。源版本变化会拒绝操作。取消以原因为拒绝值，失败使用 `OfficeKitError`，其小写 `code` 也是 `document-render/failed` 的原因；[`dsh-tool-document`](../tool-document/README.zh.md#use-this-package) 在工具结果中把它映射为 `OfficeToolError` 的代码。每个结果都携带缺失字体；PDF 结果还携带转换 generation（配置替换后随之改变）。
+调用方提交已授权源的标识、版本、可选字节数、延迟的有界读取、输入扩展名；PDF 转换还指定调度优先级，图片渲染、格式转换和重算以前台优先级运行。源版本变化会拒绝操作。取消以原因为拒绝值，失败使用 `OfficeKitError`，其小写 `code` 也是 `document-render/failed` 的原因；[`mice-tool-document`](../tool-document/README.zh.md#use-this-package) 在工具结果中把它映射为 `OfficeToolError` 的代码。每个结果都携带缺失字体；PDF 结果还携带转换 generation（配置替换后随之改变）。
 
 | 方法 | 操作 | 结果 |
 |---|---|---|
@@ -44,7 +44,7 @@ kind: "package-reference"
 
 Poppler 渲染 PDF 页面时不占用 LibreOffice 转换器槽位，但仍共用队列准入、并发和源字节预留。每个进程从 stdin 读取 PDF，提供方与进程之间不传递任何文件。一个 `pdfinfo` 报告页数，取其最后一行 `Pages:`，因为标题等文档属性先输出。随后提供方按 LibreOffice 路径的错误码检查选择：页数超过 `maxImages` 为 `output-too-large`，页码超出文档为 `invalid-request`。每段连续页码由一个 `pdftoppm -cropbox` 按所请求的 DPI（默认 144）渲染，把 PNG 图片首尾相接写到 stdout。提供方在数据到达时按 PNG chunk 边界切分，字节数超过剩余的 `maxBytes` 时终止 `pdftoppm` 并报 `output-too-large`，并要求该段每页恰好一张图片。页面像素与尺寸上限只在渲染后按每张图片的 PNG 头校验：超过 `maxPixels` 或 `maxDimension` 的图片以 `output-too-large` 失败。结果的 `missingFonts` 为空列表。退出码 1 映射为 `invalid-document`，超过 `timeoutMs` 期限映射为 `timeout`，其他失败映射为 `failed`。
 
-此 provider 依赖独立发布的 [`@deepseek-ai/libreoffice-kit`](https://github.com/deepseek-ai/dsh-libreoffice-kit) npm API，kit 版本为 `0.2.4`。应用打包选择 kit 的 `optionalDependencies` 中为目标声明的匹配原生包（Linux 目标按架构选择 `linux-<arch>-glibc`）；目标引擎未声明或缺失时拒绝打包，不回退到 WASM。未声明原生引擎的宿主从源码安装时不安装引擎包。[发布归属决策](../../../.agents/notes/implemented/architecture/2026-09-14-independent-libreoffice-kit.zh.md)定义独立 kit 与 Harness 各自的职责。
+此 provider 依赖独立发布的 [`@deepseek-ai/libreoffice-kit`](https://github.com/Jdave211/mice-libreoffice-kit) npm API，kit 版本为 `0.2.4`。应用打包选择 kit 的 `optionalDependencies` 中为目标声明的匹配原生包（Linux 目标按架构选择 `linux-<arch>-glibc`）；目标引擎未声明或缺失时拒绝打包，不回退到 WASM。未声明原生引擎的宿主从源码安装时不安装引擎包。[发布归属决策](../../../.agents/notes/implemented/architecture/2026-09-14-independent-libreoffice-kit.zh.md)定义独立 kit 与 Harness 各自的职责。
 
 Kit 缺失时提供方照常注册，例如未下载 Office sidecar 就启动的 Python SDK 可执行程序。此时需要新转换器的转换以代码为 `unavailable` 的 `OfficeKitError` 拒绝，提供方通过 `ctx.logger` 对每种不同的失败只报告一次。Kit 入口导入失败时行为相同。提供方只保留成功的导入，因此之后的转换会重新定位并导入 Kit。Office 预览对 `document-render/failed` 原因显示本地化的 `unavailable` 提示。
 
@@ -56,7 +56,7 @@ Kit 缺失时提供方照常注册，例如未下载 Office sidecar 就启动的
 | `timeoutMs` | `60000` | 获取转换器后的转换期限；对 Poppler 是一次渲染全部进程的期限。 |
 | `maxInputBytes` | `52428800` | 最大源字节数。 |
 | `maxOutputBytes` | `104857600` | 最大完整 PDF、转换或重算文件字节数。 |
-| `outputDirectory` | `$DSH_HOME/office-kit/outputs` | 转换和重算文件的绝对目录。 |
+| `outputDirectory` | `$MICE_HOME/office-kit/outputs` | 转换和重算文件的绝对目录。 |
 | `outputRetentionMs` | `86400000` | 输出保留的毫秒数。 |
 | `maxOutputStoreBytes` | `536870912` | 保留输出的最大总字节数。 |
 | `maxImageResolution` | `192` | PDF 导出中图像的 DPI；覆盖 kit 的默认值 `144`。`renderImages()` 改用每个请求的 `dpi`。 |
@@ -64,7 +64,7 @@ Kit 缺失时提供方照常注册，例如未下载 Office sidecar 就启动的
 | `renderers` | `{ office: [libreoffice], pdf: [poppler, libreoffice] }` | 未指定 `renderer` 的请求按输入类型尝试的后端顺序；每个列表非空、不重复，`office` 不含 `poppler`。其他值在加载时被拒绝。 |
 | `poppler` | `{ pdftoppm: pdftoppm, pdfinfo: pdfinfo }` | Poppler 可执行文件，可以是在 subprocess 提供方的 `PATH` 上查找的名称，也可以是其执行环境中的绝对路径。 |
 
-[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-office-kit)定义全部字体、归档和图像设置。`fontDirectories` 接受绝对目录；省略时使用 kit 的平台默认值。显式 `fontFallbacks` 替换 kit 的默认分组。已安装的请求字体仍优先使用，缺失字形仍可由其他系统字体提供。原生引擎可能在应用这些优先规则前选中已安装的度量兼容字体。
+[配置目录](../../../docs/config-catalog.zh.md#mice-aimice-office-kit)定义全部字体、归档和图像设置。`fontDirectories` 接受绝对目录；省略时使用 kit 的平台默认值。显式 `fontFallbacks` 替换 kit 的默认分组。已安装的请求字体仍优先使用，缺失字形仍可由其他系统字体提供。原生引擎可能在应用这些优先规则前选中已安装的度量兼容字体。
 
 [有界转换决策](../../../.agents/notes/implemented/architecture/2026-09-15-bounded-office-conversion.zh.md)说明队列准入、缓存限额与共享取消的设计依据。
 
@@ -129,7 +129,7 @@ Poppler 进程通过 `subprocess` 服务以 argv 启动，从不经过 shell 命
 - 提供方只定位自身解析到的 Kit 安装；不搜索其他位置，也不安装 Kit 或引擎。
 - 渲染的图片以字节返回。转换和重算后的文件存放在提供方的输出目录中，不写入工作区；由调用方把每个文件复制到目标位置。
 - 映射原生路径时不验证解包副本是否存在。Kit 会拒绝缺失的清单或资源，而不会将其视为原生包缺失。
-- Poppler 作为 subprocess 提供方的普通进程运行，不受 DSH 沙箱约束，也没有内存上限；只有 `timeoutMs` 约束它。提供方既不安装 Poppler，也不检查其版本。
+- Poppler 作为 subprocess 提供方的普通进程运行，不受 MICE 沙箱约束，也没有内存上限；只有 `timeoutMs` 约束它。提供方既不安装 Poppler，也不检查其版本。
 - 每个 Poppler 进程都从 stdin 接收完整的 PDF，因此一次渲染会把源文件发给一个 `pdfinfo` 进程，并为每段连续页码发给一个 `pdftoppm` 进程；使用 SSH 提供方时，每份副本都经过 SSH 连接。
 - 页面尺寸上限在 `pdftoppm` 渲染之后才检查，因此超限的页面会先被栅格化再被拒绝，期间短暂占用 `pdftoppm` 和提供方 PNG 缓冲区的内存。
 - Poppler 与 LibreOffice 光栅化 PDF 页面的方式不同，同一页由不同后端渲染的图片可能有差异。

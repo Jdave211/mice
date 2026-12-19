@@ -3,15 +3,15 @@
  * detached Node server serves a workspace directory on loopback and keeps
  * serving after Mice exits or restarts; the tool records process ids under the
  * Harness home so later sessions can inspect or stop the same servers.
- * @module @deepseek-ai/dsh-local-tui/serve-http
+ * @module @mice-ai/mice-local-tui/serve-http
  */
 
 import { spawn } from 'node:child_process'
 import { mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, resolve } from 'node:path'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { dshHomePath } from '@deepseek-ai/dsh-home-paths'
-import { ToolArgsError, defineTool } from '@deepseek-ai/dsh-tools'
+import { HarnessError } from '@mice-ai/mice-error'
+import { miceHomePath } from '@mice-ai/mice-home-paths'
+import { ToolArgsError, defineTool } from '@mice-ai/mice-tools'
 
 /** Loopback host used by the persistent static server. */
 export const SERVE_HTTP_HOST = '127.0.0.1'
@@ -35,7 +35,7 @@ export interface ServeHttpRecord {
 
 /** Options for the persistent server operations. */
 export interface ServeHttpStoreOptions {
-  /** JSON file storing active server records; defaults under `$DSH_HOME`. */
+  /** JSON file storing active server records; defaults under `$MICE_HOME`. */
   readonly stateFile?: string
 }
 
@@ -132,7 +132,7 @@ server.listen(port, host, () => {
 `
 
 function statePath(options: ServeHttpStoreOptions): string {
-  return options.stateFile ?? dshHomePath('dev-servers.json')
+  return options.stateFile ?? miceHomePath('dev-servers.json')
 }
 
 function processAlive(pid: number): boolean {

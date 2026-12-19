@@ -36,7 +36,7 @@ const launcher = resolve(commandPackage, commandManifest.bin['tsc-compat'] ?? ''
 
 /** A one-file project whose source carries `source`. */
 function project(source = 'export const value: number = 42\n'): string {
-  const directory = mkdtempSync(join(tmpdir(), 'dsh-typescript-compiler-'))
+  const directory = mkdtempSync(join(tmpdir(), 'mice-typescript-compiler-'))
   onTestFinished(() => { removeFixtureSafely(directory) })
   mkdirSync(join(directory, 'src'))
   writeFileSync(join(directory, 'package.json'), JSON.stringify({ type: 'module' }))
@@ -178,7 +178,7 @@ describe('compiler resolution', () => {
   })
 
   it('ignores the build profile and every other variable', () => {
-    const others = { DSH_BUILD_CLIENT_PROFILE: 'official', GOGC: '50', GOMEMLIMIT: '6GiB', NODE_ENV: 'production' }
+    const others = { MICE_BUILD_CLIENT_PROFILE: 'official', GOGC: '50', GOMEMLIMIT: '6GiB', NODE_ENV: 'production' }
     expect(resolveCompiler({ ...others, [COMPILER_SELECTOR]: 'tsrs' })).toBe('tsrs')
     expect(resolveCompiler(others)).toBe('typescript6')
     expect(resolveCompiler({ ...others, CI: 'true' })).toBe('typescript6')

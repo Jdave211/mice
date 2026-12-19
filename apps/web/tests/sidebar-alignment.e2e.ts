@@ -6,9 +6,9 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, Locator, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, onTestFailed, vi } from 'vitest'
-import type { AccountView } from '@deepseek-ai/dsh-deepseek-account/types'
-import type {} from '@deepseek-ai/dsh-deepseek-account'
-import type {} from '@deepseek-ai/dsh-api-session-controller'
+import type { AccountView } from '@mice-ai/mice-compat-account/types'
+import type {} from '@mice-ai/mice-compat-account'
+import type {} from '@mice-ai/mice-api-session-controller'
 import {
   compareOrRefreshGolden, launchWebScaffold, seedSession, watchConsole,
   webSnapshotMode, type WebScaffold,
@@ -412,7 +412,7 @@ describe('web e2e: sidebar search alignment and row action targets', () => {
 
   it('spans the first root workspace with its insertion marker during a native drag', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-sidebar-first-workspace-drop'))
-    const directory = await mkdtemp(join(tmpdir(), 'dsh-sidebar-drag-'))
+    const directory = await mkdtemp(join(tmpdir(), 'mice-sidebar-drag-'))
     try {
       const extra = await scaffold.ctx.workspaceRegistry.create(directory, 'Sidebar drag workspace')
       try {
@@ -465,7 +465,7 @@ describe('web e2e: sidebar search alignment and row action targets', () => {
       ? page.locator('[data-row-key="session:sidebar-action-geometry"]')
       : page.locator('[data-row-key^="workspace:"]').filter({ hasText: workspaceTitle })
     await row.evaluate((element) => {
-      element.parentElement!.style.setProperty('--dsh-workspace-indent', '24px')
+      element.parentElement!.style.setProperty('--mice-workspace-indent', '24px')
       element.parentElement!.style.setProperty('--unrelated-preview-variable', '17px')
     })
     const box = await row.boundingBox()
@@ -491,7 +491,7 @@ describe('web e2e: sidebar search alignment and row action targets', () => {
       })
       expect(await spacing(preview)).toEqual(await spacing(row))
       expect(await preview.evaluate(element => [...element.parentElement!.style].filter(name => name.startsWith('--')).sort()))
-        .toEqual(['--dsh-sidebar-label-gap', '--dsh-sidebar-paint-inset', '--dsh-sidebar-row-padding'])
+        .toEqual(['--mice-sidebar-label-gap', '--mice-sidebar-paint-inset', '--mice-sidebar-row-padding'])
       const titleOffset = (target: Locator) => target.evaluate((element) => {
         const title = element.querySelector<HTMLElement>('[class*="title"]')
         if (title === null) throw new Error('Row title is missing')
@@ -508,10 +508,10 @@ describe('web e2e: sidebar search alignment and row action targets', () => {
 
   it.each([false, true])('keeps account footer geometry in wide and rail layouts (signed in: %s)', async (signedIn) => {
     onTestFailed(() => saveFailureShot(page, `web-e2e-sidebar-account-${String(signedIn)}`))
-    const account = scaffold.ctx.deepseekAccount
+    const account = scaffold.ctx.compatAccount
     const state: AccountView = {
       status: 'credential-stored', attempt: null,
-      links: { usageUrl: 'https://platform.deepseek.com/usage', topUpUrl: 'https://platform.deepseek.com/top_up' },
+      links: { usageUrl: 'https://platform.mice.ai/usage', topUpUrl: 'https://platform.mice.ai/top_up' },
     }
     // Only Platform identity is synthetic; the account provider's RPC and client renderer remain composed.
     const mocks = signedIn ? [

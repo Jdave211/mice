@@ -1,9 +1,9 @@
 /** Built-in Client inspect providers over live Client-owned services. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
-import type { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-theme/client'
+import type { Context } from '@mice-ai/cordis'
+import type { JsonValue } from '@mice-ai/mice-util-values'
+import type { SlotRegistry } from '@mice-ai/mice-client-ui-renderer/client'
+import type {} from '@mice-ai/mice-client-ui-theme/client'
 import { queryEventApi, queryServiceApi } from './api-catalog.ts'
 import type { ClientCordisInspectProviderRegistration } from './inspect-registry.ts'
 import { CLIENT_SLOT_API } from './slot-catalog.ts'

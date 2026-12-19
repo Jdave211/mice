@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for 2026-09-07-compat-messages-adapter.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-09-07-compat-messages-adapter.md
+/agent-note-mice-through-the-anthropic-messages-protocol:
+  en: 77ffd8d8c74ecbdd
+  zh: 86b5e7a7390b263c
+/agent-note-mice-through-the-anthropic-messages-protocol/problem:
+  en: 6c9d47e829752afe
+  zh: 98bd3b5300bfea8c
+/agent-note-mice-through-the-anthropic-messages-protocol/decision:
+  en: 221d6a90bda454b8
+  zh: 5b11f8e564aa99c9
+/agent-note-mice-through-the-anthropic-messages-protocol/alternatives-considered:
+  en: 3154c88715a72f69
+  zh: a6ca6d2f43e719e9
+/agent-note-mice-through-the-anthropic-messages-protocol/consequences:
+  en: e4a633f1dc6309b9
+  zh: c686fb78da121ff7

@@ -5,26 +5,26 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { format } from 'node:util'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import EnvironmentRegistry from '@deepseek-ai/dsh-environment'
-import LocalSubprocess from '@deepseek-ai/dsh-subprocess-local'
-import LocalSandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import { resolveRgPath } from '@deepseek-ai/dsh-util-ripgrep'
+import { Context } from '@mice-ai/cordis'
+import Loader from '@mice-ai/cordis-plugin-loader'
+import Include from '@mice-ai/cordis-plugin-include'
+import EnvironmentRegistry from '@mice-ai/mice-environment'
+import LocalSubprocess from '@mice-ai/mice-subprocess-local'
+import LocalSandbox from '@mice-ai/mice-sandbox-local'
+import SandboxPolicy from '@mice-ai/mice-sandbox-policy'
+import { resolveRgPath } from '@mice-ai/mice-util-ripgrep'
 import * as LocalEnvironment from '../src/index.ts'
 
 /** A failure this host's ripgrep resolution reports instead of its path, when a test sets one. */
 const ripgrep = vi.hoisted(() => ({ failure: undefined as Error | undefined }))
-vi.mock('@deepseek-ai/dsh-util-ripgrep', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@deepseek-ai/dsh-util-ripgrep')>()
+vi.mock('@mice-ai/mice-util-ripgrep', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@mice-ai/mice-util-ripgrep')>()
   return { ...actual, resolveRgPath: () => ripgrep.failure === undefined ? actual.resolveRgPath() : Promise.reject(ripgrep.failure) }
 })
 
 let ctx: Context | undefined
 let directory: string | undefined
-const daemon = fileURLToPath(import.meta.resolve('@deepseek-ai/dsh-environment/src/daemon-entry.ts'))
+const daemon = fileURLToPath(import.meta.resolve('@mice-ai/mice-environment/src/daemon-entry.ts'))
 /** Run an empty function once in a registered environment. */
 const ping = (ctx: Context, handle: string): Promise<null> =>
   ctx.environments.define(() => null, { result: z.null() })(ctx.environments.handle(handle), null, { signal: new AbortController().signal })
@@ -38,7 +38,7 @@ afterEach(async () => {
 })
 
 async function boot(config: Record<string, unknown> = {}, registry: Record<string, unknown> = {}): Promise<Context> {
-  directory = await realpath(await mkdtemp(join(tmpdir(), 'dsh-local-env-')))
+  directory = await realpath(await mkdtemp(join(tmpdir(), 'mice-local-env-')))
   const modules = {
     registry: EnvironmentRegistry, subprocess: LocalSubprocess, sandbox: LocalSandbox, policy: SandboxPolicy, local: LocalEnvironment,
   }

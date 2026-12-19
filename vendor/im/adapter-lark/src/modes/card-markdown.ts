@@ -53,7 +53,7 @@ export const LT_ENTITY = '&#60;'
 /** An entity-looking `&` (`&amp;`, `&#60;`), which the platform would decode if the text carried it unescaped. */
 const AMP_ENTITY = '&#38;'
 
-/** A hard line break. A single newline is a soft break the platform may collapse (dsh `TITLE_BREAK`). */
+/** A hard line break. A single newline is a soft break the platform may collapse (mice `TITLE_BREAK`). */
 export const CARD_BREAK = '<br>'
 
 /** A bare URL inside text (GFM extended autolink, approximately); trailing punctuation is trimmed by {@link splitUrls}. */
@@ -125,7 +125,7 @@ export function linkLabel(text: string): string {
 
 /**
  * Markdown of one `text` element: escaped, newlines as {@link CARD_BREAK}, and — unless `linkify` is false (text
- * inside a link label) — every bare URL unwrapped into an explicit `[url](url)` link (dsh autolink semantics).
+ * inside a link label) — every bare URL unwrapped into an explicit `[url](url)` link (mice autolink semantics).
  */
 export function textMarkdown(text: string, linkify = true): string {
   const runs = linkify ? splitUrls(text) : [{ text, url: false }]
@@ -260,14 +260,14 @@ export function prefixLines(text: string, first: string, rest: string, options: 
 const AUTOLINK = /<((?:https?|mailto):[^\s<>]+)>/g
 
 /**
- * The port of dsh `normalizeMarkdown` for card markdown, applied by `assemble` to every component text as a final
+ * The port of mice `normalizeMarkdown` for card markdown, applied by `assemble` to every component text as a final
  * guard: indented fences move to column zero, an unterminated fence is closed and CommonMark autolinks become
  * ordinary links (the card shows their angle brackets verbatim). A `<` that does not open an allowed tag is left
  * alone: `escapeCardText` already escaped the ones that could take effect, and escaping the rest would show the
  * reader an entity instead of the text.
  * Fenced bodies stay verbatim. Image rewriting is not ported: v4 images are elements whose keys `prepare` resolves.
  *
- * Unlike dsh, fences are tracked by character and length (CommonMark closing rules), so a ```` ```` ```` fence
+ * Unlike mice, fences are tracked by character and length (CommonMark closing rules), so a ```` ```` ```` fence
  * holding a ```` ``` ```` line no longer toggles the state twice.
  */
 export function normalizeCardMarkdown(text: string): string {

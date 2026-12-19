@@ -1,8 +1,8 @@
 /** Durable MCP OAuth records and refresh serialized by the credential provider. */
 import { createHash } from 'node:crypto'
-import type { Context } from '@deepseek-ai/cordis'
-import { credentialKey, credentialKeyId, credentialKeyScope, parseCredentialKey } from '@deepseek-ai/dsh-credentials'
-import type { CredentialKey, CredentialRecord } from '@deepseek-ai/dsh-credentials'
+import type { Context } from '@mice-ai/cordis'
+import { credentialKey, credentialKeyId, credentialKeyScope, parseCredentialKey } from '@mice-ai/mice-credentials'
+import type { CredentialKey, CredentialRecord } from '@mice-ai/mice-credentials'
 import { OAuthClientInformationFullSchema, OAuthClientInformationSchema, OAuthMetadataSchema, OAuthTokensSchema, OpenIdProviderMetadataSchema } from '@modelcontextprotocol/core'
 import { refreshAuthorization } from '@modelcontextprotocol/client'
 import type { AuthProvider, FetchLike, StoredOAuthClientInformation } from '@modelcontextprotocol/client'
@@ -28,6 +28,7 @@ const GrantSchema = z.object({
   clientId: z.string(),
   configuredClientId: z.string().optional(),
   configuredScope: z.string().optional(),
+  configuredClientSecretRef: z.string().optional(),
   resource: z.url().optional(),
   metadata: OAuthMetadataSchema.or(OpenIdProviderMetadataSchema).optional(),
   tokens: OAuthTokensSchema,
@@ -107,7 +108,9 @@ export class McpOAuthCredentials {
    * @returns the entry-owned registration key.
    */
   clientKey(serverUrl: string, issuer: string, redirectUri: string): CredentialKey {
-    const digest = createHash('sha256').update(JSON.stringify([serverUrl, issuer, redirectUri, this.config.clientId, this.config.scope])).digest('hex')
+    const parts: unknown[] = [serverUrl, issuer, redirectUri, this.config.clientId, this.config.scope]
+    if (this.config.clientSecretRef !== undefined) parts.push({ clientSecretRef: this.config.clientSecretRef })
+    const digest = createHash('sha256').update(JSON.stringify(parts)).digest('hex')
     return credentialKey(credentialKeyScope(this.key), credentialKeyId(this.key) + '-client-' + digest)
   }
 
@@ -155,9 +158,9 @@ export class McpOAuthCredentials {
     const parsed = record.kind === 'grant' ? GrantSchema.safeParse(record.payload) : undefined
     if (!parsed?.success) throw new McpAuthorizationRequired('binding')
     const grant = parsed.data
-    if (grant.serverUrl !== serverUrl || grant.configuredClientId !== this.config.clientId || grant.configuredScope !== this.config.scope) {
-      throw new McpAuthorizationRequired('binding')
-    }
+    const binding = [grant.serverUrl === serverUrl, grant.configuredClientId === this.config.clientId,
+      grant.configuredScope === this.config.scope, grant.configuredClientSecretRef === this.config.clientSecretRef]
+    if (binding.includes(false)) throw new McpAuthorizationRequired('binding')
     try { parseCredentialKey(grant.clientKey) }
     catch { throw new McpAuthorizationRequired('binding') }
     return grant

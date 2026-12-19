@@ -145,7 +145,7 @@ describe('RpcPeer', () => {
     const { client } = pair(async (method) => {
       switch (method) {
         case 'typed': throw Object.assign(new TypeError('bad input'), { code: 'E_INPUT' })
-        case 'errno': return await readFile('/nonexistent/dsh-environment-protocol')
+        case 'errno': return await readFile('/nonexistent/mice-environment-protocol')
         case 'numeric': throw Object.assign(new Error('numeric code'), { code: 42 })
         case 'named': throw Object.assign(new Error('numeric name'), { name: 42 })
         case 'undescribable': throw Object.create(null)

@@ -4,12 +4,12 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, onTestFinished } from 'vitest'
-import { SessionId, SessionSeq, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
-import { SessionFormatUnsupportedError, SessionPersistenceCorruptionError } from '@deepseek-ai/dsh-session-persistence'
+import { SessionId, SessionSeq, SESSION_FORMAT_VERSION } from '@mice-ai/mice-session'
+import { SessionFormatUnsupportedError, SessionPersistenceCorruptionError } from '@mice-ai/mice-session-persistence'
 import { sqliteLogs, headSegment } from './fixtures/store.ts'
 
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-sqlite-v4-'))
+  const root = await mkdtemp(join(tmpdir(), 'mice-sqlite-v4-'))
   const path = join(root, 'sessions.sqlite'), logs = sqliteLogs(path, root), id = SessionId('v4')
   onTestFinished(async () => { try { await logs.close() } finally { await rm(root, { recursive: true, force: true }) } })
   const writer = await logs.create({ version: SESSION_FORMAT_VERSION, id, createdAt: 0, isSeeded: false })

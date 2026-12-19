@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-11-23-apply-patch-follows-edit.md
 /agent-note-apply-patch-follows-edit:
-  en: 308f457df1043b22
-  zh: a2b7e5704bd75bfc
+  en: 708c81b38c1dfc74
+  zh: d85ac055de2c5f7d
 /agent-note-apply-patch-follows-edit/problem:
-  en: 76703e4d5526f79a
-  zh: e1902a2cee4ec8ae
+  en: c68145f02fde496d
+  zh: 1c1d5b03ef038dbe
 /agent-note-apply-patch-follows-edit/decision:
-  en: 81d0f093dc8d3484
-  zh: febca7ada6c6494d
+  en: cb4c2ff912f69899
+  zh: 82d7ffb24aacb61b
 /agent-note-apply-patch-follows-edit/alternatives-considered:
   en: ad9a06d31a34428c
   zh: b01ca4cdb81049ea
 /agent-note-apply-patch-follows-edit/consequences:
-  en: fa0ae7968dc0f327
-  zh: acfe649e0b829ffa
+  en: 98b231bbc8b0eb30
+  zh: 1358fec497de8dea
 /agent-note-apply-patch-follows-edit/testing:
   en: 56138cf5c9247e35
   zh: c1e832e0832eb24e

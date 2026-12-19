@@ -3,23 +3,23 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-25-sqlite-event-rows-and-derived-tables.md
 /agent-note-sqlite-event-rows-with-derived-tables:
-  en: 4a47f4e7accd12fc
-  zh: f7367875349a8ae8
+  en: 8950f430d1ed6475
+  zh: 58b18e580479e9b7
 /agent-note-sqlite-event-rows-with-derived-tables/problem:
   en: fb5ade9d1f8ce2ec
   zh: 8ce5a2439ba0f5ec
 /agent-note-sqlite-event-rows-with-derived-tables/decision:
-  en: caf034ff127d1871
-  zh: 28f4e6176ef67dec
+  en: ec528c098e537e54
+  zh: e4952dc8ef6dec44
 /agent-note-sqlite-event-rows-with-derived-tables/measurements:
   en: f8d535c0da22984a
   zh: 362e9221a906d733
 /agent-note-sqlite-event-rows-with-derived-tables/alternatives-considered:
-  en: 9323e0b413016115
-  zh: 7bdc4f0f82087be9
+  en: 3ace0cdf82cae760
+  zh: 25f06a606ffe06d8
 /agent-note-sqlite-event-rows-with-derived-tables/consequences:
-  en: 90ae3d430b5802de
-  zh: 227ac5c0308fc740
+  en: c9685c379ada8b08
+  zh: c568f7167ce5064c
 /agent-note-sqlite-event-rows-with-derived-tables/related:
-  en: 8fd225f29ca16cc9
-  zh: 446ebc55bf77bc2b
+  en: aaaab61dd705b20b
+  zh: a83fa9b4066de706

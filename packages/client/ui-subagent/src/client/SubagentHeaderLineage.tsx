@@ -1,10 +1,10 @@
 /** Breadcrumb switcher for subagent Sessions: the current title opens its siblings' tree. */
 import { useCallback, useMemo, useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { MenuSurface } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { GlobalStandardProps, InjectFace, PropsLocale, PropsRuntime, TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { SessionId } from '@mice-ai/mice-session/types'
+import { MenuSurface } from '@mice-ai/mice-client-ui-primitives/client'
+import type { GlobalStandardProps, InjectFace, PropsLocale, PropsRuntime, TranslateNS } from '@mice-ai/mice-client-ui-slots/client'
 import { NS } from './locales.ts'
-import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
+import type {} from '@mice-ai/mice-client-ui-conversation/client'
 import {
   CatalogTree, deriveCatalogs, entryName, levelPreparer, treeItems, type SubagentCatalogInjected, type SubagentCatalogSnapshot,
 } from './SubagentCatalog.tsx'
@@ -79,7 +79,7 @@ function Switcher({
   const rootRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
-  const anchorName = `--dsh-subagents-${useId().replace(/[^\w-]/g, '')}`
+  const anchorName = `--mice-subagents-${useId().replace(/[^\w-]/g, '')}`
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const currentEntry = catalog.entries.find(entry => entry.id === currentSessionId)
   const title = currentEntry !== undefined ? currentEntry.label || entryName(currentEntry) : displayTitle

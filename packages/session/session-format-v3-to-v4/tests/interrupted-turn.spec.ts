@@ -1,13 +1,13 @@
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { SessionFormatEventCollector, type SessionFormatEvent, type SessionFormatJsonObject } from '@deepseek-ai/dsh-session-format'
-import { createSessionFormatCatalogWithChildren, sessionFormatCatalog } from '@deepseek-ai/dsh-session-format-catalog'
-import { type SessionId, SessionLogOffset, type SessionEvent, type SessionHeader } from '@deepseek-ai/dsh-session'
-import { MemorySessionDataService, replaySessionFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { imageOffloadProjection } from '@deepseek-ai/dsh-compaction-image-offload/projection'
+import { Context } from '@mice-ai/cordis'
+import { SessionFormatEventCollector, type SessionFormatEvent, type SessionFormatJsonObject } from '@mice-ai/mice-session-format'
+import { createSessionFormatCatalogWithChildren, sessionFormatCatalog } from '@mice-ai/mice-session-format-catalog'
+import { type SessionId, SessionLogOffset, type SessionEvent, type SessionHeader } from '@mice-ai/mice-session'
+import { MemorySessionDataService, replaySessionFixture } from '@mice-ai/mice-agent-loop-testkit'
+import { imageOffloadProjection } from '@mice-ai/mice-compaction-image-offload/projection'
 import { createSessionFormatV3ToV4 } from '../src/index.ts'
 import { remapV3References } from '../src/references.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
 const header = { type: 'session', version: 3, id: 'restart', createdAt: 1, isSeeded: false, delegationDepth: 0 }
 const nativeHeader: SessionHeader = { version: 4, id: brandString<SessionId>(header.id), createdAt: 1, isSeeded: false, delegationDepth: 0 }
@@ -16,7 +16,7 @@ const row = (type: string, data: SessionFormatJsonObject) => ({ type, data })
 const splice = () => row('agent/inbox/spliced', { target: 'next-turn', inserted: [user('next')] })
 const start = (turn: number) => row('turn/start', { turn })
 const end = (turn: number) => row('turn/end', { turn, reason: { kind: 'completed' } })
-const titleMessage = { ...user('captured seq 4'), source: { kind: 'dsh-session-title-llm' } }
+const titleMessage = { ...user('captured seq 4'), source: { kind: 'mice-session-title-llm' } }
 const prefix = () => [start(1), row('step/start', { turn: 1, step: 1 }), row('step/end', { turn: 1, step: 1 }), splice()]
 function events(rows: readonly object[]): SessionFormatEvent[] {
   return rows.map((event, seq) => ({ ...event, seq, time: seq + 10 }) as SessionFormatEvent)
@@ -81,7 +81,7 @@ describe('V3 interrupted-turn migration', () => {
       row('command/done', { commandId: 'cmd', kind: 'success', sourceEventSeq: 7 }),
       row('session/title', { title: 'title', source: { kind: 'generated' }, messageSeqs: [1, 4] }),
       row('session/title-llm-request', { messageSeqs: [1, 4], messages: [titleMessage] }),
-      row('session-log-deepseek/delivery-accepted', { sessionId: header.id, sessionFormatVersion: 3, throughSeq: 12 }),
+      row('session-log-compat/delivery-accepted', { sessionId: header.id, sessionFormatVersion: 3, throughSeq: 12 }),
       { ...row('user/message', { ...user('capture'), source: { kind: 'plugin', plugin: 'session-reference', sessionId: 'other', seq: 4, sessionFormatVersion: 3 } }), surfaceOp: 'append' },
       { ...row('external/opaque', { seq: 4 }), ignorable: true, sourceEventSeqs: [4], surfaceOp: { opaque: 4 } },
       end(2),
@@ -128,7 +128,7 @@ describe('V3 interrupted-turn migration', () => {
   it('remaps the final inherited cut and validates delivery ownership in source coordinates', () => {
     const seeded = { ...header, isSeeded: true, parentSession: 'parent' }
     const marker = row('session/end-seed', { inherited: true })
-    const foreign = row('session-log-deepseek/delivery-accepted', { sessionId: 'parent', throughSeq: 4, sessionFormatVersion: 3 })
+    const foreign = row('session-log-compat/delivery-accepted', { sessionId: 'parent', throughSeq: 4, sessionFormatVersion: 3 })
     const source = events([...prefix(), start(2), foreign, end(2), marker])
     expect(restore(source, seeded).inheritedEventCount).toBe(8)
     expect(restore(events([...prefix(), start(2), marker, foreign, marker]), seeded).inheritedEventCount).toBe(8)

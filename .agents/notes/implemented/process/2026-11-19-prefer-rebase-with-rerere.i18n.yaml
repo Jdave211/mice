@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-11-19-prefer-rebase-with-rerere.md
 /agent-note-prefer-rebase-with-rerere-for-pr-refreshes:
-  en: bee37c92f02c4b62
-  zh: da3f086fc09072b3
+  en: 605d4376e3c559d9
+  zh: 08a88fa6487f1e63
 /agent-note-prefer-rebase-with-rerere-for-pr-refreshes/problem:
-  en: 3c585b97c13a98b1
-  zh: 040d30dcaadfbdf2
+  en: a7a68bf59b2af86b
+  zh: 4344bbb236104e19
 /agent-note-prefer-rebase-with-rerere-for-pr-refreshes/decision:
   en: 8c6753ecfaf6b246
   zh: d6850cd7ee0afb2a

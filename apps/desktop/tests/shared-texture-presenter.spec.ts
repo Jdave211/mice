@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SharedTextureIngressBindings, SharedTextureIngressEvent, SharedTextureIngressReply } from '../src/shared-texture/ingress.ts'
-import type { SharedTextureMainCapabilities } from '@deepseek-ai/dsh-desktop-host/types'
+import type { SharedTextureMainCapabilities } from '@mice-ai/mice-desktop-host/types'
 
 const f = vi.hoisted(() => ({
   ownerAvailable: true, destroyed: false, rendererDestroyed: false,
@@ -61,7 +61,7 @@ const openIngress = vi.fn<SharedTextureIngressBindings['open']>((peerPid, onEven
   ingressPeer = peerPid
   ingressEvents = onEvent
   return {
-    endpoint: 'ai.deepseek.shared-texture.test',
+    endpoint: 'ai.compat.shared-texture.test',
     reply: (requestId, reply) => { replies.push([requestId, reply]) },
     close: ingressClose,
   }
@@ -118,7 +118,7 @@ describe('capabilities', () => {
     setPlatform(value)
     expect(await capabilities()).toEqual({
       supported: true, pid: process.pid, hop: { addon: '/app/lib/native/shared-texture-hop.node' },
-      ingress: { endpoint: 'ai.deepseek.shared-texture.test' },
+      ingress: { endpoint: 'ai.compat.shared-texture.test' },
     })
     expect(ingressPeer).toBe(4321)
     await capabilities()
@@ -539,7 +539,7 @@ describe('adapter LUID', () => {
 
 describe('ingress binding', () => {
   it('maps replies to the addon\'s reply kinds and passes the native object to every operation', () => {
-    const directory = mkdtempSync(join(tmpdir(), 'dsh-shared-texture-ingress-'))
+    const directory = mkdtempSync(join(tmpdir(), 'mice-shared-texture-ingress-'))
     try {
       const calls: unknown[][] = []
       const native = { native: true }
@@ -552,7 +552,7 @@ describe('ingress binding', () => {
         adapterLuid: (handle: Buffer) => { calls.push(['adapter', handle]); return '0:42' },
         sameTexture: (first: Buffer, second: Buffer) => { calls.push(['same', first, second]); return true },
       }
-      const key = '__dshSharedTextureIngressFixture'
+      const key = '__miceSharedTextureIngressFixture'
       Object.assign(globalThis, { [key]: fake })
       const path = join(directory, 'ingress.cjs')
       writeFileSync(path, `module.exports = globalThis.${key}\n`)

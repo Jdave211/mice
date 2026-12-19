@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-bash-local",
-  "description": "Local-subprocess implementation of the DeepSeek Harness bash executor seam",
+  "name": "@mice-ai/mice-bash-local",
+  "description": "Local-subprocess implementation of the Mice bash executor seam",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/shell/bash-local"
   },
   "type": "module",
@@ -32,19 +32,19 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-shell": "workspace:*",
-    "@deepseek-ai/dsh-subprocess": "workspace:*",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/mice-shell": "workspace:*",
+    "@mice-ai/mice-subprocess": "workspace:*",
+    "@mice-ai/mice-timeout": "workspace:*",
+    "@mice-ai/cordis": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@mice-ai/schemastery": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-shell": "workspace:*",
-    "@deepseek-ai/dsh-subprocess": "workspace:*",
-    "@deepseek-ai/dsh-subprocess-local": "workspace:*",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/mice-shell": "workspace:*",
+    "@mice-ai/mice-subprocess": "workspace:*",
+    "@mice-ai/mice-subprocess-local": "workspace:*",
+    "@mice-ai/mice-timeout": "workspace:*",
+    "@mice-ai/cordis": "workspace:~"
   }
 }

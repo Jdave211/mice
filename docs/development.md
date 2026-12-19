@@ -12,7 +12,7 @@ The setup tutorial takes a new contributor from prerequisites to a checked check
 - Node.js TypeScript type stripping enabled. The repository build scripts load `tsdown.config.ts` with tsdown's native config loader and start the [compiler entry](#typescript-project-layout) as a TypeScript file, so they fail when `--no-experimental-strip-types` is in `NODE_OPTIONS` or the Node.js build lacks TypeScript support; `pnpm run build` checks this first and names the cause.
 - Corepack-enabled pnpm. The repo pins `pnpm@11.28.5` in `package.json`; run `corepack enable` if `pnpm --version` does not resolve through Corepack.
 - Git 2.26 or newer; hook setup enables Git's worktree-specific configuration extension.
-- Optional: a DeepSeek API key for the Web, headless, and ACP automation demos and real-API e2e tests.
+- Optional: a Mice API key for the Web, headless, and ACP automation demos and real-API e2e tests.
 
 ### Windows and WSL 2
 
@@ -68,11 +68,11 @@ The repository uses isolated Host and Client aggregates. An ordinary package is 
 
 Three interchangeable TypeScript compilers compile and type-check these programs: `typescript6` is the JavaScript compiler of the `typescript` dependency; `typescript7` is the official native compiler, four to five times faster than `typescript6` on a cold `typecheck` or `build`; `tsrs` is [tsrs](https://github.com/oxc-project/tsrs), a Rust port of TypeScript 7 that is faster again and needs about half the memory of `typescript6`. A command that compiles follows the first of three rules that applies:
 
-1. `DSH_TYPESCRIPT_COMPILER` names the compiler, on any machine. A name other than these three fails before any step starts.
-2. `DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER=1`, the experimental switch, selects `typescript7` on a CI machine (`CI=true`) and `tsrs` on any other. Unset or empty leaves the switch off; any other value fails before any step starts, also when the first variable names a compiler.
+1. `MICE_TYPESCRIPT_COMPILER` names the compiler, on any machine. A name other than these three fails before any step starts.
+2. `MICE_EXPERIMENTAL_TYPESCRIPT_COMPILER=1`, the experimental switch, selects `typescript7` on a CI machine (`CI=true`) and `tsrs` on any other. Unset or empty leaves the switch off; any other value fails before any step starts, also when the first variable names a compiler.
 3. Without either, every machine compiles with `typescript6`.
 
-The selection applies to every command that compiles, including `typecheck`, `build`, `dev:web`, the pre-push hook, and package scripts. Two gates always compile with `typescript6`: `verify-node-next-types` and `pnpm run check:windows-wine`. The compiler API that gates, Typert, tests, and editors import is the `typescript` dependency, TypeScript 6, whatever is selected. In CI, the repository variable `DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER` is the experimental switch, so all workflows change compilers together. The [compiler Agent Note](../.agents/notes/implemented/process/2026-11-28-typescript-7-native-compiler.md) records the decision, the mechanism, and the measurements.
+The selection applies to every command that compiles, including `typecheck`, `build`, `dev:web`, the pre-push hook, and package scripts. Two gates always compile with `typescript6`: `verify-node-next-types` and `pnpm run check:windows-wine`. The compiler API that gates, Typert, tests, and editors import is the `typescript` dependency, TypeScript 6, whatever is selected. In CI, the repository variable `MICE_EXPERIMENTAL_TYPESCRIPT_COMPILER` is the experimental switch, so all workflows change compilers together. The [compiler Agent Note](../.agents/notes/implemented/process/2026-11-28-typescript-7-native-compiler.md) records the decision, the mechanism, and the measurements.
 
 Start a compiler only through the compiler entry, [`scripts/typescript-compiler.ts`](../scripts/typescript-compiler.ts). Command text runs `tsc-compat` with the arguments `tsc` takes: `tsc-compat -b tsconfig.client.json` in a package script, and `pnpm exec tsc-compat -b tsconfig.client.json` in a terminal, workflow, hook, or shell script; a repository script imports the module. The `verify-typescript-compiler` leaf of `pnpm run hygiene` rejects a compiler started any other way, because a bare `tsc` compiles with a different TypeScript major depending on the package whose script runs it.
 
@@ -80,7 +80,7 @@ Start a compiler only through the compiler entry, [`scripts/typescript-compiler.
 
 `pnpm run verify-compiler-parity <compiler> <compiler>` compares any two of the three in step results, diagnostics, output file names, and output file bytes. Add `--outputs names` for a pair with `typescript6`, whose output text differs from the other two by design. The command removes the build output, so run it alone. Upgrade the `typescript7` and `tsrs` pins in one change, and run `verify-compiler-parity typescript7 tsrs` after it.
 
-`typescript6` runs every compilation with an 8 GiB Node old-space limit; the limit is per compiler process, so concurrent build steps need additional memory. Across the process tree, a cold `typecheck` or `build` peaks near 8 to 12 GiB with `typescript6`, near 13 GiB with `typescript7`, and at 4.5 to 7 GiB with `tsrs`. `DSH_GATE_CONCURRENCY=1` runs the steps one at a time and lowers the `typescript7` peak of `typecheck` to about 9 GiB; `pnpm run build:official --serial` prevents build steps from overlapping even with `DSH_GATE_CONCURRENCY` set, and the DSH publication workflow uses this option.
+`typescript6` runs every compilation with an 8 GiB Node old-space limit; the limit is per compiler process, so concurrent build steps need additional memory. Across the process tree, a cold `typecheck` or `build` peaks near 8 to 12 GiB with `typescript6`, near 13 GiB with `typescript7`, and at 4.5 to 7 GiB with `tsrs`. `MICE_GATE_CONCURRENCY=1` runs the steps one at a time and lowers the `typescript7` peak of `typecheck` to about 9 GiB; `pnpm run build:official --serial` prevents build steps from overlapping even with `MICE_GATE_CONCURRENCY` set, and the MICE publication workflow uses this option.
 
 Host and Client stay two aggregate programs because both sides declaration-merge the cordis `Context` interface under the same keys with different services; one program seeing both merges reports a collision. The collision exists only inside a `ts.Program` — module resolution never triggers it — which is why the solution may reference both aggregates and one paths facade may span both sides. Three disciplines follow:
 
@@ -96,14 +96,14 @@ Seven packages split Host and Client tsconfigs: `api/remotes`, `api/gateway`, `a
 pnpm run build:native-system
 pnpm exec tsx scripts/generate-typert.ts
 tsc -b <tsconfig.host.json references>
-tsdown --env.DSH_BUILD_FACE host
-pnpm --filter @deepseek-ai/dsh-desktop run bundle
+tsdown --env.MICE_BUILD_FACE host
+pnpm --filter @mice-ai/mice-desktop run bundle
 tsc -b <tsconfig.client.json references>
-tsdown --env.DSH_BUILD_FACE client
+tsdown --env.MICE_BUILD_FACE client
 pnpm run build:web
 ```
 
-`pnpm run build:check` runs only `tsc -p tsconfig.host.json` and `tsc -p tsconfig.client.json` concurrently. Project mode checks each aggregate's repository-wide test and script program against the package declarations already on disk and never compiles a reference, so `build:check` neither detects nor rebuilds missing or stale `build:artifacts` output; missing output surfaces as compiler errors. `pnpm run build` runs both step sets as one [scheduled](../scripts/run-gates.ts) dependency graph: each aggregate check starts once its own face's package compilation finishes and overlaps the remaining artifact steps. In all three commands `DSH_GATE_CONCURRENCY` bounds concurrent steps (`1` runs them in dependency order) and `DSH_GATE_FAIL_FAST=1` stops the remaining steps at the first failure; otherwise a failure skips only its dependents, so independent errors are all reported. A failed step prints its own output, and any failure exits non-zero without writing the client build record.
+`pnpm run build:check` runs only `tsc -p tsconfig.host.json` and `tsc -p tsconfig.client.json` concurrently. Project mode checks each aggregate's repository-wide test and script program against the package declarations already on disk and never compiles a reference, so `build:check` neither detects nor rebuilds missing or stale `build:artifacts` output; missing output surfaces as compiler errors. `pnpm run build` runs both step sets as one [scheduled](../scripts/run-gates.ts) dependency graph: each aggregate check starts once its own face's package compilation finishes and overlaps the remaining artifact steps. In all three commands `MICE_GATE_CONCURRENCY` bounds concurrent steps (`1` runs them in dependency order) and `MICE_GATE_FAIL_FAST=1` stops the remaining steps at the first failure; otherwise a failure skips only its dependents, so independent errors are all reported. A failed step prints its own output, and any failure exits non-zero without writing the client build record.
 
 Choose the command by what the change needs:
 
@@ -118,11 +118,11 @@ Choose the command by what the change needs:
 
 PR artifact builders run `build:artifacts`; required Linux and Windows normal builds and public `typecheck` also check the repository-wide test and script programs. CI benchmark preparation additionally uses `--noCheck` for its disposable library outputs, relying on those required builds for diagnostics; other artifact builders keep package checking ([rationale](../.agents/notes/implemented/process/2026-10-05-pr-artifact-typechecks.md)).
 
-Both tsdown passes match `vendor/*`, `vendor/im/*`, `packages/*/*`, and `apps/cli`; the Host pass also matches `apps/desktop-host`. They neither scan build artifacts to discover Client packages nor maintain a Host/Client package filter list. Package-local tsdown configs select entries for the current phase through `DSH_BUILD_FACE`: an ordinary Client plugin produces both its Node loader and browser bundle during the Client phase; `api-remotes` uses `hostPhase: true` to produce its Host entry early and only its browser bundle during the Client phase. Tsdown consumes only the JavaScript emitted to `lib/types` by the preceding tsc phase. Tsdown builds the matched workspace members concurrently, so `apps/desktop`, whose main bundle inlines workspace devDependencies from their `lib/` output, bundles in its own step after the Host pass ([Desktop README](../apps/desktop/README.md#bundled-workspace-dependencies)).
+Both tsdown passes match `vendor/*`, `vendor/im/*`, `packages/*/*`, and `apps/cli`; the Host pass also matches `apps/desktop-host`. They neither scan build artifacts to discover Client packages nor maintain a Host/Client package filter list. Package-local tsdown configs select entries for the current phase through `MICE_BUILD_FACE`: an ordinary Client plugin produces both its Node loader and browser bundle during the Client phase; `api-remotes` uses `hostPhase: true` to produce its Host entry early and only its browser bundle during the Client phase. Tsdown consumes only the JavaScript emitted to `lib/types` by the preceding tsc phase. Tsdown builds the matched workspace members concurrently, so `apps/desktop`, whose main bundle inlines workspace devDependencies from their `lib/` output, bundles in its own step after the Host pass ([Desktop README](../apps/desktop/README.md#bundled-workspace-dependencies)).
 
 Typert analyzes Host types through `tsconfig.host.json` and generates Host reflection and Host-for-Client Remote declarations before package compilation. The source-only [`generate-typert.ts`](../scripts/generate-typert.ts) pass rejects workspace imports that require built output, including metadata dependencies that return to generated declarations. Host tsdown lowers source decorators without generating metadata again; Client tsdown also consumes the existing metadata. `pnpm run typecheck` generates metadata, compiles Host and Client packages in reference order, and checks each aggregate with `tsc -b` after its package compilation. It skips the native addon, bundles, Web, and the client build record. `lint`, `lint:fix`, and `doc-typecheck` prepare metadata and Host package declarations through `compile-referenced-projects.ts host-contracts`; generation failure stops dependent compilation. These declaration-only commands do not update runtime bundles: run `build:artifacts` before launching or testing built output. Documentation fences use `ts` for Host APIs and `ts client` for Client APIs; the checker compiles each face separately with its aggregate options and package references.
 
-`pnpm run build` and `build:artifacts` embed the root package version, the seven-character source commit, and a dirty marker when Git reports local changes; they also inherit other caller-supplied `DSH_CLIENT_*` values. `pnpm run build:official` is the cross-platform local equivalent of the CI and release artifact build and omits the local dirty marker. Each successful `build` or `build:artifacts` writes a gitignored record that binds the exact public values to the Vite output and dynamic client bundles; release packing and built Web tests reject a missing record or artifacts changed by a later partial build. `pnpm run dev:web` runs `build:artifacts` first (`--skip-build` reuses an existing artifact tree instead), then samples the current version and Git state once and shares that environment across every watcher stage for the session; it does not validate the complete-build record because the watcher stages rewrite its recorded artifacts.
+`pnpm run build` and `build:artifacts` embed the root package version, the seven-character source commit, and a dirty marker when Git reports local changes; they also inherit other caller-supplied `MICE_CLIENT_*` values. `pnpm run build:official` is the cross-platform local equivalent of the CI and release artifact build and omits the local dirty marker. Each successful `build` or `build:artifacts` writes a gitignored record that binds the exact public values to the Vite output and dynamic client bundles; release packing and built Web tests reject a missing record or artifacts changed by a later partial build. `pnpm run dev:web` runs `build:artifacts` first (`--skip-build` reuses an existing artifact tree instead), then samples the current version and Git state once and shares that environment across every watcher stage for the session; it does not validate the complete-build record because the watcher stages rewrite its recorded artifacts.
 
 `pnpm run build --profile local` explicitly selects local client branding, preserves repository version, commit and dirty metadata, and discards inherited client title and other public overrides. `build:official` retains its exact official values. [Desktop packaging](../apps/desktop/packaging/README.md#configuration-and-local-builds) selects the profile for each signing mode.
 
@@ -140,14 +140,14 @@ pnpm run build
 
 ### Environment variables
 
-The real DeepSeek adapter and key-backed agent demos read credentials from the environment or from a gitignored `.env` at the repo root:
+The real Mice adapter and key-backed agent demos read credentials from the environment or from a gitignored `.env` at the repo root:
 
 ```sh
-DEEPSEEK_API_KEY=sk-...
-DEEPSEEK_BASE_URL=https://... # optional
+MICE_API_KEY=sk-...
+MICE_BASE_URL=https://... # optional
 ```
 
-`DEEPSEEK_BASE_URL` is optional and defaults to the public API. The e2e and Web Vitest configurations, and the snapshot configuration when `DSH_SNAPSHOT=record`, load the root `.env` themselves; `pnpm dsh` and `pnpm run demo:ptc` launched from the repository root read it as a project `.env`, which may not set `DEEPSEEK_BASE_URL`, so export that variable or put it in `$DSH_HOME/.env` for those launches. Never commit real credentials. The real-API e2e suites self-skip when `DEEPSEEK_API_KEY` is not set.
+`MICE_BASE_URL` is optional and defaults to the public API. The e2e and Web Vitest configurations, and the snapshot configuration when `MICE_SNAPSHOT=record`, load the root `.env` themselves; `pnpm mice` and `pnpm run demo:ptc` launched from the repository root read it as a project `.env`, which may not set `MICE_BASE_URL`, so export that variable or put it in `$MICE_HOME/.env` for those launches. Never commit real credentials. The real-API e2e suites self-skip when `MICE_API_KEY` is not set.
 
 ### Git integrations
 
@@ -167,9 +167,9 @@ Apart from the scoped pairing and provider metadata checks, the hooks intentiona
 
 Contributors can opt into the comprehensive local gate set with `pnpm run check:all`. The command is independent of the Git hooks and is not an agent instruction.
 
-Outside CI (`CI` other than `true`), default worker counts follow the [local worker budget](../scripts/parallelism.ts): 12 for gate schedulers, `build`, `typecheck`, Oxlint, and publint, and 48 for Vitest forks and local coverage. `doc-sync`, `test:docs`, `hygiene`, and `check:all` run at most 8 gates at once, in CI as well. `os.availableParallelism()` reports host CPUs rather than a container's CPU quota, so uncapped defaults oversubscribe shared hosts. CI keeps the runner's CPU count. `DSH_GATE_CONCURRENCY`, `DSH_OXLINT_THREADS`, `DSH_COVERAGE_MAX_WORKERS`, and Vitest `--maxWorkers` override the defaults.
+Outside CI (`CI` other than `true`), default worker counts follow the [local worker budget](../scripts/parallelism.ts): 12 for gate schedulers, `build`, `typecheck`, Oxlint, and publint, and 48 for Vitest forks and local coverage. `doc-sync`, `test:docs`, `hygiene`, and `check:all` run at most 8 gates at once, in CI as well. `os.availableParallelism()` reports host CPUs rather than a container's CPU quota, so uncapped defaults oversubscribe shared hosts. CI keeps the runner's CPU count. `MICE_GATE_CONCURRENCY`, `MICE_OXLINT_THREADS`, `MICE_COVERAGE_MAX_WORKERS`, and Vitest `--maxWorkers` override the defaults.
 
-`run-gates` gives the CLI help generator one child at a time; direct `pnpm run verify-cli-help` uses the standalone worker budget. `DSH_CLI_HELP_CONCURRENCY` overrides that child limit with a positive integer validated before startup. Each invocation retains its private `DSH_HOME` and `DSH_AGENTS_HOME` and 30-second deadline.
+`run-gates` gives the CLI help generator one child at a time; direct `pnpm run verify-cli-help` uses the standalone worker budget. `MICE_CLI_HELP_CONCURRENCY` overrides that child limit with a positive integer validated before startup. Each invocation retains its private `MICE_HOME` and `MICE_AGENTS_HOME` and 30-second deadline.
 
 ### CI gates
 
@@ -177,7 +177,7 @@ The keyless [CI workflow](../.github/workflows/ci.yml) groups independent gates 
 
 For pull requests, require `windows checks passed` in branch protection. Both `windows-coverage` shards must succeed, and `windows-coverage-report` must confirm that every file meets its threshold. Neither the shards nor the report need separate branch protection rules. Failures in Windows observational steps do not block the pull request.
 
-The credential-free dsh dependency-layout and dsh/vendor pack rehearsals use the existing Linux self-hosted pool only when `DSH_CI_FAILOVER_LINUX=selfhosted` and the event is a trusted master push or same-repository, non-fork, non-Dependabot pull request. All other cases, including manual dispatch, use `ubuntu-24.94`; manual publication stays hosted. See the [release rehearsal runner reference](../.agents/notes/implemented/process/2026-07-26-ci-failover-runbook.md) for persistent-store isolation and fallback limits.
+The credential-free mice dependency-layout and mice/vendor pack rehearsals use the existing Linux self-hosted pool only when `MICE_CI_FAILOVER_LINUX=selfhosted` and the event is a trusted master push or same-repository, non-fork, non-Dependabot pull request. All other cases, including manual dispatch, use `ubuntu-24.94`; manual publication stays hosted. See the [release rehearsal runner reference](../.agents/notes/implemented/process/2026-07-26-ci-failover-runbook.md) for persistent-store isolation and fallback limits.
 
 ### Daily commands
 
@@ -191,10 +191,10 @@ Run the repository build separately before using these source-checkout demos:
 pnpm run build
 ```
 
-The one-shot Headless coding agent needs `DEEPSEEK_API_KEY` in the environment or repo-root `.env`:
+The one-shot Headless coding agent needs `MICE_API_KEY` in the environment or repo-root `.env`:
 
 ```sh
-pnpm dsh --profile headless "summarize this workspace"
+pnpm mice --profile headless "summarize this workspace"
 ```
 
 The PTC mode demo runs the same headless profile with code presentation enabled:
@@ -208,15 +208,15 @@ pnpm run demo:ptc -- "summarize this workspace"
 Web and Desktop share one command pair. `start:*` launches the artifacts of a prior `pnpm run build` or `build:artifacts`; `dev:*` runs `build:artifacts` first and then launches. Web additionally keeps client bundles rebuilt on source edits, because its Host runs from source while the browser loads built bundles:
 
 ```sh
-pnpm run start:web       # serve built Web artifacts through the source launcher (the same launch as pnpm dsh web)
+pnpm run start:web       # serve built Web artifacts through the source launcher (the same launch as pnpm mice web)
 pnpm run dev:web         # build, serve, and rebuild Web client bundles on source edits
 pnpm run start:desktop   # launch built Desktop artifacts
 pnpm run dev:desktop     # build, then launch Desktop
 ```
 
-Arguments after a Web command reach `dsh web`, for example `pnpm run dev:web --no-open --port 3081`; `dev:web` also accepts `--skip-build` to reuse the existing artifact tree and `--no-serve` to run only the rebuild watchers beside a server started elsewhere. `--poll[=ms]`, which the `dev:web` script passes, switches the tsdown and vite watchers to polling, and the compiler's watcher only with `typescript6`: on a mount that delivers no file events, a native compiler emits `lib/types` once and not again, so compile with `typescript6`, the default, there. If `typescript7` in watch mode leaves untracked `.js`, `.d.ts`, or map files in a package's `src` directory, delete them. To test [Client package isolation](../packages/client/modules/README.md#script-isolated-packages), pass `--isolate <entry-id>[:mode]` once per Loader entry. A bare entry id selects `script`; use `--isolate=ui-schedule:style` for scoped styles only, or `scriptandstyle` for both. Its temporary overlay is the last `--patch`; a missing entry logs `patch: entry "<id>" not found` and remains unpatched. The Web and Desktop commands use the normal Harness home; the [Desktop README](../apps/desktop/README.md) describes when Desktop keeps a local development home instead. The root `Makefile` names the same commands as `make web`, `make dev-web`, `make desktop`, `make dev-desktop`, and `make build`; `ARGS='--no-open'` forwards options.
+Arguments after a Web command reach `mice web`, for example `pnpm run dev:web --no-open --port 3081`; `dev:web` also accepts `--skip-build` to reuse the existing artifact tree and `--no-serve` to run only the rebuild watchers beside a server started elsewhere. `--poll[=ms]`, which the `dev:web` script passes, switches the tsdown and vite watchers to polling, and the compiler's watcher only with `typescript6`: on a mount that delivers no file events, a native compiler emits `lib/types` once and not again, so compile with `typescript6`, the default, there. If `typescript7` in watch mode leaves untracked `.js`, `.d.ts`, or map files in a package's `src` directory, delete them. To test [Client package isolation](../packages/client/modules/README.md#script-isolated-packages), pass `--isolate <entry-id>[:mode]` once per Loader entry. A bare entry id selects `script`; use `--isolate=ui-schedule:style` for scoped styles only, or `scriptandstyle` for both. Its temporary overlay is the last `--patch`; a missing entry logs `patch: entry "<id>" not found` and remains unpatched. The Web and Desktop commands use the normal Harness home; the [Desktop README](../apps/desktop/README.md) describes when Desktop keeps a local development home instead. The root `Makefile` names the same commands as `make web`, `make dev-web`, `make desktop`, `make dev-desktop`, and `make build`; `ARGS='--no-open'` forwards options.
 
-`pnpm dsh`, `start:web`, and `dev:web` start the source launcher with `--heapsnapshot-near-heap-limit=1` and `--report-on-fatalerror`. A process that exhausts its V8 heap writes one `Heap.*.heapsnapshot` as the heap approaches its limit and a `report.*.json` diagnostic report when it aborts, both in the repository root, which Git ignores. Writing a snapshot of a multi-gigabyte heap blocks the process for tens of seconds, needs free memory beyond the heap, and occupies about as much disk as the heap; open it in Chrome DevTools under Memory. Both files contain process memory, including credentials such as `DEEPSEEK_API_KEY` and Session content, so keep them on trusted machines and do not attach them to Issues or chats.
+`pnpm mice`, `start:web`, and `dev:web` start the source launcher with `--heapsnapshot-near-heap-limit=1` and `--report-on-fatalerror`. A process that exhausts its V8 heap writes one `Heap.*.heapsnapshot` as the heap approaches its limit and a `report.*.json` diagnostic report when it aborts, both in the repository root, which Git ignores. Writing a snapshot of a multi-gigabyte heap blocks the process for tens of seconds, needs free memory beyond the heap, and occupies about as much disk as the heap; open it in Chrome DevTools under Memory. Both files contain process memory, including credentials such as `MICE_API_KEY` and Session content, so keep them on trusted machines and do not attach them to Issues or chats.
 
 ### TODO markers
 

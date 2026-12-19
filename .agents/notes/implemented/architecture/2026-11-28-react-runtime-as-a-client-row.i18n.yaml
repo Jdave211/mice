@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-28-react-runtime-as-a-client-row.md
 /agent-note-the-react-runtime-as-a-replaceable-client-row:
-  en: 2c1016cc92c4accc
-  zh: 100aed70a32f8c4b
+  en: 430c92be56f492df
+  zh: eb1094b052c62ff4
 /agent-note-the-react-runtime-as-a-replaceable-client-row/problem:
   en: c5d15d42133bcd8d
   zh: 20ce8088e1c9ef58
@@ -12,23 +12,23 @@
   en: a15c7c13f167e5ac
   zh: a15c7c13f167e5ac
 /agent-note-the-react-runtime-as-a-replaceable-client-row/decision/ui-react-provides-five-module-ids:
-  en: 123f4dd7d2839d1a
-  zh: 0eb102300d53b1cc
+  en: 1e16a7150c27301b
+  zh: 7f83b60ad688d855
 /agent-note-the-react-runtime-as-a-replaceable-client-row/decision/the-shell-seeds-cordis-zod-and-client-store-and-rejects-react:
-  en: 88d5c4c869713bcd
-  zh: 63ae3834a722ed1c
+  en: df0c3176f6934880
+  zh: 3dafb38373e32a20
 /agent-note-the-react-runtime-as-a-replaceable-client-row/decision/the-declaration-is-the-provides-field-of-the-bundle-s-entry-registration:
-  en: c176219f7206b2bc
-  zh: 5d40fff76ae99d7d
+  en: 17a9e95aae24cb6d
+  zh: 0f878799286cf754
 /agent-note-the-react-runtime-as-a-replaceable-client-row/decision/only-an-immediately-row-may-provide:
-  en: b248fb046831abcc
-  zh: baedde0b3d148e73
+  en: 3e8524eca74a590b
+  zh: f308dfe6f5af740f
 /agent-note-the-react-runtime-as-a-replaceable-client-row/decision/each-provided-module-is-a-package-local-chunk:
   en: cc20dee00868f1d2
   zh: 967ecee8647bba08
 /agent-note-the-react-runtime-as-a-replaceable-client-row/alternatives-considered:
-  en: 7ad5226263fb993e
-  zh: c837e982a305a266
+  en: 803066d83d710a8c
+  zh: 09ea9ccb00d21b09
 /agent-note-the-react-runtime-as-a-replaceable-client-row/consequences:
   en: 1eee421e5e7d2f83
   zh: 636e8d20d1133953

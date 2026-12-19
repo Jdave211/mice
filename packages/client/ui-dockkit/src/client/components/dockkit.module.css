@@ -5,7 +5,7 @@
  * a single `dockkit.module.css` makes that collision impossible.
  *
  * Colours come from the embedder's token layer; the kit names no literal. Type
- * follows the embedder's content axis (`--dsh-content-font-size` and its
+ * follows the embedder's content axis (`--mice-content-font-size` and its
  * secondary step) so a surface reads at the same size as the page around it.
  * Emphasis — the drop caret, the drop-zone hint — takes the platform's accent
  * (`--dsw-alias-brand-primary-new-colorprimary-new-color`), not
@@ -146,7 +146,7 @@
   display: flex;
   min-width: 0;
   min-height: 0;
-  z-index: var(--dsh-dockkit-dock-layer, 10);
+  z-index: var(--mice-dockkit-dock-layer, 10);
 }
 
 .tabCell[hidden] {
@@ -158,7 +158,7 @@
 .floatingCell {
   width: 0;
   height: 0;
-  z-index: var(--dsh-dockkit-float-layer, 60);
+  z-index: var(--mice-dockkit-float-layer, 60);
 }
 
 .tabHost {
@@ -188,7 +188,7 @@
 .tabLayoutDivider {
   width: 0;
   cursor: col-resize;
-  z-index: calc(var(--dsh-dockkit-dock-layer, 10) + 1);
+  z-index: calc(var(--mice-dockkit-dock-layer, 10) + 1);
   pointer-events: auto;
 }
 
@@ -245,7 +245,7 @@
   /* The start inset is a published variable so a host that pins the surface
      against window chrome (the right sidebar fullscreen under macOS traffic
      lights) can widen it per pane; the fallback is the design's own 10px. */
-  padding: 10px 6px 0 var(--dsh-dockkit-strip-inline-start, 10px);
+  padding: 10px 6px 0 var(--mice-dockkit-strip-inline-start, 10px);
   touch-action: none;
 }
 
@@ -261,13 +261,13 @@
 /* How deep each edge currently fades, as lengths the mask interpolates.
    0px is the identity mask, which is also what the inactive timeline of a box
    that does not overflow leaves behind. */
-@property --dsh-dockkit-strip-fade-start {
+@property --mice-dockkit-strip-fade-start {
   syntax: '<length>';
   inherits: false;
   initial-value: 0px;
 }
 
-@property --dsh-dockkit-strip-fade-end {
+@property --mice-dockkit-strip-fade-end {
   syntax: '<length>';
   inherits: false;
   initial-value: 0px;
@@ -278,13 +278,13 @@
    travel, as the chips it was hiding come into reach. Between those ranges
    both edges stay fully faded. */
 @keyframes dockkitStripFadeStart {
-  from { --dsh-dockkit-strip-fade-start: 0px; }
-  to { --dsh-dockkit-strip-fade-start: var(--dsh-dockkit-strip-fade); }
+  from { --mice-dockkit-strip-fade-start: 0px; }
+  to { --mice-dockkit-strip-fade-start: var(--mice-dockkit-strip-fade); }
 }
 
 @keyframes dockkitStripFadeEnd {
-  from { --dsh-dockkit-strip-fade-end: var(--dsh-dockkit-strip-fade); }
-  to { --dsh-dockkit-strip-fade-end: 0px; }
+  from { --mice-dockkit-strip-fade-end: var(--mice-dockkit-strip-fade); }
+  to { --mice-dockkit-strip-fade-end: 0px; }
 }
 
 .stripTabs {
@@ -292,7 +292,7 @@
      ramp over, and the widest clearance `scroll-padding-inline` keeps for a
      chip that the browser's nearest alignment brings into view (the active
      chip, placed from TabPanel.tsx). */
-  --dsh-dockkit-strip-fade: 24px;
+  --mice-dockkit-strip-fade: 24px;
   display: flex;
   flex: 0 1 auto;
   align-items: center;
@@ -309,7 +309,7 @@
      that much room (boxes of 149px and wider), and shrinks below that: 5.5px
      in a 112px box, none in a box narrower than the chip itself. A narrow box
      keeps its chip fully visible and gives up part of the fade-band clearance. */
-  scroll-padding-inline: max(0px, min(var(--dsh-dockkit-strip-fade), calc(50% - 50.5px)));
+  scroll-padding-inline: max(0px, min(var(--mice-dockkit-strip-fade), calc(50% - 50.5px)));
   scrollbar-width: none;
   touch-action: none;
 }
@@ -327,8 +327,8 @@
     animation-timing-function: linear, linear;
     animation-fill-mode: both, both;
     animation-timeline: scroll(self inline), scroll(self inline);
-    animation-range: 0 var(--dsh-dockkit-strip-fade), calc(100% - var(--dsh-dockkit-strip-fade)) 100%;
-    mask-image: linear-gradient(to right, transparent, black var(--dsh-dockkit-strip-fade-start), black calc(100% - var(--dsh-dockkit-strip-fade-end)), transparent);
+    animation-range: 0 var(--mice-dockkit-strip-fade), calc(100% - var(--mice-dockkit-strip-fade)) 100%;
+    mask-image: linear-gradient(to right, transparent, black var(--mice-dockkit-strip-fade-start), black calc(100% - var(--mice-dockkit-strip-fade-end)), transparent);
   }
 }
 
@@ -410,7 +410,7 @@
   height: 28px;
   padding: 0 10px;
   color: var(--dsw-alias-label-secondary);
-  font-size: var(--dsh-content-font-size-secondary, 13px);
+  font-size: var(--mice-content-font-size-secondary, 13px);
   line-height: 1;
   white-space: nowrap;
   border-radius: var(--dsw-radius-sm);
@@ -611,7 +611,7 @@
 .menuItem {
   padding: 4px 7px;
   color: var(--dsw-alias-label-primary);
-  font-size: calc(var(--dsh-content-font-size-secondary, 13px) - 1px);
+  font-size: calc(var(--mice-content-font-size-secondary, 13px) - 1px);
   text-align: left;
   background: transparent;
   border: none;
@@ -636,15 +636,15 @@
   overflow: auto;  /* This sheet draws elevated surfaces (the strip and the menu), so a scroller
      inside it rebinds the thumb indirection in a complete pair — a base-surface
      thumb on an elevated ground reads as a smudge. */
-  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
-  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+  --mice-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --mice-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
 }
 
 .empty {
   margin: 0;
   padding: 12px;
   color: var(--dsw-alias-label-tertiary);
-  font-size: var(--dsh-content-font-size-secondary, 13px);
+  font-size: var(--mice-content-font-size-secondary, 13px);
 }
 
 /* The drop hint is a scrim and, over it, one box pair per landing region.
@@ -746,7 +746,7 @@
 .dockHintLabel {
   max-width: 100%;
   overflow: hidden;
-  font-size: var(--dsh-content-font-size-secondary, 13px);
+  font-size: var(--mice-content-font-size-secondary, 13px);
   font-weight: 500;
   line-height: 1.4;
   white-space: nowrap;
@@ -792,11 +792,11 @@
 }
 
 :global(html[data-windows-titlebar]) .float {
-  --dsh-dockkit-float-top: calc(var(--dsh-windows-titlebar-height) + 20px);
+  --mice-dockkit-float-top: calc(var(--mice-windows-titlebar-height) + 20px);
 }
 
 :global(html[data-windows-titlebar][data-fullscreen]) .float {
-  --dsh-dockkit-float-top: 20px;
+  --mice-dockkit-float-top: 20px;
 }
 
 .float {
@@ -806,10 +806,10 @@
      caption floor even when the gesture hook read a stale viewport; `dvh`
      follows `window.innerHeight` as the hook does. A gesture or return writes
      left, top and the size inline instead. */
-  left: max(0px, min(var(--dsh-dockkit-float-x), 100vw - var(--dsh-dockkit-float-width)));
-  top: max(var(--dsh-dockkit-float-top, 0px), min(var(--dsh-dockkit-float-y), 100dvh - var(--dsh-dockkit-float-height)));
-  width: min(var(--dsh-dockkit-float-width), 100vw);
-  height: min(var(--dsh-dockkit-float-height), 100dvh - var(--dsh-dockkit-float-top, 0px));
+  left: max(0px, min(var(--mice-dockkit-float-x), 100vw - var(--mice-dockkit-float-width)));
+  top: max(var(--mice-dockkit-float-top, 0px), min(var(--mice-dockkit-float-y), 100dvh - var(--mice-dockkit-float-height)));
+  width: min(var(--mice-dockkit-float-width), 100vw);
+  height: min(var(--mice-dockkit-float-height), 100dvh - var(--mice-dockkit-float-top, 0px));
   display: flex;
   flex-direction: column;
   /* The body inside is unpadded and reaches the edges, so the frame clips it
@@ -861,8 +861,8 @@
   overflow: auto;  /* This sheet draws elevated surfaces (the strip and the menu), so a scroller
      inside it rebinds the thumb indirection in a complete pair — a base-surface
      thumb on an elevated ground reads as a smudge. */
-  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
-  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+  --mice-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --mice-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
 }
 
 .floatResize {

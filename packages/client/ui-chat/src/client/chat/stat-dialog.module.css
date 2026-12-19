@@ -21,19 +21,19 @@
   line-height: 18px;
   color: var(--dsw-alias-label-secondary);
   cursor: default;
-  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));
+  max-height: calc(100dvh - 12px - max(12px, var(--mice-frame-overlay-top, 12px)));
   overflow-x: hidden;
   overflow-y: auto;
-  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
-  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+  --mice-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --mice-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
   position-area: none;
   /* Anchor insets stay linear because scroll compensation runs after layout;
      a clamp would drift from a sticky trigger while the transcript grows. */
-  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  top: max(12px, var(--mice-frame-overlay-top, 12px));
   bottom: calc(anchor(top) + 8px);
   left: anchor(left);
   right: 12px;
-  position-try-fallbacks: --dsh-stat-window, --dsh-stat-opposite, --dsh-stat-wide-opposite, --dsh-stat-tall, --dsh-stat-viewport;
+  position-try-fallbacks: --mice-stat-window, --mice-stat-opposite, --mice-stat-wide-opposite, --mice-stat-tall, --mice-stat-viewport;
   align-self: end;
   justify-self: start;
   height: fit-content;
@@ -105,9 +105,9 @@
   white-space: nowrap;
 }
 
-@position-try --dsh-stat-window {
+@position-try --mice-stat-window {
   position-area: none;
-  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  top: max(12px, var(--mice-frame-overlay-top, 12px));
   bottom: calc(anchor(top) + 8px);
   left: 12px;
   right: 12px;
@@ -116,13 +116,13 @@
   justify-self: safe end;
 }
 
-@position-try --dsh-stat-opposite {
+@position-try --mice-stat-opposite {
   top: calc(anchor(bottom) + 8px);
   bottom: 12px;
   align-self: start;
 }
 
-@position-try --dsh-stat-wide-opposite {
+@position-try --mice-stat-wide-opposite {
   top: calc(anchor(bottom) + 8px);
   bottom: 12px;
   left: 12px;
@@ -131,9 +131,9 @@
   justify-self: safe end;
 }
 
-@position-try --dsh-stat-tall {
+@position-try --mice-stat-tall {
   position-area: none;
-  top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  top: max(12px, var(--mice-frame-overlay-top, 12px));
   bottom: 12px;
   left: anchor(left);
   right: 12px;
@@ -142,9 +142,9 @@
   justify-self: start;
 }
 
-@position-try --dsh-stat-viewport {
+@position-try --mice-stat-viewport {
   position-area: none;
-  inset: max(12px, var(--dsh-frame-overlay-top, 12px)) 12px 12px;
+  inset: max(12px, var(--mice-frame-overlay-top, 12px)) 12px 12px;
   margin: 0;
   align-self: safe start;
   justify-self: safe end;

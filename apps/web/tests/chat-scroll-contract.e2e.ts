@@ -9,13 +9,13 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, Page, Route } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import type { StreamChunk } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { AssistantStreamFrame } from '@deepseek-ai/dsh-agent'
-import type { ReplayEntry, ReplayOverrideDoc } from '@deepseek-ai/dsh-llm-replay'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import { SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
+import type { StreamChunk } from '@mice-ai/mice-llm'
+import { brandString } from '@mice-ai/mice-brand'
+import { type ToolCallId, createAssistantMessage, createUserMessage } from '@mice-ai/mice-llm'
+import type { AssistantStreamFrame } from '@mice-ai/mice-agent'
+import type { ReplayEntry, ReplayOverrideDoc } from '@mice-ai/mice-llm-replay'
+import type { SessionEvent } from '@mice-ai/mice-session'
+import { SESSION_FORMAT_VERSION, type SessionId } from '@mice-ai/mice-session'
 import { createChatScrollFixture, type ChatScrollFixture } from './chat-scroll-fixture.ts'
 import {
   launchWebScaffold,
@@ -191,7 +191,7 @@ async function launchScrollWorld(options: ScrollWorldOptions): Promise<ScrollWor
   let page: Page | undefined
   try {
     if (options.replay !== undefined) {
-      replayDir = await mkdtemp(join(tmpdir(), 'dsh-chat-scroll-replay-'))
+      replayDir = await mkdtemp(join(tmpdir(), 'mice-chat-scroll-replay-'))
       const replayOverride = join(replayDir, 'replay.override.json')
       await writeFile(replayOverride, JSON.stringify(options.replay))
       scaffold = await launchWebScaffold({
@@ -768,7 +768,7 @@ describe('web e2e: long Chat scroll contract', () => {
           let raceApplied = false
           let closingHeight: number | undefined
           const markGrowth = (): void => { ordinaryGrowth = true }
-          host.addEventListener('dsh-test-fold-growth', markGrowth)
+          host.addEventListener('mice-test-fold-growth', markGrowth)
           const stepPosition = (): number | null => {
             if (visibleStep === undefined || !visibleStep.isConnected || visibleStep.closest('[hidden]') !== null) return null
             const rect = visibleStep.getBoundingClientRect()
@@ -814,9 +814,9 @@ describe('web e2e: long Chat scroll contract', () => {
               composerTop: host.querySelector<HTMLElement>('[data-composer-seat]')!.getBoundingClientRect().top })
           }
           const tick = (): void => { sample(); frame = requestAnimationFrame(tick) }
-          host.addEventListener('dsh-test-fold-stop', () => {
+          host.addEventListener('mice-test-fold-stop', () => {
             cancelAnimationFrame(frame); sample()
-            host.removeEventListener('dsh-test-fold-growth', markGrowth)
+            host.removeEventListener('mice-test-fold-growth', markGrowth)
             host.removeAttribute('data-fold-race-applied')
             host.removeAttribute('data-fold-probe-ready'); resolveTrace(samples)
           }, { once: true })
@@ -867,7 +867,7 @@ describe('web e2e: long Chat scroll contract', () => {
               requestAnimationFrame(check)
             })
           })
-          await page.locator('[data-conversation-scroll]').evaluate(host => host.dispatchEvent(new Event('dsh-test-fold-growth')))
+          await page.locator('[data-conversation-scroll]').evaluate(host => host.dispatchEvent(new Event('mice-test-fold-growth')))
           promptGate.resolve(undefined)
           await maintenance
           release()
@@ -879,7 +879,7 @@ describe('web e2e: long Chat scroll contract', () => {
           promptGate.resolve(undefined)
           await maintenance
           release()
-          await page.locator('[data-conversation-scroll]').evaluate(host => host.dispatchEvent(new Event('dsh-test-fold-stop')))
+          await page.locator('[data-conversation-scroll]').evaluate(host => host.dispatchEvent(new Event('mice-test-fold-stop')))
           samples = await trace
           finishGate.resolve(undefined)
           holdFinish()
@@ -1139,7 +1139,7 @@ describe('web e2e: long Chat scroll contract', () => {
           const finish = (): void => {
             cancelAnimationFrame(frame)
             window.clearTimeout(timer)
-            document.removeEventListener('dsh-test-return-stop', finish)
+            document.removeEventListener('mice-test-return-stop', finish)
             document.documentElement.dataset.returnProbe = 'done'
             resolve(samples)
           }
@@ -1175,7 +1175,7 @@ describe('web e2e: long Chat scroll contract', () => {
           }
           // A zero-delay task samples after this frame's animation callbacks, including native scrolling.
           const tick = (): void => { timer = window.setTimeout(sample, 0) }
-          document.addEventListener('dsh-test-return-stop', finish, { once: true })
+          document.addEventListener('mice-test-return-stop', finish, { once: true })
           document.documentElement.dataset.returnProbe = 'ready'
           frame = requestAnimationFrame(tick)
         }), { marker, identity: 'CHAT_SCROLL_RETURN_A_' })
@@ -1184,7 +1184,7 @@ describe('web e2e: long Chat scroll contract', () => {
           await result.click()
           await page.locator('html[data-return-probe="done"]').waitFor({ timeout: 15_000 })
         } finally {
-          await page.evaluate(() => { document.dispatchEvent(new Event('dsh-test-return-stop')) })
+          await page.evaluate(() => { document.dispatchEvent(new Event('mice-test-return-stop')) })
           await trace
           await page.evaluate(() => { delete document.documentElement.dataset.returnProbe })
         }
@@ -1335,7 +1335,7 @@ describe('web e2e: long Chat scroll contract', () => {
           for (const contentWidth of [901, 900, 899, 901]) {
             await frame.evaluate((element, { clearance, contentWidth }) => {
               element.style.width = `${contentWidth + 2 * (clearance + 16)}px`
-              element.style.setProperty('--dsh-composer-side-clearance', `${clearance}px`)
+              element.style.setProperty('--mice-composer-side-clearance', `${clearance}px`)
             }, { clearance, contentWidth })
             await expect.poll(() => rail.isVisible()).toBe(contentWidth > 900)
           }

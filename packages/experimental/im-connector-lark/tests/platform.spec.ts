@@ -3,14 +3,14 @@
  * created by scanning, its readiness check, and the `ctx.http` transport.
  */
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Http } from '@deepseek-ai/cordis-plugin-http'
-import { Satori } from '@deepseek-ai/cordis-plugin-im-core'
-import LarkBot, { type LarkConfig } from '@deepseek-ai/cordis-plugin-im-adapter-lark'
-import { ImService } from '@deepseek-ai/dsh-im'
-import { Config } from '@deepseek-ai/dsh-im/src/config.ts'
-import { ImConnector, type ImBot, type ImBotAccess } from '@deepseek-ai/dsh-im-connector'
-import type { AuthorizationNotice } from '@deepseek-ai/dsh-authorization/types'
+import type { Context } from '@mice-ai/cordis'
+import type { Http } from '@mice-ai/cordis-plugin-http'
+import { Satori } from '@mice-ai/cordis-plugin-im-core'
+import LarkBot, { type LarkConfig } from '@mice-ai/cordis-plugin-im-adapter-lark'
+import { ImService } from '@mice-ai/mice-im'
+import { Config } from '@mice-ai/mice-im/src/config.ts'
+import { ImConnector, type ImBot, type ImBotAccess } from '@mice-ai/mice-im-connector'
+import type { AuthorizationNotice } from '@mice-ai/mice-authorization/types'
 import { MemoryCredentials } from '../../../credentials/credentials/tests/memory.ts'
 import { boot, cleanRoots } from '../../im/tests/support/sessions-harness.ts'
 import * as plugin from '../src/index.ts'
@@ -128,7 +128,7 @@ describe('plugin', () => {
     expect(notices).toHaveLength(1)
     expect(notices[0]).toMatchObject({ code: 'ABCD' })
     expect(notices[0]!.url)
-      .toMatch(/^https:\/\/open\.feishu\.cn\/page\/launcher\?user_code=ABCD&from=sdk&tp=sdk&source=deepseek-harness&name=Scanned/)
+      .toMatch(/^https:\/\/open\.feishu\.cn\/page\/launcher\?user_code=ABCD&from=sdk&tp=sdk&source=mice&name=Scanned/)
     expect(requests.every(request => request.config.validateStatus?.(500) === true && request.config.responseType === 'json')).toBe(true)
 
     expect(await ctx.imConnector.check(bot.id)).toEqual({

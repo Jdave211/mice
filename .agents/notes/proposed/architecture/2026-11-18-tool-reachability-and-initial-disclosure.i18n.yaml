@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-11-18-tool-reachability-and-initial-disclosure.md
 /agent-note-tool-reachability-and-initial-disclosure:
-  en: 702b42d555430e20
-  zh: d94f3adf52d9d7cb
+  en: 88599487bcf00087
+  zh: a73bc7e496aeba95
 /agent-note-tool-reachability-and-initial-disclosure/problem:
   en: fc93e61d097f91c8
   zh: a26afe48ad096701
@@ -21,8 +21,8 @@
   en: 27bff0dbad805d7a
   zh: be5b8d1746b5bc02
 /agent-note-tool-reachability-and-initial-disclosure/acceptance-criteria:
-  en: d07c6c9fbae573ba
-  zh: fb99b4b0dc75a407
+  en: 1ec01e71799172da
+  zh: 77b93acb2dbddad6
 /agent-note-tool-reachability-and-initial-disclosure/risks:
   en: 9366e2866f4b2555
   zh: 5d7b94bb85019f58

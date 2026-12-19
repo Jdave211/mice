@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, type Locator, type Page } from 'playwright'
 import { expect, it, onTestFailed, onTestFinished } from 'vitest'
-import { createLaunchEnvironmentSnapshot, type LaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
+import { createLaunchEnvironmentSnapshot, type LaunchEnvironmentSnapshot } from '@mice-ai/mice-launch-environment'
 import { launchWebScaffold, seedSession, watchConsole } from './scaffold.ts'
 import { connectFreshWorkspace, saveFailureShot } from './support.ts'
 
@@ -545,7 +545,7 @@ it('moves a file between the docked column and a floating panel from the file me
 
 it('browses a directory link that resolves outside the workspace', async () => {
   const { page, cwd, errors } = await openWorkspace('web-e2e-file-browser-outside-link')
-  const outside = await mkdtemp(join(tmpdir(), 'dsh-web-e2e-linked-'))
+  const outside = await mkdtemp(join(tmpdir(), 'mice-web-e2e-linked-'))
   onTestFinished(() => rm(outside, { recursive: true, force: true }))
   await mkdir(join(outside, 'nested'))
   await writeFile(join(outside, 'nested', 'note.txt'), 'outside note\n')
@@ -685,7 +685,7 @@ it('searches the whole workspace, respects .gitignore on request, saves exclusio
   await page.keyboard.press('Escape')
   await expect.poll(() => settings.count()).toBe(0)
   expect(await trigger.evaluate(node => node === document.activeElement)).toBe(true)
-  const stored = (): Promise<string | null> => page.evaluate(() => localStorage.getItem('dsh.sidebar-files.workspace-search.v1'))
+  const stored = (): Promise<string | null> => page.evaluate(() => localStorage.getItem('mice.sidebar-files.workspace-search.v1'))
   expect(await stored()).toContain('"vendor"')
   // Exclusion rules narrow only the search; the tree still lists the directory.
   await field.fill('widget')

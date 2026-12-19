@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-web-fetch-http",
-  "description": "Anonymous HTTP(S) fetch provider for the DeepSeek Harness web capability seam (ctx.web)",
+  "name": "@mice-ai/mice-web-fetch-http",
+  "description": "Anonymous HTTP(S) fetch provider for the Mice web capability seam (ctx.web)",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/web/web-fetch-http"
   },
   "type": "module",
@@ -32,18 +32,18 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/dsh-web": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-timeout": "workspace:*",
+    "@mice-ai/mice-web": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@mice-ai/schemastery": "workspace:~",
     "undici": "8.12.4"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/dsh-web": "workspace:*",
-    "@deepseek-ai/dsh-http-proxy": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-timeout": "workspace:*",
+    "@mice-ai/mice-web": "workspace:*",
+    "@mice-ai/mice-http-proxy": "workspace:*"
   }
 }

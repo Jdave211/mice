@@ -1,18 +1,18 @@
 /**
  * Model-facing persistent `bash` tool over the owner-scoped PTY seam.
- * @module @deepseek-ai/dsh-tool-bash-persistent
+ * @module @mice-ai/mice-tool-bash-persistent
  */
 
-import type {} from '@deepseek-ai/dsh-working-directory'
+import type {} from '@mice-ai/mice-working-directory'
 import { randomUUID } from 'node:crypto'
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { truncateWithoutSplittingSurrogatePair } from '@deepseek-ai/dsh-output-retention'
-import { TerminalError } from '@deepseek-ai/dsh-terminal'
-import type { TerminalReadResult, TerminalSessionId } from '@deepseek-ai/dsh-terminal'
-import { deadline, timeoutOf } from '@deepseek-ai/dsh-timeout'
-import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
+import type { Context } from '@mice-ai/cordis'
+import z from '@mice-ai/schemastery'
+import type { Agent } from '@mice-ai/mice-agent'
+import { truncateWithoutSplittingSurrogatePair } from '@mice-ai/mice-output-retention'
+import { TerminalError } from '@mice-ai/mice-terminal'
+import type { TerminalReadResult, TerminalSessionId } from '@mice-ai/mice-terminal'
+import { deadline, timeoutOf } from '@mice-ai/mice-timeout'
+import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@mice-ai/mice-tools'
 
 // TODO: Replace the file-search advice; arbitrary command output need not come from a searchable file.
 const TRUNCATED_MESSAGE = '<response clipped><NOTE>To save on context only part of this file has been shown to you. You should retry this tool after you have searched inside the file with `grep -n` in order to find the line numbers of what you are looking for.</NOTE>'
@@ -67,8 +67,8 @@ function maybeTruncate(content: string, maxOutputChars: number, incomplete = fal
 function markers(): CommandMarkers {
   const nonce = randomUUID()
   return {
-    start: `__DSH_PERSISTENT_BASH_START_${nonce}__`,
-    end: `__DSH_PERSISTENT_BASH_END_${nonce}:`,
+    start: `__MICE_PERSISTENT_BASH_START_${nonce}__`,
+    end: `__MICE_PERSISTENT_BASH_END_${nonce}:`,
   }
 }
 
@@ -84,7 +84,7 @@ function wrapCommand(command: string, marker: CommandMarkers): string {
   // Keep the wrapper on one physical line. An interactive bash prints PS2 for
   // embedded newlines before executing the buffer, which would leak terminal
   // prompts and marker source text into the model-facing result.
-  return `printf '%s\\n' ${quoteForBash(marker.start)}; eval -- ${quoteForBash(command)}; __dsh_persistent_bash_status=$?; printf '%s%s\\n' ${quoteForBash(marker.end)} "$__dsh_persistent_bash_status"`
+  return `printf '%s\\n' ${quoteForBash(marker.start)}; eval -- ${quoteForBash(command)}; __mice_persistent_bash_status=$?; printf '%s%s\\n' ${quoteForBash(marker.end)} "$__mice_persistent_bash_status"`
 }
 
 function trimTrailingNewline(text: string): string {

@@ -4,14 +4,14 @@
  * `job.follow` stream per observed job — so overlapping viewers share a
  * stream, rosters resume whole after a reconnect, and observations resume
  * from the model's cursor, plus the human kill passthrough over `job.kill`.
- * @module @deepseek-ai/dsh-api-job-controller/client/service
+ * @module @mice-ai/mice-api-job-controller/client/service
  */
 
-import { Service, type Context } from '@deepseek-ai/cordis'
-import { RemoteStreamCarrierError, type ClientRemote } from '@deepseek-ai/dsh-api-gateway/client'
-import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
-import type { JobId } from '@deepseek-ai/dsh-jobs/types'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { Service, type Context } from '@mice-ai/cordis'
+import { RemoteStreamCarrierError, type ClientRemote } from '@mice-ai/mice-api-gateway/client'
+import type { RemoteResult } from '@mice-ai/mice-typert-protocol'
+import type { JobId } from '@mice-ai/mice-jobs/types'
+import type { SessionId } from '@mice-ai/mice-session/types'
 import type { JobKillRequest, JobKillValue, JobFollowFrame, JobFollowRequest, JobListFrame, JobListRequest } from '../types.ts'
 import type { ClientJobsModel, JobsSource } from './model.ts'
 
@@ -82,7 +82,7 @@ interface StreamEntry {
   dispose: () => Promise<void>
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@mice-ai/cordis' {
   interface Context {
     /** React-free client job rosters and observation control. */
     jobs: IJobs

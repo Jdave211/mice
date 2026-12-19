@@ -8,7 +8,7 @@ import {
 
 describe('Official catalogs', () => {
   it('offers exactly the two native subagent integrations on demand', () => {
-    expect(ON_DEMAND_BUNDLES).toEqual(['@deepseek-ai/dsh-subagent-claude-code', '@deepseek-ai/dsh-subagent-codex'])
+    expect(ON_DEMAND_BUNDLES).toEqual(['@mice-ai/mice-subagent-claude-code', '@mice-ai/mice-subagent-codex'])
   })
 
   it.each([
@@ -29,7 +29,7 @@ describe('Official catalogs', () => {
 
 describe('Optional Office bundle', () => {
   it('ships disabled by default and appears in More with the Experimental badge', () => {
-    const office = '@deepseek-ai/dsh-office-frame-forwarding-bundle'
+    const office = '@mice-ai/mice-office-frame-forwarding-bundle'
     expect(OPTIONAL_BUNDLES).toContain(office)
     expect(MORE_BUNDLES).toContain(office)
     expect(EXPERIMENTAL_BUNDLES.has(office)).toBe(true)
@@ -43,15 +43,15 @@ describe('Optional Office bundle', () => {
 describe('Shipped profile templates', () => {
   it('stack each mode bundle on base except the standalone minimal SDK', () => {
     expect(PROFILE_TEMPLATES).toEqual({
-      acp: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-acp-app'] },
-      web: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'] },
-      headless: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-headless'] },
-      local: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-headless', '@deepseek-ai/dsh-local'] },
-      'local-tui': { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-headless', '@deepseek-ai/dsh-local', '@deepseek-ai/dsh-local-tui'] },
-      'local-models': { bundles: ['@deepseek-ai/dsh-local-models'] },
-      'local-web': { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', '@deepseek-ai/dsh-local', '@deepseek-ai/dsh-local-web'] },
-      sdk: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-sdk-app'] },
-      'sdk-minimal': { bundles: ['@deepseek-ai/dsh-sdk-minimal'] },
+      acp: { bundles: ['@mice-ai/mice-base', '@mice-ai/mice-acp-app'] },
+      web: { bundles: ['@mice-ai/mice-base', '@mice-ai/mice-web-app'] },
+      headless: { bundles: ['@mice-ai/mice-base', '@mice-ai/mice-headless'] },
+      local: { bundles: ['@mice-ai/mice-base', '@mice-ai/mice-headless', '@mice-ai/mice-local'] },
+      'local-tui': { bundles: ['@mice-ai/mice-base', '@mice-ai/mice-headless', '@mice-ai/mice-local', '@mice-ai/mice-local-tui'] },
+      'local-models': { bundles: ['@mice-ai/mice-local-models'] },
+      'local-web': { bundles: ['@mice-ai/mice-base', '@mice-ai/mice-web-app', '@mice-ai/mice-local', '@mice-ai/mice-local-web'] },
+      sdk: { bundles: ['@mice-ai/mice-base', '@mice-ai/mice-sdk-app'] },
+      'sdk-minimal': { bundles: ['@mice-ai/mice-sdk-minimal'] },
     })
   })
 })

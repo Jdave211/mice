@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-03-hoc-slot-kind.md
 /agent-note-add-the-hoc-slot-kind-so-plugins-can-wrap-owner-content-in-layers:
-  en: 8292b8f9884b8802
-  zh: 3a4f34ca79313c9d
+  en: e58607af44b160c6
+  zh: 303da5f9a1b0f261
 /agent-note-add-the-hoc-slot-kind-so-plugins-can-wrap-owner-content-in-layers/problem:
   en: d16c3bfef49e16be
   zh: 6714da1c9c984fe9
 /agent-note-add-the-hoc-slot-kind-so-plugins-can-wrap-owner-content-in-layers/decision:
-  en: d23bc3c8c3b20ac9
-  zh: 874c7a4dda283e89
+  en: 7730c24b0934bc9c
+  zh: 0879e075018f4f78
 /agent-note-add-the-hoc-slot-kind-so-plugins-can-wrap-owner-content-in-layers/decision/implementation:
   en: 14492f95b195917b
   zh: e9ee4c438dccd225
@@ -21,5 +21,5 @@
   en: b4824619c502b422
   zh: 610364f2dc8cb2b7
 /agent-note-add-the-hoc-slot-kind-so-plugins-can-wrap-owner-content-in-layers/consequences:
-  en: 7576007507f393dc
-  zh: d964cc1419bb6917
+  en: 513952559c8b26d7
+  zh: 3d5481f937635fb4

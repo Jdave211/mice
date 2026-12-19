@@ -7,20 +7,20 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@mice-ai/cordis'
 import { z } from 'zod'
-import { type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import { createLiveSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { type SessionId, SessionSeq } from '@mice-ai/mice-session'
+import SessionStore from '@mice-ai/mice-session-store'
+import { createLiveSession, MemorySessionDataService } from '@mice-ai/mice-agent-loop-testkit'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
 import type {
   ProjectionCheckpoint,
   ProjectionDefinition,
-} from '@deepseek-ai/dsh-session-projection'
-import type { SessionProjectionSummaryExcluded } from '@deepseek-ai/dsh-session-projection/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
+} from '@mice-ai/mice-session-projection'
+import type { SessionProjectionSummaryExcluded } from '@mice-ai/mice-session-projection/types'
+import { brandString } from '@mice-ai/mice-brand'
 
-declare module '@deepseek-ai/dsh-session-projection/types' {
+declare module '@mice-ai/mice-session-projection/types' {
   interface SessionProjectionMap {
     'test/summary-kept': { text: string } | null
     'test/summary-excluded': SessionProjectionSummaryExcluded<number>

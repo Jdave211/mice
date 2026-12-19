@@ -3,9 +3,9 @@ import { useId } from 'react'
 import type { CSSProperties, KeyboardEventHandler, ReactNode, Ref } from 'react'
 import type { LexicalEditor } from 'lexical'
 import clsx from 'clsx'
-import { HoverCardGroup } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { HoverCardGroup } from '@mice-ai/mice-client-ui-primitives/client'
+import type { PropsRenderSlots } from '@mice-ai/mice-client-ui-slots/client'
+import type { SessionId } from '@mice-ai/mice-session/types'
 import type { InputState } from '../../contract/input.ts'
 import { ComposerContentEditable } from './ComposerContentEditable.tsx'
 import { DecoratorPortals } from './DecoratorPortals.tsx'
@@ -56,7 +56,7 @@ export function DraftEditor({
           aria-expanded={workspaceTrigger ? workspacePickerOpen : undefined}
           tabIndex={workspaceTrigger ? 0 : undefined}
           onKeyDown={workspaceTrigger ? onWorkspaceKeyDown : undefined}
-          style={hint === null ? undefined : { '--dsh-composer-hint': JSON.stringify(hint) } as CSSProperties}
+          style={hint === null ? undefined : { '--mice-composer-hint': JSON.stringify(hint) } as CSSProperties}
         />
         {showPlaceholder && (
           <div id={placeholderId} aria-hidden className={css.placeholder} data-composer-placeholder>

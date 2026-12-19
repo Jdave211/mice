@@ -206,7 +206,7 @@ std::string random_name() {
   unsigned char random[16];
   arc4random_buf(random, sizeof(random));
   const char* hex = "0123456789abcdef";
-  std::string result = "ai.deepseek.shared-texture.";
+  std::string result = "ai.compat.shared-texture.";
   for (auto byte : random) { result += hex[byte >> 4]; result += hex[byte & 15]; }
   return result;
 }

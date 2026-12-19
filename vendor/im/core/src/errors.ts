@@ -24,7 +24,7 @@ export class PlatformError extends Error {
   /** Platform code (Lark 230020, QQ 40054005 …). */
   code?: string | number
   retryAfterMs?: number
-  /** Whether the platform definitely did not publish anything (dsh-im receipt status). */
+  /** Whether the platform definitely did not publish anything (mice-im receipt status). */
   published: 'no' | 'unknown'
 
   constructor(kind: PlatformErrorKind, message: string, init: PlatformErrorInit = {}) {

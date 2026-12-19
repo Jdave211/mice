@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-05-markdown-fence-hoc-slot.md
 /agent-note-dispatch-markdown-fences-by-language-through-a-keyed-hoc-slot:
-  en: 08e828c3c043e2c1
-  zh: badc07274d22c3d3
+  en: d4d7eac0eb13faea
+  zh: acc1f3688b2745e1
 /agent-note-dispatch-markdown-fences-by-language-through-a-keyed-hoc-slot/problem:
-  en: 399f5cbe042942f1
-  zh: 1995e86941421493
+  en: 176122f8ce0755b4
+  zh: 3ff6c409bd7f795c
 /agent-note-dispatch-markdown-fences-by-language-through-a-keyed-hoc-slot/decision:
   en: a15c7c13f167e5ac
   zh: ff261e3705c47ff0
@@ -15,8 +15,8 @@
   en: 03db9adf39724644
   zh: 59350008e49737c3
 /agent-note-dispatch-markdown-fences-by-language-through-a-keyed-hoc-slot/decision/hoc-slots-with-dispatch-keys:
-  en: 6bb63738320431b9
-  zh: 036b8506defc6e8b
+  en: 2914465de4be38fd
+  zh: db570c5aa050bb7d
 /agent-note-dispatch-markdown-fences-by-language-through-a-keyed-hoc-slot/decision/code-blocks:
   en: 8ca893405e949ced
   zh: d08790568180ec36

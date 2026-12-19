@@ -3,7 +3,7 @@
  * Ollama model extracts durable facts, preferences, and reusable procedures
  * from unconsolidated session episodes; a deterministic heuristic fallback
  * keeps consolidation available when no summarizer model is installed.
- * @module @deepseek-ai/dsh-local-tui/distiller
+ * @module @mice-ai/mice-local-tui/distiller
  */
 
 /** Kinds a distiller may write into semantic memory. */
@@ -251,12 +251,10 @@ export function createDistillerFromEnv(
   env: NodeJS.ProcessEnv = process.env,
   fallbackModel?: string,
 ): OllamaMemoryDistiller | undefined {
-  const model = (env.MICE_SUMMARY_MODEL ?? env.DSH_SUMMARY_MODEL ?? fallbackModel ?? '').trim()
+  const model = (env.MICE_SUMMARY_MODEL ?? fallbackModel ?? '').trim()
   if (model === '') return undefined
   const baseURL = env.MICE_OLLAMA_URL
-    ?? env.DSH_OLLAMA_URL
     ?? env.MICE_LOCAL_BASE_URL
-    ?? env.DSH_LOCAL_BASE_URL
     ?? 'http://127.0.0.1:11434'
   return new OllamaMemoryDistiller({ baseURL, model })
 }

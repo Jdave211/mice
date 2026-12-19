@@ -1,17 +1,17 @@
 /** Session Remote owner: cold reads, explicit Agent commands, and live control state. */
 
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { Context, Service } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { errorChain, type MessageSource } from '@deepseek-ai/dsh-llm'
-import type {} from '@deepseek-ai/dsh-client-file-upload'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-session-projection-cache'
-import type { SessionObservation } from '@deepseek-ai/dsh-session-query'
-import { Remote, RemoteError, TypertRemoteService, principalOf } from '@deepseek-ai/dsh-typert-protocol'
-import { canonicalClientTimeZone } from '@deepseek-ai/dsh-util-time'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
-import type {} from '@deepseek-ai/dsh-api-remote-access'
+import type { Agent } from '@mice-ai/mice-agent'
+import { Context, Service } from '@mice-ai/cordis'
+import z from '@mice-ai/schemastery'
+import { errorChain, type MessageSource } from '@mice-ai/mice-llm'
+import type {} from '@mice-ai/mice-client-file-upload'
+import type { SessionId } from '@mice-ai/mice-session'
+import type {} from '@mice-ai/mice-session-projection-cache'
+import type { SessionObservation } from '@mice-ai/mice-session-query'
+import { Remote, RemoteError, TypertRemoteService, principalOf } from '@mice-ai/mice-typert-protocol'
+import { canonicalClientTimeZone } from '@mice-ai/mice-util-time'
+import { assertNever } from '@mice-ai/mice-util-values'
+import type {} from '@mice-ai/mice-api-remote-access'
 import {
   ApiSessionAgentController,
   type ApiSessionAgentResult,
@@ -60,7 +60,7 @@ export type * from './types.ts'
 export { ApiSessionNotFound } from './agent.ts'
 export { SessionSkillCatalog } from './skill-catalog.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@mice-ai/cordis' {
   interface Context {
     /** Host Session business API and Remote namespace owner. */
     sessionController: SessionController

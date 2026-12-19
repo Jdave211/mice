@@ -4,13 +4,13 @@
  * and trace switches, then publishes {@link TUI_STARTUP_SERVICE}. The runner
  * consumes that service through its injected config expressions, matching the
  * headless startup pattern.
- * @module @deepseek-ai/dsh-local-tui/startup
+ * @module @mice-ai/mice-local-tui/startup
  */
 
 import { isAbsolute } from 'node:path'
 import { Command } from 'commander'
-import type { Context } from '@deepseek-ai/cordis'
-import { parseCmdline } from '@deepseek-ai/dsh-cmdline'
+import type { Context } from '@mice-ai/cordis'
+import { parseCmdline } from '@mice-ai/mice-cmdline'
 import { DEFAULT_TASK_MODE, TASK_MODES, isTaskMode, type TaskMode } from './modes.ts'
 
 /** Stable Cordis plugin name. */
@@ -42,7 +42,7 @@ export interface TuiStartupValues {
   taskMode: TaskMode
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@mice-ai/cordis' {
   interface Context {
     /** Parsed arguments of this interactive terminal invocation. */
     tuiStartup: TuiStartupValues
@@ -50,7 +50,7 @@ declare module '@deepseek-ai/cordis' {
 }
 
 /**
- * Build the interactive command line owned by `dsh --profile local-tui`.
+ * Build the interactive command line owned by `mice --profile local-tui`.
  * @returns a fresh command so tests and repeated parses do not share state.
  */
 function tuiCommand(): Command {

@@ -3,26 +3,26 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/defensive-patterns/package-surface.md
 /package-surface-rules:
-  en: 28d4c2d7da24269f
-  zh: d723b807815401d7
+  en: cc3d33d3dec2726d
+  zh: e2826baaa864fd4a
 /package-surface-rules/a-plugin-package-exports-what-the-loader-loads:
-  en: 98a668d09dcef95b
-  zh: 5c537939c5d475df
+  en: b693d04f9814cc66
+  zh: 1949833f6cdfae25
 /package-surface-rules/two-package-shapes-and-both-are-dynamic-plugin-packages:
-  en: a9edb2e03c43c4c6
-  zh: f1a90f9c02f06eee
+  en: 69ae3bce0767ed6a
+  zh: 3e8a86962c6f3752
 /package-surface-rules/package-json-exports-uses-the-standard-key-set:
-  en: 243371b187db0bf2
-  zh: 56056e3f13fb37a0
+  en: 73ef4c65ed7bcddd
+  zh: e471ef3dc8cff14f
 /package-surface-rules/dependency-declarations-and-version-consistency-are-enforced-by-the-dependency-scan:
-  en: e68bfcde70f845b4
-  zh: 73e5c4fb067c4fa1
+  en: 2a76a197364ecd42
+  zh: 9a600af94e2f1ad6
 /package-surface-rules/internal-dependency-syntax-follows-the-package-family:
-  en: c160b78d6f649faa
-  zh: e65a5a3852e6c359
+  en: 204266893887ea49
+  zh: 03125e7565eff3dc
 /package-surface-rules/a-new-resolve-hook-is-refused-outright:
-  en: b420ae3e228432d5
-  zh: 0c49c4a9c3a5262c
+  en: ec63e993c40eee43
+  zh: d6817c6717099a29
 /package-surface-rules/package-modules-do-not-await-at-module-scope:
   en: 29a58b3f804be042
   zh: 8a83a21366dac897

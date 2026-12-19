@@ -4,9 +4,9 @@
 
 - insert:
     - id: mcp-manager
-      name: '@deepseek-ai/dsh-mcp-manager'
+      name: '@mice-ai/mice-mcp-manager'
       inject: [credentials, mcpResources]
     - id: notion
-      name: '@deepseek-ai/dsh-notion'
+      name: '@mice-ai/mice-notion'
       config:
-        url: !!js process.env.DSH_MCP_DEMO_URL
+        url: !!js process.env.MICE_MCP_DEMO_URL

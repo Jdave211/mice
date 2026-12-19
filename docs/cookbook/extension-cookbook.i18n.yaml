@@ -3,26 +3,26 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/cookbook/extension-cookbook.md
 /cookbook-extension-plugin-shapes:
-  en: 75356dcac6f6000d
-  zh: 9d9d9f5821fa4994
+  en: 3cb41868f04dfee8
+  zh: eec2582fe1646d84
 /cookbook-extension-plugin-shapes/a-tool-plugin:
-  en: 39704ef102f2f2f7
-  zh: 8771f9c19450b347
+  en: 39ed183e16d10026
+  zh: 042b08c8b07d2279
 /cookbook-extension-plugin-shapes/a-hook-plugin-permission-gate-example:
-  en: 9e67a75370812101
-  zh: e8a77dd7bd758ea8
+  en: 5f2193a75dc28371
+  zh: 3a463f631fc19bb5
 /cookbook-extension-plugin-shapes/a-ui-plugin:
-  en: 0084c11d8d57beba
-  zh: ba867efbd90908d3
+  en: aa99be2dd9e7a913
+  zh: 314307235397e845
 /cookbook-extension-plugin-shapes/an-external-protocol-driver:
-  en: fc5e0d074214eaaf
-  zh: aac2bf67d6e7b30a
+  en: 17d90ad1ab86944e
+  zh: 89fbdb9f9f68593f
 /cookbook-extension-plugin-shapes/a-forge-review-extension:
-  en: 63267f9317969d16
-  zh: 9a0ce54da348509a
+  en: 4e4b04ed8f4603ac
+  zh: 6c3a609b27735a8e
 /cookbook-extension-plugin-shapes/runnable-wirings:
-  en: f0a28d07c0bb4d1b
-  zh: 840962f512cb4031
+  en: fad1fe8b470aedaf
+  zh: c02d1a238c9254d6
 /cookbook-extension-plugin-shapes/the-feature-mechanism-map:
-  en: 59c8e8ed0c25142f
-  zh: 3419cd6306dc4ae5
+  en: 6a5f314858c50db0
+  zh: e3194b09e1a2c21e

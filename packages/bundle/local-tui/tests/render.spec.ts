@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  compactDirectory,
   compactText,
   createMarkdownStream,
   createPalette,
@@ -57,6 +58,15 @@ describe('terminal rendering helpers', () => {
     expect(parseSlashCommand('/')).toEqual({ name: '', argument: '' })
   })
 
+  it('compacts directory labels for the banner', () => {
+    expect(compactDirectory('/work')).toBe('/work')
+    expect(compactDirectory('')).toBe('')
+    expect(compactDirectory('/Users/me/Desktop/projects/cfa', '/Users/me/')).toBe('~/Desktop/projects/cfa')
+    expect(compactDirectory('/Users/me', '/Users/me')).toBe('~')
+    expect(compactDirectory('/private/var/folders/x/T/opencode/mice-rps-demo4/workspace', '/Users/me')).toBe('…/mice-rps-demo4/workspace')
+    expect(compactDirectory('/a/very-long-single-directory-name')).toBe('/a/very-long-single-directory-name')
+  })
+
   it('renders banner, help, and model lines', () => {
     const palette = createPalette(false)
     const banner = renderBanner({
@@ -74,10 +84,41 @@ describe('terminal rendering helpers', () => {
     expect(banner).toContain('session-1')
     expect(banner).toContain('(resumed)')
     expect(renderBanner({ model: 'm', provider: 'local', cwd: '/w', sessionId: 's', resumed: false }, palette)).not.toContain('ctx')
+
+    const narrow = renderBanner({
+      model: 'qwen3.5:4b',
+      provider: 'local',
+      cwd: '/Users/me/Desktop/projects/cfa',
+      sessionId: 'session-12345678-1234-5678-9abc-def012345678',
+      title: 'CFA study project overview',
+      resumed: false,
+      taskMode: 'coding',
+      toolCount: 30,
+    }, palette, { columns: 76, homeDirectory: '/Users/me' })
+    expect(narrow).toContain('session CFA study project overview')
+    expect(narrow).toContain('/Users/me/Desktop/projects/cfa'.replace('/Users/me', '~'))
+    expect(narrow).toContain('id      session-12345678-1234-5678-9abc-def012345678')
+    for (const line of narrow.split('\n')) expect(line.length).toBeLessThanOrEqual(76)
+
+    const longTitle = renderBanner({
+      model: 'qwen3.5:4b',
+      provider: 'local',
+      cwd: '/private/var/folders/x/T/opencode/mice-rps-demo4/workspace',
+      sessionId: 'session-12345678-1234-5678-9abc-def012345678',
+      title: 'A very long generated session title that must be clipped safely',
+      resumed: true,
+      taskMode: 'coding',
+      toolCount: 30,
+    }, palette, { columns: 120 })
+    for (const line of longTitle.split('\n')) expect(line.length).toBeLessThanOrEqual(120)
+    expect(longTitle).toContain('…/mice-rps-demo4/workspace')
+    expect(longTitle).toContain('(resumed)')
     expect(banner).toContain('▀')
     expect(banner).toContain('█')
     const help = renderHelp(palette)
-    expect(help).toContain('/model [tag]')
+    expect(help).toContain('/model [tag|use <tag>|available]')
+    expect(help).toContain('/models [use|pull|delete <tag>|recommend [task]|guide]')
+    expect(help).toContain('/connect [id|id off]')
     expect(help).toContain('/plugin')
     expect(help).toContain('/exit, /quit')
     expect(renderModelLine('qwen3.5:4b', '4.5B · nvfp4', true, palette)).toContain('* qwen3.5:4b')

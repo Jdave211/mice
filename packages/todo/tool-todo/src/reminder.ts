@@ -1,13 +1,13 @@
 /**
  * Advisory reminders for unfinished session todo lists that remain unchanged across model steps.
- * Activated by `dsh-tool-todo` when `config.reminder.enabled` is true.
+ * Activated by `mice-tool-todo` when `config.reminder.enabled` is true.
  */
 
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@mice-ai/cordis'
 import { z as zod } from 'zod'
-import type { PreStepDecision } from '@deepseek-ai/dsh-agent'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type {} from '@deepseek-ai/dsh-session-projection'
+import type { PreStepDecision } from '@mice-ai/mice-agent'
+import { createUserMessage } from '@mice-ai/mice-llm'
+import type {} from '@mice-ai/mice-session-projection'
 import type { TodoItem } from './types.ts'
 
 /** Model-facing name of the Todo replacement tool. */

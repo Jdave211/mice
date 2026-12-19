@@ -1,10 +1,10 @@
 /** Cancellation and settlement of complete PTC calls, including nested tools. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { SandboxExecutionPolicy } from '@deepseek-ai/dsh-sandbox'
-import type {} from '@deepseek-ai/dsh-sandbox-policy'
-import type {} from '@deepseek-ai/dsh-working-directory'
-import { errorMessage } from '@deepseek-ai/dsh-error'
+import type { Context } from '@mice-ai/cordis'
+import type { SessionId } from '@mice-ai/mice-session'
+import type { SandboxExecutionPolicy } from '@mice-ai/mice-sandbox'
+import type {} from '@mice-ai/mice-sandbox-policy'
+import type {} from '@mice-ai/mice-working-directory'
+import { errorMessage } from '@mice-ai/mice-error'
 import { CodeRunFailedError } from './errors.ts'
 
 /** A committed workspace switch interrupts program preparation or execution. */

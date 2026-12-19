@@ -3,7 +3,7 @@ description: "Scriptable Messages-compatible fault server for testing LLM adapte
 kind: "package-library"
 ---
 
-# @deepseek-ai/dsh-llm-mock-server
+# @mice-ai/mice-llm-mock-server
 
 English | [中文](README.zh.md)
 
@@ -39,12 +39,12 @@ pnpm run mock:llm \
   --partial-text "discard this half"
 ```
 
-Point the shipping DeepSeek adapter at the server; it sends requests to `/messages` beneath the server's `/v1` root:
+Point the shipping Mice adapter at the server; it sends requests to `/messages` beneath the server's `/v1` root:
 
 ```sh
-DEEPSEEK_BASE_URL=http://127.0.0.1:8000/v1 \
-DEEPSEEK_API_KEY=mock-key \
-pnpm dsh --profile headless "test provider recovery"
+MICE_BASE_URL=http://127.0.0.1:8000/v1 \
+MICE_API_KEY=mock-key \
+pnpm mice --profile headless "test provider recovery"
 ```
 
 The repository script writes JSONL to stdout: a `ready` record carries the `/v1` base URL and random seed, followed by request/result records that name both the scripted behavior and the concrete behavior selected. The package exposes no installable binary.

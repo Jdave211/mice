@@ -76,21 +76,21 @@ describe('compiler invocations in command text', () => {
   })
 
   it.each([
-    'DSH_TYPESCRIPT_COMPILER=tsrs tsc-compat -b',
-    'export DSH_TYPESCRIPT_COMPILER=tsrs',
-    'DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER=1 tsc-compat -b',
-    'bash -c "DSH_TYPESCRIPT_COMPILER=tsrs tsc-compat -b"',
-    'echo "DSH_TYPESCRIPT_COMPILER=tsrs" >> "$GITHUB_ENV"',
+    'MICE_TYPESCRIPT_COMPILER=tsrs tsc-compat -b',
+    'export MICE_TYPESCRIPT_COMPILER=tsrs',
+    'MICE_EXPERIMENTAL_TYPESCRIPT_COMPILER=1 tsc-compat -b',
+    'bash -c "MICE_TYPESCRIPT_COMPILER=tsrs tsc-compat -b"',
+    'echo "MICE_TYPESCRIPT_COMPILER=tsrs" >> "$GITHUB_ENV"',
   ])('admits a compiler selection: %j', (command) => {
     expect(compilerInvocations(command, true)).toEqual([])
     expect(compilerInvocations(command)).toEqual([])
   })
 
   it.each([
-    ['DSH_TYPESCRIPT_COMPILER=tsrs tsrs -b', ['tsrs']],
-    ['DSH_TYPESCRIPT_COMPILER=tsrs bash -c "tsrs -b"', ['tsrs']],
-    ['DSH_TYPESCRIPT_COMPILER=tsc tsc-compat -b', ['tsc']],
-    ['DSH_TYPESCRIPT_COMPILER=node_modules/.bin/tsrs tsc-compat -b', ['node_modules/.bin/tsrs']],
+    ['MICE_TYPESCRIPT_COMPILER=tsrs tsrs -b', ['tsrs']],
+    ['MICE_TYPESCRIPT_COMPILER=tsrs bash -c "tsrs -b"', ['tsrs']],
+    ['MICE_TYPESCRIPT_COMPILER=tsc tsc-compat -b', ['tsc']],
+    ['MICE_TYPESCRIPT_COMPILER=node_modules/.bin/tsrs tsc-compat -b', ['node_modules/.bin/tsrs']],
     ['TSC=tsrs tsc-compat -b', ['tsrs']],
   ])('finds a compiler started beside a selection, a selection that names no implementation, and another variable: %j', (command, expected) => {
     expect(compilerInvocations(command, true)).toEqual(expected)
@@ -122,7 +122,7 @@ describe('compiler invocations in command text', () => {
     'echo "Host tsc/tsdown, Client tsc/tsdown"',
     'wine_node "$scratch/logs/host-tsc.log" "$compiler_ts" -p tsconfig.host.json',
     'tsdown --config-loader native',
-    'pnpm exec tsx scripts/dsh-tsc.ts -b',
+    'pnpm exec tsx scripts/mice-tsc.ts -b',
     '# tsc -b is not used here',
     'eslint-plugin-tsc --fix',
   ])('ignores %j', (command) => {
@@ -197,34 +197,34 @@ describe('call sites by file kind', () => {
 
   it('admits a compiler selection in every file kind, and rejects a compiler started beside one', () => {
     expect(scriptViolations('native/system/package.json', {
-      'build:ts': 'DSH_TYPESCRIPT_COMPILER=tsrs tsc-compat -b',
-      'build:direct': 'DSH_TYPESCRIPT_COMPILER=tsrs tsrs -b',
+      'build:ts': 'MICE_TYPESCRIPT_COMPILER=tsrs tsc-compat -b',
+      'build:direct': 'MICE_TYPESCRIPT_COMPILER=tsrs tsrs -b',
     })).toEqual([
-      { file: 'native/system/package.json', where: 'scripts.build:direct', text: 'DSH_TYPESCRIPT_COMPILER=tsrs tsrs -b' },
+      { file: 'native/system/package.json', where: 'scripts.build:direct', text: 'MICE_TYPESCRIPT_COMPILER=tsrs tsrs -b' },
     ])
     const workflow = [
       'jobs:',
       '  build:',
       '    steps:',
       '      - run: |',
-      '          export DSH_TYPESCRIPT_COMPILER=tsrs',
+      '          export MICE_TYPESCRIPT_COMPILER=tsrs',
       '          pnpm exec tsc-compat -b tsconfig.client.json',
-      '      - run: DSH_TYPESCRIPT_COMPILER=typescript7 tsc -b',
+      '      - run: MICE_TYPESCRIPT_COMPILER=typescript7 tsc -b',
       '',
     ].join('\n')
     expect(yamlCommandViolations('.github/workflows/ci.yml', workflow))
       .toEqual([{ file: '.github/workflows/ci.yml', where: 'jobs.build.steps[1].run', text: 'tsc' }])
     const script = [
-      'export DSH_TYPESCRIPT_COMPILER=tsrs',
-      'DSH_TYPESCRIPT_COMPILER=typescript6 pnpm exec tsc-compat -p tsconfig.host.json',
-      'DSH_TYPESCRIPT_COMPILER=tsrs tsrs -b',
+      'export MICE_TYPESCRIPT_COMPILER=tsrs',
+      'MICE_TYPESCRIPT_COMPILER=typescript6 pnpm exec tsc-compat -p tsconfig.host.json',
+      'MICE_TYPESCRIPT_COMPILER=tsrs tsrs -b',
       '',
     ].join('\n')
     expect(shellViolations('scripts/example.sh', script))
-      .toEqual([{ file: 'scripts/example.sh', where: '3', text: 'DSH_TYPESCRIPT_COMPILER=tsrs tsrs -b' }])
+      .toEqual([{ file: 'scripts/example.sh', where: '3', text: 'MICE_TYPESCRIPT_COMPILER=tsrs tsrs -b' }])
     const source = [
-      "const selection = 'DSH_TYPESCRIPT_COMPILER=tsrs'",
-      'const direct = `DSH_TYPESCRIPT_COMPILER=tsrs tsrs -b`',
+      "const selection = 'MICE_TYPESCRIPT_COMPILER=tsrs'",
+      'const direct = `MICE_TYPESCRIPT_COMPILER=tsrs tsrs -b`',
       '',
     ].join('\n')
     expect(codeViolations('scripts/example.ts', source).map(violation => violation.where)).toEqual(['2'])
@@ -251,7 +251,7 @@ describe('call sites by file kind', () => {
       "const launcher = fileURLToPath(import.meta.resolve('typescript/bin/tsc'))",
       "execFileSync(process.execPath, [join(root, 'node_modules/typescript/bin/tsc'), '-b'])",
       'spawnStage(supervisor, `tsc -b ${program} --watch`, command)',
-      "const compiler = env.DSH_TYPESCRIPT_COMPILER === 'tsrs'",
+      "const compiler = env.MICE_TYPESCRIPT_COMPILER === 'tsrs'",
       "throw new Error('tsc exited with 2')",
       '// tsc -b in a comment',
       '',
@@ -297,7 +297,7 @@ describe('call sites by file kind', () => {
     const source = [
       "const args = implementationArgs('tsrs', ['-b'])",
       "spawnSync(process.execPath, implementationArgs('tsrs', ['-b']), { stdio: 'inherit' })",
-      "spawnSync(process.execPath, args, { env: { ...process.env, DSH_TYPESCRIPT_COMPILER: 'tsrs' } })",
+      "spawnSync(process.execPath, args, { env: { ...process.env, MICE_TYPESCRIPT_COMPILER: 'tsrs' } })",
       "expect(resolveCompiler(env)).toBe('tsrs')",
       "const compilers = ['typescript6', 'typescript7', 'tsrs'] as const",
       "if (compiler === 'tsrs') spawn(process.execPath, args)",
@@ -327,7 +327,7 @@ describe('call sites by file kind', () => {
 
 describe('repository scan', () => {
   function fixture(files: Readonly<Record<string, string>>): { root: string; files: string[] } {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-verify-typescript-compiler-'))
+    const root = mkdtempSync(join(tmpdir(), 'mice-verify-typescript-compiler-'))
     onTestFinished(() => { removeFixtureSafely(root) })
     const complete: Record<string, string> = {
       'pnpm-workspace.yaml': 'packages:\n  - packages/*/*\n  - native/system\n',

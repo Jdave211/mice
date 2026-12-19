@@ -5,60 +5,60 @@
 /:
   en: f172767891b86bf4
   zh: e66e1cc8c96cc259
-/deepseek-ai-dsh-sandbox-local:
-  en: 2331db3e4dfa8f89
-  zh: 0182771f7e1b1cd4
-/deepseek-ai-dsh-sandbox-local/summary:
-  en: e8341fe6e38c08f6
-  zh: e38d6ff18fd2b701
-/deepseek-ai-dsh-sandbox-local/table-of-contents:
+/mice-ai-mice-sandbox-local:
+  en: 5265a1649afc1966
+  zh: 3e0137ac901ecccf
+/mice-ai-mice-sandbox-local/summary:
+  en: 82e7a70a16335b2c
+  zh: 5ce97828086aedd8
+/mice-ai-mice-sandbox-local/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-sandbox-local/use-this-package:
+/mice-ai-mice-sandbox-local/use-this-package:
   en: 3759ad594d0a27fb
   zh: 722010d952b9f87f
-/deepseek-ai-dsh-sandbox-local/use-this-package/when-to-choose-it:
+/mice-ai-mice-sandbox-local/use-this-package/when-to-choose-it:
   en: 722ad601000b13c7
   zh: d2723f3743fe160b
-/deepseek-ai-dsh-sandbox-local/use-this-package/minimal-configuration:
-  en: 5d5ac6aaea69b3db
-  zh: 8049d91463b6347d
-/deepseek-ai-dsh-sandbox-local/use-this-package/confined-execution-and-enforcement:
+/mice-ai-mice-sandbox-local/use-this-package/minimal-configuration:
+  en: 3fc82f9c23f5f840
+  zh: adff45d20f1a30ed
+/mice-ai-mice-sandbox-local/use-this-package/confined-execution-and-enforcement:
   en: 7282c9ec77fd6f01
   zh: 10e385a9489105e3
-/deepseek-ai-dsh-sandbox-local/use-this-package/failures-and-recovery:
+/mice-ai-mice-sandbox-local/use-this-package/failures-and-recovery:
   en: 3859a87c6122a1bf
   zh: 55d7be15527f0347
-/deepseek-ai-dsh-sandbox-local/understand-the-implementation:
+/mice-ai-mice-sandbox-local/understand-the-implementation:
   en: 15db6ec303151ccc
   zh: 91f62c1f64192f92
-/deepseek-ai-dsh-sandbox-local/understand-the-implementation/runner-selection:
+/mice-ai-mice-sandbox-local/understand-the-implementation/runner-selection:
   en: f0c44248c2ca6acc
   zh: 554e9f706671d222
-/deepseek-ai-dsh-sandbox-local/understand-the-implementation/platform-profiles:
-  en: d1bd411cbdfad76f
-  zh: 7248f04671978d78
-/deepseek-ai-dsh-sandbox-local/understand-the-implementation/denial-and-runner-failure-dialects:
-  en: da452073b01260e5
-  zh: a0c9164ad3766aac
-/deepseek-ai-dsh-sandbox-local/understand-the-implementation/source-map:
-  en: bc9e899e5ff9f6e6
-  zh: ef7efedbec131cb9
-/deepseek-ai-dsh-sandbox-local/further-exploration:
-  en: d242a31be3f918ff
-  zh: dd07663319553e72
-/deepseek-ai-dsh-sandbox-local/model-experience:
-  en: 40d918676086c7fe
-  zh: d36023a60b28fd58
-/deepseek-ai-dsh-sandbox-local/model-experience/kv-cache-effect:
+/mice-ai-mice-sandbox-local/understand-the-implementation/platform-profiles:
+  en: 51db592e527b0537
+  zh: ed8ea60d834d32b0
+/mice-ai-mice-sandbox-local/understand-the-implementation/denial-and-runner-failure-dialects:
+  en: 7397c7154de5395e
+  zh: 48b32e57cf7cdaa2
+/mice-ai-mice-sandbox-local/understand-the-implementation/source-map:
+  en: 3707f988d2dc68e4
+  zh: 4b65809c47f38316
+/mice-ai-mice-sandbox-local/further-exploration:
+  en: 246102e77cc28e87
+  zh: 69c5d9dffb525834
+/mice-ai-mice-sandbox-local/model-experience:
+  en: 410bae4ce1731269
+  zh: 1ca092c084e47ca8
+/mice-ai-mice-sandbox-local/model-experience/kv-cache-effect:
   en: e290ccc9b3c92c08
   zh: 469589ac12cdadab
-/deepseek-ai-dsh-sandbox-local/known-limitations-and-deferred-work:
-  en: 08b89c59db310961
-  zh: b505db4148754f94
-/deepseek-ai-dsh-sandbox-local/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-sandbox-local/known-limitations-and-deferred-work:
+  en: a463bf320bdf12d3
+  zh: bdb136e2801ffd98
+/mice-ai-mice-sandbox-local/known-limitations-and-deferred-work/dev-note:
   en: cc273320f6a1beaf
   zh: 5c57a312ddc50651
-/deepseek-ai-dsh-sandbox-local/known-limitations-and-deferred-work/dev-note/future-environment-coherent-groups:
+/mice-ai-mice-sandbox-local/known-limitations-and-deferred-work/dev-note/future-environment-coherent-groups:
   en: 30806aba33067e06
   zh: 5c417e89d32a8eac

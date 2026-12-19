@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-local-tui",
+  "name": "@mice-ai/mice-local-tui",
   "description": "Mice interactive terminal coding agent for local models: streaming REPL, working status, tool trace, approvals, memory, browser, plugins, and persisted sessions",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -22,63 +22,93 @@
       "types": "./lib/types/startup.d.ts",
       "default": "./lib/startup.js"
     },
+    "./coding": {
+      "types": "./lib/types/coding.d.ts",
+      "default": "./lib/types/coding.js"
+    },
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./src/*": "./src/*",
+    "./locale/*.json": "./locale/*.json",
     "./package.json": "./package.json"
   },
   "files": [
+    "locale/*.json",
     "lib/index.js",
     "lib/startup.js",
     "cordis.patch.yml",
     "assets",
+    "lib/modes-*.js",
+    "lib/types/**/*.js",
     "lib/types/**/*.d.ts",
     "lib/types/**/*.d.ts.map",
     "lib/**/*.js.map",
     "src"
   ],
   "license": "MIT",
-  "dsh": {
+  "mice": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
   },
   "dependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-cmdline": "workspace:*",
-    "@deepseek-ai/dsh-error": "workspace:*",
-    "@deepseek-ai/dsh-home-paths": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@mice-ai/mice-brand": "workspace:*",
+    "@mice-ai/mice-cmdline": "workspace:*",
+    "@mice-ai/mice-config-editor": "workspace:*",
+    "@mice-ai/mice-credentials": "workspace:*",
+    "@mice-ai/mice-error": "workspace:*",
+    "@mice-ai/mice-home-paths": "workspace:*",
+    "@mice-ai/mice-host-webserver": "workspace:*",
+    "@mice-ai/mice-llm-ollama": "workspace:*",
+    "@mice-ai/mice-mcp-client": "workspace:*",
+    "@mice-ai/mice-mcp-manager": "workspace:*",
+    "@mice-ai/mice-office-kit": "workspace:*",
+    "@mice-ai/mice-schedule": "workspace:*",
+    "@mice-ai/mice-skill-office": "workspace:*",
+    "@mice-ai/mice-time-context": "workspace:*",
+    "@mice-ai/mice-tool-document": "workspace:*",
+    "@mice-ai/mice-tool-schedule": "workspace:*",
+    "@mice-ai/schemastery": "workspace:~",
     "commander": "^15.0.0",
-    "playwright-core": "1.63.0-alpha-2026-08-31"
+    "playwright-core": "1.63.0-alpha-2026-08-31",
+    "typescript": "^6.0.3"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-agent-default-model": "workspace:*",
-    "@deepseek-ai/dsh-fs": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-query": "workspace:*",
-    "@deepseek-ai/dsh-agent-preset-registry": "workspace:*",
-    "@deepseek-ai/dsh-permission-presets": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-user-approval": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-agent": "workspace:*",
+    "@mice-ai/mice-agent-default-model": "workspace:*",
+    "@mice-ai/mice-agent-preset-registry": "workspace:*",
+    "@mice-ai/mice-fs": "workspace:*",
+    "@mice-ai/mice-llm": "workspace:*",
+    "@mice-ai/mice-permission-presets": "workspace:*",
+    "@mice-ai/mice-session": "workspace:*",
+    "@mice-ai/mice-session-query": "workspace:*",
+    "@mice-ai/mice-session-title": "workspace:*",
+    "@mice-ai/mice-skill": "workspace:*",
+    "@mice-ai/mice-subagent": "workspace:*",
+    "@mice-ai/mice-system-prompt": "workspace:*",
+    "@mice-ai/mice-tools": "workspace:*",
+    "@mice-ai/mice-user-approval": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-agent-default-model": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
-    "@deepseek-ai/dsh-agent-preset-registry": "workspace:*",
-    "@deepseek-ai/dsh-fs": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-permission-presets": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-session-query": "workspace:*",
-    "@deepseek-ai/dsh-user-approval": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/cordis-plugin-include": "workspace:~",
+    "@mice-ai/cordis-plugin-loader": "workspace:~",
+    "@mice-ai/mice-agent": "workspace:*",
+    "@mice-ai/mice-agent-default-model": "workspace:*",
+    "@mice-ai/mice-agent-loop-testkit": "workspace:*",
+    "@mice-ai/mice-agent-preset-registry": "workspace:*",
+    "@mice-ai/mice-fs": "workspace:*",
+    "@mice-ai/mice-llm": "workspace:*",
+    "@mice-ai/mice-permission-presets": "workspace:*",
+    "@mice-ai/mice-session": "workspace:*",
+    "@mice-ai/mice-session-persistence-jsonl": "workspace:*",
+    "@mice-ai/mice-session-query": "workspace:*",
+    "@mice-ai/mice-session-title": "workspace:*",
+    "@mice-ai/mice-skill": "workspace:*",
+    "@mice-ai/mice-subagent": "workspace:*",
+    "@mice-ai/mice-subagent-spawn-in-process": "workspace:*",
+    "@mice-ai/mice-tools": "workspace:*",
+    "@mice-ai/mice-user-approval": "workspace:*",
+    "@mice-ai/mice-util-values": "workspace:*"
   }
 }

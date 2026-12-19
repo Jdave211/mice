@@ -9,7 +9,7 @@ import { recordPeakMemory, recordTimings } from '../support/scaling-report.ts'
 import { PROJECTS, SESSIONS } from './workspace-corpus.ts'
 import type { BootReport, ListReport, SeedReport, WorkspaceStartupReport } from './workspace-startup.worker.ts'
 
-const WORKER = join(import.meta.dirname, '..', '.dsh-build', 'session-corpus', 'workspace-startup.worker.js')
+const WORKER = join(import.meta.dirname, '..', '.mice-build', 'session-corpus', 'workspace-startup.worker.js')
 const WORKER_TIMEOUT_MS = 120_000
 /**
  * Directory reads of one cold listing: the persistence root, each project directory, and each Session directory once.
@@ -21,7 +21,7 @@ const BOOT_REALPATH_LIMIT = PROJECTS
 const CASE = {
   id: `session-corpus/workspace-startup-${String(SESSIONS)}`,
   measures: `Cold sessionPersistence.list() and Workspace registry startup over ${SESSIONS.toLocaleString('en-US')} header-only Sessions in ${PROJECTS} project directories.`,
-  affects: 'Starting DSH Web: the Session and Workspace controllers wait for the Workspace registry.',
+  affects: 'Starting MICE Web: the Session and Workspace controllers wait for the Workspace registry.',
 } as const
 
 let root: string
@@ -36,7 +36,7 @@ async function run<Report extends WorkspaceStartupReport>(mode: Report['mode']):
 }
 
 beforeAll(async () => {
-  root = await mkdtemp(join(tmpdir(), 'dsh-workspace-startup-bench-'))
+  root = await mkdtemp(join(tmpdir(), 'mice-workspace-startup-bench-'))
   const seeded = await run<SeedReport>('seed')
   expect(seeded).toMatchObject({ sessions: SESSIONS, projects: PROJECTS, workspaces: PROJECTS })
 }, WORKER_TIMEOUT_MS + 30_000)

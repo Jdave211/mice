@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Pesquisa na web com Playwright",
+    "description": "Provedor de pesquisa em navegador Playwright headless para o recurso web do Mice."
+  }
+}

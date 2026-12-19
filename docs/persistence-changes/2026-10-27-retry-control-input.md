@@ -28,19 +28,19 @@ baseline: false
 changes:
   - root: "event:agent/inbox/spliced"
     previous: "2026-10-27-subagent-settlement-attribution"
-    after: "1682631f010d5ea717d181ed6f4ef46cde08d92a31ab461e7e98edfc98461f85"
+    after: "c50e805fd19b724498de2e27433be50272e4c7713c904a53a5b93686d128a0cf"
     decision: same-version
   - root: "event:developer/message"
     previous: "2026-10-27-subagent-settlement-attribution"
-    after: "510826cf4e1f9220d75c1efd90b349dd9a77fc5ba15d19e16f87e85a48db5f99"
+    after: "318d2d387a192b0eacf6ed375534991898cf2295472acf4418f3b60d8be96db5"
     decision: same-version
   - root: "event:session/title-llm-request"
     previous: "2026-10-27-subagent-settlement-attribution"
-    after: "3bca25b2baa6b22be9b577621a7603497f40870ed88a8dac4383d37dc2bb6e18"
+    after: "9a78b043e18337ede4c1615a29f6e4cf2c247e60a49c9159c10b206e6325fcf7"
     decision: same-version
   - root: "event:user/message"
     previous: "2026-10-27-subagent-settlement-attribution"
-    after: "50a15408d511e9be3fa93abff37a38ae770f3ab905fc6849fee0d989200d2b97"
+    after: "d970b8049d687b92e47dec946b9da06aa67af5654035d1f3efef72829f18e560"
     decision: same-version
 ```
 

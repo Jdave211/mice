@@ -5,9 +5,9 @@ import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
 import { setTimeout } from 'node:timers/promises'
 import { z } from 'zod'
-import { resolveConfigPath } from '@deepseek-ai/dsh-app-boot'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import { runFixtureTurn } from '@deepseek-ai/dsh-loader-smoke'
+import { resolveConfigPath } from '@mice-ai/mice-app-boot'
+import { SessionId } from '@mice-ai/mice-session'
+import { runFixtureTurn } from '@mice-ai/mice-loader-smoke'
 import { bootProductionProfile } from '../../../../../test-support/loader-smoke/tests/fixtures/production-profile.ts'
 
 function hasCompactStorage(value: object): value is { compactStorage(): Promise<unknown> } {
@@ -23,7 +23,7 @@ const boot = () => bootProductionProfile({
   overlayPaths: [resolveConfigPath(configPath, undefined)],
 })
 const ctx = await boot()
-const cold = process.env.DSH_TEST_COLD === '1'
+const cold = process.env.MICE_TEST_COLD === '1'
 let sessionId: string
 let expected: unknown
 try {

@@ -3,13 +3,13 @@ description: "In-app directory-browsing surface: provider of the directory.brows
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-client-ui-directory-picker-browse
+# @mice-ai/mice-client-ui-directory-picker-browse
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-This package provides the in-app directory-browsing surface for the Web GUI as the reusable Component Factory `directory.browser.web`: a Select Workspace Directory dialog that lists, navigates, and creates folders through the Host, with no operating-system chooser involved. The web-app roster registers the Factory in every browser independently of which backend the Host mounted; [`dsh-host-directory-picker-auto`](../../host/directory-picker-auto/README.md)'s browser half selects it and fills the three directory-flow holes declared by `ui-workspace`. Choose the browse interaction when the browser is remote or in-process and no local OS chooser exists; local deployments may prefer [`-native`](../ui-directory-picker-native/README.md).
+This package provides the in-app directory-browsing surface for the Web GUI as the reusable Component Factory `directory.browser.web`: a Select Workspace Directory dialog that lists, navigates, and creates folders through the Host, with no operating-system chooser involved. The web-app roster registers the Factory in every browser independently of which backend the Host mounted; [`mice-host-directory-picker-auto`](../../host/directory-picker-auto/README.md)'s browser half selects it and fills the three directory-flow holes declared by `ui-workspace`. Choose the browse interaction when the browser is remote or in-process and no local OS chooser exists; local deployments may prefer [`-native`](../ui-directory-picker-native/README.md).
 
 ## Table of Contents
 
@@ -25,7 +25,7 @@ This package provides the in-app directory-browsing surface for the Web GUI as t
 <a id="use-this-package"></a>
 ## Use this package
 
-Compose the web-app bundle only. Its roster already carries this Factory; the adaptive `directory-picker` row inside the bundle mounts a backend and the browser half of [`dsh-host-directory-picker-auto`](../../host/directory-picker-auto/README.md) selects this Factory on a host that resolves to `browse`. Adding a concrete backend row beside the adaptive row fails loud (duplicate `directoryPicker` service). The same dialog is also registered as the reusable `directory.browser.dialog` Factory for an owner with its own directory source: the owner renders it through the slot renderer with its listing call, optional creation, state, and callbacks, and the Factory injects this package's translated labels. When a workspace flow opens a directory request, the user sees the in-app dialog: a header with the path breadcrumb and an editable path zone, then a single full-width level until a row is selected, after which the row splits into level and children columns.
+Compose the web-app bundle only. Its roster already carries this Factory; the adaptive `directory-picker` row inside the bundle mounts a backend and the browser half of [`mice-host-directory-picker-auto`](../../host/directory-picker-auto/README.md) selects this Factory on a host that resolves to `browse`. Adding a concrete backend row beside the adaptive row fails loud (duplicate `directoryPicker` service). The same dialog is also registered as the reusable `directory.browser.dialog` Factory for an owner with its own directory source: the owner renders it through the slot renderer with its listing call, optional creation, state, and callbacks, and the Factory injects this package's translated labels. When a workspace flow opens a directory request, the user sees the in-app dialog: a header with the path breadcrumb and an editable path zone, then a single full-width level until a row is selected, after which the row splits into level and children columns.
 
 ### Navigating and creating
 
@@ -52,7 +52,7 @@ The New folder and Cancel actions use the shared [Button](../ui-primitives/READM
 
 Read these pages when the picking surface is not enough. They move from the browser half to the host backend and the slots it fills.
 
-- [dsh-host-directory-picker-browse](../../host/directory-picker-browse/README.md) — the directory-listing backend this surface drives.
+- [mice-host-directory-picker-browse](../../host/directory-picker-browse/README.md) — the directory-listing backend this surface drives.
 - [ui-workspace](../ui-workspace/README.md) — declares the directory-flow slots and owns the picking conversation.
 - [ui-directory-picker-native](../ui-directory-picker-native/README.md) — the native OS-chooser alternative for local deployments.
 - [Web client architecture](../../../docs/subsystems/web-client.md) — how browser plugin rows load and register slots.

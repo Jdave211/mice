@@ -1,9 +1,9 @@
 /** Filesystem-seam source access for the generic stdio LSP provider. */
 
 import { Buffer } from 'node:buffer'
-import { FsError } from '@deepseek-ai/dsh-fs'
-import type { FileSystem, FsTarget } from '@deepseek-ai/dsh-fs'
-import { LspError } from '@deepseek-ai/dsh-lsp'
+import { FsError } from '@mice-ai/mice-fs'
+import type { FileSystem, FsTarget } from '@mice-ai/mice-fs'
+import { LspError } from '@mice-ai/mice-lsp'
 import { throwIfAborted } from './abort.ts'
 
 /** A canonical workspace in the filesystem/subprocess execution world. */

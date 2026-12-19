@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionFace } from '@deepseek-ai/dsh-api-session-controller/client'
-import { RemoteError, SlotTestRuntime } from '@deepseek-ai/dsh-client-test-runtime'
+import type { AttachmentId } from '@mice-ai/mice-attachment/types'
+import { brandString } from '@mice-ai/mice-brand'
+import type { SessionFace } from '@mice-ai/mice-api-session-controller/client'
+import { RemoteError, SlotTestRuntime } from '@mice-ai/mice-client-test-runtime'
 import { HistoricalImageCache } from '../src/client/conversation/historical-images.ts'
 
 describe('HistoricalImageCache', () => {

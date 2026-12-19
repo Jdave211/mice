@@ -26,13 +26,13 @@ vi.mock('node:fs', async (importOriginal) => {
 
 function fixture(): { root: string; home: string; local: string; userData: string } {
   vi.spyOn(console, 'log').mockImplementation(() => {})
-  const root = mkdtempSync(join(tmpdir(), 'dsh-development-state-'))
+  const root = mkdtempSync(join(tmpdir(), 'mice-development-state-'))
   onTestFinished(() => {
     Object.assign(filesystem, { crossDevice: false, failCopy: false })
     vi.restoreAllMocks()
     rmSync(root, { recursive: true, force: true })
   })
-  return { root, home: join(root, 'dsh-home'), local: join(root, '.desktop-dev', 'home'), userData: join(root, '.desktop-dev', 'electron-user-data') }
+  return { root, home: join(root, 'mice-home'), local: join(root, '.desktop-dev', 'home'), userData: join(root, '.desktop-dev', 'electron-user-data') }
 }
 
 function write(path: string, text: string): void {
@@ -91,7 +91,7 @@ it('uses explicit locations without moving any state', () => {
   write(join(local, 'settings.json'), 'local')
   mkdirSync(join(root, '.desktop-build', 'development', 'electron-user-data'), { recursive: true })
 
-  expect(prepareDevelopmentState(root, { DSH_HOME: join(root, 'h'), DSH_DESKTOP_USER_DATA_DIR: join(root, 'u') }, home))
+  expect(prepareDevelopmentState(root, { MICE_HOME: join(root, 'h'), MICE_DESKTOP_USER_DATA_DIR: join(root, 'u') }, home))
     .toEqual({ home: join(root, 'h'), userData: join(root, 'u') })
   expect(existsSync(join(local, 'settings.json'))).toBe(true)
   expect(existsSync(home)).toBe(false)
@@ -109,17 +109,17 @@ it.skipIf(process.platform === 'win32')('does not move state that a running Harn
   expect(existsSync(home)).toBe(false)
 })
 
-it.each(['', '  '])('treats DSH_HOME %j as unset', (value) => {
+it.each(['', '  '])('treats MICE_HOME %j as unset', (value) => {
   const { root, home, local } = fixture()
   write(join(local, 'settings.json'), 'local')
-  expect(prepareDevelopmentState(root, { DSH_HOME: value }, home).home).toBe(home)
+  expect(prepareDevelopmentState(root, { MICE_HOME: value }, home).home).toBe(home)
   expect(readFileSync(join(home, 'settings.json'), 'utf8')).toBe('local')
 })
 
-it('expands ~ in an explicit DSH_HOME', () => {
+it('expands ~ in an explicit MICE_HOME', () => {
   const { root, home } = fixture()
-  expect(prepareDevelopmentState(root, { DSH_HOME: '~/dsh-development-home' }, home).home)
-    .toBe(join(homedir(), 'dsh-development-home'))
+  expect(prepareDevelopmentState(root, { MICE_HOME: '~/mice-development-home' }, home).home)
+    .toBe(join(homedir(), 'mice-development-home'))
 })
 
 it.skipIf(process.platform === 'win32')('keeps the local home when the default home is a symbolic link', () => {
@@ -154,7 +154,7 @@ it.skipIf(process.platform === 'win32')('checks the default browser data even wh
   mkdirSync(userData, { recursive: true })
   symlinkSync(`host-${String(process.pid)}`, join(userData, 'SingletonLock'))
 
-  expect(() => prepareDevelopmentState(root, { DSH_DESKTOP_USER_DATA_DIR: join(root, 'u') }, home))
+  expect(() => prepareDevelopmentState(root, { MICE_DESKTOP_USER_DATA_DIR: join(root, 'u') }, home))
     .toThrow('a running Harness Dev still uses')
   expect(existsSync(join(local, 'settings.json'))).toBe(true)
 })

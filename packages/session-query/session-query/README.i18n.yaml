@@ -5,66 +5,66 @@
 /:
   en: 3d1caf01d90c7f34
   zh: 4fa615b905574d83
-/deepseek-ai-dsh-session-query:
-  en: 6c0fafecee38533e
-  zh: d3dfe3058d8332c3
-/deepseek-ai-dsh-session-query/summary:
-  en: 25e9ed4d6de7c4ac
-  zh: 8b57631f7207b959
-/deepseek-ai-dsh-session-query/table-of-contents:
+/mice-ai-mice-session-query:
+  en: 95e442cfa7f0c5bc
+  zh: 5d3a2f3b58823a3a
+/mice-ai-mice-session-query/summary:
+  en: c07961ba213579af
+  zh: dc3b7626f90f44e0
+/mice-ai-mice-session-query/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-session-query/use-this-package:
-  en: dfc90afac9ef47be
-  zh: 0a5aa60a34f24e61
-/deepseek-ai-dsh-session-query/use-this-package/what-you-can-do:
+/mice-ai-mice-session-query/use-this-package:
+  en: 84a3084556098c0c
+  zh: 61577a5b9a3d7b9e
+/mice-ai-mice-session-query/use-this-package/what-you-can-do:
   en: f0baf912893e2edd
   zh: b71f2d1df02a8d2a
-/deepseek-ai-dsh-session-query/use-this-package/filters:
+/mice-ai-mice-session-query/use-this-package/filters:
   en: 1b95403461947ca1
   zh: cffa21b03df9f0ad
-/deepseek-ai-dsh-session-query/use-this-package/configuration:
+/mice-ai-mice-session-query/use-this-package/configuration:
   en: d27b843f1d8701ba
   zh: 71f4d03793656cb8
-/deepseek-ai-dsh-session-query/use-this-package/failures-and-recovery:
+/mice-ai-mice-session-query/use-this-package/failures-and-recovery:
   en: fe410eb1234c1c45
   zh: d2a1be75eb841be0
-/deepseek-ai-dsh-session-query/understand-the-implementation:
+/mice-ai-mice-session-query/understand-the-implementation:
   en: 6a18034f1ccc247a
   zh: aecd49a7b846f913
-/deepseek-ai-dsh-session-query/understand-the-implementation/design-philosophy:
-  en: affc9ee353e6cbbd
-  zh: f96c7409f2af99d7
-/deepseek-ai-dsh-session-query/understand-the-implementation/source-map:
+/mice-ai-mice-session-query/understand-the-implementation/design-philosophy:
+  en: 305f1ff9657e9b4c
+  zh: 11152de31aef3efc
+/mice-ai-mice-session-query/understand-the-implementation/source-map:
   en: c3e235ca11691994
   zh: 3d580260514309ce
-/deepseek-ai-dsh-session-query/understand-the-implementation/corpus-resolution:
+/mice-ai-mice-session-query/understand-the-implementation/corpus-resolution:
   en: 3254f25af5734621
   zh: 3f8e8e0bbb83095e
-/deepseek-ai-dsh-session-query/understand-the-implementation/session-list-metadata:
-  en: a46a831dce49d0ba
-  zh: 840d4982f059b41b
-/deepseek-ai-dsh-session-query/understand-the-implementation/observation-cache:
+/mice-ai-mice-session-query/understand-the-implementation/session-list-metadata:
+  en: ef8b2ee95b6e8072
+  zh: d58a126e17c5d1a9
+/mice-ai-mice-session-query/understand-the-implementation/observation-cache:
   en: b7e340a2ac639f94
   zh: 8cad9dfc513bfdc3
-/deepseek-ai-dsh-session-query/understand-the-implementation/reads-and-traces:
-  en: bd303504236f6367
-  zh: 0c6d3c13f71afddb
-/deepseek-ai-dsh-session-query/further-exploration:
-  en: f88ce622ab36eb5b
-  zh: 413c57eed9e81422
-/deepseek-ai-dsh-session-query/model-experience:
+/mice-ai-mice-session-query/understand-the-implementation/reads-and-traces:
+  en: 15470370e78b2aa2
+  zh: fe57d8cb6ccf8ca3
+/mice-ai-mice-session-query/further-exploration:
+  en: af2fe6e06ac208de
+  zh: 5a9f5e4727a49405
+/mice-ai-mice-session-query/model-experience:
   en: dff12da8d1e64e66
   zh: e054b0d54e29f899
-/deepseek-ai-dsh-session-query/model-experience/kv-cache-effect:
+/mice-ai-mice-session-query/model-experience/kv-cache-effect:
   en: ca75c51c89c2c9b0
   zh: f57cc48a1b5cbfa9
-/deepseek-ai-dsh-session-query/known-limitations-and-deferred-work:
+/mice-ai-mice-session-query/known-limitations-and-deferred-work:
   en: e70a64614189c09c
   zh: 88d2a6634385c501
-/deepseek-ai-dsh-session-query/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-session-query/known-limitations-and-deferred-work/dev-note:
   en: d2f0d68fe29fb750
   zh: 323d21ee73a9e3f6
-/deepseek-ai-dsh-session-query/known-limitations-and-deferred-work/dev-note/future-extractor-and-search-provider-registries:
-  en: a02f189af688d9ff
-  zh: 375df15a0652e872
+/mice-ai-mice-session-query/known-limitations-and-deferred-work/dev-note/future-extractor-and-search-provider-registries:
+  en: 8f0fcd840f55ba6f
+  zh: da9408f79179943f

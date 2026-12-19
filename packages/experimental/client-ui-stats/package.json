@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-experimental-client-ui-stats",
+  "name": "@mice-ai/mice-experimental-client-ui-stats",
   "description": "Per-turn and per-step context, timing, cache, and tool-cost table contributed as an experimental conversation View",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/experimental/client-ui-stats"
   },
   "type": "module",
@@ -26,13 +26,13 @@
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json"
   },
-  "dsh": {
+  "mice": {
     "client": {
       "inject": [
-        "@deepseek-ai/dsh-api-session-controller",
-        "@deepseek-ai/dsh-client-locale",
-        "@deepseek-ai/dsh-client-ui-conversation",
-        "@deepseek-ai/dsh-client-ui-renderer"
+        "@mice-ai/mice-api-session-controller",
+        "@mice-ai/mice-client-locale",
+        "@mice-ai/mice-client-ui-conversation",
+        "@mice-ai/mice-client-ui-renderer"
       ],
       "platform": "web"
     }
@@ -43,34 +43,34 @@
   },
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-agent-team": "workspace:*",
-    "@deepseek-ai/dsh-api-session-controller": "workspace:*",
-    "@deepseek-ai/dsh-attachment": "workspace:*",
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-client-locale": "workspace:*",
-    "@deepseek-ai/dsh-client-store": "workspace:*",
-    "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-conversation": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-renderer": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-session": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-llm-retry": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-tool-registry-ptc": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-agent-team": "workspace:*",
+    "@mice-ai/mice-api-session-controller": "workspace:*",
+    "@mice-ai/mice-attachment": "workspace:*",
+    "@mice-ai/mice-brand": "workspace:*",
+    "@mice-ai/mice-client-locale": "workspace:*",
+    "@mice-ai/mice-client-store": "workspace:*",
+    "@mice-ai/mice-client-test-runtime": "workspace:*",
+    "@mice-ai/mice-client-ui-conversation": "workspace:*",
+    "@mice-ai/mice-client-ui-primitives": "workspace:*",
+    "@mice-ai/mice-client-ui-renderer": "workspace:*",
+    "@mice-ai/mice-client-ui-session": "workspace:*",
+    "@mice-ai/mice-client-ui-slots": "workspace:*",
+    "@mice-ai/mice-llm": "workspace:*",
+    "@mice-ai/mice-llm-retry": "workspace:*",
+    "@mice-ai/mice-session": "workspace:*",
+    "@mice-ai/mice-tool-registry-ptc": "workspace:*",
+    "@mice-ai/mice-tools": "workspace:*",
     "@testing-library/react": "^16.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "@deepseek-ai/dsh-compaction": "workspace:*",
-    "@deepseek-ai/dsh-session-stats": "workspace:*",
-    "@deepseek-ai/dsh-token-meter": "workspace:*",
-    "@deepseek-ai/dsh-user-approval": "workspace:*"
+    "@mice-ai/mice-compaction": "workspace:*",
+    "@mice-ai/mice-session-stats": "workspace:*",
+    "@mice-ai/mice-token-meter": "workspace:*",
+    "@mice-ai/mice-user-approval": "workspace:*"
   },
   "files": [
     "locale/*.json",

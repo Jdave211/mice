@@ -1,29 +1,29 @@
 - id: llm-replay
   config:
     providers:
-      - id: deepseek-official
-        name: DeepSeek
+      - id: compat-official
+        name: Mice
         models:
-          - id: deepseek-v4-flash-vision-exp
+          - id: compat-v4-flash-vision-exp
             inputModalities: [text, image]
 
 - insert:
     - id: agent-preset-registry
-      name: '@deepseek-ai/dsh-agent-preset-registry'
+      name: '@mice-ai/mice-agent-preset-registry'
       config:
         default: standard
     - id: cua-standard-preset
-      name: '@deepseek-ai/dsh-agent-preset'
+      name: '@mice-ai/mice-agent-preset'
       config:
         id: standard
         plugins:
-          - name: '@deepseek-ai/dsh-tool-registry-native'
+          - name: '@mice-ai/mice-tool-registry-native'
     - id: cua-standard-selection
       name: '../../../packages/test-support/session-snapshot/tests/fixtures/parent-agent-preset.ts'
       config:
         presets: [standard]
     - id: computer-use
-      name: '@deepseek-ai/dsh-computer-use'
+      name: '@mice-ai/mice-computer-use'
     - id: cua-run-code-fixture
       name: './provider.mjs'
       config:

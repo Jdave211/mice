@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DesktopHostProcess } from '../src/host-process.ts'
 import { createSharedTextureChannel, parseSharedTextureHostRequest } from '../src/shared-texture/channel.ts'
 import type { SharedTextureHostLink } from '../src/shared-texture/presenter.ts'
-import type { SharedTextureHostRequest } from '@deepseek-ai/dsh-desktop-host/types'
+import type { SharedTextureHostRequest } from '@mice-ai/mice-desktop-host/types'
 
 const roots: string[] = []
 const hosts: DesktopHostProcess[] = []
@@ -23,11 +23,11 @@ function hostWith(
   source: string, handle: (request: SharedTextureHostRequest, host: SharedTextureHostLink) => Promise<unknown>,
   onFailure?: (error: Error) => void,
 ) {
-  const runtime = mkdtempSync(join(tmpdir(), 'dsh-shared-texture-channel-'))
+  const runtime = mkdtempSync(join(tmpdir(), 'mice-shared-texture-channel-'))
   roots.push(runtime)
-  const packageRoot = join(runtime, 'node_modules', '@deepseek-ai', 'dsh-desktop-host')
+  const packageRoot = join(runtime, 'node_modules', '@mice-ai', 'mice-desktop-host')
   mkdirSync(join(packageRoot, 'lib'), { recursive: true })
-  writeFileSync(join(packageRoot, 'package.json'), '{"name":"@deepseek-ai/dsh-desktop-host","type":"module"}\n')
+  writeFileSync(join(packageRoot, 'package.json'), '{"name":"@mice-ai/mice-desktop-host","type":"module"}\n')
   writeFileSync(join(packageRoot, 'lib', 'index.js'), source)
   const host = new DesktopHostProcess(process.execPath, runtime, runtime, {
     onFailure, channels: [createSharedTextureChannel(handle)],
@@ -93,8 +93,8 @@ it.each([
   const failure = vi.fn()
   const request = vi.fn(async () => undefined)
   const host = hostWith(`process.send(${envelope}); setInterval(() => {}, 1000)`, request, failure)
-  await expect(host.start()).rejects.toThrow('dsh desktop host sent invalid shared-texture control')
-  expect(failure).toHaveBeenCalledWith(new Error('dsh desktop host sent invalid shared-texture control'))
+  await expect(host.start()).rejects.toThrow('mice desktop host sent invalid shared-texture control')
+  expect(failure).toHaveBeenCalledWith(new Error('mice desktop host sent invalid shared-texture control'))
   expect(request).not.toHaveBeenCalled()
 })
 

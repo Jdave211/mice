@@ -1,13 +1,13 @@
 name: Release (Python)
 
 # A dispatch with publish=false builds and validates the complete release
-# without registry credentials. Publication requires the matching dsh-v* tag,
+# without registry credentials. Publication requires the matching mice-v* tag,
 # the configured publisher repository, and the public PyPI release switch.
 on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish the validated wheels to public PyPI from the matching dsh-v* tag.
+        description: Publish the validated wheels to public PyPI from the matching mice-v* tag.
         required: true
         type: boolean
         default: false
@@ -23,7 +23,7 @@ concurrency:
 
 env:
   # Experimental TypeScript compiler switch (docs/development.md#typescript-project-layout).
-  DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
+  MICE_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.MICE_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
 
 jobs:
   build:
@@ -53,7 +53,7 @@ jobs:
 
       - uses: actions/download-artifact@v8.0.1
         with:
-          pattern: deepseek_harness_*
+          pattern: mice_*
           path: dist
           merge-multiple: true
 
@@ -73,8 +73,8 @@ jobs:
           VERSION: ${{ steps.compatibility-version.outputs.version }}
         run: |
           python -m pip install \
-            "dist/deepseek_harness_sdk-$VERSION-py3-none-any.whl" \
-            "dist/deepseek_harness_runtime_bin-$VERSION-py3-none-manylinux_2_28_x86_64.whl"
+            "dist/mice_sdk-$VERSION-py3-none-any.whl" \
+            "dist/mice_runtime_bin-$VERSION-py3-none-manylinux_2_28_x86_64.whl"
           python scripts/smoke-python-runtime.py --scenario sdk-default
           python scripts/smoke-python-runtime.py --scenario sdk-mcp
 
@@ -131,15 +131,15 @@ jobs:
               echo "::error::Set PUBLIC_PYPI_RELEASE_ENABLED=true before public publication."
               exit 1
             }
-            [ "$REF_TYPE" = tag ] && [ "$REF_NAME" = "dsh-v$REPOSITORY_VERSION" ] || {
-              echo "::error::Publication must run from tag dsh-v$REPOSITORY_VERSION."
+            [ "$REF_TYPE" = tag ] && [ "$REF_NAME" = "mice-v$REPOSITORY_VERSION" ] || {
+              echo "::error::Publication must run from tag mice-v$REPOSITORY_VERSION."
               exit 1
             }
           fi
 
       - uses: actions/download-artifact@v8.0.1
         with:
-          pattern: deepseek_harness_*
+          pattern: mice_*
           path: dist
           merge-multiple: true
 
@@ -196,7 +196,7 @@ jobs:
       - name: Select runtime wheels
         run: |
           mkdir -p dist/runtime
-          mv dist/deepseek_harness_runtime_bin-*.whl dist/runtime/
+          mv dist/mice_runtime_bin-*.whl dist/runtime/
 
       - name: Publish runtime wheels
         uses: pypa/gh-action-pypi-publish@release/v1
@@ -231,7 +231,7 @@ jobs:
       - name: Select SDK wheel
         run: |
           mkdir -p dist/sdk
-          mv dist/deepseek_harness_sdk-*.whl dist/sdk/
+          mv dist/mice_sdk-*.whl dist/sdk/
 
       - name: Publish SDK wheel
         uses: pypa/gh-action-pypi-publish@release/v1

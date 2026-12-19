@@ -5,30 +5,30 @@
 /:
   en: bbd88553f12d4f3d
   zh: c5fa4ac3f9746170
-/deepseek-ai-dsh-api-remote-access:
-  en: 15713a51f827c9c1
-  zh: a1349a5f83efc82c
-/deepseek-ai-dsh-api-remote-access/summary:
-  en: ee81bdee09f42c9b
-  zh: 41c6864e59c24519
-/deepseek-ai-dsh-api-remote-access/table-of-contents:
+/mice-ai-mice-api-remote-access:
+  en: 7987d7c7c8f649ea
+  zh: dd49769f5063d7d7
+/mice-ai-mice-api-remote-access/summary:
+  en: a3a007360b199ece
+  zh: 2b787b7fc2f81ec1
+/mice-ai-mice-api-remote-access/table-of-contents:
   en: a18ecc232e3c3933
   zh: b8e43580403f6d77
-/deepseek-ai-dsh-api-remote-access/host-service-remoteaccessservice-ctx-key-remoteaccess:
-  en: 3d009c4a86374cbf
-  zh: ba3c624639ed18b9
-/deepseek-ai-dsh-api-remote-access/client-face:
-  en: d4cf8f646fdf2d39
-  zh: 247f643e991aa806
-/deepseek-ai-dsh-api-remote-access/model-experience:
+/mice-ai-mice-api-remote-access/host-service-remoteaccessservice-ctx-key-remoteaccess:
+  en: bb05041c5f0aa699
+  zh: a58125b378e3b60c
+/mice-ai-mice-api-remote-access/client-face:
+  en: bbaa36b12d02f4d0
+  zh: 1a45bd76ca07f281
+/mice-ai-mice-api-remote-access/model-experience:
   en: 8b07250cecacd3aa
   zh: d28ab93980bdcdad
-/deepseek-ai-dsh-api-remote-access/model-experience/kv-cache-effect:
+/mice-ai-mice-api-remote-access/model-experience/kv-cache-effect:
   en: 60835eca1cee4e0e
   zh: 3b5579ceccd5b5e7
-/deepseek-ai-dsh-api-remote-access/known-limitations-and-deferred-work:
+/mice-ai-mice-api-remote-access/known-limitations-and-deferred-work:
   en: 66b483bf5144ac46
   zh: 84bde5e0b1af270b
-/deepseek-ai-dsh-api-remote-access/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-api-remote-access/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: e88aeb617ffb74ea

@@ -1,23 +1,23 @@
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { ToolExecutionPipeline, ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import { ToolExecutionPipeline, ToolStep } from '@mice-ai/mice-tools/pipeline'
+import { executeToolFixture } from '@mice-ai/mice-tool-testkit'
+import * as NativeToolRegistry from '@mice-ai/mice-tool-registry-native'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { agentEvents, type Agent, type AgentOptions, type ModelSelection } from '@deepseek-ai/dsh-agent'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { CredentialKey, CredentialRef } from '@deepseek-ai/dsh-credentials'
-import { createScope, type Scope } from '@deepseek-ai/dsh-scope'
+import { Context } from '@mice-ai/cordis'
+import AgentRegistry, { agentEvents, type Agent, type AgentOptions, type ModelSelection } from '@mice-ai/mice-agent'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@mice-ai/mice-agent-loop-testkit'
+import type { CredentialKey, CredentialRef } from '@mice-ai/mice-credentials'
+import { createScope, type Scope } from '@mice-ai/mice-scope'
 import TurndownService from 'turndown'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
-import SystemPrompt, { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { type ToolExecutionInput, type ToolExecutionResult } from '@deepseek-ai/dsh-tools'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import WebRuntime from '@deepseek-ai/dsh-web'
-import type { WebFetchProvider, WebSearchProvider, WebSearchResult } from '@deepseek-ai/dsh-web'
-import * as ToolWeb from '@deepseek-ai/dsh-tool-web'
+import { brandString } from '@mice-ai/mice-brand'
+import type { ToolCallId } from '@mice-ai/mice-llm/types'
+import SystemPrompt, { renderPrompt } from '@mice-ai/mice-system-prompt'
+import ToolRuntime, { type ToolExecutionInput, type ToolExecutionResult } from '@mice-ai/mice-tools'
+import type { SessionId } from '@mice-ai/mice-session'
+import WebRuntime from '@mice-ai/mice-web'
+import type { WebFetchProvider, WebSearchProvider, WebSearchResult } from '@mice-ai/mice-web'
+import * as ToolWeb from '@mice-ai/mice-tool-web'
 import {
   formatSearchOutput,
   formatFetchOutput,
@@ -32,9 +32,9 @@ import {
   fetchMetaFromResult,
   WEB_SEARCH_MAX_QUERIES,
   WEB_SEARCH_MAX_RESULTS,
-} from '@deepseek-ai/dsh-tool-web'
-import { createUserMessage, type ContentBlock } from '@deepseek-ai/dsh-llm'
-import type { ToolResult } from '@deepseek-ai/dsh-tools'
+} from '@mice-ai/mice-tool-web'
+import { createUserMessage, type ContentBlock } from '@mice-ai/mice-llm'
+import type { ToolResult } from '@mice-ai/mice-tools'
 import { parseSearchArgs } from '../src/search.ts'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 
@@ -428,14 +428,40 @@ describe('fetch formatting', () => {
     }
   })
 
+  it('drops page chrome while keeping article headers and content', () => {
+    const cleaned = renderHtml('<header>site header</header><nav>menu</nav><main><header>article header</header><h1>Title</h1><p>Body</p></main><aside>sidebar</aside><footer>footer</footer><div role="contentinfo">role footer</div><div role="navigation">role menu</div>')
+    expect(cleaned).toContain('article header')
+    expect(cleaned).toContain('# Title')
+    expect(cleaned).toContain('Body')
+    expect(cleaned).not.toContain('site header')
+    expect(cleaned).not.toContain('menu')
+    expect(cleaned).not.toContain('sidebar')
+    expect(cleaned).not.toContain('footer')
+  })
+
+  it('converts later readable content when HTML is longer than the output cap', () => {
+    const style = `<style>${'.noise{}'.repeat(400)}</style>`
+    const out = formatFetchOutput({
+      url: 'https://a.test', statusCode: 200, truncated: false,
+      body: {
+        kind: 'html',
+        content: `<html><head>${style}</head><body><nav>menu</nav><h1>Forecast</h1><p>Tonight low -16°C</p></body></html>`,
+      },
+    }, 500)
+    expect(out).toContain('Forecast')
+    expect(out).toContain('Tonight low -16°C')
+    expect(out).not.toContain('menu')
+    expect(out.length).toBeLessThanOrEqual(500)
+  })
+
   it('bounds source conversion work before rendering a custom provider body', () => {
     const spy = vi.spyOn(TurndownService.prototype, 'turndown').mockReturnValue('converted')
     try {
       const out = formatFetchOutput({
         url: 'https://a.test', statusCode: 200, truncated: false,
         body: { kind: 'html', content: `<p>${'x'.repeat(10_000)}</p>` },
-      }, 500)
-      expect(spy).toHaveBeenCalledWith(`<p>${'x'.repeat(497)}`)
+      }, 500, 497)
+      expect(spy).toHaveBeenCalledWith(`<p>${'x'.repeat(494)}`)
       expect(out.length).toBeLessThanOrEqual(500)
       expect(out).toContain('Content truncated')
     } finally {
@@ -500,6 +526,8 @@ describe('web_fetch presentation meta and result view', () => {
       expect(spy).toHaveBeenCalledTimes(1)
       formatFetchOutput(value, NO_CAP - 1)
       expect(spy).toHaveBeenCalledTimes(2)
+      formatFetchOutput(value, NO_CAP, NO_CAP - 1)
+      expect(spy).toHaveBeenCalledTimes(3)
     } finally {
       spy.mockRestore()
     }
@@ -824,13 +852,13 @@ describe('tool-web execution through the real registry', () => {
   })
 
   it.each([
-    ['Messages search for a model request on a DeepSeek model route', 'deepseek-account', 'deepseek-official'],
-    ['the Search API for a model request on another route', 'openai', 'deepseek-search-api'],
-    ['the Search API for a Session that has made no model request', undefined, 'deepseek-search-api'],
+    ['Messages search for a model request on a Mice model route', 'compat-account', 'compat-official'],
+    ['the Search API for a model request on another route', 'openai', 'compat-search-api'],
+    ['the Search API for a Session that has made no model request', undefined, 'compat-search-api'],
   ])('with no provider configured, searches through %s', async (_label, route, expected) => {
     const requests: unknown[] = []
     const { ctx, fiber, call } = await mountTools(route === undefined ? {} : { route })
-    for (const id of ['deepseek-search-api', 'deepseek-official']) {
+    for (const id of ['compat-search-api', 'compat-official']) {
       ctx.web.registerSearchProvider({
         id, available: () => available,
         search: (request) => { requests.push(request); return Promise.resolve({ content: id, sources: [], truncated: false }) },
@@ -886,7 +914,7 @@ describe('tool-web execution through the real registry', () => {
       truncated: false,
     })
     // The model schema exposes no timeout: the tool forwards only the url; the
-    // tool-call budget is owned by dsh-tool-call-timeout-policy over exec.signal.
+    // tool-call budget is owned by mice-tool-call-timeout-policy over exec.signal.
     expect(seen.request).toEqual({ url: 'https://a.test' })
     expect(seen.signal).toBe(controller.signal)
     await fiber.dispose()
@@ -1179,6 +1207,45 @@ describe('fetchMaxOutputChars is plugin config', () => {
     await expect(ctx.plugin(ToolWeb, { fetchMaxOutputChars: value }))
       .rejects.toThrow(/tool-web: fetchMaxOutputChars must be a positive integer/)
   })
+
+  it('applies a configured fetchMaxInputChars source cap separately from the output cap', async () => {
+    const fetchProvider = {
+      id: 'stub-fetch',
+      available: () => available,
+      fetch: (request: { url: string }) => Promise.resolve({
+        url: request.url,
+        statusCode: 200,
+        body: {
+          kind: 'html' as const,
+          content: `<style>${'.noise{}'.repeat(100)}</style><p>Forecast -16°C</p>`,
+        },
+        truncated: false,
+      }),
+    }
+    const { fiber, call } = await mountTools({
+      config: { fetchMaxInputChars: 100, fetchMaxOutputChars: 1000 },
+      webConfig: { fetchProvider: 'stub-fetch' },
+      fetchProvider,
+    })
+    const out = await call('web_fetch', { url: 'https://a.test' })
+    const text = out.content.map(block => block.type === 'text' ? block.text : '').join('')
+    expect(text).not.toContain('Forecast')
+    expect(text).toContain('Content truncated')
+    await fiber.dispose()
+  })
+
+  it.each([0, -1, 1.5])('rejects an invalid fetchMaxInputChars value %s at load', async (value) => {
+    const ctx = new Context()
+    await ctx.plugin(PersistedSessionDataService)
+    await ctx.plugin(SessionProjectionRegistry)
+    await ctx.plugin(SystemPrompt)
+    await ctx.plugin(ToolRuntime)
+    await ctx.plugin(NativeToolRegistry)
+    await ctx.plugin(AgentRegistry)
+    await ctx.plugin(WebRuntime, {})
+    await expect(ctx.plugin(ToolWeb, { fetchMaxInputChars: value }))
+      .rejects.toThrow(/tool-web: fetchMaxInputChars must be a positive integer/)
+  })
 })
 
 /** Create a real scope for an Agent over the mounted tool plugins. */
@@ -1300,8 +1367,8 @@ describe('web tools offered by route readiness', () => {
     const fiber = await ctx.plugin(ToolWeb, {})
     const loop = await mountAgentLoopTestHarness(ctx)
     const create = (id: string, options: AgentOptions) => loop.create(brandString<SessionId>(id), options)
-    const agent = await create('web-search-admission', { provider: setup.route ?? 'deepseek-official', model: 'deepseek-v4-flash' })
-    const select = (provider: string, model = 'deepseek-v4-flash') => { agent.model.select({ provider, model }) }
+    const agent = await create('web-search-admission', { provider: setup.route ?? 'compat-official', model: 'compat-v4-flash' })
+    const select = (provider: string, model = 'compat-v4-flash') => { agent.model.select({ provider, model }) }
     const step = async (subject: Agent = agent): Promise<{ toolStep: ToolStep; tools: string[]; prompt: string }> => {
       await settle()
       const toolStep = ToolStep.capture(ctx.tools, subject)
@@ -1313,91 +1380,91 @@ describe('web tools offered by route readiness', () => {
 
   it('withholds web_search and its guidance when the selected provider cannot authenticate the route', async () => {
     const asked: (string | undefined)[] = []
-    const { step } = await compose({ providers: [routeProvider('deepseek', ['deepseek-account'], asked)] })
+    const { step } = await compose({ providers: [routeProvider('compat', ['compat-account'], asked)] })
     const { tools, prompt } = await step()
     expect(tools).toContain('web_fetch')
     expect(tools).not.toContain('web_search')
     expect(prompt).not.toContain(searchGuidance)
-    expect(asked).toEqual(['deepseek-official'])
+    expect(asked).toEqual(['compat-official'])
   })
 
   it('offers web_search and its guidance when the selected provider can authenticate the route', async () => {
-    const { step } = await compose({ providers: [routeProvider('deepseek', ['deepseek-account'])], route: 'deepseek-account' })
+    const { step } = await compose({ providers: [routeProvider('compat', ['compat-account'])], route: 'compat-account' })
     const { tools, prompt } = await step()
     expect(tools).toContain('web_search')
     expect(prompt).toContain(searchGuidance)
   })
 
   it('asks only the provider search() selects', async () => {
-    const deepseekAsked: (string | undefined)[] = []
+    const compatAsked: (string | undefined)[] = []
     const { step } = await compose({
       searchProvider: 'exa',
-      providers: [routeProvider('exa', ['deepseek-official']), routeProvider('deepseek', [], deepseekAsked)],
+      providers: [routeProvider('exa', ['compat-official']), routeProvider('compat', [], compatAsked)],
     })
     expect((await step()).tools).toContain('web_search')
-    expect(deepseekAsked).toEqual([])
+    expect(compatAsked).toEqual([])
   })
 
   it('follows the model selected for the Agent', async () => {
     const asked: (string | undefined)[] = []
-    const { select, step } = await compose({ providers: [routeProvider('deepseek', ['deepseek-account'], asked)], route: 'deepseek-account' })
+    const { select, step } = await compose({ providers: [routeProvider('compat', ['compat-account'], asked)], route: 'compat-account' })
     expect((await step()).tools).toContain('web_search')
-    select('deepseek-official')
+    select('compat-official')
     expect((await step()).tools).not.toContain('web_search')
     // Another model on the same route keeps the answer without asking again.
-    select('deepseek-official', 'deepseek-v4-pro')
+    select('compat-official', 'compat-v4-pro')
     expect((await step()).tools).not.toContain('web_search')
-    expect(asked).toEqual(['deepseek-account', 'deepseek-official'])
-    select('deepseek-account')
+    expect(asked).toEqual(['compat-account', 'compat-official'])
+    select('compat-account')
     expect((await step()).tools).toContain('web_search')
   })
 
   it('checks again when a request records a route that no selection named', async () => {
     const asked: (string | undefined)[] = []
-    const { ctx, create, step } = await compose({ providers: [routeProvider('deepseek', ['deepseek-account'], asked)], route: 'deepseek-account' })
+    const { ctx, create, step } = await compose({ providers: [routeProvider('compat', ['compat-account'], asked)], route: 'compat-account' })
     const adapter = new MockAdapter([textResponse('done')])
-    ctx.llm.registerAdapter(['deepseek-account', 'deepseek-official'], adapter)
-    let route = 'deepseek-account'
-    const agent = await create('web-search-live-route', { get provider() { return route }, model: 'deepseek-v4-flash' })
+    ctx.llm.registerAdapter(['compat-account', 'compat-official'], adapter)
+    let route = 'compat-account'
+    const agent = await create('web-search-live-route', { get provider() { return route }, model: 'compat-v4-flash' })
     expect((await step(agent)).tools).toContain('web_search')
-    route = 'deepseek-official'
+    route = 'compat-official'
     agent.followup(createUserMessage({ content: [{ type: 'text', text: 'search' }], source: { kind: 'user' } }))
     await agent.whenIdle()
     // The step started with the previous answer; the step after its request uses the new route's answer.
     expect(adapter.requests[0]?.tools?.map(tool => tool.name)).toContain('web_search')
     expect((await step(agent)).tools).not.toContain('web_search')
-    expect(asked).toEqual(['deepseek-account', 'deepseek-account', 'deepseek-official'])
+    expect(asked).toEqual(['compat-account', 'compat-account', 'compat-official'])
   })
 
   it('follows credential and provider changes on one route', async () => {
     const readyRoutes: string[] = []
-    const { ctx, step } = await compose({ providers: [routeProvider('deepseek', readyRoutes)], route: 'deepseek-account' })
+    const { ctx, step } = await compose({ providers: [routeProvider('compat', readyRoutes)], route: 'compat-account' })
     const withheld = await step()
     expect(withheld.tools).not.toContain('web_search')
     expect(withheld.prompt).not.toContain(searchGuidance)
-    readyRoutes.push('deepseek-account')
+    readyRoutes.push('compat-account')
     expect((await step()).tools).not.toContain('web_search')
-    ctx.emit('credentials/reference-updated', brandString<CredentialRef>('DEEPSEEK_API_KEY'))
+    ctx.emit('credentials/reference-updated', brandString<CredentialRef>('MICE_API_KEY'))
     const offered = await step()
     expect(offered.tools).toContain('web_search')
     expect(offered.prompt).toContain(searchGuidance)
     readyRoutes.length = 0
-    ctx.emit('credentials/record-updated', brandString<CredentialKey>('deepseek-account'))
+    ctx.emit('credentials/record-updated', brandString<CredentialKey>('compat-account'))
     const withdrawn = await step()
     expect(withdrawn.tools).not.toContain('web_search')
     expect(withdrawn.prompt).not.toContain(searchGuidance)
-    readyRoutes.push('deepseek-account')
+    readyRoutes.push('compat-account')
     expect((await step()).tools).not.toContain('web_search')
-    ctx.web.registerFetchProvider(fetchRouteProvider('deepseek-fetch', ['deepseek-account']))
+    ctx.web.registerFetchProvider(fetchRouteProvider('compat-fetch', ['compat-account']))
     expect((await step()).tools).toEqual(expect.arrayContaining(['web_search', 'web_fetch']))
   })
 
   it('checks again after a preset change and for Agents that exist when tool-web loads', async () => {
     const asked: (string | undefined)[] = []
-    const { ctx, agent, fiber, step } = await compose({ providers: [routeProvider('deepseek', ['deepseek-account'], asked)], route: 'deepseek-account' })
+    const { ctx, agent, fiber, step } = await compose({ providers: [routeProvider('compat', ['compat-account'], asked)], route: 'compat-account' })
     agent.session.append('agent-preset/selected', { agentPreset: 'other' })
     expect((await step()).tools).toContain('web_search')
-    expect(asked).toEqual(['deepseek-account', 'deepseek-account'])
+    expect(asked).toEqual(['compat-account', 'compat-account'])
     await fiber.dispose()
     expect(ctx.tools.get('web_search', agent)).toBeUndefined()
     await ctx.plugin(ToolWeb, {})
@@ -1407,19 +1474,19 @@ describe('web tools offered by route readiness', () => {
   it('keeps the newest answer when an older check settles later', async () => {
     const pending: PromiseWithResolvers<boolean>[] = []
     const provider: WebSearchProvider = {
-      id: 'deepseek',
+      id: 'compat',
       available: () => true,
       search: () => Promise.resolve({ sources: [], truncated: false }),
       ready: (llmProvider) => {
-        if (llmProvider === 'deepseek-account') return Promise.resolve(true)
+        if (llmProvider === 'compat-account') return Promise.resolve(true)
         const deferred = Promise.withResolvers<boolean>()
         pending.push(deferred)
         return deferred.promise
       },
     }
-    const { select, step } = await compose({ providers: [provider], route: 'deepseek-account' })
-    select('deepseek-official')
-    select('deepseek-account')
+    const { select, step } = await compose({ providers: [provider], route: 'compat-account' })
+    select('compat-official')
+    select('compat-account')
     expect((await step()).tools).toContain('web_search')
     pending[0]?.resolve(false)
     expect((await step()).tools).toContain('web_search')
@@ -1428,27 +1495,27 @@ describe('web tools offered by route readiness', () => {
   it('executes web_search only in steps whose route is ready', async () => {
     const searched: string[] = []
     const { ctx, agent, select, step } = await compose({
-      providers: [routeProvider('deepseek', ['deepseek-account'], [], searched)], route: 'deepseek-account',
+      providers: [routeProvider('compat', ['compat-account'], [], searched)], route: 'compat-account',
     })
     const search = async (toolStep: ToolStep, query: string) => await executeToolFixture(ctx, {
       agent, toolStep, signal: testToolSignal, callId: brandString<ToolCallId>(`route-${query}`), name: 'web_search', arguments: { queries: [query] },
     })
     expect((await search((await step()).toolStep, 'ready')).isError).toBe(false)
-    select('deepseek-official')
+    select('compat-official')
     const unready = (await step()).toolStep
     expect((await search(unready, 'unready')).error?.info?.code).toBe('UNKNOWN_TOOL')
-    select('deepseek-account')
+    select('compat-account')
     expect((await search((await step()).toolStep, 'ready-again')).isError).toBe(false)
     expect(searched).toEqual(['ready', 'ready-again'])
   })
 
   it('keeps each Agent on its own route', async () => {
-    const { ctx, agent, step } = await compose({ providers: [routeProvider('deepseek', ['deepseek-account'])], route: 'deepseek-account' })
+    const { ctx, agent, step } = await compose({ providers: [routeProvider('compat', ['compat-account'])], route: 'compat-account' })
     const { agent: other } = await ctx.agents.create({
       sessionId: brandString<SessionId>('web-search-other-agent'),
-      agentOptions: { provider: 'deepseek-account', model: 'deepseek-v4-flash' },
+      agentOptions: { provider: 'compat-account', model: 'compat-v4-flash' },
       // A selection recorded while the Agent is created applies when its creation is announced.
-      setup: (_agentCtx, created) => { created.model.select({ provider: 'deepseek-official', model: 'deepseek-v4-flash' }) },
+      setup: (_agentCtx, created) => { created.model.select({ provider: 'compat-official', model: 'compat-v4-flash' }) },
     })
     expect((await step()).tools).toContain('web_search')
     expect((await step(other)).tools).not.toContain('web_search')
@@ -1459,11 +1526,11 @@ describe('web tools offered by route readiness', () => {
   /**
    * Mount tool-web over a search provider whose readiness answer the test controls.
    * @param ready - answers each readiness question.
-   * @returns the context, tool-web's fiber, its warn and error spies, and an Agent factory on `deepseek-account`.
+   * @returns the context, tool-web's fiber, its warn and error spies, and an Agent factory on `compat-account`.
    */
   async function controlledReadiness(ready: () => Promise<boolean>) {
     const provider: WebSearchProvider = {
-      id: 'deepseek',
+      id: 'compat',
       available: () => true,
       search: () => Promise.resolve({ sources: [], truncated: false }),
       ready,
@@ -1477,18 +1544,18 @@ describe('web tools offered by route readiness', () => {
     const warn = vi.spyOn(fiber.ctx.logger, 'warn').mockImplementation(() => {})
     const error = vi.spyOn(fiber.ctx.logger, 'error').mockImplementation(() => {})
     const loop = await mountAgentLoopTestHarness(ctx)
-    const create = (id: string) => loop.create(brandString<SessionId>(id), { provider: 'deepseek-account', model: 'deepseek-v4-flash' })
+    const create = (id: string) => loop.create(brandString<SessionId>(id), { provider: 'compat-account', model: 'compat-v4-flash' })
     return { ctx, fiber, warn, error, create }
   }
 
-  const rejectedWarning = (session: string) => `tool-web: cannot check whether web_search is available on provider "deepseek-account" (Session ${session}); Agents on that provider do not see it until a later check succeeds. Check that provider's Web credentials and settings: %o`
+  const rejectedWarning = (session: string) => `tool-web: cannot check whether web_search is available on provider "compat-account" (Session ${session}); Agents on that provider do not see it until a later check succeeds. Check that provider's Web credentials and settings: %o`
 
   it('hides the tool and warns once per provider with the Session and next step when readiness checks reject', async () => {
     const failure = new Error('credential store unavailable')
     const { ctx, warn, error, create } = await controlledReadiness(() => Promise.reject(failure))
     const agent = await create('web-search-rejected')
     const other = await create('web-search-rejected-other')
-    ctx.emit('credentials/record-updated', brandString<CredentialKey>('deepseek-account'))
+    ctx.emit('credentials/record-updated', brandString<CredentialKey>('compat-account'))
     await settle()
     expect(ctx.tools.get('web_search', agent)).toBeUndefined()
     expect(ctx.tools.get('web_search', other)).toBeUndefined()
@@ -1503,15 +1570,15 @@ describe('web tools offered by route readiness', () => {
     const agent = await create('web-search-flapping')
     expect(ctx.tools.get('web_search', agent)).toBeDefined()
     answer = () => Promise.reject(failure)
-    ctx.emit('credentials/record-updated', brandString<CredentialKey>('deepseek-account'))
+    ctx.emit('credentials/record-updated', brandString<CredentialKey>('compat-account'))
     await settle()
     expect(ctx.tools.get('web_search', agent)).toBeUndefined()
     answer = () => Promise.resolve(true)
-    ctx.emit('credentials/record-updated', brandString<CredentialKey>('deepseek-account'))
+    ctx.emit('credentials/record-updated', brandString<CredentialKey>('compat-account'))
     await settle()
     expect(ctx.tools.get('web_search', agent)).toBeDefined()
     answer = () => Promise.reject(failure)
-    ctx.emit('credentials/record-updated', brandString<CredentialKey>('deepseek-account'))
+    ctx.emit('credentials/record-updated', brandString<CredentialKey>('compat-account'))
     await settle()
     expect(ctx.tools.get('web_search', agent)).toBeUndefined()
     expect(warn.mock.calls).toEqual([[rejectedWarning('web-search-flapping'), failure], [rejectedWarning('web-search-flapping'), failure]])
@@ -1522,7 +1589,7 @@ describe('web tools offered by route readiness', () => {
     const agent = await create('web-search-route-unreadable')
     const failure = new Error('model selection unreadable')
     vi.spyOn(agent.model, 'current').mockImplementation(() => { throw failure })
-    ctx.emit('credentials/record-updated', brandString<CredentialKey>('deepseek-account'))
+    ctx.emit('credentials/record-updated', brandString<CredentialKey>('compat-account'))
     await settle()
     expect(error.mock.calls).toEqual([['tool-web: cannot update web_search for Session web-search-route-unreadable: %o', failure]])
     expect(warn).not.toHaveBeenCalled()
@@ -1539,7 +1606,7 @@ describe('web tools offered by route readiness', () => {
     })
     await create('web-search-unloaded')
     deferred = true
-    ctx.emit('credentials/record-updated', brandString<CredentialKey>('deepseek-account'))
+    ctx.emit('credentials/record-updated', brandString<CredentialKey>('compat-account'))
     expect(pending).toHaveLength(1)
     await fiber.dispose()
     pending[0]?.reject(new Error('settled after unload'))
@@ -1550,7 +1617,7 @@ describe('web tools offered by route readiness', () => {
 
   it('refuses a web_search call in a step that withheld it', async () => {
     const searched: string[] = []
-    const { ctx, agent, step } = await compose({ providers: [routeProvider('deepseek', ['deepseek-account'], [], searched)] })
+    const { ctx, agent, step } = await compose({ providers: [routeProvider('compat', ['compat-account'], [], searched)] })
     const { toolStep } = await step()
     const result = await executeToolFixture(ctx, {
       agent, toolStep, signal: testToolSignal, callId: brandString<ToolCallId>('withheld-search'), name: 'web_search', arguments: { queries: ['q'] },
@@ -1562,20 +1629,20 @@ describe('web tools offered by route readiness', () => {
   it('withholds web_fetch, its guidance, and its mention in search guidance when the selected fetch provider cannot authenticate the route', async () => {
     const asked: (string | undefined)[] = []
     const { step } = await compose({
-      providers: [routeProvider('deepseek', ['deepseek-official'])],
-      fetchProviders: [fetchRouteProvider('deepseek-fetch', ['deepseek-account'], asked)],
+      providers: [routeProvider('compat', ['compat-official'])],
+      fetchProviders: [fetchRouteProvider('compat-fetch', ['compat-account'], asked)],
     })
     const { tools, prompt } = await step()
     expect(tools).toContain('web_search')
     expect(tools).not.toContain('web_fetch')
     expect(prompt).not.toContain(fetchGuidance)
     expect(prompt).toContain('Use the returned source snippets when available')
-    expect(asked).toEqual(['deepseek-official'])
+    expect(asked).toEqual(['compat-official'])
   })
 
   it('offers web_fetch and its guidance when the selected fetch provider can authenticate the route', async () => {
     const { step } = await compose({
-      providers: [], fetchProviders: [fetchRouteProvider('deepseek-fetch', ['deepseek-account'])], route: 'deepseek-account',
+      providers: [], fetchProviders: [fetchRouteProvider('compat-fetch', ['compat-account'])], route: 'compat-account',
     })
     const { tools, prompt } = await step()
     expect(tools).toContain('web_fetch')
@@ -1583,20 +1650,20 @@ describe('web tools offered by route readiness', () => {
   })
 
   it('asks only the provider fetch() selects', async () => {
-    const deepseekAsked: (string | undefined)[] = []
+    const compatAsked: (string | undefined)[] = []
     const { step } = await compose({
       providers: [],
       fetchProvider: 'http',
-      fetchProviders: [fetchRouteProvider('http', ['deepseek-official']), fetchRouteProvider('deepseek-fetch', [], deepseekAsked)],
+      fetchProviders: [fetchRouteProvider('http', ['compat-official']), fetchRouteProvider('compat-fetch', [], compatAsked)],
     })
     expect((await step()).tools).toContain('web_fetch')
-    expect(deepseekAsked).toEqual([])
+    expect(compatAsked).toEqual([])
   })
 
   it('refuses a web_fetch call in a step that withheld it', async () => {
     const fetched: string[] = []
     const { ctx, agent, step } = await compose({
-      providers: [], fetchProviders: [fetchRouteProvider('deepseek-fetch', ['deepseek-account'], [], fetched)],
+      providers: [], fetchProviders: [fetchRouteProvider('compat-fetch', ['compat-account'], [], fetched)],
     })
     const { toolStep } = await step()
     const result = await executeToolFixture(ctx, {
@@ -1610,9 +1677,9 @@ describe('web tools offered by route readiness', () => {
     const searched: string[] = []
     const fetched: string[] = []
     const { ctx } = await compose({
-      providers: [routeProvider('deepseek', ['deepseek-account'], [], searched)],
-      fetchProviders: [fetchRouteProvider('deepseek-fetch', ['deepseek-account'], [], fetched)],
-      route: 'deepseek-account',
+      providers: [routeProvider('compat', ['compat-account'], [], searched)],
+      fetchProviders: [fetchRouteProvider('compat-fetch', ['compat-account'], [], fetched)],
+      route: 'compat-account',
     })
     for (const [name, args] of [['web_search', { queries: ['q'] }], ['web_fetch', { url: 'https://a.test' }]] as const) {
       const result = await executeToolFixture(ctx, { signal: testToolSignal, callId: brandString<ToolCallId>(`agentless-${name}`), name, arguments: args })
@@ -1626,5 +1693,5 @@ describe('web tools offered by route readiness', () => {
 
 /** Preserve the default persona and exact section separators in the oracle. */
 function withPersona(...sections: string[]): string {
-  return ['You are an AI agent powered by DeepSeek Harness.', ...sections].join('\n\n')
+  return ['You are an AI agent powered by Mice.', ...sections].join('\n\n')
 }

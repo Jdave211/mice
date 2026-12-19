@@ -5,19 +5,19 @@
 - heading "思考过程机器翻译" [level=3]
 - text: v{{version}} 实验性
 - paragraph:
-  - code: "@deepseek-ai/dsh-experimental-cot-translation-bundle"
+  - code: "@mice-ai/mice-experimental-cot-translation-bundle"
 - paragraph: 智能体输出时，把展开的“思考”行翻译成你选择的语言，点击“查看原文”可切换回原文。
 - region "详细介绍":
   - paragraph:
     - img "展开的思考行从英文翻译成中文，并显示“查看原文”按钮"
 - paragraph: 展开的思考内容会发送给所选翻译服务，可能包含私有代码或对话细节。
-- paragraph: 每个未缓存片段都会通过所选账号或官方 API 凭据单独发送一次付费的 DeepSeek Flash 请求；重新展开会复用已保存的译文，更改服务、语言、原文或请求设置可能发送新的付费请求
+- paragraph: 每个未缓存片段都会通过所选账号或官方 API 凭据单独发送一次付费的 Mice Flash 请求；重新展开会复用已保存的译文，更改服务、语言、原文或请求设置可能发送新的付费请求
 - text: 翻译服务 已覆盖
 - button "恢复默认"
 - combobox "翻译服务":
   - option "Bing"
   - option "Google"
-  - option "DeepSeek Flash · 账号（付费）" [selected]
+  - option "Mice Flash · 账号（付费）" [selected]
 - text: 目标语言 已覆盖
 - button "恢复默认"
 - textbox "目标语言":
@@ -31,13 +31,13 @@
   - listitem:
     - text: 翻译服务 提供机器翻译，并复用会话中已保存的翻译结果。
     - code: translator
-    - code: "@deepseek-ai/dsh-experimental-translator"
+    - code: "@mice-ai/mice-experimental-translator"
     - text: 运行中
     - switch "启用组件 翻译服务" [checked]
   - listitem:
     - text: 思考过程机器翻译 将展开的思考内容机器翻译为其他语言。
     - code: cot-translation
-    - code: "@deepseek-ai/dsh-experimental-client-ui-cot-translation"
+    - code: "@mice-ai/mice-experimental-client-ui-cot-translation"
     - text: 运行中
     - switch "启用组件 思考过程机器翻译" [checked]
 - heading "来源信息" [level=4]

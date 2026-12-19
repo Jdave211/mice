@@ -1,21 +1,21 @@
 /** Optional Computer Use controls mounted through existing plugin-page and overlay slots. */
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-cua/remote'
-import type { TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
-import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
-import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
-import type { ComposerChainProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
+import type { Context } from '@mice-ai/cordis'
+import type {} from '@mice-ai/mice-cua/remote'
+import type { TypertRemoteContribution } from '@mice-ai/mice-typert-protocol'
+import type {} from '@mice-ai/mice-api-remotes/client'
+import type {} from '@mice-ai/mice-client-locale/client'
+import type {} from '@mice-ai/mice-client-ui-renderer/client'
+import type {} from '@mice-ai/mice-client-ui-layout/client'
+import type {} from '@mice-ai/mice-client-ui-plugin-manager/client'
+import type {} from '@mice-ai/mice-client-ui-settings/client'
+import type { ComposerChainProps } from '@mice-ai/mice-client-ui-conversation/client'
 import { ApplicationApproval, selectApplicationApproval } from './ApplicationApproval.tsx'
 import { PermissionController } from './controller.ts'
 import { readNativePlatforms } from './native-provider.ts'
 import { PermissionPanel, PermissionSetup, PermissionToast } from './PermissionPanel.tsx'
 import { en, ja, es, fr, de, ru, pt, NS, zh, type CuaPermissionLocaleKey } from './locales.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@mice-ai/mice-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Native permission controls and application consent. */
     cuaPermissions: CuaPermissionLocaleKey
@@ -47,7 +47,7 @@ export async function mountCuaPermissions(ctx: Context, contribution: TypertRemo
       inject: () => ({ resolveText: (text: { en: string; [locale: string]: string }) => ctx.locale.resolveText(text) }),
     }, ApplicationApproval))
     ctx.inject(['pluginChanges'], (scope) => {
-      const changes = scope.pluginChanges.bundle('@deepseek-ai/dsh-cua-bundle')
+      const changes = scope.pluginChanges.bundle('@mice-ai/mice-cua-bundle')
       const synchronize = () => { controller.setChanging(changes.getSnapshot()) }
       synchronize()
       scope.effect(() => {
@@ -68,10 +68,10 @@ export async function mountCuaPermissions(ctx: Context, contribution: TypertRemo
     ctx.effect(() => () => controller.dispose())
     ctx.on('connection/reset', face.refresh)
     ctx.slots.inject('plugins.bundle.config', () => ctx.slots.register({
-      name: 'plugins.bundle.config', key: '@deepseek-ai/dsh-cua-bundle', locale: NS, inject: () => settings,
+      name: 'plugins.bundle.config', key: '@mice-ai/mice-cua-bundle', locale: NS, inject: () => settings,
     }, PermissionPanel))
     ctx.slots.inject('plugins.bundle.activation', () => ctx.slots.register({
-      name: 'plugins.bundle.activation', key: '@deepseek-ai/dsh-cua-bundle', locale: NS, inject: () => face,
+      name: 'plugins.bundle.activation', key: '@mice-ai/mice-cua-bundle', locale: NS, inject: () => face,
     }, PermissionSetup))
     ctx.slots.inject('shell.overlay', () => ctx.slots.register({
       name: 'shell.overlay', id: 'cua-permission-outcome', locale: NS, inject: () => face,

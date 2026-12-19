@@ -30,7 +30,7 @@ const names = (branches: readonly ForgeBaseBranch[]): string[] => branches.map(b
  * remote-only `origin/release` at the first of those commits.
  */
 async function project(): Promise<{ root: string; repo: string; first: string; second: string }> {
-  const { path, remove } = await scratch('dsh-forge-head-')
+  const { path, remove } = await scratch('mice-forge-head-')
   cleanups.push(remove)
   const repo = await repository(path)
   await git(repo, 'remote', 'add', 'origin', 'https://fake.test/octo/demo.git')
@@ -120,7 +120,7 @@ describe('forgePanel local changes of a branch no worktree has checked out', () 
   })
 
   it('compares a branch with the Session\'s own HEAD in a repository without a remote', async () => {
-    const { path, remove } = await scratch('dsh-forge-head-')
+    const { path, remove } = await scratch('mice-forge-head-')
     cleanups.push(remove)
     const repo = await repository(path)
     await git(repo, 'checkout', '--quiet', '-b', 'feature')

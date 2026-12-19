@@ -1,6 +1,6 @@
-# Publish the dsh release sequence to npm and dispatch any selected companion
+# Publish the mice release sequence to npm and dispatch any selected companion
 # releases from the same tag. Each companion owns its approval and retry.
-name: Release publish (dsh)
+name: Release publish (mice)
 
 on:
   workflow_dispatch:
@@ -16,11 +16,11 @@ on:
         required: false
         default: false
       publish-python:
-        description: Publish the Python SDK and runtime to public PyPI from the selected dsh-v* tag.
+        description: Publish the Python SDK and runtime to public PyPI from the selected mice-v* tag.
         type: boolean
         default: false
       deploy-docs:
-        description: Deploy the documentation site from the selected dsh-v* tag.
+        description: Deploy the documentation site from the selected mice-v* tag.
         type: boolean
         default: false
 
@@ -30,14 +30,14 @@ permissions:
 
 env:
   PRIMARY_NODE_VERSION: '^24.22.3'
-  DSH_TELEMETRY_DISABLED: '1'
+  MICE_TELEMETRY_DISABLED: '1'
   # Experimental TypeScript compiler switch (docs/development.md#typescript-project-layout).
-  DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
+  MICE_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.MICE_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
 
 jobs:
   dispatch-python:
     name: Start Python release
-    if: inputs.publish-python && startsWith(github.ref, 'refs/tags/dsh-v')
+    if: inputs.publish-python && startsWith(github.ref, 'refs/tags/mice-v')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -58,7 +58,7 @@ jobs:
 
   dispatch-docs:
     name: Start documentation deployment
-    if: inputs.deploy-docs && startsWith(github.ref, 'refs/tags/dsh-v')
+    if: inputs.deploy-docs && startsWith(github.ref, 'refs/tags/mice-v')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -78,7 +78,7 @@ jobs:
           printf 'Started [Deploy documentation](%s) for `%s`.\n' "$run_url" "$GITHUB_REF_NAME" >> "$GITHUB_STEP_SUMMARY"
 
   cua-helper-macos:
-    if: startsWith(github.ref, 'refs/tags/dsh-v') || inputs.skip-tag-check
+    if: startsWith(github.ref, 'refs/tags/mice-v') || inputs.skip-tag-check
     uses: ./.github/workflows/cua-helper-package-macos.yml
     with:
       reuse: true
@@ -86,7 +86,7 @@ jobs:
       cua_macos_run_id: ${{ inputs.cua_macos_run_id }}
 
   cua-helper-windows:
-    if: startsWith(github.ref, 'refs/tags/dsh-v') || inputs.skip-tag-check
+    if: startsWith(github.ref, 'refs/tags/mice-v') || inputs.skip-tag-check
     uses: ./.github/workflows/cua-helper-package-windows.yml
 
   pack:
@@ -132,7 +132,7 @@ jobs:
       - name: Verify release version
         env:
           RELEASE_PUBLISH: 'true'
-        run: pnpm run release:verify --family dsh ${{ inputs.skip-tag-check && '--skip-tag-check' || '' }}
+        run: pnpm run release:verify --family mice ${{ inputs.skip-tag-check && '--skip-tag-check' || '' }}
 
       - name: Download selected macOS CUA helper
         uses: actions/download-artifact@v8.0.1
@@ -167,7 +167,7 @@ jobs:
           test ! -e "$dest"
           mkdir -p "$dest"
           unzip -q dist/cua-helper-windows/cua-helper-win-x64.zip -d "$dest"
-          test -f "$dest/dsh-cua-windows.exe"
+          test -f "$dest/mice-cua-windows.exe"
 
       - name: Record CUA helper builds and publication retry instructions
         env:
@@ -179,13 +179,13 @@ jobs:
           {
             printf '采用 macOS CUA helper 构建 run ID `%s`，artifact ID `%s`。\n\n' "$CUA_MACOS_RUN_ID" "$CUA_MACOS_ARTIFACT_ID"
             printf '采用 Windows CUA helper 构建 run ID `%s`，artifact ID `%s`。\n\n' "$CUA_WINDOWS_RUN_ID" "$CUA_WINDOWS_ARTIFACT_ID"
-            printf '%s\n\n' 'npm 部分发布失败时，只重跑 Publish to npm job，复用原 dsh-npm-tarballs；不要重跑全部 job。'
+            printf '%s\n\n' 'npm 部分发布失败时，只重跑 Publish to npm job，复用原 mice-npm-tarballs；不要重跑全部 job。'
             printf '需要重新打包时，可留空自动查找，或填写 `cua_macos_run_id=%s` 指定该 helper；源码和构建配置必须匹配。\n' "$CUA_MACOS_RUN_ID"
           } >> "$GITHUB_STEP_SUMMARY"
 
       # pnpm's default scheduler width; the recorded publish order drives publication.
       - name: Pack release tarballs
-        run: pnpm run release:pack --family dsh --out dist/npm
+        run: pnpm run release:pack --family mice --out dist/npm
 
       # The harness packages declare the vendored framework as a peer, and this
       # verification must not depend on the registry already carrying matching
@@ -195,7 +195,7 @@ jobs:
       - name: Pack the vendored framework for verification
         run: pnpm run release:pack --family vendor --out dist/npm-vendor
 
-      # dsh-sandbox-local declares the Landlock entry as a runtime dependency, so
+      # mice-sandbox-local declares the Landlock entry as a runtime dependency, so
       # the verification needs its tarball. Its platform packages stay out: they
       # are optional, and building them needs a musl toolchain per architecture.
       - name: Pack the Landlock entry for verification
@@ -204,11 +204,11 @@ jobs:
           pnpm --dir native/system/packages/entry pack --pack-destination "$PWD/dist/npm-landlock"
 
       - name: Verify packed install
-        run: pnpm run release:verify-packed-install --family dsh --from dist/npm --from dist/npm-vendor --from dist/npm-landlock
+        run: pnpm run release:verify-packed-install --family mice --from dist/npm --from dist/npm-vendor --from dist/npm-landlock
 
       - uses: actions/upload-artifact@v7.0.1
         with:
-          name: dsh-npm-tarballs
+          name: mice-npm-tarballs
           path: dist/npm/*
           if-no-files-found: error
           retention-days: 7
@@ -246,10 +246,10 @@ jobs:
 
       - uses: actions/download-artifact@v8.0.1
         with:
-          name: dsh-npm-tarballs
+          name: mice-npm-tarballs
           path: dist/npm
 
       - name: Publish tarballs
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: pnpm run release:publish --family dsh --from dist/npm
+        run: pnpm run release:publish --family mice --from dist/npm

@@ -1,5 +1,5 @@
 - insert:
     - id: feishu
-      name: '@deepseek-ai/dsh-feishu'
+      name: '@mice-ai/mice-feishu'
       config:
         binDir: !!js process.cwd() + '/feishu-bin'

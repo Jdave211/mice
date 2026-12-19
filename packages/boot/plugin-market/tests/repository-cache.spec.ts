@@ -6,8 +6,8 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import * as atomicWrite from '@deepseek-ai/dsh-atomic-write'
-import { DetailFailure } from '@deepseek-ai/dsh-plugin-detail'
+import * as atomicWrite from '@mice-ai/mice-atomic-write'
+import { DetailFailure } from '@mice-ai/mice-plugin-detail'
 import { RepositoryCache, type RepositoryCacheOptions } from '../src/repository-cache.ts'
 
 /** Await a rejection that matches `fields` and whose message contains `message`. */
@@ -27,7 +27,7 @@ beforeEach(() => {
   // Git quotes fixture paths in the refusals the cache classifies, and the cache reads a network failure word such as
   // `SSL` or `TLS` anywhere in that output (#9255). The random part of the root is hexadecimal, which spells none of
   // these words; the letters `mkdtemp` draws can.
-  root = join(tmpdir(), `dsh-plugin-market-repositories-${randomBytes(8).toString('hex')}`)
+  root = join(tmpdir(), `mice-plugin-market-repositories-${randomBytes(8).toString('hex')}`)
   mkdirSync(root)
   // Git reads no configuration of the developer running the tests.
   mkdirSync(join(root, 'home'))
@@ -202,8 +202,8 @@ it('reports an unreachable host as a network failure, a failed local command as 
   // A clone whose commit refs cannot be written fails a local command after a successful fetch; that says nothing about
   // the repository, and the clone is deleted.
   const [clone] = readdirSync(join(root, 'cache'))
-  rmSync(join(root, 'cache', clone as string, 'refs', 'dsh'), { recursive: true })
-  writeFileSync(join(root, 'cache', clone as string, 'refs', 'dsh'), 'not a directory')
+  rmSync(join(root, 'cache', clone as string, 'refs', 'mice'), { recursive: true })
+  writeFileSync(join(root, 'cache', clone as string, 'refs', 'mice'), 'not a directory')
   writeFileSync(join(source.dir, 'README.md'), 'y')
   git(source.dir, 'commit', '--quiet', '-am', 'next')
   const broken = repositories.read(source.url, git(source.dir, 'rev-parse', 'HEAD'), 'README.md', 100, signal)
@@ -388,7 +388,7 @@ it.each(['in-process queue', 'shared file lock'] as const)('cancels a Git index 
   const dir = join(root, 'cache', cloneName(`index\0${url}`))
   mkdirSync(dirname(dir), { recursive: true })
   git(root, 'clone', '--bare', '--quiet', source.url, dir)
-  git(dir, 'update-ref', `refs/dsh/${source.commit}`, source.commit)
+  git(dir, 'update-ref', `refs/mice/${source.commit}`, source.commit)
   // A rebuilt cache must fail locally instead of trying to connect to the example remote.
   writeFileSync(join(root, 'home', '.gitconfig'), `[url "${source.url}"]\n insteadOf = ${url}\n`)
   const marker = join(dir, 'holder-marker')

@@ -1,16 +1,16 @@
-/** Invalid completed tool arguments from the DeepSeek Messages adapter are retried under the default retry codes. */
+/** Invalid completed tool arguments from the Mice Messages adapter are retried under the default retry codes. */
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterEach, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import * as LlmDeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@mice-ai/cordis'
+import { createUserMessage } from '@mice-ai/mice-llm'
+import AgentLoop from '@mice-ai/mice-agent-loop'
+import { mountAgentLoopTestDependencies } from '@mice-ai/mice-agent-loop-testkit'
+import * as LlmMice from '@mice-ai/mice-llm-compat-api-key'
+import MiceAuth from '@mice-ai/mice-compat-auth'
+import type { SessionId } from '@mice-ai/mice-session'
+import { defineContentToolFixture } from '@mice-ai/mice-tool-testkit'
+import { brandString } from '@mice-ai/mice-brand'
 import * as Retry from '../src/index.ts'
 
 const cleanups: (() => Promise<void>)[] = []
@@ -21,7 +21,7 @@ afterEach(async () => {
   if (failure?.status === 'rejected') throw failure.reason
 })
 
-const start = { type: 'message_start', message: { id: 'msg', model: 'deepseek-v4-flash', usage: { input_tokens: 3, output_tokens: 0 } } }
+const start = { type: 'message_start', message: { id: 'msg', model: 'compat-v4-flash', usage: { input_tokens: 3, output_tokens: 0 } } }
 const stop = (reason: string) => [
   { type: 'message_delta', delta: { stop_reason: reason }, usage: { output_tokens: 2 } },
   { type: 'message_stop' },
@@ -55,14 +55,14 @@ async function messagesServer(responses: object[][]): Promise<{ url: string; req
   return { url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, requests }
 }
 
-it('retries invalid DeepSeek tool arguments under the default retry codes and completes the turn', async () => {
+it('retries invalid Mice tool arguments under the default retry codes and completes the turn', async () => {
   const server = await messagesServer([toolUse('{"tasks": [{"id": "probe"'), toolUse('{}'), text('counted once')])
-  vi.stubEnv('DEEPSEEK_API_KEY', 'mock-key')
+  vi.stubEnv('MICE_API_KEY', 'mock-key')
   const ctx = new Context()
   cleanups.push(() => ctx.fiber.dispose())
   await mountAgentLoopTestDependencies(ctx)
-  await ctx.plugin(DeepSeekAuth)
-  await ctx.plugin(LlmDeepSeek, {
+  await ctx.plugin(MiceAuth)
+  await ctx.plugin(LlmMice, {
     baseURL: server.url,
     retryPolicy: { mode: 'normal', backoff: { initialDelayMs: 1, maxDelayMs: 1, jitterRatio: 0 } },
   })
@@ -73,7 +73,7 @@ it('retries invalid DeepSeek tool arguments under the default retry codes and co
     name: 'count', description: 'Count executions', parameters: {},
     async execute() { executions++; return [{ type: 'text', text: 'counted' }] },
   })))
-  const agent = await ctx.agentLoop.create(brandString<SessionId>('invalid-tool-arguments'), { provider: 'deepseek-official', model: 'deepseek-flash' })
+  const agent = await ctx.agentLoop.create(brandString<SessionId>('invalid-tool-arguments'), { provider: 'compat-official', model: 'compat-flash' })
   agent.followup(createUserMessage({ source: { kind: 'user' }, content: [{ type: 'text', text: 'count once' }] }))
   await agent.whenIdle()
 

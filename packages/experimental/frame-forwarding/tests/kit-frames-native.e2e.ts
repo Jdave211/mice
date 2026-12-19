@@ -14,7 +14,7 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { SharedTextureNativeSink, SharedTextureService } from '@deepseek-ai/dsh-shared-texture'
+import type { SharedTextureNativeSink, SharedTextureService } from '@mice-ai/mice-shared-texture'
 import type { EditorDocument } from '@deepseek-ai/libreoffice-kit/editor'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { FrameForwarder } from '../src/host/forwarder.ts'
@@ -111,7 +111,7 @@ describe.skipIf(!available)('LibreOffice Kit frames through the built receiver a
   }
 
   beforeAll(async () => {
-    temporary = await mkdtemp(join(tmpdir(), 'dsh-frame-forwarding-kit-'))
+    temporary = await mkdtemp(join(tmpdir(), 'mice-frame-forwarding-kit-'))
     const library = join(temporary, 'surface-pixel.node')
     const build = spawnSync('clang++', ['-arch', process.arch === 'x64' ? 'x86_64' : 'arm64', '-std=c++17', `-I${nodeHeaders}`,
       '-DNAPI_VERSION=8', '-shared', '-undefined', 'dynamic_lookup', pixelSource, '-framework', 'IOSurface', '-o', library],

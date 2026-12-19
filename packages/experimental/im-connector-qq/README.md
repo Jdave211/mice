@@ -3,13 +3,13 @@ description: "QQ official bots for the IM connector: the qq platform, bot bindin
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-im-connector-qq
+# @mice-ai/mice-im-connector-qq
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-Run QQ official bots through [`@deepseek-ai/dsh-im-connector`](../im-connector/README.md). The plugin registers the `qq` platform: each bot runs one [`@deepseek-ai/cordis-plugin-im-adapter-qq`](../../../vendor/im/adapter-qq/src/index.ts) instance with the bot's own application. A human binds a bot by scanning a QR code with mobile QQ, and a readiness check reports whether the platform accepts the bot's credentials.
+Run QQ official bots through [`@mice-ai/mice-im-connector`](../im-connector/README.md). The plugin registers the `qq` platform: each bot runs one [`@mice-ai/cordis-plugin-im-adapter-qq`](../../../vendor/im/adapter-qq/src/index.ts) instance with the bot's own application. A human binds a bot by scanning a QR code with mobile QQ, and a readiness check reports whether the platform accepts the bot's credentials.
 
 ## Table of Contents
 
@@ -25,11 +25,11 @@ Run QQ official bots through [`@deepseek-ai/dsh-im-connector`](../im-connector/R
 <a id="use-this-package"></a>
 ## Use this package
 
-Mount the plugin after the connector, with `@deepseek-ai/cordis-plugin-http` and `@deepseek-ai/cordis-plugin-im-core`. It has no configuration.
+Mount the plugin after the connector, with `@mice-ai/cordis-plugin-http` and `@mice-ai/cordis-plugin-im-core`. It has no configuration.
 
 ```yaml
 - id: im-connector-qq
-  name: '@deepseek-ai/dsh-im-connector-qq'
+  name: '@mice-ai/mice-im-connector-qq'
 ```
 
 ### Bot options
@@ -47,7 +47,7 @@ The Satori bot id of a bot is `qq:<appId>`.
 
 ### Bind a bot by scanning
 
-`ctx.imConnector.provision({ platform: 'qq', label, options, access, interaction })` creates a bind task and sends one notice whose `url` is the bind page. A surface shows the URL as a QR code for mobile QQ and as a link. When the task expires before the human finishes, the run creates a new task and sends a notice with the new page, until the request's signal aborts. Once the human binds a bot, the connector stores it with the bot's credentials and the scanning user's open id as `owner`; with `admitOwner: true` the owner is also added to `access.users`. The page names the integration with the source `dsh-qqbot`.
+`ctx.imConnector.provision({ platform: 'qq', label, options, access, interaction })` creates a bind task and sends one notice whose `url` is the bind page. A surface shows the URL as a QR code for mobile QQ and as a link. When the task expires before the human finishes, the run creates a new task and sends a notice with the new page, until the request's signal aborts. Once the human binds a bot, the connector stores it with the bot's credentials and the scanning user's open id as `owner`; with `admitOwner: true` the owner is also added to `access.users`. The page names the integration with the source `mice-qqbot`.
 
 A bot whose credentials the human already has is created with `ctx.imConnector.create` from its AppID and AppSecret.
 
@@ -102,7 +102,7 @@ Independent: the plugin starts no model request and adds no text to one.
 
 <a id="known-limitations-and-deferred-work"></a>
 
-The following constraints apply to `@deepseek-ai/dsh-im-connector-qq`:
+The following constraints apply to `@mice-ai/mice-im-connector-qq`:
 
 - **The bind endpoints are not publicly documented** — the flow follows the platform's own scan-binding client, and a change on the platform side needs a change here.
 - **Gateway intents are not checked** — the platform offers no read of an application's granted intents; a bot whose application lacks group or C2C message intents is reported `ready` and fails when its gateway connects.

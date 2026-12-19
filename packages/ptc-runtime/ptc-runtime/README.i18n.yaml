@@ -5,66 +5,66 @@
 /:
   en: 8904d5f5d5251a83
   zh: 69b48f289b0416f0
-/deepseek-ai-dsh-ptc-runtime:
-  en: cced8c691b58657a
-  zh: 3da9cdf76a1a07ff
-/deepseek-ai-dsh-ptc-runtime/summary:
-  en: 6bf8184a933be9fa
-  zh: 19fe0bb198744a77
-/deepseek-ai-dsh-ptc-runtime/table-of-contents:
+/mice-ai-mice-ptc-runtime:
+  en: 8fc9c52273b7f543
+  zh: 032bdc41663dd10f
+/mice-ai-mice-ptc-runtime/summary:
+  en: 02439248ed54f40c
+  zh: a5ef919edb14cbb1
+/mice-ai-mice-ptc-runtime/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-ptc-runtime/use-this-package:
-  en: df15422e3f35d6e0
-  zh: da56702eb2d50c05
-/deepseek-ai-dsh-ptc-runtime/use-this-package/run-a-program:
-  en: e4b925308deb9391
-  zh: 3fa9583cbf831e8d
-/deepseek-ai-dsh-ptc-runtime/use-this-package/choose-a-backend:
-  en: b503bd355f7d64d8
-  zh: 73caea8040d071c9
-/deepseek-ai-dsh-ptc-runtime/use-this-package/name-your-bindings:
+/mice-ai-mice-ptc-runtime/use-this-package:
+  en: 51bb40f3b69742ac
+  zh: 1507e4f4b1a34b21
+/mice-ai-mice-ptc-runtime/use-this-package/run-a-program:
+  en: 58e3db959946cdf6
+  zh: 9937fd0b9f24c7f7
+/mice-ai-mice-ptc-runtime/use-this-package/choose-a-backend:
+  en: b7f80b127d302b3e
+  zh: fde64959f77928d2
+/mice-ai-mice-ptc-runtime/use-this-package/name-your-bindings:
   en: b770e26d4e3906d3
   zh: 97e6a4ecb7dc15f2
-/deepseek-ai-dsh-ptc-runtime/use-this-package/what-can-go-wrong:
+/mice-ai-mice-ptc-runtime/use-this-package/what-can-go-wrong:
   en: d09e31a38ae40138
   zh: 33b2172fb3e57ade
-/deepseek-ai-dsh-ptc-runtime/understand-the-implementation:
+/mice-ai-mice-ptc-runtime/understand-the-implementation:
   en: 686d570f5e669fa4
   zh: 2075cf27c30f251a
-/deepseek-ai-dsh-ptc-runtime/understand-the-implementation/design-concept:
-  en: ad4e6e6c9f0fe4a5
-  zh: 0e384b103eaa5e51
-/deepseek-ai-dsh-ptc-runtime/understand-the-implementation/service-api:
-  en: 1d7a792c9a78a517
-  zh: b49bddf18c259edc
-/deepseek-ai-dsh-ptc-runtime/understand-the-implementation/vocabulary:
+/mice-ai-mice-ptc-runtime/understand-the-implementation/design-concept:
+  en: eb92729295a74707
+  zh: f6e3d257e37b2851
+/mice-ai-mice-ptc-runtime/understand-the-implementation/service-api:
+  en: 821a508134feab05
+  zh: bf1784305dc3657b
+/mice-ai-mice-ptc-runtime/understand-the-implementation/vocabulary:
   en: a499ed426b20e296
   zh: 53a2bdb062cf85ba
-/deepseek-ai-dsh-ptc-runtime/understand-the-implementation/binding-exclusions:
+/mice-ai-mice-ptc-runtime/understand-the-implementation/binding-exclusions:
   en: d789477b517ac7a2
   zh: abd7b26775494056
-/deepseek-ai-dsh-ptc-runtime/understand-the-implementation/source-map:
+/mice-ai-mice-ptc-runtime/understand-the-implementation/source-map:
   en: 9aac7516a53e3b41
   zh: 56373e751fd97c37
-/deepseek-ai-dsh-ptc-runtime/further-exploration:
-  en: 552a3fb04184d5f5
-  zh: 440a9a7c61d20f76
-/deepseek-ai-dsh-ptc-runtime/model-experience:
-  en: 8dbdcabac871fe89
-  zh: 94ef185ea21502c1
-/deepseek-ai-dsh-ptc-runtime/model-experience/kv-cache-effect:
+/mice-ai-mice-ptc-runtime/further-exploration:
+  en: 7cdc9ada3206be95
+  zh: f1fc2ce92427a346
+/mice-ai-mice-ptc-runtime/model-experience:
+  en: 3011a2df55d7405a
+  zh: 8e0b656d6c6f34d0
+/mice-ai-mice-ptc-runtime/model-experience/kv-cache-effect:
   en: 40294c1c31b74824
   zh: 081cebc2e2650f03
-/deepseek-ai-dsh-ptc-runtime/known-limitations-and-deferred-work:
+/mice-ai-mice-ptc-runtime/known-limitations-and-deferred-work:
   en: 11bf73cc8d315c8b
   zh: cf31f6b353584241
-/deepseek-ai-dsh-ptc-runtime/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-ptc-runtime/known-limitations-and-deferred-work/dev-note:
   en: d56846da29ad869c
   zh: 0397151a7e29b8ba
-/deepseek-ai-dsh-ptc-runtime/known-limitations-and-deferred-work/dev-note/retained-state:
+/mice-ai-mice-ptc-runtime/known-limitations-and-deferred-work/dev-note/retained-state:
   en: cd86d95f288b86dc
   zh: 2157b7a97eb62667
-/deepseek-ai-dsh-ptc-runtime/known-limitations-and-deferred-work/dev-note/future-container-backend:
+/mice-ai-mice-ptc-runtime/known-limitations-and-deferred-work/dev-note/future-container-backend:
   en: 2b94202842f0556c
   zh: 5aa0311fa621a018

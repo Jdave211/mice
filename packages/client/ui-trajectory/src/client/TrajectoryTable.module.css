@@ -1,6 +1,6 @@
 .split {
-  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
-  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+  --mice-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --mice-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
 
   position: relative;
   display: flex;
@@ -18,7 +18,7 @@
   min-width: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  padding-bottom: var(--dsh-trajectory-bottom-clearance, 0px);
+  padding-bottom: var(--mice-trajectory-bottom-clearance, 0px);
   container: trajectory-table / inline-size;
 }
 
@@ -1029,7 +1029,7 @@
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  padding-bottom: var(--dsh-trajectory-bottom-clearance, 0px);
+  padding-bottom: var(--mice-trajectory-bottom-clearance, 0px);
   scrollbar-gutter: stable;
 }
 
@@ -1037,7 +1037,7 @@
   display: flex;
   box-sizing: border-box;
   flex-direction: column;
-  padding-bottom: calc(12px + var(--dsh-trajectory-bottom-clearance, 0px));
+  padding-bottom: calc(12px + var(--mice-trajectory-bottom-clearance, 0px));
   overflow: hidden;
 }
 
@@ -1056,19 +1056,19 @@
 }
 
 .summaryScrollRegion {
-  --dsh-scrollbar-thumb: transparent;
-  --dsh-scrollbar-thumb-hover: transparent;
+  --mice-scrollbar-thumb: transparent;
+  --mice-scrollbar-thumb-hover: transparent;
 }
 
 .summaryScrollRegion:focus-within {
-  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
-  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+  --mice-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --mice-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
 }
 
 @media (hover: hover) {
   .summaryScrollRegion:hover {
-    --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
-    --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+    --mice-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+    --mice-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
   }
 }
 
@@ -1539,8 +1539,8 @@
 }
 
 .thinkingQuote {
-  --dsh-content-font-size-secondary: 13px;
-  --dsh-content-font-delta-secondary: 0px;
+  --mice-content-font-size-secondary: 13px;
+  --mice-content-font-delta-secondary: 0px;
   margin: 6px 14px 0 12px;
   padding-left: 6px;
   border-left: 2px solid var(--dsw-alias-markdown-citation);

@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-03-session-workspace-root.md
 /agent-note-session-workspace-root:
-  en: f746e6645bc11001
-  zh: b7666200c98a96fc
+  en: 5d55d1e3d5577eeb
+  zh: 55f28c68a23b2bfe
 /agent-note-session-workspace-root/problem:
   en: 6938aa715106bb99
   zh: ea1497b337712f33
 /agent-note-session-workspace-root/decision:
-  en: 8b86ea995b0f8044
-  zh: edf88155c8499940
+  en: 67f42b5cf3413fc7
+  zh: b459286674b81695
 /agent-note-session-workspace-root/alternatives-considered:
-  en: 8a4859a6f96ef49e
-  zh: fa7088d29ebe3dd6
+  en: be8fbc0844d0f340
+  zh: dca0a85ef261960e
 /agent-note-session-workspace-root/consequences:
   en: a6bf8aa40464f524
   zh: 61997dc31615bdbb

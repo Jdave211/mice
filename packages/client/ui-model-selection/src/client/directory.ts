@@ -4,17 +4,17 @@
  * Session's durable selection projection, then submit through the same
  * selectModel call. A switch made in either entry updates this shared state.
  */
-import type { ModelSelectionProjection } from '@deepseek-ai/dsh-agent/types'
-import type { TrackProductEvent } from '@deepseek-ai/dsh-client-product-analytics/client'
+import type { ModelSelectionProjection } from '@mice-ai/mice-agent/types'
+import type { TrackProductEvent } from '@mice-ai/mice-client-product-analytics/client'
 import type {
   ModelSelection, SessionSelectModelValue,
-} from '@deepseek-ai/dsh-api-remotes/client'
-import type { ModelCatalogFailure, ModelProviderGroup } from '@deepseek-ai/dsh-api-settings-controller/types'
-import type { SubagentAddress } from '@deepseek-ai/dsh-subagent/client'
-import type { SessionId } from '@deepseek-ai/dsh-api-remotes/client'
-import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
-import type { ObservableSnapshot, SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+} from '@mice-ai/mice-api-remotes/client'
+import type { ModelCatalogFailure, ModelProviderGroup } from '@mice-ai/mice-api-settings-controller/types'
+import type { SubagentAddress } from '@mice-ai/mice-subagent/client'
+import type { SessionId } from '@mice-ai/mice-api-remotes/client'
+import type { RemoteResult } from '@mice-ai/mice-typert-protocol'
+import type { ObservableSnapshot, SnapshotStore } from '@mice-ai/mice-client-store'
+import { createSnapshotStore } from '@mice-ai/mice-client-store'
 import type { ModelCatalogDirectory } from './catalog.ts'
 
 /** Directory snapshot both entries render from. */

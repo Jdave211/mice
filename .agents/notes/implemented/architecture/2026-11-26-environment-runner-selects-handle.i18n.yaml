@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-26-environment-runner-selects-handle.md
 /agent-note-environment-runners-select-the-handle-per-run:
-  en: 2769179b7d720ff6
-  zh: 6f427cbd281ebd40
+  en: 9cba8bd55e2b97ee
+  zh: 15f19a51409627b5
 /agent-note-environment-runners-select-the-handle-per-run/problem:
-  en: c27ce4578aee7289
-  zh: e5b40f8cdee99759
+  en: 5a08a6cc82aa5f3f
+  zh: 13148e6014bddd76
 /agent-note-environment-runners-select-the-handle-per-run/decision:
   en: be87e63aa73516a3
   zh: 1a2dff8fb2b21087

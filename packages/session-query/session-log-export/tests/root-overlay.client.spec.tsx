@@ -1,16 +1,16 @@
 // @vitest-environment jsdom
-import { SlotTestRuntime } from '@deepseek-ai/dsh-client-test-runtime'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { MenuRegistry } from '@deepseek-ai/dsh-client-ui-context-menu/src/client/registry.ts'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { ContextMenuTarget } from '@deepseek-ai/dsh-client-ui-context-menu/client'
-import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { SlotTestRuntime } from '@mice-ai/mice-client-test-runtime'
+import { LocaleRuntime } from '@mice-ai/mice-client-locale/client'
+import { MenuRegistry } from '@mice-ai/mice-client-ui-context-menu/src/client/registry.ts'
+import { createSnapshotStore } from '@mice-ai/mice-client-store'
+import type { ContextMenuTarget } from '@mice-ai/mice-client-ui-context-menu/client'
+import type { PropsRuntime } from '@mice-ai/mice-client-ui-slots/client'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import { apply, inject } from '../src/client/index.ts'
 
 // The test frame changes a real Session binding without depending on a feature Header.
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@mice-ai/mice-client-ui-slots/client' {
   interface SlotMap {
     'test.sessionLogExport.session': { kind: 'single'; scope: 'session' }
   }

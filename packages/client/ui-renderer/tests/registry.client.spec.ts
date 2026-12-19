@@ -5,15 +5,15 @@
  * contract (double install / not installed / non-root key), store instance
  * resolution and lifecycle on the ledger axis, and the entry-unload cascade.
  */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@mice-ai/cordis'
 import { describe, expect, it, vi } from 'vitest'
 import type { FC } from 'react'
-import { StaleAuthorizationError } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { ScopedStandardSourceBinding, SlotRendererHost } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { StaleAuthorizationError } from '@mice-ai/mice-client-ui-slots/client'
+import type { ScopedStandardSourceBinding, SlotRendererHost } from '@mice-ai/mice-client-ui-slots/client'
 import { SlotRegistry } from '../src/client/registry.ts'
 
 // Test-only slot keys (merged so the typed entries/spec faces accept them).
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@mice-ai/mice-client-ui-slots/client' {
   interface SlotMap {
     't.host': { kind: 'single'; scope: 'root' }
     't.maybe': { kind: 'single'; scope: 'session-maybe' }
@@ -273,12 +273,12 @@ describe('registering package', () => {
       outer = ctx
       ctx.plugin({ inject: ['slots'], apply: (child: Context) => { inner = child } })
     } })
-    Object.assign(outer!.fiber, { entry: { options: { name: '@acme/dsh-rows' } } })
+    Object.assign(outer!.fiber, { entry: { options: { name: '@acme/mice-rows' } } })
     inner!.slots.register({ name: 't.rows', id: 'nested' }, C)
     outer!.slots.register({ name: 't.rows', id: 'outer' }, C)
     b.erased.register({ name: 't.rows', id: 'root' }, C)
     expect(b.svc.entries('t.rows').map(entry => [entry.options.id, entry.module])).toEqual([
-      ['nested', '@acme/dsh-rows'], ['outer', '@acme/dsh-rows'], ['root', undefined],
+      ['nested', '@acme/mice-rows'], ['outer', '@acme/mice-rows'], ['root', undefined],
     ])
   })
 })

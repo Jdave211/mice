@@ -35,7 +35,7 @@ describe('web e2e: side conversations in the Session panel', () => {
     await page.setViewportSize({ width: 1600, height: 900 })
     tripwire = watchConsole(page)
     await page.addInitScript((sessionId) => {
-      localStorage.setItem('dsh.sessions.current', JSON.stringify({ sessionId }))
+      localStorage.setItem('mice.sessions.current', JSON.stringify({ sessionId }))
     }, id)
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
   })

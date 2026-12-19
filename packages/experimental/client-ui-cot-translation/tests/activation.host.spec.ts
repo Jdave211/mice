@@ -4,18 +4,18 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@mice-ai/cordis'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@mice-ai/mice-agent-loop-testkit'
 import { createSessionTestController } from '../../../api/session-controller/tests/test-remote.ts'
-import Translator from '@deepseek-ai/dsh-experimental-translator'
-import { SESSION_FORMAT_VERSION, type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import * as JsonlPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SessionQuery from '@deepseek-ai/dsh-session-query'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
+import Translator from '@mice-ai/mice-experimental-translator'
+import { SESSION_FORMAT_VERSION, type SessionId, SessionSeq } from '@mice-ai/mice-session'
+import * as JsonlPersistence from '@mice-ai/mice-session-persistence-jsonl'
+import SessionQuery from '@mice-ai/mice-session-query'
+import TypertRegistry from '@mice-ai/mice-typert-registry'
+import { RemoteError } from '@mice-ai/mice-typert-protocol'
 import { afterEach, expect, it, vi } from 'vitest'
 import CotTranslationController from '../src/index.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
 /** Real stored-session reads; this fixture does not provide full-text search. */
 class ReadOnlySessionQuery extends SessionQuery {
@@ -30,7 +30,7 @@ afterEach(async () => {
 })
 
 async function fixture(origin?: 'subagent') {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-cot-activation-'))
+  const root = await mkdtemp(join(tmpdir(), 'mice-cot-activation-'))
   cleanups.push(async () => { await rm(root, { recursive: true, force: true }) })
   const requests: string[] = []
   const server = createServer((request, response) => {

@@ -1,8 +1,8 @@
 /** Toolbar warning and non-modal details for the current preview’s missing fonts. */
 import { useCallback, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import clsx from 'clsx'
-import type { GlobalStandardProps, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { Button, IconCloseOutlineRegular, IconWarningTriangleOutlineRegular, Tooltip, useDismissOnOutsidePointer } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { GlobalStandardProps, PropsLocale } from '@mice-ai/mice-client-ui-slots/client'
+import { Button, IconCloseOutlineRegular, IconWarningTriangleOutlineRegular, Tooltip, useDismissOnOutsidePointer } from '@mice-ai/mice-client-ui-primitives/client'
 import common from '../TextPreview.module.css'
 import css from './FontNotice.module.css'
 
@@ -24,7 +24,7 @@ export function FontNotice({ fonts, t, Portal }: FontNoticeProps): ReactNode {
   const anchor = useRef<HTMLSpanElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const id = useId()
-  const anchorName = `--dsh-font-notice-${id.replace(/[^\w-]/g, '')}`
+  const anchorName = `--mice-font-notice-${id.replace(/[^\w-]/g, '')}`
   useDismissOnOutsidePointer(anchor, open, () => { setExpanded(false) }, panel)
   const closeDetails = useCallback((): void => {
     setExpanded(false)

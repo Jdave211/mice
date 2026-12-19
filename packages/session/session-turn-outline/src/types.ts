@@ -4,11 +4,11 @@
  * (zod, the projection definition). Host consumers import `./types`; client
  * aggregates import `./client`, which re-exports this module.
  *
- * @module @deepseek-ai/dsh-session-turn-outline/types
+ * @module @mice-ai/mice-session-turn-outline/types
  */
 
-import type { SessionSeq } from '@deepseek-ai/dsh-session/types'
-import type { SessionProjectionSummaryExcluded } from '@deepseek-ai/dsh-session-projection/types'
+import type { SessionSeq } from '@mice-ai/mice-session/types'
+import type { SessionProjectionSummaryExcluded } from '@mice-ai/mice-session-projection/types'
 
 export {}
 
@@ -38,7 +38,7 @@ export interface TurnOutlineState {
   readonly draft: string
 }
 
-declare module '@deepseek-ai/dsh-session-projection/types' {
+declare module '@mice-ai/mice-session-projection/types' {
   interface SessionProjectionMap {
     /**
      * Every started turn with its `turn/start` seq and bounded previews,

@@ -3,13 +3,13 @@ description: "MCP server manager for deployments, plugins, and management surfac
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-mcp-manager
+# @mice-ai/mice-mcp-manager
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-mcp-manager` manages a live fleet of MCP servers from two sources: entries in `config.servers` on its profile entry (editable through Settings), and entries that plugins and `@deepseek-ai/dsh-mcp-manager/server` rows register for their own lifetime. The manager mounts one `dsh-mcp-client` instance per enabled entry, adding, rebuilding, disabling, and removing instances live as either source changes. `ctx.mcpManager` aggregates every server's connection status, `restart` recovers a server whose reconnect budget ran out, `probe` tests an entry without touching the live instances, and `watch` streams the server list to Remote clients. `${credential:REF}` templates keep secrets out of entries; mcp-client handles credential rotation inside each instance.
+`mice-mcp-manager` manages a live fleet of MCP servers from two sources: entries in `config.servers` on its profile entry (editable through Settings), and entries that plugins and `@mice-ai/mice-mcp-manager/server` rows register for their own lifetime. The manager mounts one `mice-mcp-client` instance per enabled entry, adding, rebuilding, disabling, and removing instances live as either source changes. `ctx.mcpManager` aggregates every server's connection status, `restart` recovers a server whose reconnect budget ran out, `probe` tests an entry without touching the live instances, and `watch` streams the server list to Remote clients. `${credential:REF}` templates keep secrets out of entries; mcp-client handles credential rotation inside each instance.
 
 ## Table of Contents
 
@@ -25,11 +25,11 @@ English | [中文](README.zh.md)
 <a id="use-this-package"></a>
 ## Use this package
 
-Mount the manager once per Host. It creates its own MCP client host, the only way it validates, mounts, probes, and authorizes servers. The Web and Desktop profiles mount it as the `mcp-manager` row of [`dsh-web-app`](../../bundle/web-app/README.md), and the SDK profile mounts the same row through [`dsh-sdk-app`](../../bundle/sdk-app/README.md). Its volatile `config.servers` holds configured entries; Settings uses the owning entry id as its namespace (`mcp` in the examples below). A server can instead be [its own row](#declaring-a-server-as-its-own-row) beside the manager row. Credential templates and OAuth grants resolve through the credentials provider, so compose the row with `inject: [credentials]` wherever entries may use them.
+Mount the manager once per Host. It creates its own MCP client host, the only way it validates, mounts, probes, and authorizes servers. The Web and Desktop profiles mount it as the `mcp-manager` row of [`mice-web-app`](../../bundle/web-app/README.md), and the SDK profile mounts the same row through [`mice-sdk-app`](../../bundle/sdk-app/README.md). Its volatile `config.servers` holds configured entries; Settings uses the owning entry id as its namespace (`mcp` in the examples below). A server can instead be [its own row](#declaring-a-server-as-its-own-row) beside the manager row. Credential templates and OAuth grants resolve through the credentials provider, so compose the row with `inject: [credentials]` wherever entries may use them.
 
 ### When to choose it
 
-Choose the manager when the server set changes at runtime: a settings edit or a management surface adds, reconfigures, disables, or deletes configured servers, or an installed plugin brings its own server. Keep plain `dsh-mcp-client` rows instead when a deployment pins its servers in the composition, or when a server belongs to one agent preset rather than the whole Host; the manager governs the global plane only. Among managed servers, declare a server as [its own row](#declaring-a-server-as-its-own-row) when composition layers add, change, or switch servers independently, and keep `servers` for the set that Settings edits.
+Choose the manager when the server set changes at runtime: a settings edit or a management surface adds, reconfigures, disables, or deletes configured servers, or an installed plugin brings its own server. Keep plain `mice-mcp-client` rows instead when a deployment pins its servers in the composition, or when a server belongs to one agent preset rather than the whole Host; the manager governs the global plane only. Among managed servers, declare a server as [its own row](#declaring-a-server-as-its-own-row) when composition layers add, change, or switch servers independently, and keep `servers` for the set that Settings edits.
 
 ### Minimal configuration
 
@@ -37,7 +37,7 @@ One `cordis.yml` row mounts the manager; `servers` in its config is optional and
 
 ```yaml
 - id: mcp
-  name: '@deepseek-ai/dsh-mcp-manager'
+  name: '@mice-ai/mice-mcp-manager'
   inject: [credentials]
   config:
     servers:
@@ -73,20 +73,20 @@ A profile’s `cordis.patch.yml` replaces the entry’s complete `servers` map. 
 | `startupTimeoutMs` | `30,000` | Budget for template resolution, negotiation, connection, and initial tool discovery |
 | `toolCallTimeoutMs` / `closeTimeoutMs` / `reconnect` / `toolLoading` | mcp-client defaults | Per-server overrides; `toolLoading: on-demand` lets agents [load the server's tools when they need them](../mcp-client/README.md#on-demand-tool-loading) |
 
-The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-mcp-manager) is the exhaustive source for every accepted field.
+The generated [configuration catalog](../../../docs/config-catalog.md#mice-aimice-mcp-manager) is the exhaustive source for every accepted field.
 
 <a id="declaring-a-server-as-its-own-row"></a>
 ### Declaring a server as its own row
 
-A `@deepseek-ai/dsh-mcp-manager/server` row declares one server beside the manager row. Its config is `serverName` and the fields of one `servers` entry except `enabled`:
+A `@mice-ai/mice-mcp-manager/server` row declares one server beside the manager row. Its config is `serverName` and the fields of one `servers` entry except `enabled`:
 
 ```yaml
 - id: mcp
-  name: '@deepseek-ai/dsh-mcp-manager'
+  name: '@mice-ai/mice-mcp-manager'
   inject: [credentials]
 
 - id: mcp-server-github
-  name: '@deepseek-ai/dsh-mcp-manager/server'
+  name: '@mice-ai/mice-mcp-manager/server'
   config:
     serverName: github
     transport: stdio
@@ -101,7 +101,7 @@ A later composition layer — a bundle patch, the profile’s `cordis.patch.yml`
 ```yaml
 - insert:
     - id: mcp-server-internal
-      name: '@deepseek-ai/dsh-mcp-manager/server'
+      name: '@mice-ai/mice-mcp-manager/server'
       config:
         serverName: internal
         transport: streamable-http
@@ -128,8 +128,8 @@ Settings writes persist through ConfigEditor with revision checks; Loader update
 A plugin that integrates an MCP service registers its server instead of writing configuration:
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-mcp-manager'
+import type { Context } from '@mice-ai/cordis'
+import type {} from '@mice-ai/mice-mcp-manager'
 
 export const name = 'example-app'
 export const inject = ['mcpManager']
@@ -164,7 +164,7 @@ With credentials, Authorization, and WebServer services loaded, `startAuthorizat
 
 ### Remote operations
 
-Browser clients reach the manager as `ctx.remote.mcpManager` through [`dsh-api-remotes`](../../api/remotes/README.md). `watch(signal)` yields the complete server list on subscription and again after every status or entry change, coalescing changes the subscriber has not read yet; aborting the signal ends that stream, and manager disposal ends every stream. `restart(name)` and `probe(name, signal)` run the operations above. Authorization, cancellation, and sign-out stay on the Host: the Plugins page reaches them through [`dsh-mcp-account`](../mcp-account/README.md), so a browser never names a server to authorize. Configuration writes stay on the Settings Remote, and the manager adds no write method; a browser defines a server row's command only through the experimental [Connectors tab](../../experimental/client-ui-connectors/README.md), whose owner-only Remote writes server rows.
+Browser clients reach the manager as `ctx.remote.mcpManager` through [`mice-api-remotes`](../../api/remotes/README.md). `watch(signal)` yields the complete server list on subscription and again after every status or entry change, coalescing changes the subscriber has not read yet; aborting the signal ends that stream, and manager disposal ends every stream. `restart(name)` and `probe(name, signal)` run the operations above. Authorization, cancellation, and sign-out stay on the Host: the Plugins page reaches them through [`mice-mcp-account`](../mcp-account/README.md), so a browser never names a server to authorize. Configuration writes stay on the Settings Remote, and the manager adds no write method; a browser defines a server row's command only through the experimental [Connectors tab](../../experimental/client-ui-connectors/README.md), whose owner-only Remote writes server rows.
 
 -----
 
@@ -213,7 +213,7 @@ Read these pages when the package-level contract is not enough.
 - [Settings package README](../../settings/settings/README.md) — the Config forms, inheritance, revision checks, and profile writes the manager uses.
 - [App-boot README](../../boot/app-boot/README.md#profiles) — the composition layers and patch files that add, edit, and switch off server rows.
 - [Credentials group README](../../credentials/README.md) — the credential references `${credential:…}` templates resolve.
-- [Generated configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-mcp-manager) — every accepted config field.
+- [Generated configuration catalog](../../../docs/config-catalog.md#mice-aimice-mcp-manager) — every accepted config field.
 - [MCP manager Agent Note](../../../.agents/notes/implemented/feature/2026-08-31-mcp-manager-plugin.md) — the design decisions, peer-product survey, and rejected alternatives.
 - [Server rows Agent Note](../../../.agents/notes/implemented/architecture/2026-11-24-mcp-manager-server-rows.md) — why a server can be its own row beside `servers`, and the alternatives.
 
@@ -222,7 +222,7 @@ Read these pages when the package-level contract is not enough.
 <a id="model-experience"></a>
 ## Model Experience
 
-Indirectly, through the `dsh-mcp-client` instances it mounts, whose server-qualified tools and schemas enter requests; the manager itself registers no prompt or tool content.
+Indirectly, through the `mice-mcp-client` instances it mounts, whose server-qualified tools and schemas enter requests; the manager itself registers no prompt or tool content.
 
 #### KV Cache effect
 
@@ -234,7 +234,7 @@ No direct invalidation; mounting, rebuilding, and unmounting instances changes t
 
 These limits describe what you cannot do with this manager today. They are current package constraints, not a task backlog.
 
-- **OAuth sign-in ships only for plugin accounts** — [`dsh-mcp-account`](../mcp-account/README.md) shows the **Plugins** page account for servers that plugins register with it, and the experimental [Connectors tab](../../experimental/client-ui-connectors/README.md) registers each OAuth server row that is on; no browser surface authorizes any other server, because authorization runs only through Host callers.
+- **OAuth sign-in ships only for plugin accounts** — [`mice-mcp-account`](../mcp-account/README.md) shows the **Plugins** page account for servers that plugins register with it, and the experimental [Connectors tab](../../experimental/client-ui-connectors/README.md) registers each OAuth server row that is on; no browser surface authorizes any other server, because authorization runs only through Host callers.
 - **Global plane only** — instances mounted by agent presets or static `cordis.yml` rows are neither listed nor governed; a static instance shows up only as a `serverName` collision when a managed entry tries to reuse its name.
 - **A rebuild has a tool gap** — a changed entry is disposed and remounted, so its tools disappear from the model's set until the new instance finishes its initial sync; there is no keep-serving-until-replacement handover.
 - **Registered entries are fixed by their plugin** — Settings cannot override a registered entry's budgets; the registering plugin exposes any tunable it needs in its own configuration.

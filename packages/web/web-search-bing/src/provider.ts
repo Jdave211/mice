@@ -2,13 +2,13 @@
  * Keyless Bing HTML search provider over `ctx.web`. It fetches the standard
  * search page, unwraps Bing redirect links, extracts citeable sources, and
  * uses no API key or account.
- * @module @deepseek-ai/dsh-web-search-bing/provider
+ * @module @mice-ai/mice-web-search-bing/provider
  */
 
-import { errorMessage } from '@deepseek-ai/dsh-error'
-import { WebError } from '@deepseek-ai/dsh-web'
-import type { WebSearchProvider, WebSearchRequest, WebSearchResult, WebSearchSource } from '@deepseek-ai/dsh-web'
-import type { LocalizedText } from '@deepseek-ai/dsh-package-manifest'
+import { errorMessage } from '@mice-ai/mice-error'
+import { WebError } from '@mice-ai/mice-web'
+import type { WebSearchProvider, WebSearchRequest, WebSearchResult, WebSearchSource } from '@mice-ai/mice-web'
+import type { LocalizedText } from '@mice-ai/mice-package-manifest'
 
 /** Stable id this provider registers under. */
 export const BING_PROVIDER_ID = 'bing'

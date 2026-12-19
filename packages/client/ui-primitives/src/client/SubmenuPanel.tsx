@@ -11,8 +11,8 @@ import { MenuSurface } from './MenuSurface.tsx'
 import css from './Menu.module.css'
 
 /** Name the parent card anchor, and hide the child card until its layout is known. */
-function anchors(submenu: ReturnType<typeof useMenuSubmenu>, hidden: boolean): CSSProperties & Record<`--dsh-submenu-${string}`, string> {
-  return { '--dsh-submenu-parent': submenu.parentAnchor, ...hidden ? { visibility: 'hidden' } : {} }
+function anchors(submenu: ReturnType<typeof useMenuSubmenu>, hidden: boolean): CSSProperties & Record<`--mice-submenu-${string}`, string> {
+  return { '--mice-submenu-parent': submenu.parentAnchor, ...hidden ? { visibility: 'hidden' } : {} }
 }
 
 /** One child entry row, with its own click handler bound to that entry's id. */

@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-10-02-plugin-market-discover.md
 /agent-note-plugin-market-discover-page-and-index-reader:
-  en: e226087ae345768b
-  zh: b043fa6c793fd684
+  en: 4fbdca81f602e064
+  zh: fc06d3795e8ed491
 /agent-note-plugin-market-discover-page-and-index-reader/problem:
-  en: 329c6ff947559b11
-  zh: 5c4c1053236d319b
+  en: 85766f7532d46179
+  zh: 2961d20593764ba1
 /agent-note-plugin-market-discover-page-and-index-reader/decision:
-  en: dd32bedaa763a4cb
-  zh: 27b1a81bd744d8c1
+  en: a946c4ec36fda76b
+  zh: 06a7f7da40fbd482
 /agent-note-plugin-market-discover-page-and-index-reader/alternatives-considered:
   en: 62e7691dc8efd5c0
   zh: b13769634979b950

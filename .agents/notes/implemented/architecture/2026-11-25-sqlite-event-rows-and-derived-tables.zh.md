@@ -12,7 +12,7 @@ Status: implemented
 
 ## 决策
 
-`@deepseek-ai/dsh-session-persistence-sqlite` 每个事件存一行。信封成员各占一列：`seq`、`type`、`time`、`surface_op`、`source_seqs`、`ignorable`。内联的 `data` 是 JSON 文本；当文本不少于 1,024 个字符且压缩后更小时，是单个 Zstandard 帧；`codec` 标明是哪一种。事件及其信封不可变；[冷存储](2026-11-26-sqlite-cold-sessions.zh.md)可以移动事件内容，不改变事件行的标识。
+`@mice-ai/mice-session-persistence-sqlite` 每个事件存一行。信封成员各占一列：`seq`、`type`、`time`、`surface_op`、`source_seqs`、`ignorable`。内联的 `data` 是 JSON 文本；当文本不少于 1,024 个字符且压缩后更小时，是单个 Zstandard 帧；`codec` 标明是哪一种。事件及其信封不可变；[冷存储](2026-11-26-sqlite-cold-sessions.zh.md)可以移动事件内容，不改变事件行的标识。
 
 `seq` 是 Session 序号。Segment 的 `base_seq` 是其第一个序号，因而也是它在父 Segment 中的切点。`segment_paths` 为每个 Segment 保存它自身和每个祖先，以及一个不含端点的序号上界，该成员中序号小于它的事件属于此 Segment 的历史。插入 Segment 时由触发器填充。`session_*` 视图通过它把 Session 与事件连接起来，所以针对 Session 编写的 SQL 从不需要处理 Segment。
 
@@ -49,12 +49,12 @@ events 表占行存储的 96.5%，它的两个索引占 2.4%，全部派生内�
 - **拒绝帧布局的数据库。** 否决。已有两个 alpha 版本写入过这种布局。
 - **写出后继数据库文件，而不是原地改写。** 否决。升级期间磁盘占用翻倍，文件替换和指明数据库的路由记录还需要一个发布步骤；一个事务就能得到同样的全有或全无的结果，升级指南也要求先备份。
 - **像全文查询提供方那样，用带独立数据库的读模型插件。** 对这些事实否决。它要重新读取并解压存储刚写下的每个事件，会落后于日志，还需要自己的变更检测；随事件一起写入的行不需要这些。全文搜索仍留在那个独立的提供方里，因为它的索引很大而且可选。
-- **由 Session projection 负责这些事实。** 未被取代。projection 在内存中折叠单个 Session 的日志，仍是 DSH 所显示内容（例如 `tokenUsage`）的权威。它们不逐个打开日志就无法跨 Session 回答问题，而这正是这些表要解决的。
+- **由 Session projection 负责这些事实。** 未被取代。projection 在内存中折叠单个 Session 的日志，仍是 MICE 所显示内容（例如 `tokenUsage`）的权威。它们不逐个打开日志就无法跨 Session 回答问题，而这正是这些表要解决的。
 - **提供一个服务，让其他插件注册 derivation。** 暂缓。目前没有插件需要，在此之前 `Derivation` 保持内部使用。
 
 ## 后果
 
-DSH 运行期间，可以用普通 SQL 按 Session 或跨整个存储查询事件、token 用量、工具调用和上下文压缩，尾部读取和单点读取也不再需要解码整帧。在实测语料上，存储比帧大 44%，比 JSONL 大 49%；与没有派生表相比，一次追加的中位数慢约 0.04 ms。
+MICE 运行期间，可以用普通 SQL 按 Session 或跨整个存储查询事件、token 用量、工具调用和上下文压缩，尾部读取和单点读取也不再需要解码整帧。在实测语料上，存储比帧大 44%，比 JSONL 大 49%；与没有派生表相比，一次追加的中位数慢约 0.04 ms。
 
 其他 SQLite 客户端没有 Zstandard 函数时读不了以 `codec` 1 存储的 `data`；其余各列、派生表和小事件仍可读取。派生表只存在于本提供方之下，所以在 JSONL 下需要这些事实的使用者仍要折叠日志。
 

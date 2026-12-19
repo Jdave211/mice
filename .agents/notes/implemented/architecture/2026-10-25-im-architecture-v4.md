@@ -10,7 +10,7 @@ An IM integration has to answer three independent questions: what the platform d
 
 ## Decision
 
-`@deepseek-ai/dsh-experimental-im` is a platform-neutral host: it admits and stores platform messages, hosts agent sessions, enforces chat bindings and publication receipts, and tracks turn activity. Routing, slash commands, background tasks, and turn output rendering are separate plugins.
+`@mice-ai/mice-experimental-im` is a platform-neutral host: it admits and stores platform messages, hosts agent sessions, enforces chat bindings and publication receipts, and tracks turn activity. Routing, slash commands, background tasks, and turn output rendering are separate plugins.
 
 ### The host
 
@@ -38,7 +38,7 @@ Below `ctx.im` sit the vendored Satori packages: [`plugin-im-core`](../../../../
 
 **A single `ctx.imSessions` strategy service instead of the `im/message` waterfall.** Requiring the host to call a single strategy service prevents command plugins, custom command handlers, and routing strategies from composing in sequence, and forces platform adapters to wait on strategy injection before connecting. A waterfall allows pre-routing command listeners, routing plugins, and the default dispatcher fallback to compose in a deterministic order.
 
-**Building platform card payloads inside the host.** Embedding one platform's card JSON and streaming schedule inside `dsh-im` couples every deployment to that platform and makes automatic turn streaming mandatory. Separating `im/activity` and `ctx.im.outputs` keeps platform-neutral rendering in a plugin that registers on that registry while allowing `output: 'none'` sessions to publish solely through explicit tool calls.
+**Building platform card payloads inside the host.** Embedding one platform's card JSON and streaming schedule inside `mice-im` couples every deployment to that platform and makes automatic turn streaming mandatory. Separating `im/activity` and `ctx.im.outputs` keeps platform-neutral rendering in a plugin that registers on that registry while allowing `output: 'none'` sessions to publish solely through explicit tool calls.
 
 **Streaming assistant text into the chat by default.** Automatically publishing every assistant turn conflicts with agents that use explicit `im_send`/`im_reply` calls to decide what to say and in which chat. Defaulting `output` to `'none'` keeps session hosting independent of turn rendering.
 
@@ -46,7 +46,7 @@ Below `ctx.im` sit the vendored Satori packages: [`plugin-im-core`](../../../../
 
 ## Consequences
 
-A deployment mounts `@deepseek-ai/dsh-experimental-im` together with the routing plugins and output renderers it needs. If no routing plugin matches a message and its admission rule configures no `dispatch`, the message is acknowledged, stored, and recorded as `ignored` in `ctx.im.status()`.
+A deployment mounts `@mice-ai/mice-experimental-im` together with the routing plugins and output renderers it needs. If no routing plugin matches a message and its admission rule configures no `dispatch`, the message is acknowledged, stored, and recorded as `ignored` in `ctx.im.status()`.
 
 Waterfall listeners are responsible for idempotency: because a throwing listener leaves the message `pending` for retry, plugins must supply deterministic delivery ids and `operationId` values so retries do not duplicate inbox insertions or outbound messages.
 

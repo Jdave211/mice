@@ -1,8 +1,8 @@
 /** Pure terminal-card derivation from raw Tool call and result fields. @module */
-import type { TerminalBlockLabels, TerminalBlockProps } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { isAbsoluteWorkspacePath, resolveWorkspacePath } from '@deepseek-ai/dsh-util-workspace-path'
-import { hasSpillNotice } from '@deepseek-ai/dsh-spill-policy/notice'
+import type { TerminalBlockLabels, TerminalBlockProps } from '@mice-ai/mice-client-ui-primitives/client'
+import type { TranslateNS } from '@mice-ai/mice-client-ui-slots/client'
+import { isAbsoluteWorkspacePath, resolveWorkspacePath } from '@mice-ai/mice-util-workspace-path'
+import { hasSpillNotice } from '@mice-ai/mice-spill-policy/notice'
 import type { ToolCallBlock } from './tool-call-model.ts'
 import { parsedToolCall, singleResultText } from './raw-tool-call.ts'
 import { recordedAbsolutePath } from './recorded-path.ts'
@@ -208,7 +208,7 @@ function shellCall(name: string, args: Record<string, unknown>): ShellCall | nul
   // sandbox mode, which only the Host knows, and a rejected call settles as an
   // error result on the generic body.
   if (description === undefined) {
-    // Standard dsh-tool-bash and dsh-tool-pwsh schemas require `description`;
+    // Standard mice-tool-bash and mice-tool-pwsh schemas require `description`;
     // persistent shell providers omit it. Their parameter roots stay open, so
     // unrelated fields do not change their running-card behavior.
     return { kind: 'shell', command, description: undefined, workdir: undefined, persistent: true, background: false }
@@ -285,7 +285,7 @@ function terminalSendCall(name: string, args: Record<string, unknown>): Terminal
 }
 
 /**
- * Parse the marker literals owned by `@deepseek-ai/dsh-shell/render` without
+ * Parse the marker literals owned by `@mice-ai/mice-shell/render` without
  * importing that Host-only package into the Client dependency graph.
  * @param text - rendered shell result text.
  * @returns output with a trailing exit-code or signal marker extracted.

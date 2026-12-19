@@ -6,20 +6,20 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it, onTestFinished } from 'vitest'
 import { z } from 'zod'
-import { Context } from '@deepseek-ai/cordis'
-import EnvironmentRegistry from '@deepseek-ai/dsh-environment'
-import LocalSubprocess from '@deepseek-ai/dsh-subprocess-local'
-import LocalSandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
+import { Context } from '@mice-ai/cordis'
+import EnvironmentRegistry from '@mice-ai/mice-environment'
+import LocalSubprocess from '@mice-ai/mice-subprocess-local'
+import LocalSandbox from '@mice-ai/mice-sandbox-local'
+import SandboxPolicy from '@mice-ai/mice-sandbox-policy'
 import * as SshEnvironment from '../src/index.ts'
 import { loadDaemon } from '../src/bootstrap.ts'
 
-const artifact = fileURLToPath(import.meta.resolve('@deepseek-ai/dsh-environment/daemon.js'))
+const artifact = fileURLToPath(import.meta.resolve('@mice-ai/mice-environment/daemon.js'))
 const fake = fileURLToPath(new URL('fixtures/fake-openssh.ts', import.meta.url))
 
 describe.skipIf(process.platform === 'win32' || !existsSync(artifact))('SSH bootstrap with standalone deployment artifact', () => {
   it('installs the built daemon, executes it outside the repository, and reuses its verified file', async () => {
-    const directory = await realpath(await mkdtemp(join(tmpdir(), 'dsh-ssh-deploy-')))
+    const directory = await realpath(await mkdtemp(join(tmpdir(), 'mice-ssh-deploy-')))
     const owner = new Context()
     onTestFinished(async () => { await owner.fiber.dispose(); await rm(directory, { recursive: true, force: true }) })
     const key = randomBytes(32).toString('base64')

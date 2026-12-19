@@ -4,9 +4,9 @@ import { officeLease } from './helpers/office-lease.client.ts'
 import { act, render } from '@testing-library/react'
 import type { ComponentProps } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { FrameRxId } from '@deepseek-ai/dsh-frame-forwarding/types'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
+import { brandString } from '@mice-ai/mice-brand'
+import type { FrameRxId } from '@mice-ai/mice-frame-forwarding/types'
+import { RemoteError } from '@mice-ai/mice-typert-protocol'
 import { DocumentSurface } from '../src/client/DocumentSurface.tsx'
 import { OfficeConnection, type OfficePreviewRemote } from '../src/client/connection.ts'
 import { FrameForwardingOfficeSession } from '../src/client/frame-forwarding.ts'
@@ -226,7 +226,7 @@ test('slideshow shutdown rejection is logged and does not block the next mount',
   expect(f.waiting).toHaveBeenCalledWith(true)
   f.props.playing = false; f.rerender(); await f.flush()
   expect(warn).toHaveBeenCalledWith('Office display cleanup failed.', failure)
-  expect(f.view.container.querySelector('[data-dsh-frame-mount="video"]')).not.toBeNull()
+  expect(f.view.container.querySelector('[data-mice-frame-mount="video"]')).not.toBeNull()
 })
 
 test('late viewport rejection after stopping does not report a rendering failure', async () => {

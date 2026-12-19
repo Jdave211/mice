@@ -1,13 +1,13 @@
 /** Recording guidance derived from one complete Host readiness snapshot; pure, shared by every voice surface. */
-import type { SpeechCatalog } from '@deepseek-ai/dsh-experimental-api-speech-to-text/types'
-import type { SpeechProviderView } from '@deepseek-ai/dsh-experimental-speech-to-text/types'
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { SpeechCatalog } from '@mice-ai/mice-experimental-api-speech-to-text/types'
+import type { SpeechProviderView } from '@mice-ai/mice-experimental-speech-to-text/types'
+import type { PropsLocale } from '@mice-ai/mice-client-ui-slots/client'
 import type { NS } from './locales.ts'
 
 /**
  * What a click on the microphone shows instead of recording.
  * `install`: download the selected local model; `install-or-sign-in`: automatic selection fell back to an unprepared local
- * model while signing in would enable cloud recognition; `sign-in`: the selected cloud provider needs a DeepSeek account;
+ * model while signing in would enable cloud recognition; `sign-in`: the selected cloud provider needs a Mice account;
  * `unavailable`: readiness is unknown, progressing or failed.
  */
 export type VoiceGuidance = 'install' | 'install-or-sign-in' | 'sign-in' | 'unavailable'

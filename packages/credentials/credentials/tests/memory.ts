@@ -1,4 +1,4 @@
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@mice-ai/cordis'
 import { CredentialProvider } from '../src/index.ts'
 import type {
   CredentialInfo,

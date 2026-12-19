@@ -16,12 +16,12 @@
  * aborted on that commit. The slot framework binds the navigation sources for
  * each record's `useTabInfo` reader.
  */
-import type { Branded } from '@deepseek-ai/dsh-brand'
-import { randomUUID } from '@deepseek-ai/dsh-util-crypto'
-import type { LayoutState, PaneId, TabId, TabRecord } from '@deepseek-ai/dsh-client-ui-dockkit/client'
-import { findTabPane } from '@deepseek-ai/dsh-client-ui-dockkit/client'
-import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { Branded } from '@mice-ai/mice-brand'
+import { randomUUID } from '@mice-ai/mice-util-crypto'
+import type { LayoutState, PaneId, TabId, TabRecord } from '@mice-ai/mice-client-ui-dockkit/client'
+import { findTabPane } from '@mice-ai/mice-client-ui-dockkit/client'
+import { createSnapshotStore, type SnapshotStore } from '@mice-ai/mice-client-store'
+import type { SessionId } from '@mice-ai/mice-session/types'
 import type { SidebarRightNavigationParams } from './contract/params.ts'
 import type { SidebarRightTabActions, SidebarRightTabCommands, SidebarRightTabNavigation, SidebarRightTabPlacement } from './contract/slots.ts'
 import type { SidebarRightOpenResourceOptions, SidebarRightOpenTabOptions, SidebarRightPlacement } from './service.ts'

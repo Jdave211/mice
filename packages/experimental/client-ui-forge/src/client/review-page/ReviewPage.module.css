@@ -12,7 +12,7 @@
   height: 100%;
   min-height: 0;
   color: var(--dsw-alias-label-primary);
-  font-size: var(--dsh-content-font-size-secondary, 13px);
+  font-size: var(--mice-content-font-size-secondary, 13px);
   line-height: 20px;
 }
 
@@ -1413,31 +1413,31 @@ button.activityLine:focus-visible,
 }
 
 /* macOS desktop. While the application sidebar is folded, the frame keeps the window's traffic lights and its own two
-   controls over the page's top-left corner and publishes the width of that band as --dsh-frame-leading-clearance; the
+   controls over the page's top-left corner and publishes the width of that band as --mice-frame-leading-clearance; the
    variable is unset while the sidebar shows. The list column starts below the band's row, because its heading does not
    fit beside the band in every language. A detail bar at the page's left edge starts after the band.
-   The min() below is what turns the list column's inset on and off: --dsh-frame-top-clearance is the height of the
+   The min() below is what turns the list column's inset on and off: --mice-frame-top-clearance is the height of the
    band's row at all times, and the unset leading clearance counts as 0px, so the smaller value is 0px while the
    sidebar shows. */
 :global([data-platform='darwin']) .list {
-  padding-top: min(var(--dsh-frame-top-clearance, 0px), var(--dsh-frame-leading-clearance, 0px));
+  padding-top: min(var(--mice-frame-top-clearance, 0px), var(--mice-frame-leading-clearance, 0px));
 }
 
 :global([data-platform='darwin']) .pageListHidden .detailHeader > .detailBar {
-  padding-left: max(0px, calc(var(--dsh-frame-leading-clearance, 0px) - 20px));
+  padding-left: max(0px, calc(var(--mice-frame-leading-clearance, 0px) - 20px));
 }
 
 :global([data-platform='darwin']) .pageListHidden .detail > .detailBar {
-  padding-left: max(20px, var(--dsh-frame-leading-clearance, 0px));
+  padding-left: max(20px, var(--mice-frame-leading-clearance, 0px));
 }
 
 @container forge-review (max-width: 880px) {
   :global([data-platform='darwin']) .pageDetail .detailHeader > .detailBar {
-    padding-left: max(0px, calc(var(--dsh-frame-leading-clearance, 0px) - 12px));
+    padding-left: max(0px, calc(var(--mice-frame-leading-clearance, 0px) - 12px));
   }
 
   :global([data-platform='darwin']) .pageDetail .detail > .detailBar {
-    padding-left: max(12px, var(--dsh-frame-leading-clearance, 0px));
+    padding-left: max(12px, var(--mice-frame-leading-clearance, 0px));
   }
 }
 

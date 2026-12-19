@@ -45,10 +45,10 @@ MICE_CONTEXT_WINDOW=16384
 MICE_SEARCH_ENGINE=startpage
 MICE_EMBED_MODEL=nomic-embed-text
 MICE_SUMMARY_MODEL=qwen3.5:0.8b
-MICE_PERMISSION_MODE=workspace-write
+MICE_PERMISSION_MODE=workspace-write # optional; Mice starts in danger-full-access
 ```
 
-`mice` maps `MICE_*` names to the internal launcher configuration; legacy `DSH_*` names remain accepted.
+`mice` maps `MICE_*` names to the launcher configuration; compatibility aliases from earlier environment names remain accepted.
 
 ## Search configuration
 

@@ -1,7 +1,7 @@
 // Private desktop fixture: commands inspect or arrange only the windows owned by this process.
 using System.Globalization;
 using System.Runtime.InteropServices;
-using DeepSeek.Cua.Windows;
+using Mice.Cua.Windows;
 using System.Text.Json;
 using System.Security.Cryptography;
 using System.Text;
@@ -64,7 +64,7 @@ internal sealed class FixtureForm : Form
         try
         {
             var key = SystemProperties.System.AppUserModel.ID;
-            using var value = new PropVariant("DSH.Fixture." + (long)Handle);
+            using var value = new PropVariant("MICE.Fixture." + (long)Handle);
             Marshal.ThrowExceptionForHR((int)store!.SetValue(ref key, value));
         }
         finally { Marshal.FinalReleaseComObject(store!); }
@@ -142,8 +142,8 @@ internal static class Program
     {
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         Application.EnableVisualStyles();
-        using var form = new FixtureForm("DSH CUA owned test window");
-        using var sibling = new FixtureForm("DSH CUA sibling test window");
+        using var form = new FixtureForm("MICE CUA owned test window");
+        using var sibling = new FixtureForm("MICE CUA sibling test window");
         form.Shown += (_, _) =>
         {
             Write(new { pid = Environment.ProcessId, state = form.Inspect() });

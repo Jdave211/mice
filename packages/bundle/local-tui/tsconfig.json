@@ -18,46 +18,79 @@
       "path": "../../../vendor/schemastery"
     },
     {
+      "path": "../../boot/cmdline"
+    },
+    {
+      "path": "../../boot/config-editor"
+    },
+    {
       "path": "../../core/agent"
     },
     {
       "path": "../../core/agent-default-model"
     },
     {
-      "path": "../../preset/agent-preset-registry"
-    },
-    {
-      "path": "../../llm/llm"
-    },
-    {
       "path": "../../core/session"
     },
     {
-      "path": "../../boot/cmdline"
-    },
-    {
-      "path": "../../session-query/session-query"
-    },
-    {
-      "path": "../../fs/fs"
-    },
-    {
-      "path": "../../interaction/permission-presets"
+      "path": "../../core/system-prompt"
     },
     {
       "path": "../../core/tools"
     },
     {
+      "path": "../../credentials/credentials"
+    },
+    {
+      "path": "../../document/office-kit"
+    },
+    {
+      "path": "../../fs/fs"
+    },
+    {
+      "path": "../../host/webserver"
+    },
+    {
+      "path": "../../interaction/permission-presets"
+    },
+    {
       "path": "../../interaction/user-approval"
     },
     {
-      "path": "../../util/values"
+      "path": "../../llm/llm"
+    },
+    {
+      "path": "../../llm/llm-ollama"
+    },
+    {
+      "path": "../../mcp/mcp-client"
+    },
+    {
+      "path": "../../mcp/mcp-manager"
+    },
+    {
+      "path": "../../preset/agent-preset-registry"
+    },
+    {
+      "path": "../../session-query/session-query"
+    },
+    {
+      "path": "../../session/session-title"
+    },
+    {
+      "path": "../../skill/skill"
+    },
+    {
+      "path": "../../subagent/subagent"
     },
     {
       "path": "../../util/error"
     },
     {
       "path": "../../util/home-paths"
+    },
+    {
+      "path": "../../util/values"
     }
   ]
 }

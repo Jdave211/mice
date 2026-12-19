@@ -1,4 +1,4 @@
-/** The bundle package names the dsh installation selects, offers, installs on demand, or retires. */
+/** The bundle package names the mice installation selects, offers, installs on demand, or retires. */
 
 /** Installation-owned defaults used when a shipped profile is first opened. */
 export interface ProfileTemplate {
@@ -9,31 +9,31 @@ export interface ProfileTemplate {
 /** The shipped profile templates auto-initialized on first use, by name. */
 export const PROFILE_TEMPLATES: Record<string, ProfileTemplate> = {
   acp: {
-    bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-acp-app'],
+    bundles: ['@mice-ai/mice-base', '@mice-ai/mice-acp-app'],
   },
   web: {
-    bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'],
+    bundles: ['@mice-ai/mice-base', '@mice-ai/mice-web-app'],
   },
   headless: {
-    bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-headless'],
+    bundles: ['@mice-ai/mice-base', '@mice-ai/mice-headless'],
   },
   local: {
-    bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-headless', '@deepseek-ai/dsh-local'],
+    bundles: ['@mice-ai/mice-base', '@mice-ai/mice-headless', '@mice-ai/mice-local'],
   },
   'local-tui': {
-    bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-headless', '@deepseek-ai/dsh-local', '@deepseek-ai/dsh-local-tui'],
+    bundles: ['@mice-ai/mice-base', '@mice-ai/mice-headless', '@mice-ai/mice-local', '@mice-ai/mice-local-tui'],
   },
   'local-models': {
-    bundles: ['@deepseek-ai/dsh-local-models'],
+    bundles: ['@mice-ai/mice-local-models'],
   },
   'local-web': {
-    bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', '@deepseek-ai/dsh-local', '@deepseek-ai/dsh-local-web'],
+    bundles: ['@mice-ai/mice-base', '@mice-ai/mice-web-app', '@mice-ai/mice-local', '@mice-ai/mice-local-web'],
   },
   sdk: {
-    bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-sdk-app'],
+    bundles: ['@mice-ai/mice-base', '@mice-ai/mice-sdk-app'],
   },
   'sdk-minimal': {
-    bundles: ['@deepseek-ai/dsh-sdk-minimal'],
+    bundles: ['@mice-ai/mice-sdk-minimal'],
   },
 }
 
@@ -42,73 +42,73 @@ export const PROFILE_TEMPLATES: Record<string, ProfileTemplate> = {
  * match with the {@link PROFILE_TEMPLATES} entry of the same name and leaves every other list untouched.
  */
 export const INSTALLATION_OWNED_PROFILE_TUPLES: Readonly<Record<string, readonly string[]>> = {
-  headless: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', '@deepseek-ai/dsh-headless'],
+  headless: ['@mice-ai/mice-base', '@mice-ai/mice-web-app', '@mice-ai/mice-headless'],
 }
 
 /** Bundles an earlier release shipped and the installation no longer carries; app-boot removes them from profiles. */
 export const RETIRED_BUNDLES: ReadonlySet<string> = new Set([
   // The Web composition mounts Schedule itself
   // ([upgrade guide](../../../../docs/upgrade-guide/v0.2.0-rc.2/schedule-bundle-retired/guide.md)).
-  '@deepseek-ai/dsh-experimental-schedule-bundle',
-  '@deepseek-ai/dsh-experimental-agent-team-profile',
+  '@mice-ai/mice-experimental-schedule-bundle',
+  '@mice-ai/mice-experimental-agent-team-profile',
   // The Web composition mounts personalized recommendations itself
   // ([upgrade guide](../../../../docs/upgrade-guide/v0.2.2-rc.5/personalized-recommendations-bundle-retired/guide.md)).
-  '@deepseek-ai/dsh-personalized-recommendations',
+  '@mice-ai/mice-personalized-recommendations',
 ])
 
-/** The bundle list a `dsh plugin` init uses for a name with no shipped template. */
-export const DEFAULT_PROFILE_BUNDLES: readonly string[] = ['@deepseek-ai/dsh-base']
+/** The bundle list a `mice plugin` init uses for a name with no shipped template. */
+export const DEFAULT_PROFILE_BUNDLES: readonly string[] = ['@mice-ai/mice-base']
 
 /**
- * The bundles the dsh installation ships for a person to switch on: each a
- * runtime dependency of the installation that declares `dsh.bundle.patch`,
+ * The bundles the mice installation ships for a person to switch on: each a
+ * runtime dependency of the installation that declares `mice.bundle.patch`,
  * an `icon`, and `./locale/*.json` display metadata, selected by no shipped
  * template, and offered switched off by the plugin manager when listed
  * ([rationale](../../../../.agents/notes/implemented/process/2026-09-15-shipped-optional-bundles.md),
  * [admission](../../../../.agents/notes/implemented/architecture/2026-09-21-experimental-capabilities-as-optional-bundles.md)).
  */
 export const OPTIONAL_BUNDLES: readonly string[] = [
-  '@deepseek-ai/dsh-cua-bundle',
-  '@deepseek-ai/dsh-cua-mcp',
-  '@deepseek-ai/dsh-timeline',
-  '@deepseek-ai/dsh-office-frame-forwarding-bundle',
-  '@deepseek-ai/dsh-experimental-session-search',
-  '@deepseek-ai/dsh-experimental-ralph-bundle',
-  '@deepseek-ai/dsh-experimental-terminal-bundle',
-  '@deepseek-ai/dsh-experimental-badge-skill-bundle',
-  '@deepseek-ai/dsh-experimental-session-titles-bundle',
-  '@deepseek-ai/dsh-experimental-voice-input-bundle',
-  '@deepseek-ai/dsh-read-aloud-bundle',
-  '@deepseek-ai/dsh-experimental-cot-translation-bundle',
-  '@deepseek-ai/dsh-experimental-auto-review',
-  '@deepseek-ai/dsh-experimental-inspector-profile',
-  '@deepseek-ai/dsh-experimental-liveshare',
-  '@deepseek-ai/dsh-experimental-plugin-market-bundle',
-  '@deepseek-ai/dsh-experimental-tool-worktree',
-  '@deepseek-ai/dsh-experimental-forge-bundle',
-  '@deepseek-ai/dsh-deepseek-chat-import',
-  '@deepseek-ai/dsh-session-auto-resume',
-  '@deepseek-ai/dsh-client-ui-connectors',
-  '@deepseek-ai/dsh-client-ui-environment',
+  '@mice-ai/mice-cua-bundle',
+  '@mice-ai/mice-cua-mcp',
+  '@mice-ai/mice-timeline',
+  '@mice-ai/mice-office-frame-forwarding-bundle',
+  '@mice-ai/mice-experimental-session-search',
+  '@mice-ai/mice-experimental-ralph-bundle',
+  '@mice-ai/mice-experimental-terminal-bundle',
+  '@mice-ai/mice-experimental-badge-skill-bundle',
+  '@mice-ai/mice-experimental-session-titles-bundle',
+  '@mice-ai/mice-experimental-voice-input-bundle',
+  '@mice-ai/mice-read-aloud-bundle',
+  '@mice-ai/mice-experimental-cot-translation-bundle',
+  '@mice-ai/mice-experimental-auto-review',
+  '@mice-ai/mice-experimental-inspector-profile',
+  '@mice-ai/mice-experimental-liveshare',
+  '@mice-ai/mice-experimental-plugin-market-bundle',
+  '@mice-ai/mice-experimental-tool-worktree',
+  '@mice-ai/mice-experimental-forge-bundle',
+  '@mice-ai/mice-compat-chat-import',
+  '@mice-ai/mice-session-auto-resume',
+  '@mice-ai/mice-client-ui-connectors',
+  '@mice-ai/mice-client-ui-environment',
 ]
 
-/** Public DSH release members available through the ordinary on-demand bundle installer. */
+/** Public MICE release members available through the ordinary on-demand bundle installer. */
 export const ON_DEMAND_BUNDLES: readonly string[] = [
-  '@deepseek-ai/dsh-subagent-claude-code',
-  '@deepseek-ai/dsh-subagent-codex',
+  '@mice-ai/mice-subagent-claude-code',
+  '@mice-ai/mice-subagent-codex',
 ]
 
 /**
- * The official connector bundles: public DSH release members published at the DSH version and installed separately.
+ * The official connector bundles: public MICE release members published at the MICE version and installed separately.
  * The installation does not ship them, and the plugin manager does not list one until a profile installs it.
  * `OFFICIAL_CONNECTOR_CATALOG` embeds their metadata in this order.
  */
 export const CONNECTOR_BUNDLES: readonly string[] = [
-  '@deepseek-ai/dsh-feishu',
-  '@deepseek-ai/dsh-wecom',
-  '@deepseek-ai/dsh-dingtalk',
-  '@deepseek-ai/dsh-tencent-meeting',
-  '@deepseek-ai/dsh-notion',
-  '@deepseek-ai/dsh-tencent-docs',
-  '@deepseek-ai/dsh-linear',
+  '@mice-ai/mice-feishu',
+  '@mice-ai/mice-wecom',
+  '@mice-ai/mice-dingtalk',
+  '@mice-ai/mice-tencent-meeting',
+  '@mice-ai/mice-notion',
+  '@mice-ai/mice-tencent-docs',
+  '@mice-ai/mice-linear',
 ]

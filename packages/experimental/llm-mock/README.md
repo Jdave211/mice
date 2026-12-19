@@ -3,13 +3,13 @@ description: "Keyless mock model route for demos and previews that must answer w
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-llm-mock
+# @mice-ai/mice-llm-mock
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-llm-mock` registers the `mock` provider route with one model, `mock`, through `ctx.llm`. Every call on that route streams the configured `reply` as one text block and stops. It sends no network request and reads no credential, so a deployment can start Sessions before a user adds a provider key. The [browser Preview](../webworker-packer/README.md) mounts it as its default model; other provider routes stay configurable beside it.
+`mice-llm-mock` registers the `mock` provider route with one model, `mock`, through `ctx.llm`. Every call on that route streams the configured `reply` as one text block and stops. It sends no network request and reads no credential, so a deployment can start Sessions before a user adds a provider key. The [browser Preview](../webworker-packer/README.md) mounts it as its default model; other provider routes stay configurable beside it.
 
 ## Table of Contents
 
@@ -29,17 +29,17 @@ Mount the plugin beside `ctx.llm` and select provider `mock`, model `mock`:
 
 ```yaml
 - id: llm-mock
-  name: '@deepseek-ai/dsh-llm-mock'
+  name: '@mice-ai/mice-llm-mock'
   config:
     reply: This is a mock model reply.
 - id: agent-default-model
-  name: '@deepseek-ai/dsh-agent-default-model'
+  name: '@mice-ai/mice-agent-default-model'
   config:
     provider: mock
     model: mock
 ```
 
-`reply` is the only setting; it defaults to `This is a mock model reply.` and must be nonempty. The model picker lists the route as **Mock** with the model **Mock model**, accepting text input. The [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-llm-mock) lists the accepted fields.
+`reply` is the only setting; it defaults to `This is a mock model reply.` and must be nonempty. The model picker lists the route as **Mock** with the model **Mock model**, accepting text input. The [configuration catalog](../../../docs/config-catalog.md#mice-aimice-llm-mock) lists the accepted fields.
 
 -----
 

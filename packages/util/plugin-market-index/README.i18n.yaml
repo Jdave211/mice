@@ -3,32 +3,32 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/util/plugin-market-index/README.md
 /:
-  en: be1a45173d5c1ce7
-  zh: a9a5a976e40e4a8a
-/dsh-plugin-market-index:
-  en: 78d8cc75e40d4e48
-  zh: 9db1a93fb07d4ded
-/dsh-plugin-market-index/summary:
-  en: f68c94d63c1ec0e5
-  zh: 52db4114eef7454d
-/dsh-plugin-market-index/table-of-contents:
+  en: 0cca3793d7340168
+  zh: dc76478a791d50a0
+/mice-plugin-market-index:
+  en: 10e166465a4a34c9
+  zh: b00585a7f6bdd27b
+/mice-plugin-market-index/summary:
+  en: 54afb357e13c6b08
+  zh: 4ac1bf49c87fac64
+/mice-plugin-market-index/table-of-contents:
   en: cd2a60a905c978d6
   zh: cc71d387d0cbd442
-/dsh-plugin-market-index/use-this-package:
+/mice-plugin-market-index/use-this-package:
   en: 805309629581926d
   zh: 4c76d8e94585e8f0
-/dsh-plugin-market-index/api:
+/mice-plugin-market-index/api:
   en: 2ad54d6b55c9dacf
   zh: 818ce06e52f97e67
-/dsh-plugin-market-index/model-experience:
-  en: c060b1659cf43243
-  zh: 4a2313822283291e
-/dsh-plugin-market-index/model-experience/kv-cache-effect:
+/mice-plugin-market-index/model-experience:
+  en: 89824e156a76cce8
+  zh: 55afb318c0e9e043
+/mice-plugin-market-index/model-experience/kv-cache-effect:
   en: a7a5484352ac021c
   zh: fe00da8797e85e06
-/dsh-plugin-market-index/known-limitations-and-deferred-work:
-  en: acfbb04ae4682367
-  zh: 48af36f974976528
-/dsh-plugin-market-index/known-limitations-and-deferred-work/dev-note:
+/mice-plugin-market-index/known-limitations-and-deferred-work:
+  en: 25a4a5b49f25223c
+  zh: f1759ef158cdbbb0
+/mice-plugin-market-index/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

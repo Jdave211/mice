@@ -1,10 +1,10 @@
 /** Input waiting owned by the subagent control plugin. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { MessageId, ToolCallId } from '@deepseek-ai/dsh-llm'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import { defineTool } from '@deepseek-ai/dsh-tools'
+import type { Context } from '@mice-ai/cordis'
+import type { Agent } from '@mice-ai/mice-agent'
+import type { MessageId, ToolCallId } from '@mice-ai/mice-llm'
+import { HarnessError } from '@mice-ai/mice-llm'
+import { defineTool } from '@mice-ai/mice-tools'
 
 /** Wait failures retain a stable machine-readable reason through tool execution. */
 class AgentWaitError extends HarnessError {

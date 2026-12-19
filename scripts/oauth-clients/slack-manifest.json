@@ -1,0 +1,55 @@
+{
+  "display_information": {
+    "name": "Mice",
+    "description": "Local-first coding agent connectors for Slack",
+    "background_color": "#1f1f28"
+  },
+  "oauth_config": {
+    "redirect_urls": [
+      "http://127.0.0.1:43123/mcp/oauth/callback/765d452404ac1174f2e182286d31de3aa7216f10c1e5df324d0946b408d9a33b"
+    ],
+    "scopes": {
+      "user": [
+        "canvases:read",
+        "canvases:write",
+        "channels:history",
+        "channels:read",
+        "channels:write",
+        "chat:write",
+        "emoji:read",
+        "files:read",
+        "files:write",
+        "groups:history",
+        "groups:read",
+        "groups:write",
+        "im:history",
+        "im:read",
+        "im:write",
+        "lists:read",
+        "lists:write",
+        "mpim:history",
+        "mpim:read",
+        "mpim:write",
+        "pins:read",
+        "pins:write",
+        "reactions:read",
+        "reactions:write",
+        "search:read.files",
+        "search:read.im",
+        "search:read.mpim",
+        "search:read.private",
+        "search:read.public",
+        "search:read.users",
+        "todos:read",
+        "todos:write",
+        "users:read",
+        "users:read.email"
+      ]
+    }
+  },
+  "settings": {
+    "org_deploy_enabled": false,
+    "socket_mode_enabled": false,
+    "token_rotation_enabled": false
+  }
+}

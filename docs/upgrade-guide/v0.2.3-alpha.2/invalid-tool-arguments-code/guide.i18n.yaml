@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.2/invalid-tool-arguments-code/guide.md
 /:
-  en: 7bb8d445b4485a42
-  zh: b6628ed08f7b9095
+  en: d7c28983be9a8fe3
+  zh: 037dbbaa58f2f02d
 /invalid-tool-arguments-error-code:
-  en: f0580295fcfc8674
-  zh: 809160612258f344
+  en: 8fcf704ff5d7b391
+  zh: d28f4c5881ddc41b
 /invalid-tool-arguments-error-code/change:
-  en: e701a27160586a29
-  zh: db757c4ba0785226
+  en: b89eacb0a69ebd2b
+  zh: 4e532afda926b60a
 /invalid-tool-arguments-error-code/migration:
   en: 5af83a9aaa75376e
   zh: 39ef4670e0b92216

@@ -2,10 +2,11 @@
  * Minimal client for the local Ollama HTTP API (`/api/tags`, `/api/show`,
  * `/api/pull`, `/api/chat`). It talks only to the configured localhost/LAN
  * endpoint and sends no credential.
- * @module @deepseek-ai/dsh-llm-ollama/client
+ * @module @mice-ai/mice-llm-ollama/client
  */
 
-import { attributionHeaders } from '@deepseek-ai/dsh-llm'
+import { attributionHeaders } from '@mice-ai/mice-llm'
+import { ensureOllamaServer, isLoopbackOllamaBaseURL, isOllamaAutoStartEnabled } from './server.ts'
 
 /** One installed model reported by `GET /api/tags`. */
 export interface OllamaModelTag {
@@ -110,20 +111,78 @@ function errorText(body: unknown, status: number): string {
   return `Ollama request failed with HTTP ${status}`
 }
 
+/** Options controlling local server auto-start and test injection. */
+export interface OllamaClientOptions {
+  /** Automatically start a loopback Ollama server when a request cannot connect; defaults `MICE_OLLAMA_AUTOSTART` or true. */
+  readonly autoStart?: boolean
+  /** Override the server starter; defaults {@link ensureOllamaServer}. */
+  readonly startServer?: (baseURL: string, fetchImpl: typeof fetch) => Promise<unknown>
+}
+
 /** Local Ollama HTTP client. */
 export class OllamaClient {
   /** Normalized base URL without a trailing slash. */
   readonly baseURL: string
+  private readonly autoStart: boolean
+  private readonly startServer: (baseURL: string, fetchImpl: typeof fetch) => Promise<unknown>
+  private serverStart: Promise<void> | undefined
 
   constructor(
     baseURL: string,
     private readonly fetchImpl: typeof fetch = fetch,
+    options: OllamaClientOptions = {},
   ) {
     this.baseURL = normalizeOllamaBaseURL(baseURL)
+    this.autoStart = options.autoStart ?? isOllamaAutoStartEnabled()
+    this.startServer = options.startServer ?? ((url, fetchImpl) => ensureOllamaServer({ baseURL: url, fetchImpl }))
   }
 
   private headers(accept: string): Record<string, string> {
     return { ...attributionHeaders(), accept, 'content-type': 'application/json' }
+  }
+
+  /**
+   * Start the local loopback Ollama server once per client when needed.
+   * @returns fulfillment when the server is ready or auto-start is disabled.
+   */
+  async ensureServer(): Promise<void> {
+    if (!this.autoStart || !isLoopbackOllamaBaseURL(this.baseURL)) return
+    if (this.serverStart === undefined) {
+      this.serverStart = Promise.resolve(this.startServer(this.baseURL, this.fetchImpl)).then(() => undefined).catch((error: unknown) => {
+        this.serverStart = undefined
+        throw error
+      })
+    }
+    await this.serverStart
+  }
+
+  /**
+   * Perform one Ollama HTTP request, starting a local server and retrying once
+   * when a loopback connection fails and auto-start is enabled.
+   * @param path - API path beginning with `/api/`.
+   * @param init - fetch options including headers, body, and optional signal.
+   * @returns the HTTP response from Ollama.
+   */
+  async request(path: string, init: RequestInit = {}): Promise<Response> {
+    const url = `${this.baseURL}${path}`
+    try {
+      return await this.fetchImpl(url, init)
+    } catch (error) {
+      const failure = `could not reach Ollama at ${this.baseURL}: ${error instanceof Error ? error.message : String(error)}`
+      if (!this.autoStart || !isLoopbackOllamaBaseURL(this.baseURL) || init.signal?.aborted === true) {
+        throw new OllamaRequestError(failure)
+      }
+      try {
+        await this.ensureServer()
+      } catch (startError) {
+        throw new OllamaRequestError(`${failure}; ${startError instanceof Error ? startError.message : String(startError)}`)
+      }
+      try {
+        return await this.fetchImpl(url, init)
+      } catch (retryError) {
+        throw new OllamaRequestError(`could not reach Ollama at ${this.baseURL}: ${retryError instanceof Error ? retryError.message : String(retryError)}`)
+      }
+    }
   }
 
   /**
@@ -132,12 +191,7 @@ export class OllamaClient {
    * @returns installed model tags.
    */
   async listTags(signal?: AbortSignal): Promise<OllamaModelTag[]> {
-    let response: Response
-    try {
-      response = await this.fetchImpl(`${this.baseURL}/api/tags`, { headers: this.headers('application/json'), signal: signal ?? null })
-    } catch (error) {
-      throw new OllamaRequestError(`could not reach Ollama at ${this.baseURL}: ${error instanceof Error ? error.message : String(error)}`)
-    }
+    const response = await this.request('/api/tags', { headers: this.headers('application/json'), signal: signal ?? null })
     if (!response.ok) {
       const body = await response.json().catch(() => undefined)
       throw new OllamaRequestError(errorText(body, response.status), response.status)
@@ -179,17 +233,12 @@ export class OllamaClient {
    * @returns model metadata from `/api/show`.
    */
   async show(model: string, signal?: AbortSignal): Promise<OllamaShow> {
-    let response: Response
-    try {
-      response = await this.fetchImpl(`${this.baseURL}/api/show`, {
-        method: 'POST',
-        headers: this.headers('application/json'),
-        body: JSON.stringify({ model }),
-        signal: signal ?? null,
-      })
-    } catch (error) {
-      throw new OllamaRequestError(`could not reach Ollama at ${this.baseURL}: ${error instanceof Error ? error.message : String(error)}`)
-    }
+    const response = await this.request('/api/show', {
+      method: 'POST',
+      headers: this.headers('application/json'),
+      body: JSON.stringify({ model }),
+      signal: signal ?? null,
+    })
     if (!response.ok) {
       const body = await response.json().catch(() => undefined)
       throw new OllamaRequestError(errorText(body, response.status), response.status)
@@ -215,17 +264,12 @@ export class OllamaClient {
    * @returns async generator of progress records.
    */
   async *pull(model: string, signal?: AbortSignal): AsyncGenerator<OllamaPullProgress> {
-    let response: Response
-    try {
-      response = await this.fetchImpl(`${this.baseURL}/api/pull`, {
-        method: 'POST',
-        headers: this.headers('application/x-ndjson'),
-        body: JSON.stringify({ model, stream: true }),
-        signal: signal ?? null,
-      })
-    } catch (error) {
-      throw new OllamaRequestError(`could not reach Ollama at ${this.baseURL}: ${error instanceof Error ? error.message : String(error)}`)
-    }
+    const response = await this.request('/api/pull', {
+      method: 'POST',
+      headers: this.headers('application/x-ndjson'),
+      body: JSON.stringify({ model, stream: true }),
+      signal: signal ?? null,
+    })
     if (!response.ok) {
       const body = await response.json().catch(() => undefined)
       throw new OllamaRequestError(errorText(body, response.status), response.status)
@@ -249,17 +293,12 @@ export class OllamaClient {
    * @param signal - optional cancellation signal.
    */
   async deleteModel(model: string, signal?: AbortSignal): Promise<void> {
-    let response: Response
-    try {
-      response = await this.fetchImpl(`${this.baseURL}/api/delete`, {
-        method: 'DELETE',
-        headers: this.headers('application/json'),
-        body: JSON.stringify({ model }),
-        signal: signal ?? null,
-      })
-    } catch (error) {
-      throw new OllamaRequestError(`could not reach Ollama at ${this.baseURL}: ${error instanceof Error ? error.message : String(error)}`)
-    }
+    const response = await this.request('/api/delete', {
+      method: 'DELETE',
+      headers: this.headers('application/json'),
+      body: JSON.stringify({ model }),
+      signal: signal ?? null,
+    })
     if (!response.ok) {
       const body = await response.json().catch(() => undefined)
       throw new OllamaRequestError(errorText(body, response.status), response.status)

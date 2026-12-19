@@ -2,7 +2,7 @@
  * Terminal input seam for the interactive app. The shipped implementation uses
  * Node's readline for line editing, history, and raw Ctrl-C delivery; tests can
  * drive the same {@link LineInput} contract without a TTY.
- * @module @deepseek-ai/dsh-local-tui/line-input
+ * @module @mice-ai/mice-local-tui/line-input
  */
 
 import { createInterface } from 'node:readline'
@@ -46,8 +46,13 @@ export interface LineInput {
    * @param prompt - prompt text, possibly containing ANSI styling.
    */
   setPrompt(prompt: string): void
-  /** Draw the configured prompt and resume line editing. */
-  prompt(): void
+  /**
+   * Draw the configured prompt and resume line editing.
+   * @param preserveCursor - keep the typed line content when refreshing a status prompt.
+   */
+  prompt(preserveCursor?: boolean): void
+  /** Clear any partially typed input without submitting it. */
+  clearInput(): void
   /** Close the underlying input; idempotent. */
   close(): void
 }
@@ -69,6 +74,21 @@ export function createReadlineInput(input: TuiInput, output: TuiOutput): LineInp
     tabSize: 2,
   })
   let closed = false
+  const closeHandlers = new Set<() => void>()
+  const finishClose = (): void => {
+    if (closed) return
+    closed = true
+    if (terminal) output.write('\r\x1b[2K')
+    input.pause()
+    for (const handler of [...closeHandlers]) handler()
+  }
+  rl.on('close', finishClose)
+  // Ctrl-D is advertised as exit; handle it even when the line still has text
+  // (readline's built-in binding only deletes a character on a non-empty line).
+  const onKeypress = (_sequence: string, key?: { readonly name?: string; readonly ctrl?: boolean }): void => {
+    if (!closed && key?.ctrl === true && key.name === 'd') rl.close()
+  }
+  input.on('keypress', onKeypress)
   return {
     onLine(handler) {
       rl.on('line', handler)
@@ -79,23 +99,22 @@ export function createReadlineInput(input: TuiInput, output: TuiOutput): LineInp
       return () => { rl.off('SIGINT', handler) }
     },
     onClose(handler) {
-      const listener = (): void => { handler() }
-      rl.on('close', listener)
-      return () => { rl.off('close', listener) }
+      closeHandlers.add(handler)
+      return () => { closeHandlers.delete(handler) }
     },
     setPrompt(prompt) {
       rl.setPrompt(prompt)
     },
-    prompt() {
-      if (!closed) rl.prompt()
+    prompt(preserveCursor = false) {
+      if (!closed) rl.prompt(preserveCursor)
+    },
+    clearInput() {
+      if (!closed) rl.write(null, { ctrl: true, name: 'u' })
     },
     close() {
       if (closed) return
-      closed = true
       rl.close()
-      // Closing readline alone does not release a TTY stream's active handle;
-      // pausing input lets the launcher's exitCode drain the process.
-      input.pause()
+      finishClose()
     },
   }
 }

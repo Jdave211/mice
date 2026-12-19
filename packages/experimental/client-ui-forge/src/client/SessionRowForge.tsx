@@ -7,11 +7,11 @@
  */
 
 import type { ReactNode } from 'react'
-import { IconBranchOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { IconBranchOutlineRegular } from '@mice-ai/mice-client-ui-primitives/client'
+import type { InjectFace, PropsLocale, PropsRuntime } from '@mice-ai/mice-client-ui-slots/client'
 // Type-only: pulls the ui-workspace SlotMap merge (the Session row seats).
-import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
-import type { ChecksRollup } from '@deepseek-ai/dsh-experimental-forge/types'
+import type {} from '@mice-ai/mice-client-ui-workspace/client'
+import type { ChecksRollup } from '@mice-ai/mice-experimental-forge/types'
 import { ChangeRequestGlyph } from './glyphs.tsx'
 import type { ForgePanelKey, NS } from './locales.ts'
 import { useSessionForgeFacts, type SessionListChangeRequest, type SessionListInjected } from './session-list.ts'

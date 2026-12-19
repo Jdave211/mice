@@ -1,0 +1,60 @@
+{
+  "name": "@mice-ai/mice-llm-compat-api-key",
+  "description": "Mice api-key provider authentication and discovery",
+  "version": "0.2.3-alpha.4",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jdave211/mice.git",
+    "directory": "packages/llm/llm-compat-api-key"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-llm": "workspace:*",
+    "@mice-ai/mice-llm-compat": "workspace:*",
+    "@mice-ai/mice-launch-environment": "workspace:*",
+    "@mice-ai/mice-credentials": "workspace:*",
+    "@mice-ai/cordis-plugin-loader": "workspace:~",
+    "@mice-ai/mice-compat-auth": "workspace:*"
+  },
+  "devDependencies": {
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-llm": "workspace:*",
+    "@mice-ai/mice-llm-compat": "workspace:*",
+    "@mice-ai/mice-launch-environment": "workspace:*",
+    "@mice-ai/mice-credentials": "workspace:*",
+    "@mice-ai/cordis-plugin-loader": "workspace:~",
+    "@mice-ai/mice-compat-auth": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "@mice-ai/cordis-plugin-loader": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@mice-ai/schemastery": "workspace:~"
+  }
+}

@@ -4,12 +4,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createAssistantMessage, createToolResultMessage } from '@deepseek-ai/dsh-llm'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { SESSION_FORMAT_VERSION, SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionHeader } from '@deepseek-ai/dsh-session'
+import { Context } from '@mice-ai/cordis'
+import { brandString } from '@mice-ai/mice-brand'
+import { createAssistantMessage, createToolResultMessage } from '@mice-ai/mice-llm'
+import type { ToolCallId } from '@mice-ai/mice-llm'
+import { SESSION_FORMAT_VERSION, SessionId, SessionLogOffset, SessionSeq } from '@mice-ai/mice-session'
+import type { SessionEvent, SessionHeader } from '@mice-ai/mice-session'
 import { DerivedTables } from '../src/derive.ts'
 import type { DerivableEvent, Derivation, DerivationFailure } from '../src/derive.ts'
 import { SqliteSessionPersistence } from '../src/persistence.ts'
@@ -28,7 +28,7 @@ const result = (seq: number, of: number, code?: string): SessionEvent<'tool/resu
     ...code === undefined ? {} : { error: { name: 'ToolError', code } } } })
 const assistant = (seq: number): SessionEvent<'assistant/message'> => ({ type: 'assistant/message', surfaceOp: 'append', seq: SessionSeq(seq), time: 100 + seq,
   data: { turn: 1, step: 2, stream: [], usage: { inputTokens: 10, outputTokens: 5, cacheReadTokens: 3 },
-    message: createAssistantMessage({ content: [{ type: 'text', text: 'answer' }], source: { provider: 'deepseek', model: 'deepseek-chat' } }) } })
+    message: createAssistantMessage({ content: [{ type: 'text', text: 'answer' }], source: { provider: 'compat', model: 'compat-chat' } }) } })
 const title = (seq: number, text = `title ${seq}`): SessionEvent<'session/title'> => ({ type: 'session/title', seq: SessionSeq(seq), time: seq,
   data: { title: text, messageSeqs: [], source: { kind: 'user' } } })
 
@@ -42,7 +42,7 @@ const titleOf = (event: DerivableEvent): string => {
 }
 
 async function fixture(overrides: Partial<SqliteStoreOptions> = {}) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-sqlite-derive-')), path = join(root, 'sessions.sqlite')
+  const root = await mkdtemp(join(tmpdir(), 'mice-sqlite-derive-')), path = join(root, 'sessions.sqlite')
   const stores = [sqliteLogs(path, root, overrides)]
   const inspect = new DatabaseSync(path)
   onTestFinished(async () => {
@@ -92,13 +92,13 @@ describe('built-in derivations', () => {
     expect(derivation.types).toContain(event.type)
     return derivation.derive(event)
   }
-  const summary = { provider: 'deepseek', model: 'deepseek-reasoner', usage: { inputTokens: 40, outputTokens: 8, cacheWriteTokens: 2, reasoningTokens: 6 },
+  const summary = { provider: 'compat', model: 'compat-reasoner', usage: { inputTokens: 40, outputTokens: 8, cacheWriteTokens: 2, reasoningTokens: 6 },
     shadowedTokenCount: 900, shadowedRange: { start: 2, end: 9 }, shadowedSeqs: [2, 9] }
 
   it('reads a model call and its token usage from an assistant message and a compaction summary', () => {
-    expect(derive('llm_calls', assistant(4))).toEqual([104, 'deepseek', 'deepseek-chat', 1, 2, 10, 5, 3, null, null])
+    expect(derive('llm_calls', assistant(4))).toEqual([104, 'compat', 'compat-chat', 1, 2, 10, 5, 3, null, null])
     expect(derive('llm_calls', { type: 'compaction/summary', seq: 7, time: 70, data: summary }))
-      .toEqual([70, 'deepseek', 'deepseek-reasoner', null, null, 40, 8, null, 2, 6])
+      .toEqual([70, 'compat', 'compat-reasoner', null, null, 40, 8, null, 2, 6])
   })
 
   it('yields no model call for a message without usage or a summary without its route', () => {
@@ -138,7 +138,7 @@ describe('derived rows', () => {
     expect(rows('SELECT seq, time, tool, turn, step FROM tool_calls')).toEqual([{ seq: 0, time: 100, tool: 'read_file', turn: 1, step: 0 }])
     expect(rows('SELECT seq, time, call_seq, is_error, error_code FROM tool_results')).toEqual([{ seq: 1, time: 101, call_seq: 0, is_error: 0, error_code: null }])
     expect(rows('SELECT seq, provider, model, turn, step, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, reasoning_tokens FROM llm_calls'))
-      .toEqual([{ seq: 2, provider: 'deepseek', model: 'deepseek-chat', turn: 1, step: 2, input_tokens: 10, output_tokens: 5,
+      .toEqual([{ seq: 2, provider: 'compat', model: 'compat-chat', turn: 1, step: 2, input_tokens: 10, output_tokens: 5,
         cache_read_tokens: 3, cache_write_tokens: null, reasoning_tokens: null }])
     expect(rows('SELECT count(*) AS count FROM compactions')).toEqual([{ count: 0 }])
     expect(rows('SELECT name, version, cursor FROM derivations ORDER BY name')).toEqual(
@@ -509,7 +509,7 @@ describe('rebuilding', () => {
 
 describe('provider reports', () => {
   async function provider(root?: string) {
-    const directory = root ?? await mkdtemp(join(tmpdir(), 'dsh-sqlite-derive-provider-'))
+    const directory = root ?? await mkdtemp(join(tmpdir(), 'mice-sqlite-derive-provider-'))
     const ctx = new Context()
     if (root === undefined) onTestFinished(() => rm(directory, { recursive: true, force: true }))
     onTestFinished(() => ctx.fiber.dispose())

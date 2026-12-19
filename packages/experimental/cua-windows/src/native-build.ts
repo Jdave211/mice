@@ -2,8 +2,8 @@
 import { constants } from 'node:fs'
 import { access, chmod } from 'node:fs/promises'
 import { join } from 'node:path'
-import { buildNativeExecutable as compileExecutable, sourceNativePackage } from '@deepseek-ai/dsh-cua/native-build'
-import type { SubprocessRuntime } from '@deepseek-ai/dsh-subprocess'
+import { buildNativeExecutable as compileExecutable, sourceNativePackage } from '@mice-ai/mice-cua/native-build'
+import type { SubprocessRuntime } from '@mice-ai/mice-subprocess'
 
 /** Architectures supported by the Windows helper payload. */
 export type NativeArchitecture = 'arm64' | 'x64'
@@ -39,7 +39,7 @@ export function nativeHostArchitecture(platform: string, architecture: string): 
 export function nativeExecutablePath(packageRoot: string, architecture: NativeArchitecture): string {
   // TODO: Installed-package paths are placeholders until the Windows package layout is finalized.
   const root = packageRoot.replace(/([\\/])app\.asar(?=[\\/])/u, '$1app.asar.unpacked')
-  return join(root, 'native', 'bin', `win-${architecture}`, 'dsh-cua-windows.exe')
+  return join(root, 'native', 'bin', `win-${architecture}`, 'mice-cua-windows.exe')
 }
 
 async function checkedExecutable(executable: string, signal: AbortSignal): Promise<string> {
@@ -65,7 +65,7 @@ export async function buildNativeExecutable(spec: NativeBuildSpec): Promise<stri
       '--configuration', 'Release', '--runtime', runtime, '--self-contained', 'true',
       '--output', directory, '-p:EnableWindowsTargeting=true'],
     resolveExecutable: async () => {
-      const executable = await checkedExecutable(join(directory, 'dsh-cua-windows.exe'), spec.signal)
+      const executable = await checkedExecutable(join(directory, 'mice-cua-windows.exe'), spec.signal)
       // In WSL, the Linux guest checks the execute bit before handing execution to Windows.
       await chmod(executable, 0o755)
       spec.signal.throwIfAborted()

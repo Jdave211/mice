@@ -44,7 +44,7 @@ describe('daemon launch vector', () => {
   })
 
   it('adds no hook for a TypeScript entry outside a workspace with a paths map', async () => {
-    const directory = await mkdtemp(join(tmpdir(), 'dsh-launch-'))
+    const directory = await mkdtemp(join(tmpdir(), 'mice-launch-'))
     directories.push(directory)
     const outside = join(directory, 'daemon-entry.ts')
     await mkdir(join(directory, 'nested'))

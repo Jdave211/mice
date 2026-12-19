@@ -1,11 +1,11 @@
 /** Execution-period records, capacity slots, child serialization, and local result capture.
- * @module @deepseek-ai/dsh-subagent/activation
+ * @module @mice-ai/mice-subagent/activation
  */
 
-import type { Agent, AgentHandle, ConsumedWorkFoldState } from '@deepseek-ai/dsh-agent'
-import { foldConsumedWorkForEvent } from '@deepseek-ai/dsh-agent'
-import type { SessionEvent, SessionId, SessionLogOffset, TurnEndReason } from '@deepseek-ai/dsh-session'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+import type { Agent, AgentHandle, ConsumedWorkFoldState } from '@mice-ai/mice-agent'
+import { foldConsumedWorkForEvent } from '@mice-ai/mice-agent'
+import type { SessionEvent, SessionId, SessionLogOffset, TurnEndReason } from '@mice-ai/mice-session'
+import { assertNever } from '@mice-ai/mice-util-values'
 import type { AssistantOutputFold } from './assistant-output.ts'
 import { epochStopReason } from './lifecycle.ts'
 import { SubagentError } from './error.ts'

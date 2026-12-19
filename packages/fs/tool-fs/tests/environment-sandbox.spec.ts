@@ -11,25 +11,25 @@ import * as fsPromises from 'node:fs/promises'
 import * as path from 'node:path'
 import { tmpdir } from 'node:os'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@mice-ai/cordis'
+import { brandString } from '@mice-ai/mice-brand'
 import EnvironmentRegistry, {
   EnvironmentError, type EnvironmentCapabilities, type EnvironmentContext, type EnvironmentDefineOptions,
   type EnvironmentFunction, type EnvironmentHandlers, type EnvironmentRunner, type EnvironmentSandbox, type EnvironmentValue,
-} from '@deepseek-ai/dsh-environment'
-import { FileSystem } from '@deepseek-ai/dsh-fs'
-import * as FsPolicy from '@deepseek-ai/dsh-fs-observation-policy'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { escalationHintMarker, type SandboxExecutionPolicy, type SandboxMode } from '@deepseek-ai/dsh-sandbox'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import ApprovalService, { type ApprovalOutcome } from '@deepseek-ai/dsh-user-approval'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { type ToolEnvironmentId, type ToolEnvironmentTarget, type ToolExecutionResult } from '@deepseek-ai/dsh-tools'
-import { executeDefinitionFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import { provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import * as ToolFs from '@deepseek-ai/dsh-tool-fs'
+} from '@mice-ai/mice-environment'
+import { FileSystem } from '@mice-ai/mice-fs'
+import * as FsPolicy from '@mice-ai/mice-fs-observation-policy'
+import type { ToolCallId } from '@mice-ai/mice-llm'
+import { escalationHintMarker, type SandboxExecutionPolicy, type SandboxMode } from '@mice-ai/mice-sandbox'
+import SandboxPolicyService from '@mice-ai/mice-sandbox-policy'
+import ApprovalService, { type ApprovalOutcome } from '@mice-ai/mice-user-approval'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import ToolRuntime, { type ToolEnvironmentId, type ToolEnvironmentTarget, type ToolExecutionResult } from '@mice-ai/mice-tools'
+import { executeDefinitionFixture } from '@mice-ai/mice-tool-testkit'
+import * as NativeToolRegistry from '@mice-ai/mice-tool-registry-native'
+import { provideWorkingDirectoryFixture } from '@mice-ai/mice-agent-loop-testkit'
+import * as ToolFs from '@mice-ai/mice-tool-fs'
 import { sessionAgent } from './session-fixture.ts'
 
 const buildHost = brandString<ToolEnvironmentId>('build-host')
@@ -255,7 +255,7 @@ function writeRuns(sandbox: SandboxExecutionPolicy | undefined): Run[] {
 }
 
 beforeEach(async () => {
-  dir = await realpath(await mkdtemp(path.join(tmpdir(), 'dsh-environment-fs-sandbox-')))
+  dir = await realpath(await mkdtemp(path.join(tmpdir(), 'mice-environment-fs-sandbox-')))
 })
 
 afterEach(async () => {

@@ -16,8 +16,8 @@ A plugin package's entry point takes one of two forms, and they are not mixed. A
 The compliant entry — the four exports, with the same-package test path recorded as a comment rather than as a fifth export.
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
+import type { Context } from '@mice-ai/cordis'
+import z from '@mice-ai/schemastery'
 
 // The plugin entry: the Loader four, and no fifth value
 export const name = 'web-app'
@@ -47,7 +47,7 @@ import { isSurfaceEligibleType } from '../../core/session/src/surface.ts'
 A new package is either a Host package or a Host + Client package, and both are dynamic plugin packages; no third form is available and there is no exception. `ui-slots`, `ui-primitives`, and `ui-dockkit` are Host + Client packages with `immediately: true`; the value exports of their `/client` entries are a historical exception that will be reduced over time, not a precedent ([export discipline](../../packages/client/AGENTS.md#export-discipline-client-plugin-packages)). `ui-react` is an `immediately` Host + Client package whose bundle provides React, React DOM, and TanStack Virtual to the module table; only an `immediately` package may provide a module id, and a new feature package never does ([shared modules](../../packages/client/AGENTS.md#shared-modules-and-the-module-graph)). The static Client library the shell seeds, `client-store`, and the zero-dependency libraries under [packages/util/](../../packages/util/) predate this rule and are closed: they keep working as they are, and a new package never joins them. Only a genuine both-face package splits its compiler faces, build output goes to `lib`, and the `include`, `external`, and roster lists are derived by scanning the workspace rather than hand-written. A hand-written list or an invented compiler face makes build output and the manifest disagree, and every later package would have to maintain its own list.
 
 - Judged condition: a new package built as anything but a dynamic plugin package (static-link bundling, a hand-written all-external list); a third `tsconfig` variant; a hand-written `include`, `external`, or roster list.
-- Recompute the shapes instead of trusting a number here: list the `tsconfig.json` files under `packages/*/*`, then the packages that also carry `tsconfig.client.json` and `tsconfig.host.json`, then those declaring `dsh.client`.
+- Recompute the shapes instead of trusting a number here: list the `tsconfig.json` files under `packages/*/*`, then the packages that also carry `tsconfig.client.json` and `tsconfig.host.json`, then those declaring `mice.client`.
 - Boundary: a both-face package may appear in `include` or `exclude`.
 - Exception: none; there is no approval path. A change to a package's shape or compiler faces starts with the owning documents and needs the domain owner's confirmation.
 - Owners: [development.md](../development.md#typescript-project-layout) for the compiler faces, [packages/README.md](../../packages/README.md) for the package groups, and [adding-a-package.md](../cookbook/adding-a-package.md) for the steps.
@@ -56,7 +56,7 @@ A package in one of the two shapes, with the standard manifest fields and no han
 
 ```json
 {
-  "name": "@deepseek-ai/dsh-example",
+  "name": "@mice-ai/mice-example",
   "type": "module",
   "main": "lib/index.js",
   "types": "lib/types/index.d.ts",
@@ -69,18 +69,18 @@ A package in one of the two shapes, with the standard manifest fields and no han
 A hand-written `external` list — and a `tsconfig.foo.json` invented beside it for one package — leaves the scans nothing to derive, so build output and manifest stop agreeing.
 
 ```json
-{ "name": "@deepseek-ai/dsh-example", "external": ["@deepseek-ai/*"] }
+{ "name": "@mice-ai/mice-example", "external": ["@mice-ai/*"] }
 ```
 
 ## `package.json` `exports` uses the standard key set
 
 A `package.json` `exports` map uses only the standard key set, in which every key already has one meaning across the repository, and a package never opens a key for its own local purpose. A key that only a handful of packages use without a documenting owner is not a precedent: formalizing a key, including one of the undocumented keys below, means changing the owning document and the check in the same change. The small shared key set is what lets a consumer infer a key's purpose from its name and lets a scan judge the export map at all.
 
-- Standard keys, each with one meaning repo-wide, across `packages/*/*/package.json` and `apps/*/package.json`: `.` (the package entry), `./package.json` (toolchain access, not a semantic export), `./src/*` (source passthrough for tests and tools, whose documented status is still open), `./client` (the browser entry, paired with the `dsh.client` declaration), `./types` (the type entry), `./typert` (the typert type runtime), `./remote` (the `@Remote` call surface), `./locale/*.json` (locale resources), `./cordis.patch.yml` (the bundle patch layer declared by `dsh.bundle`). Counts are not listed here because they rot on the next package; the recompute command below prints them.
+- Standard keys, each with one meaning repo-wide, across `packages/*/*/package.json` and `apps/*/package.json`: `.` (the package entry), `./package.json` (toolchain access, not a semantic export), `./src/*` (source passthrough for tests and tools, whose documented status is still open), `./client` (the browser entry, paired with the `mice.client` declaration), `./types` (the type entry), `./typert` (the typert type runtime), `./remote` (the `@Remote` call surface), `./locale/*.json` (locale resources), `./cordis.patch.yml` (the bundle patch layer declared by `mice.bundle`). Counts are not listed here because they rot on the next package; the recompute command below prints them.
 - Keys outside that set (`./brand` in 5 packages, `./worker` in 4, `./startup`, `./runner`, and `./protocol` in 2 each, plus many one-off keys) have no documented meaning; they are pending review, not a pattern to copy.
-- `dsh-tools` additionally exposes `./pipeline` for reusable invocation stages and batch scheduling. Its main and pipeline bundles share runtime chunks to preserve error-class identity; workspace constraints check the export targets and publication files.
-- `dsh-llm-pi-ai` exposes `./provider` for its provider row plugin, a second Loader entry that a composition layer names as `@deepseek-ai/dsh-llm-pi-ai/provider`, and `./provider/locale/*.json` for that plugin's locale resources. The row plugin registers with the registry of the adapter entry, so the two entries live in one package. Workspace constraints check its export targets and publication files.
-- `dsh-mcp-manager` exposes `./server` for its server row plugin, a second Loader entry that a composition layer names as `@deepseek-ai/dsh-mcp-manager/server`, and `./server/locale/*.json` for that plugin's locale resources. The row plugin registers with the manager entry's registry, so the two entries live in one package. Workspace constraints check its export targets and publication files.
+- `mice-tools` additionally exposes `./pipeline` for reusable invocation stages and batch scheduling. Its main and pipeline bundles share runtime chunks to preserve error-class identity; workspace constraints check the export targets and publication files.
+- `mice-llm-pi-ai` exposes `./provider` for its provider row plugin, a second Loader entry that a composition layer names as `@mice-ai/mice-llm-pi-ai/provider`, and `./provider/locale/*.json` for that plugin's locale resources. The row plugin registers with the registry of the adapter entry, so the two entries live in one package. Workspace constraints check its export targets and publication files.
+- `mice-mcp-manager` exposes `./server` for its server row plugin, a second Loader entry that a composition layer names as `@mice-ai/mice-mcp-manager/server`, and `./server/locale/*.json` for that plugin's locale resources. The row plugin registers with the manager entry's registry, so the two entries live in one package. Workspace constraints check its export targets and publication files.
 - Judged condition: does a change add an export key outside the standard set?
 - Exception: none by default; a new key changes the owning document and the check first, with the domain owner's confirmation.
 - Recompute the distribution:
@@ -132,10 +132,10 @@ The repeatable procedure: reproduce, read the diagnostic, and fix the manifest i
 pnpm run verify-package-dependencies
 
 # 2. The diagnostic names the manifest, the section, the dependency, and the expected range
-#    packages/example/package.json: dependencies.@deepseek-ai/dsh-base must use workspace:*, found workspace:~
+#    packages/example/package.json: dependencies.@mice-ai/mice-base must use workspace:*, found workspace:~
 
 # 3. The fix goes into the manifest, never into the policy file or the scan
-#    "dependencies": { "@deepseek-ai/dsh-base": "workspace:*" }
+#    "dependencies": { "@mice-ai/mice-base": "workspace:*" }
 
 # 4. Re-run the scan until every package matches the published policy
 pnpm run verify-package-dependencies
@@ -150,16 +150,16 @@ Restating a required-devDependency package list or the field rules on this page 
 
 ## Internal dependency syntax follows the package family
 
-Internal dependency syntax follows the package family: `@deepseek-ai/dsh` and `@deepseek-ai/dsh-*` use `workspace:*`, every other internal package uses `workspace:~`, and `workspace:^` has retired. The same dependency name is written the same way in every workspace, and a mismatch is a hard scan failure rather than a warning a reviewer can waive. The uniform syntax keeps one resolution path and prevents duplicate instances of a dependency and the resolution differences that follow them.
+Internal dependency syntax follows the package family: `@mice-ai/mice` and `@mice-ai/mice-*` use `workspace:*`, every other internal package uses `workspace:~`, and `workspace:^` has retired. The same dependency name is written the same way in every workspace, and a mismatch is a hard scan failure rather than a warning a reviewer can waive. The uniform syntax keeps one resolution path and prevents duplicate instances of a dependency and the resolution differences that follow them.
 
-- Judged by `workspaceRange()` in [verify-package-dependencies.ts](../../scripts/verify-package-dependencies.ts): the `@deepseek-ai/dsh` and `@deepseek-ai/dsh-*` families get `workspace:*`, every other internal package gets `workspace:~`; the scan walks the managed manifests and compares every declaration of the same dependency name.
+- Judged by `workspaceRange()` in [verify-package-dependencies.ts](../../scripts/verify-package-dependencies.ts): the `@mice-ai/mice` and `@mice-ai/mice-*` families get `workspace:*`, every other internal package gets `workspace:~`; the scan walks the managed manifests and compares every declaration of the same dependency name.
 - Boundary: a same-namespace package that is not a workspace member declares an ordinary third-party range and is outside the family rule — `@deepseek-ai/libreoffice-kit` is declared `0.2.4` in `packages/bundle/web-app/package.json` (devDependencies) and `packages/document/office-kit/package.json` (dependencies).
 - Distribution is not restated here; the recompute command below prints the current counts of `workspace:*`, `workspace:~`, `workspace:^`, and any exact-range declaration outside the family rule.
 - Exception: the scan decides mechanically; a genuine exception means changing the scan and the policy file with the domain owner's confirmation and the reason on the change.
 - Recompute:
 
 ```sh
-python3 -c "import json,glob,collections; c=collections.Counter(); [c.update([r]) for p in glob.glob('apps/*/package.json')+glob.glob('packages/*/*/package.json')+glob.glob('vendor/*/package.json')+glob.glob('vendor/im/*/package.json') for s in ('dependencies','devDependencies','optionalDependencies','peerDependencies') for n,r in (json.load(open(p)).get(s) or {}).items() if n.startswith('@deepseek-ai/')]; print(c.most_common())"
+python3 -c "import json,glob,collections; c=collections.Counter(); [c.update([r]) for p in glob.glob('apps/*/package.json')+glob.glob('packages/*/*/package.json')+glob.glob('vendor/*/package.json')+glob.glob('vendor/im/*/package.json') for s in ('dependencies','devDependencies','optionalDependencies','peerDependencies') for n,r in (json.load(open(p)).get(s) or {}).items() if n.startswith('@mice-ai/')]; print(c.most_common())"
 ```
 
 Each family in its form, with the non-member exception left as an ordinary version range.
@@ -167,23 +167,23 @@ Each family in its form, with the non-member exception left as an ordinary versi
 ```json
 {
   "dependencies": {
-    "@deepseek-ai/dsh-base": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
+    "@mice-ai/mice-base": "workspace:*",
+    "@mice-ai/cordis": "workspace:~",
     "@deepseek-ai/libreoffice-kit": "0.2.4"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-typert-registry": "workspace:*"
+    "@mice-ai/mice-typert-registry": "workspace:*"
   }
 }
 ```
 
-A `dsh-*` package on `workspace:~` and a workspace member pinned to an external range — each is a hard scan failure, and the retired rule of pinning exact versions is not available as an alternative.
+A `mice-*` package on `workspace:~` and a workspace member pinned to an external range — each is a hard scan failure, and the retired rule of pinning exact versions is not available as an alternative.
 
 ```json
 {
   "dependencies": {
-    "@deepseek-ai/dsh-base": "workspace:~",
-    "@deepseek-ai/cordis": "^4.0.0"
+    "@mice-ai/mice-base": "workspace:~",
+    "@mice-ai/cordis": "^4.0.0"
   }
 }
 ```
@@ -194,7 +194,7 @@ A new `resolve` hook is refused by default — a definite prohibition, not a pre
 
 - Judged condition: does the change add a `resolve` hook, including a wrapper around an existing hook that rewrites the same specifiers?
 - Boundary: this rule decides whether a hook may be added at all; the separation of resolution, hot reload, and plugin management responsibilities is governed separately and does not permit a new hook.
-- The one resolution path is the tsx ESM hook registered by the `dsh` source launch, whose rationale is in the [source-launch Agent Note](../../.agents/notes/implemented/architecture/2026-07-29-dsh-source-launch-tsx-esm.md).
+- The one resolution path is the tsx ESM hook registered by the `mice` source launch, whose rationale is in the [source-launch Agent Note](../../.agents/notes/implemented/architecture/2026-07-29-mice-source-launch-tsx-esm.md).
 - Exception: only the two preconditions above, both recorded on the change.
 
 The compliant path when new resolution behavior is genuinely needed, in order.
@@ -216,7 +216,7 @@ A hook added so that one specifier lands where this package expects it, or the e
 ```ts ignore-check
 // Added so one specifier resolves to the local source copy
 export async function resolve(specifier: string, parentURL: string, importAttributes: object) {
-  if (specifier === '@deepseek-ai/dsh-example') return { url: localSourceUrl, shortCircuit: true }
+  if (specifier === '@mice-ai/mice-example') return { url: localSourceUrl, shortCircuit: true }
   return defaultResolve(specifier, parentURL, importAttributes)
 }
 

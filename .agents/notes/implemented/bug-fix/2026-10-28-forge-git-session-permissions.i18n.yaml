@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-10-28-forge-git-session-permissions.md
 /agent-note-session-permissions-for-forge-git-queries:
-  en: a06c42342d1f0bad
-  zh: 88b063883336cb0b
+  en: 2a82802937d24bfb
+  zh: 390c5fc52fb51ff5
 /agent-note-session-permissions-for-forge-git-queries/problem:
-  en: ee1e5ba8190a9419
-  zh: 88d6c35a3a400eb0
+  en: 27384ce4acfa334b
+  zh: 069e126137838c9a
 /agent-note-session-permissions-for-forge-git-queries/decision:
-  en: 77d7706b2577e552
-  zh: a4538a19656d5945
+  en: 434faecd3e3de46a
+  zh: b1345962faa66cbe
 /agent-note-session-permissions-for-forge-git-queries/alternatives-considered:
   en: 69f0bbbc412a546f
   zh: 9527e87b5adfc7c3

@@ -1,0 +1,136 @@
+{
+  "name": "@mice-ai/mice-compat-chat-import",
+  "description": "Import Mice chat exports as stored Sessions in a chosen Workspace",
+  "version": "0.2.3-alpha.4",
+  "icon": "./icon.svg",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jdave211/mice.git",
+    "directory": "packages/experimental/compat-chat-import"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "types": "./lib/types/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./remote": {
+      "types": "./lib/typert.remote-client.d.ts",
+      "default": "./lib/typert.remote-client.js"
+    },
+    "./typert": {
+      "types": "./lib/typert.host.d.ts",
+      "default": "./lib/typert.host.js"
+    },
+    "./types": {
+      "types": "./lib/types/types.d.ts"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "icon.svg",
+    "locale/*.json",
+    "docs",
+    "lib/index.js",
+    "lib/client.js",
+    "cordis.patch.yml",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "lib/typert.host.js",
+    "lib/typert.host.d.ts",
+    "lib/typert.remote-client.js",
+    "lib/typert.remote-client.d.ts",
+    "lib/typert.remote-client.d.ts.map",
+    "src"
+  ],
+  "scripts": {
+    "bundle": "tsdown",
+    "watch": "tsdown --watch"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@mice-ai/mice-brand": "workspace:*",
+    "@mice-ai/mice-typert-protocol": "workspace:*",
+    "@mice-ai/schemastery": "workspace:~",
+    "fflate": "^0.8.2",
+    "zod": "4.6.6"
+  },
+  "peerDependencies": {
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-session": "workspace:*",
+    "@mice-ai/mice-session-store": "workspace:*",
+    "@mice-ai/mice-session-title": "workspace:*",
+    "@mice-ai/mice-tool-web": "workspace:*"
+  },
+  "devDependencies": {
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/cordis-plugin-include": "workspace:~",
+    "@mice-ai/cordis-plugin-loader": "workspace:~",
+    "@mice-ai/mice-agent": "workspace:*",
+    "@mice-ai/mice-agent-loop-testkit": "workspace:*",
+    "@mice-ai/mice-api-remote-access": "workspace:*",
+    "@mice-ai/mice-api-session-controller": "workspace:*",
+    "@mice-ai/mice-api-workspace-controller": "workspace:*",
+    "@mice-ai/mice-attachment": "workspace:*",
+    "@mice-ai/mice-client-connection": "workspace:*",
+    "@mice-ai/mice-client-locale": "workspace:*",
+    "@mice-ai/mice-client-test-runtime": "workspace:*",
+    "@mice-ai/mice-client-ui-conversation": "workspace:*",
+    "@mice-ai/mice-client-ui-primitives": "workspace:*",
+    "@mice-ai/mice-client-ui-renderer": "workspace:*",
+    "@mice-ai/mice-client-ui-sidebar": "workspace:*",
+    "@mice-ai/mice-client-ui-slots": "workspace:*",
+    "@mice-ai/mice-client-ui-workspace": "workspace:*",
+    "@mice-ai/mice-llm": "workspace:*",
+    "@mice-ai/mice-session": "workspace:*",
+    "@mice-ai/mice-session-data": "workspace:*",
+    "@mice-ai/mice-session-data-persisted": "workspace:*",
+    "@mice-ai/mice-session-persistence": "workspace:*",
+    "@mice-ai/mice-session-persistence-jsonl": "workspace:*",
+    "@mice-ai/mice-session-projection": "workspace:*",
+    "@mice-ai/mice-session-projection-cache": "workspace:*",
+    "@mice-ai/mice-session-store": "workspace:*",
+    "@mice-ai/mice-session-title": "workspace:*",
+    "@mice-ai/mice-storage": "workspace:*",
+    "@mice-ai/mice-storage-domain": "workspace:*",
+    "@mice-ai/mice-storage-json": "workspace:*",
+    "@mice-ai/mice-tool-web": "workspace:*",
+    "@mice-ai/mice-typert-registry": "workspace:*",
+    "@mice-ai/mice-util-values": "workspace:*",
+    "@mice-ai/mice-web": "workspace:*",
+    "@mice-ai/mice-workspace": "workspace:*",
+    "@testing-library/react": "^16.3.3",
+    "clsx": "^2.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "mice": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@mice-ai/mice-api-remote-access",
+        "@mice-ai/mice-api-session-controller",
+        "@mice-ai/mice-client-locale",
+        "@mice-ai/mice-client-ui-renderer",
+        "@mice-ai/mice-client-ui-sidebar",
+        "@mice-ai/mice-client-ui-workspace"
+      ],
+      "platform": "web"
+    }
+  }
+}

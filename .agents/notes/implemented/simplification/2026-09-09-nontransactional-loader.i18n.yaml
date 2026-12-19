@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/simplification/2026-09-09-nontransactional-loader.md
 /agent-note-keep-loader-mutations-non-transactional:
-  en: 199b544883ab8736
-  zh: 4b2ad7d22985d52f
+  en: 6fbad85783f3e960
+  zh: 1be668135a9195a3
 /agent-note-keep-loader-mutations-non-transactional/problem:
   en: d4ab65a39cf4fd7c
   zh: 62144be9b4fd7956
 /agent-note-keep-loader-mutations-non-transactional/decision:
-  en: 83268169e9436127
-  zh: ce740df03e9fe24a
+  en: 9088ce757453c073
+  zh: 1db1e51621a572ba
 /agent-note-keep-loader-mutations-non-transactional/alternatives-considered:
   en: 645db43a48b9cfc1
   zh: d03fabd1e82dadbd
 /agent-note-keep-loader-mutations-non-transactional/consequences:
-  en: 100f687b9d498308
-  zh: 1c4bc2d989e43ec7
+  en: 564747d03b816470
+  zh: ec5f81a786ddfd7e

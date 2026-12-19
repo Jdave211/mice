@@ -14,7 +14,7 @@ test('video scroll frames leave unchanged scale and page extents alone; zoom wri
   const scroll = f.area(), content = scroll.firstElementChild as HTMLElement
   const previews = content.querySelector<HTMLElement>(`.${css.pagePreviews}`)!
   const surface = content.querySelector<HTMLElement>('[data-office-surface]')!
-  expect(surface.dataset.dshFrameMount).toBe('video')
+  expect(surface.dataset.miceFrameMount).toBe('video')
   const scale = vi.spyOn(content.style, 'setProperty'), clip = vi.spyOn(previews.style, 'clipPath', 'set')
   for (let frame = 1; frame <= 30; frame++) {
     await act(async () => {
@@ -31,7 +31,7 @@ test('video scroll frames leave unchanged scale and page extents alone; zoom wri
   expect(scale.mock.calls.filter(([name]) => name === '--office-content-scale')).toEqual([['--office-content-scale', String(0.5 / 15)]])
   expect(clip).toHaveBeenCalledTimes(1)
   expect(previews.style.clipPath).toBe("path('M0 0h400v600h-400Z M0 610h400v600h-400Z')")
-  expect(surface.dataset.dshFrameMount).toBe('video')
+  expect(surface.dataset.miceFrameMount).toBe('video')
   scale.mockClear(); clip.mockClear()
   for (const rectangles of ['0,0,12000,18000;0,18600,12000,18000', '0,0,12000,18000;0,18600,12000,18000 ']) {
     await act(async () => {
@@ -51,7 +51,7 @@ test('slideshow scroll frames leave letterboxing alone; resizing writes only cha
   try {
     await f.flush(); await f.play()
     const scroll = f.area(), surface = scroll.querySelector<HTMLElement>('[data-office-surface]')!
-    expect(surface.dataset.dshFrameMount).toBe('video')
+    expect(surface.dataset.miceFrameMount).toBe('video')
     observer.observe(surface, { attributes: true, attributeFilter: ['style'] })
     const width = vi.spyOn(surface.style, 'width', 'set'), height = vi.spyOn(surface.style, 'height', 'set')
     const left = vi.spyOn(surface.style, 'left', 'set'), top = vi.spyOn(surface.style, 'top', 'set')

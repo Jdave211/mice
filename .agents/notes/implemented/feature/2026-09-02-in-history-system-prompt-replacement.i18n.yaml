@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-09-02-in-history-system-prompt-replacement.md
 /agent-note-in-history-system-prompt-updates:
-  en: e7e7f2a14e90ace3
-  zh: 39a793d03e901ee6
+  en: 3524ce9ce71eaeca
+  zh: a23a524c3110d8b8
 /agent-note-in-history-system-prompt-updates/problem:
-  en: 37cc9d5bf19ae1c5
-  zh: ee3cbfccf766009d
+  en: a306895a85b4dc46
+  zh: 8ae203e2d53f06ba
 /agent-note-in-history-system-prompt-updates/decision:
-  en: bb699c72beef8c05
-  zh: 618fa5734daa3ca4
+  en: 13990911d0eaf63c
+  zh: 4a3616bf557010ae
 /agent-note-in-history-system-prompt-updates/decision/presentation-and-accounting:
-  en: 73631e9902540dc1
-  zh: 2e15a6354e607969
+  en: 756bbea65202503f
+  zh: addb4faff85a2e92
 /agent-note-in-history-system-prompt-updates/alternatives-considered:
   en: df12ea1fc1af8b4d
   zh: 645feccb1000039c
@@ -21,5 +21,5 @@
   en: 602a3728896770b1
   zh: 1aeec163d022f609
 /agent-note-in-history-system-prompt-updates/verification:
-  en: d1c8418c34bfc79f
-  zh: c61281563f4a2f81
+  en: 77b227e909c07f99
+  zh: 1a975bc6798d6119

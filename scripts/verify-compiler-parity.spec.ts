@@ -109,7 +109,7 @@ describe('compiler result comparison', () => {
 
 /** Two aggregates over one leaf project, as the repository's two compiler faces. */
 function fixture(): { root: string; clean: () => void } {
-  const root = mkdtempSync(join(tmpdir(), 'dsh-compiler-parity-'))
+  const root = mkdtempSync(join(tmpdir(), 'mice-compiler-parity-'))
   onTestFinished(() => { removeFixtureSafely(root) })
   const options = { target: 'ES2024', module: 'NodeNext', strict: true, composite: true, types: [] }
   mkdirSync(join(root, 'leaf/src'), { recursive: true })

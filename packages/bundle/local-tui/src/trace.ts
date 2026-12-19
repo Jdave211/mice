@@ -2,7 +2,7 @@
  * Structured local trace spans for Mice terminal sessions. Spans are written as
  * JSONL under the configured trace directory and kept in memory for `/trace spans`
  * inspection; failures to write spans never fail a turn.
- * @module @deepseek-ai/dsh-local-tui/trace
+ * @module @mice-ai/mice-local-tui/trace
  */
 
 import { appendFile, mkdir } from 'node:fs/promises'

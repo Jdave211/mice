@@ -1,19 +1,19 @@
 // @vitest-environment jsdom
-import type { GlobalStandardProps } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { GlobalStandardProps } from '@mice-ai/mice-client-ui-slots/client'
 import { act, cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { responsiveHooks, themeHooks } from '@deepseek-ai/dsh-client-test-runtime'
+import { responsiveHooks, themeHooks } from '@mice-ai/mice-client-test-runtime'
 import type { AccountSnapshot } from '../src/client/AccountSection.tsx'
 import { DesktopOnboardingEntry } from '../src/client/DesktopOnboardingEntry.tsx'
 import type { DesktopOnboardingState } from '../src/client/onboarding-contract.ts'
 import { zh, type AccountKey } from '../src/client/locales.ts'
-import { createDocumentPortal } from '@deepseek-ai/dsh-client-ui-renderer/src/client/document-portal.tsx'
+import { createDocumentPortal } from '@mice-ai/mice-client-ui-renderer/src/client/document-portal.tsx'
 
 let appRoot: HTMLDivElement
 
 it.each([false, true])('resizes only after eligibility resolves (completed=%s)', (done) => {
   const setActive = vi.fn()
-  vi.stubGlobal('dshOnboarding', { setActive })
+  vi.stubGlobal('miceOnboarding', { setActive })
   const view = mount(done, true)
   expect(setActive).not.toHaveBeenCalled()
   view.resolve()

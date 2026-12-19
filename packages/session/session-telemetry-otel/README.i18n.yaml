@@ -5,60 +5,60 @@
 /:
   en: 356614b4af1ad375
   zh: f76a068b5f056574
-/deepseek-ai-dsh-session-telemetry-otel:
-  en: f8ea869792c8b207
-  zh: bc076172ce22ba9b
-/deepseek-ai-dsh-session-telemetry-otel/summary:
-  en: 828903209ef34983
-  zh: 8eac63f1e8df15d8
-/deepseek-ai-dsh-session-telemetry-otel/table-of-contents:
+/mice-ai-mice-session-telemetry-otel:
+  en: 3a1ebaa50881e73c
+  zh: e719219ac947b8be
+/mice-ai-mice-session-telemetry-otel/summary:
+  en: d1de7932ce4f55e1
+  zh: be0337e4ac895c36
+/mice-ai-mice-session-telemetry-otel/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-session-telemetry-otel/use-this-package:
+/mice-ai-mice-session-telemetry-otel/use-this-package:
   en: 9b82f2819ddaa3f4
   zh: b6ad90b11e7e0ef7
-/deepseek-ai-dsh-session-telemetry-otel/use-this-package/modes:
-  en: 04396bd2b4555255
-  zh: 0f44035b89a931ec
-/deepseek-ai-dsh-session-telemetry-otel/use-this-package/minimal-configuration:
+/mice-ai-mice-session-telemetry-otel/use-this-package/modes:
+  en: 58d79385d2edc97a
+  zh: 32cd52aa57ff707b
+/mice-ai-mice-session-telemetry-otel/use-this-package/minimal-configuration:
   en: 5ce83248dfb9f1f4
   zh: 0cdb739178bf7b6a
-/deepseek-ai-dsh-session-telemetry-otel/use-this-package/rolling-out-per-batch:
+/mice-ai-mice-session-telemetry-otel/use-this-package/rolling-out-per-batch:
   en: c18541849fa2b060
   zh: e70303beabe3d7a8
-/deepseek-ai-dsh-session-telemetry-otel/use-this-package/what-leaves-the-machine:
-  en: 2a5ddd227e400455
-  zh: 74b7bd9b9161b054
-/deepseek-ai-dsh-session-telemetry-otel/use-this-package/failures-and-shutdown:
+/mice-ai-mice-session-telemetry-otel/use-this-package/what-leaves-the-machine:
+  en: 09e011a96d4bcf15
+  zh: 74589e966a4a5213
+/mice-ai-mice-session-telemetry-otel/use-this-package/failures-and-shutdown:
   en: 9c88ad1d082199ef
   zh: aa2ea792d4a7cbd7
-/deepseek-ai-dsh-session-telemetry-otel/understand-the-implementation:
+/mice-ai-mice-session-telemetry-otel/understand-the-implementation:
   en: ee672a6a6f0fa02d
   zh: c3bab8e6b60e768c
-/deepseek-ai-dsh-session-telemetry-otel/understand-the-implementation/design-concept:
+/mice-ai-mice-session-telemetry-otel/understand-the-implementation/design-concept:
   en: 34f8a88224a1f6cf
   zh: 40839dabaea39602
-/deepseek-ai-dsh-session-telemetry-otel/understand-the-implementation/source-map:
+/mice-ai-mice-session-telemetry-otel/understand-the-implementation/source-map:
   en: f4aa1ced4f1365bb
   zh: 3285ecdc0f146555
-/deepseek-ai-dsh-session-telemetry-otel/understand-the-implementation/capture-wiring:
+/mice-ai-mice-session-telemetry-otel/understand-the-implementation/capture-wiring:
   en: 6672d4d40c1fd492
   zh: 334b800ffc2d3158
-/deepseek-ai-dsh-session-telemetry-otel/understand-the-implementation/field-mapping:
+/mice-ai-mice-session-telemetry-otel/understand-the-implementation/field-mapping:
   en: 474e76e8ff93567b
   zh: 89d75b2546381465
-/deepseek-ai-dsh-session-telemetry-otel/further-exploration:
-  en: 155b75490ec65d86
-  zh: 07d37d6e4ac90c89
-/deepseek-ai-dsh-session-telemetry-otel/model-experience:
+/mice-ai-mice-session-telemetry-otel/further-exploration:
+  en: 70cbe396190425ad
+  zh: c5c8e5ee4a094e36
+/mice-ai-mice-session-telemetry-otel/model-experience:
   en: a5a1c890ddacd9a9
   zh: 019c0d113e141853
-/deepseek-ai-dsh-session-telemetry-otel/model-experience/kv-cache-effect:
+/mice-ai-mice-session-telemetry-otel/model-experience/kv-cache-effect:
   en: 7593cf5d0d2cedd6
   zh: f57cc48a1b5cbfa9
-/deepseek-ai-dsh-session-telemetry-otel/known-limitations-and-deferred-work:
-  en: 032861ca32b72013
-  zh: 665d894d14e64c7c
-/deepseek-ai-dsh-session-telemetry-otel/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-session-telemetry-otel/known-limitations-and-deferred-work:
+  en: 72d2701e647e71e2
+  zh: 3c78a5611faa9d1d
+/mice-ai-mice-session-telemetry-otel/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

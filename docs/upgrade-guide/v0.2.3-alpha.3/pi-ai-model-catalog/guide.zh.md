@@ -18,7 +18,7 @@ pi-ai 依赖从 1.3.0 升级到 1.8.0。其目录移除了 310 个聊天模型 I
 | `google` | `gemini-2.5-computer-use-preview-10-2025`, `gemini-3.1-flash-lite-image`, `gemini-3.1-flash-lite-preview`, `gemini-3.1-flash-live-preview` |
 | `anthropic` | `claude-sonnet-4-5`, `claude-sonnet-4-5-20250929` |
 | `groq` | `llama-3.1-8b-instant`, `llama-3.3-70b-versatile`, `qwen/qwen3.6-27b` |
-| `qwen-token-plan`、`qwen-token-plan-cn` | `deepseek-v3.2`, `deepseek-v4-flash` |
+| `qwen-token-plan`、`qwen-token-plan-cn` | `compat-v3.2`, `compat-v4-flash` |
 | `ant-ling` | `Ling-2.6-1T`, `Ling-2.6-flash`, `Ring-2.6-1T` |
 | `xiaomi` 及其 token-plan 路由 | `mimo-v2.5`, `mimo-v2.5-pro`, `mimo-v2.5-pro-ultraspeed` |
 

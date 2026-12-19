@@ -1,6 +1,6 @@
 /**
  * A task that needs Feishu ends with the card of its official connector, which the profile does not hold. The card
- * installs the connector at the running DSH version, lists the install scripts pnpm blocked on the first run, allows
+ * installs the connector at the running MICE version, lists the install scripts pnpm blocked on the first run, allows
  * exactly those on the retry, and then leads to the connector's page, where its account is connected.
  */
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, type Browser, type Page } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import type {} from '@deepseek-ai/dsh-plugin-manager'
+import type {} from '@mice-ai/mice-plugin-manager'
 import {
   assertFixtureInventory, captureStableAria, compareOrRefreshGolden, fixtureUserPrompts, launchWebScaffold, watchConsole,
   type WebScaffold,
@@ -18,8 +18,8 @@ import { connectFreshWorkspace, newEnglishPage } from './support.ts'
 
 const directory = fileURLToPath(new URL('../../../snapshots/web/connector-recommendations', import.meta.url))
 const fixture = join(directory, 'session.v4.jsonl')
-const FEISHU = '@deepseek-ai/dsh-feishu'
-const CONNECTORS_TAB = '@deepseek-ai/dsh-client-ui-connectors'
+const FEISHU = '@mice-ai/mice-feishu'
+const CONNECTORS_TAB = '@mice-ai/mice-client-ui-connectors'
 /** The dependency whose install script pnpm leaves unrun until the profile allows it. */
 const BLOCKED = '@larksuite/cli@1.0.97'
 
@@ -50,7 +50,7 @@ describe('official connector recommendation for a task that needs the app', () =
     // connector once they allow it.
     profile = join(scaffold.harnessHome, 'profiles', 'scaffold')
     const connector = {
-      'package.json': JSON.stringify({ name: FEISHU, version, type: 'module', main: 'index.js', dsh: { bundle: { patch: './cordis.patch.yml' } } }),
+      'package.json': JSON.stringify({ name: FEISHU, version, type: 'module', main: 'index.js', mice: { bundle: { patch: './cordis.patch.yml' } } }),
       'cordis.patch.yml': `- insert:\n    - id: feishu\n      name: '${FEISHU}'\n`,
       'index.js': 'export function apply() {}\n',
     }
@@ -121,7 +121,7 @@ describe('official connector recommendation for a task that needs the app', () =
     await card.getByRole('status').getByText('Enabled', { exact: true }).waitFor()
     await compareOrRefreshGolden(join(directory, 'enabled.expected.md'), await captureStableAria(page, '[data-action-card]', scaffold.workspaceCwd), scaffold.mode)
     expect(await listed(FEISHU)).toMatchObject({ installed: true, enabled: true })
-    // Both runs ask for the connector at the running DSH version, saved exactly; the retry allowed only the listed script.
+    // Both runs ask for the connector at the running MICE version, saved exactly; the retry allowed only the listed script.
     const runs = JSON.parse(await readFile(join(profile, '.added'), 'utf8')) as string[][]
     expect(runs.map(run => run.slice(0, 2))).toEqual([[`${FEISHU}@${version}`, '--save-exact'], [`${FEISHU}@${version}`, '--save-exact']])
     expect(await readFile(join(profile, 'pnpm-workspace.yaml'), 'utf8')).toMatch(/allowBuilds:\s+["']?@larksuite\/cli@1\.0\.97["']?: true\s*$/)

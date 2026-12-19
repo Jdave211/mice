@@ -20,9 +20,9 @@
      because the elevation is a property of this surface, and the custom
      properties inherit down to whichever descendant actually scrolls (see
      ui-theme styles/scrollbar.css for the rebinding contract). */
-  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
-  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
-  --dsh-menu-row-height: 34px;
+  --mice-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --mice-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+  --mice-menu-row-height: 34px;
 }
 
 /* Primary cards grow with their content between compact and readable bounds. */
@@ -42,88 +42,88 @@
 
 /* Every candidate reserves layout-window margins while browser zoom moves the page. */
 .portal {
-  --dsh-menu-window-top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  --mice-menu-window-top: max(12px, var(--mice-frame-overlay-top, 12px));
   position: fixed;
   position-area: none;
-  top: max(var(--dsh-menu-window-top), calc(anchor(bottom) + 4px));
+  top: max(var(--mice-menu-window-top), calc(anchor(bottom) + 4px));
   bottom: 12px;
   left: max(12px, anchor(left));
   right: 12px;
   justify-self: start;
   align-self: start;
   margin: 0;
-  position-try-fallbacks: --dsh-menu-wide-below, --dsh-menu-above, --dsh-menu-wide-above, --dsh-menu-window, --dsh-menu-wide-window;
+  position-try-fallbacks: --mice-menu-wide-below, --mice-menu-above, --mice-menu-wide-above, --mice-menu-window, --mice-menu-wide-window;
   width: max-content;
   height: fit-content;
   z-index: 1100;
 }
 .portal[data-anchor-side='top'] {
-  top: var(--dsh-menu-window-top);
+  top: var(--mice-menu-window-top);
   bottom: max(12px, calc(anchor(top) + 4px));
   align-self: end;
-  position-try-fallbacks: --dsh-menu-wide-above, --dsh-menu-below, --dsh-menu-wide-below, --dsh-menu-window, --dsh-menu-wide-window;
+  position-try-fallbacks: --mice-menu-wide-above, --mice-menu-below, --mice-menu-wide-below, --mice-menu-window, --mice-menu-wide-window;
 }
 .portal[data-anchor-side='right'] {
-  top: max(var(--dsh-menu-window-top), anchor(top));
+  top: max(var(--mice-menu-window-top), anchor(top));
   bottom: 12px;
   left: max(12px, calc(anchor(right) + 4px));
   right: 12px;
-  position-try-fallbacks: --dsh-menu-left, --dsh-menu-wide-below, --dsh-menu-window, --dsh-menu-wide-window;
+  position-try-fallbacks: --mice-menu-left, --mice-menu-wide-below, --mice-menu-window, --mice-menu-wide-window;
 }
 .portal[data-anchor-align='end']:not([data-anchor-side='right']) {
   left: 12px;
   right: max(12px, anchor(right));
   justify-self: end;
-  --dsh-menu-wide-align: start;
+  --mice-menu-wide-align: start;
 }
 .portal[data-match-anchor-width] { min-width: min(anchor-size(width), calc(100vw - 24px)); }
-.portal[data-context-menu] { --dsh-menu-window-top: 12px; }
+.portal[data-context-menu] { --mice-menu-window-top: 12px; }
 
-@position-try --dsh-menu-below {
-  top: max(var(--dsh-menu-window-top), calc(anchor(bottom) + 4px));
+@position-try --mice-menu-below {
+  top: max(var(--mice-menu-window-top), calc(anchor(bottom) + 4px));
   bottom: 12px;
   align-self: start;
 }
-@position-try --dsh-menu-above {
-  top: var(--dsh-menu-window-top);
+@position-try --mice-menu-above {
+  top: var(--mice-menu-window-top);
   bottom: max(12px, calc(anchor(top) + 4px));
   align-self: end;
 }
-@position-try --dsh-menu-wide-below {
-  top: max(var(--dsh-menu-window-top), calc(anchor(bottom) + 4px));
+@position-try --mice-menu-wide-below {
+  top: max(var(--mice-menu-window-top), calc(anchor(bottom) + 4px));
   bottom: 12px;
   left: 12px;
   right: 12px;
   align-self: start;
-  justify-self: safe var(--dsh-menu-wide-align, end);
+  justify-self: safe var(--mice-menu-wide-align, end);
 }
-@position-try --dsh-menu-wide-above {
-  top: var(--dsh-menu-window-top);
+@position-try --mice-menu-wide-above {
+  top: var(--mice-menu-window-top);
   bottom: max(12px, calc(anchor(top) + 4px));
   left: 12px;
   right: 12px;
   align-self: end;
-  justify-self: safe var(--dsh-menu-wide-align, end);
+  justify-self: safe var(--mice-menu-wide-align, end);
 }
-@position-try --dsh-menu-left {
+@position-try --mice-menu-left {
   left: 12px;
   right: max(12px, calc(anchor(left) + 4px));
   justify-self: end;
 }
 /* A tall card keeps its trigger alignment before horizontal clamping is needed. */
-@position-try --dsh-menu-window {
-  top: var(--dsh-menu-window-top);
+@position-try --mice-menu-window {
+  top: var(--mice-menu-window-top);
   bottom: 12px;
   align-self: safe start;
 }
 
-@position-try --dsh-menu-wide-window {
-  top: var(--dsh-menu-window-top);
+@position-try --mice-menu-wide-window {
+  top: var(--mice-menu-window-top);
   left: 12px;
   right: 12px;
   bottom: 12px;
   align-self: safe start;
-  justify-self: safe var(--dsh-menu-wide-align, end);
+  justify-self: safe var(--mice-menu-wide-align, end);
 }
 
 /* Open above the anchor (empty-state workspace chip: figma 122:9481). */
@@ -140,15 +140,15 @@
 /* Tall lists scroll within the layout viewport, independently of pinch zoom.
  * Child cards use their own body portal, so a scrolling parent never clips them. */
 .scrollable {
-  max-height: calc(100vh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));
-  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));
+  max-height: calc(100vh - 12px - max(12px, var(--mice-frame-overlay-top, 12px)));
+  max-height: calc(100dvh - 12px - max(12px, var(--mice-frame-overlay-top, 12px)));
 }
 
 .viewport {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  max-height: calc(var(--dsh-menu-visible-rows) * var(--dsh-menu-row-height));
+  max-height: calc(var(--mice-menu-visible-rows) * var(--mice-menu-row-height));
 }
 
 .scrollable .viewport {
@@ -183,12 +183,12 @@
 }
 
 .search {
-  --dsh-search-field-height: var(--dsh-menu-row-height);
+  --mice-search-field-height: var(--mice-menu-row-height);
 }
 
 .searchStatus {
   box-sizing: border-box;
-  min-block-size: var(--dsh-menu-row-height);
+  min-block-size: var(--mice-menu-row-height);
   display: flex;
   align-items: center;
   padding: 6px 8px;
@@ -207,7 +207,7 @@
   align-items: center;
   gap: 6px;
   width: 100%;
-  min-height: var(--dsh-menu-row-height);
+  min-height: var(--mice-menu-row-height);
   padding: 6px 8px;
   border: none;
   border-radius: var(--dsw-radius-md);
@@ -234,7 +234,7 @@
 }
 
 .denseList {
-  --dsh-menu-row-height: 30px;
+  --mice-menu-row-height: 30px;
 }
 
 .denseList .item {
@@ -247,7 +247,7 @@
 
 .list.compactList,
 .submenu.compactList {
-  --dsh-menu-row-height: 24px;
+  --mice-menu-row-height: 24px;
   min-width: min(156px, calc(100vw - 24px));
   padding: 4px;
 }
@@ -427,34 +427,34 @@
  * supplies the active row's offset within the parent card and the child card's
  * natural height. */
 .submenu {
-  --dsh-menu-window-top: max(12px, var(--dsh-frame-overlay-top, 12px));
+  --mice-menu-window-top: max(12px, var(--mice-frame-overlay-top, 12px));
   position: fixed;
-  position-anchor: var(--dsh-submenu-parent);
+  position-anchor: var(--mice-submenu-parent);
   position-visibility: always;
   margin: 0;
   z-index: 1101;
   width: max-content;
   min-width: min(163px, calc(100vw - 24px));
   max-width: min(360px, calc(100vw - 24px));
-  max-height: calc(100dvh - 12px - var(--dsh-menu-window-top));
+  max-height: calc(100dvh - 12px - var(--mice-menu-window-top));
 }
-.submenu[data-contextual] { --dsh-menu-window-top: 12px; }
+.submenu[data-contextual] { --mice-menu-window-top: 12px; }
 
 /* Side card: beside the parent card with a 4px gap, top edge on the active row,
  * moved up when its height does not fit below the row. The only placement
  * fallback is the left side. */
 .submenu[data-submenu-layout='side'] {
-  top: max(var(--dsh-menu-window-top), min(
-    calc(anchor(top) + var(--dsh-submenu-row-offset, 0px)),
-    calc(100dvh - 12px - var(--dsh-submenu-height, 0px))
+  top: max(var(--mice-menu-window-top), min(
+    calc(anchor(top) + var(--mice-submenu-row-offset, 0px)),
+    calc(100dvh - 12px - var(--mice-submenu-height, 0px))
   ));
   left: calc(anchor(right) + 4px);
   right: 12px;
   justify-self: start;
   height: max-content;
-  position-try-fallbacks: --dsh-submenu-left;
+  position-try-fallbacks: --mice-submenu-left;
 }
-@position-try --dsh-submenu-left {
+@position-try --mice-submenu-left {
   left: 12px;
   right: calc(anchor(left) + 4px);
   justify-self: end;
@@ -462,7 +462,7 @@
 
 /* Single-panel page: the child takes the parent card's place and at least its width. */
 .submenu[data-submenu-layout='page'] {
-  top: max(var(--dsh-menu-window-top), anchor(top));
+  top: max(var(--mice-menu-window-top), anchor(top));
   bottom: 12px;
   left: max(12px, anchor(left));
   right: 12px;

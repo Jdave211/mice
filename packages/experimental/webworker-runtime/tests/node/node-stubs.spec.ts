@@ -37,7 +37,7 @@ import { MODULE_PROXIES } from '../../src/module-proxies.ts'
 import { createNodeBuiltins } from '../../src/node/builtins.ts'
 import * as os from '../../src/node/builtin_modules/implemented/os.ts'
 import * as perfHooks from '../../src/node/builtin_modules/implemented/perf_hooks.ts'
-import { DSH_HOME, DSH_TMP } from '../../src/storage/paths.ts'
+import { MICE_HOME, MICE_TMP } from '../../src/storage/paths.ts'
 
 /** Node's standard code for a feature the running platform cannot provide. */
 const PLATFORM_UNAVAILABLE = 'ERR_FEATURE_UNAVAILABLE_ON_PLATFORM'
@@ -195,8 +195,8 @@ describe('replaced external packages', () => {
 
   it('lists the packages the loader serves from the bundle', () => {
     expect(REPLACED_EXTERNAL_PACKAGES).not.toContain('chokidar')
-    expect(REPLACED_EXTERNAL_PACKAGES).not.toContain('@deepseek-ai/node-addon-system')
-    expect(REPLACED_EXTERNAL_PACKAGES).not.toContain('@deepseek-ai/node-addon-system/landlock-run')
+    expect(REPLACED_EXTERNAL_PACKAGES).not.toContain('@mice-ai/node-addon-system')
+    expect(REPLACED_EXTERNAL_PACKAGES).not.toContain('@mice-ai/node-addon-system/landlock-run')
     expect(REPLACED_EXTERNAL_PACKAGES).toContain('ws')
   })
 
@@ -225,9 +225,9 @@ describe('node:net address predicates', () => {
 
 describe('node:os', () => {
   it('reports the virtual platform identity and the VFS directories', () => {
-    expect([os.EOL, os.tmpdir(), os.homedir()]).toEqual(['\n', DSH_TMP, DSH_HOME])
+    expect([os.EOL, os.tmpdir(), os.homedir()]).toEqual(['\n', MICE_TMP, MICE_HOME])
     expect([os.platform(), os.type(), os.arch()]).toEqual(['linux', 'Linux', 'x64'])
-    expect([os.release(), os.hostname()]).toEqual(['0.0.0-dsh-worker', 'dsh-worker'])
+    expect([os.release(), os.hostname()]).toEqual(['0.0.0-mice-worker', 'mice-worker'])
   })
 
   it('reports no per-core facts and no network interfaces', () => {

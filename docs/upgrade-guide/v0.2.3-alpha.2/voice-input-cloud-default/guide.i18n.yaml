@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.2/voice-input-cloud-default/guide.md
 /:
-  en: 8c9e8f882b06156a
-  zh: a024bcbc69bc73b0
+  en: 573c0e6d34e4bfe6
+  zh: d1177d357f6cbb37
 /voice-input-recognizes-in-the-cloud-by-default:
-  en: 07a4c7346fcf4a11
-  zh: 3c799083ccaff973
+  en: 91a091c20c96b457
+  zh: 4bcac5c8f3ad9748
 /voice-input-recognizes-in-the-cloud-by-default/change:
-  en: 8cd126dd38dd9e34
-  zh: bd2295358eb4f808
+  en: 1145105140f2c6f8
+  zh: 1dac93eb55bccd5c
 /voice-input-recognizes-in-the-cloud-by-default/migration:
-  en: 6763d148704738d7
-  zh: b79cff3c5e4c0047
+  en: 2e4a7aa83487dcc5
+  zh: 7fe5a6f4195d261e

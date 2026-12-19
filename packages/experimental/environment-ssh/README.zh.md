@@ -3,7 +3,7 @@ description: "通过严格检查主机密钥的 OpenSSH 连接贡献一个执行
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-environment-ssh
+# @mice-ai/mice-environment-ssh
 
 [English](README.md) | 中文
 
@@ -25,11 +25,11 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-在本地安装 `ssh` 和 `ssh-keygen`。目标机器需要 SSH 服务端、POSIX shell 和 Node `^24.22.3 || >=26.13.1`。与注册表一起挂载本提供方。首次执行时建立连接并准备守护进程。默认情况下，远程 Node 通过 `os.homedir()` 确定 SSH 用户的主目录，并将守护进程保存到 `~/.cache/dsh/environment/daemon-<协议 major>.js`，因此协议 major 不同的发布可以共用一个目标机器；本版本使用协议 1.0，对应 `daemon-1.js`。可将 `daemonPath` 设为远程绝对路径以覆盖此位置。
+在本地安装 `ssh` 和 `ssh-keygen`。目标机器需要 SSH 服务端、POSIX shell 和 Node `^24.22.3 || >=26.13.1`。与注册表一起挂载本提供方。首次执行时建立连接并准备守护进程。默认情况下，远程 Node 通过 `os.homedir()` 确定 SSH 用户的主目录，并将守护进程保存到 `~/.cache/mice/environment/daemon-<协议 major>.js`，因此协议 major 不同的发布可以共用一个目标机器；本版本使用协议 1.0，对应 `daemon-1.js`。可将 `daemonPath` 设为远程绝对路径以覆盖此位置。
 
 ```yaml
-- name: '@deepseek-ai/dsh-environment'
-- name: '@deepseek-ai/dsh-environment-ssh'
+- name: '@mice-ai/mice-environment'
+- name: '@mice-ai/mice-environment-ssh'
   config:
     handle: ssh-build
     displayName: Build machine
@@ -41,11 +41,11 @@ kind: "package-reference"
 | `handle` | `ssh-` 后接 `host` | 注册表中不透明且稳定的标识符 |
 | `displayName` | `host` | 面向用户的展示名称，允许重复 |
 | `host` | 必填 | OpenSSH 目标或别名 |
-| `daemonPath` | 远程 `~/.cache/dsh/environment/daemon-<协议 major>.js` | 可选的绝对目标路径；守护进程缺失或早于所需能力时自动安装 |
+| `daemonPath` | 远程 `~/.cache/mice/environment/daemon-<协议 major>.js` | 可选的绝对目标路径；守护进程缺失或早于所需能力时自动安装 |
 | `node` | `node` | 目标机器上的 Node 可执行文件 |
 | `configFile` | OpenSSH 搜索规则 | 通过 `-F` 传给每次 SSH 操作的配置文件 |
 | `hostKeys` | `[]` | 对未知主机接受的已核实 `SHA256:` 指纹 |
-| `knownHostsFile` | `$DSH_HOME/state/environment-ssh/known_hosts` | 写入显式信任密钥的文件 |
+| `knownHostsFile` | `$MICE_HOME/state/environment-ssh/known_hosts` | 写入显式信任密钥的文件 |
 | `ssh`, `sshKeygen` | `ssh`, `ssh-keygen` | 不含选项的可执行文件 argv 前缀 |
 | `killGraceMs` | 2000 | 强制终止 SSH 进程前的宽限时间 |
 | `maxOutputBytes` | 64 KiB | 保留的 helper 输出和 SSH stderr |
@@ -54,7 +54,7 @@ kind: "package-reference"
 | `downloadStallTimeoutMs` | 5000 | 一次 ripgrep tarball 下载允许连续收不到字节的时长 |
 | `ripgrepInstallTimeoutMs` | 20000 | 整个 ripgrep 安装允许的时长，须小于注册表的 `connectTimeoutMs` |
 
-[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-environment-ssh)提供完整字段参考。不同注册项可能冲突时，应设置不同的 handle。展示名称不用于选择环境。
+[配置目录](../../../docs/config-catalog.zh.md#mice-aimice-environment-ssh)提供完整字段参考。不同注册项可能冲突时，应设置不同的 handle。展示名称不用于选择环境。
 
 ### 主机密钥
 
@@ -64,7 +64,7 @@ kind: "package-reference"
 
 ### 守护进程准备
 
-建立主机信任后，提供方检查配置的 `node` 可执行文件是否存在、是否满足受支持的版本范围，以及是否提供所需的 Node 内置模块。提供方通过已安装的 `@deepseek-ai/dsh-environment/daemon.js` 导出解析独立打包文件。守护进程文件的首行包含包版本、协议 `{ major, minor }`、能力名称列表和 Node 引擎范围；提供方在不执行任何内容的前提下校验该行与整个文件的 SHA-256 摘要。
+建立主机信任后，提供方检查配置的 `node` 可执行文件是否存在、是否满足受支持的版本范围，以及是否提供所需的 Node 内置模块。提供方通过已安装的 `@mice-ai/mice-environment/daemon.js` 导出解析独立打包文件。守护进程文件的首行包含包版本、协议 `{ major, minor }`、能力名称列表和 Node 引擎范围；提供方在不执行任何内容的前提下校验该行与整个文件的 SHA-256 摘要。
 
 当已有守护进程的协议 major 与打包文件相同，且其能力覆盖打包文件要求的全部能力时，提供方直接复用该文件而不重写，无论它来自哪个发布版本。patch 版本不同、minor 更新以及版本完全相同的文件都保持原样，因此同一目标机器可服务同一 major 的多个 Harness 发布，回退后的 Harness 也能继续工作。版本相同但字节不同的文件会被替换，因为本地构建不同。缺少所需能力的守护进程只有在来自更早的发布版本时才会被替换。
 
@@ -72,7 +72,7 @@ kind: "package-reference"
 
 如果远程安装进程被强制终止，可能遗留私有的随机 `<daemonPath>.upload-*` 文件或 `<daemonPath>.install-lock` 目录。安装进程绝不会在最终路径发布尚未写完的守护进程。检查遗留文件和目录，并且只在没有安装进程使用它们时手动移除。
 
-提供方绝不会替换其他协议 major 的守护进程，也不会替换缺少所需能力的较新守护进程。它会报告 `ENVIRONMENT_DAEMON_UPGRADE_REQUIRED`，写明双方的版本与协议、缺失的能力、守护进程的绝对路径以及应升级哪一侧；此后在该提供方重新加载之前，不再为该环境打开连接，后续运行直接以同一报告失败，不再重复 SSH 往返。这两种情况都不会降级文件，也不会有连接混用协议。首行写明单一整数协议的守护进程，例如 0.2.3-alpha.3 发布安装在 `~/.cache/dsh/environment/daemon.js` 的协议 3 守护进程，也以同样方式被拒绝，并写明其版本与协议；默认路径从不指向这样的文件，因此只有与该发布共用的 `daemonPath` 才会遇到它。非普通文件、符号链接、无法读取或无法识别的首行，以及无法与打包文件排序的版本，都会触发 `ENVIRONMENT_SSH_DAEMON_INCOMPATIBLE`，文件保持不变。`SshEnvironmentError` 还会报告 `ENVIRONMENT_SSH_NODE_NOT_FOUND`、`ENVIRONMENT_SSH_NODE_UNSUPPORTED`、`ENVIRONMENT_SSH_DEPENDENCY_MISSING` 或 `ENVIRONMENT_SSH_BOOTSTRAP_FAILED`，并说明缺少的前置条件或修正方法。
+提供方绝不会替换其他协议 major 的守护进程，也不会替换缺少所需能力的较新守护进程。它会报告 `ENVIRONMENT_DAEMON_UPGRADE_REQUIRED`，写明双方的版本与协议、缺失的能力、守护进程的绝对路径以及应升级哪一侧；此后在该提供方重新加载之前，不再为该环境打开连接，后续运行直接以同一报告失败，不再重复 SSH 往返。这两种情况都不会降级文件，也不会有连接混用协议。首行写明单一整数协议的守护进程，例如 0.2.3-alpha.3 发布安装在 `~/.cache/mice/environment/daemon.js` 的协议 3 守护进程，也以同样方式被拒绝，并写明其版本与协议；默认路径从不指向这样的文件，因此只有与该发布共用的 `daemonPath` 才会遇到它。非普通文件、符号链接、无法读取或无法识别的首行，以及无法与打包文件排序的版本，都会触发 `ENVIRONMENT_SSH_DAEMON_INCOMPATIBLE`，文件保持不变。`SshEnvironmentError` 还会报告 `ENVIRONMENT_SSH_NODE_NOT_FOUND`、`ENVIRONMENT_SSH_NODE_UNSUPPORTED`、`ENVIRONMENT_SSH_DEPENDENCY_MISSING` 或 `ENVIRONMENT_SSH_BOOTSTRAP_FAILED`，并说明缺少的前置条件或修正方法。
 
 ### ripgrep
 

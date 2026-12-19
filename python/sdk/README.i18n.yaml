@@ -2,27 +2,27 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write python/sdk/README.md
-/deepseek-harness-python-sdk:
-  en: 43f7de064985e731
-  zh: 9ad59629660b1f13
-/deepseek-harness-python-sdk/optional-office-operations:
-  en: ddf4dabea526cef1
-  zh: 6e31cab10d2f3ed8
-/deepseek-harness-python-sdk/start-a-runtime:
-  en: 130fcf823217a00b
-  zh: 59013ce608934404
-/deepseek-harness-python-sdk/run-text-and-commands:
-  en: 6dec2d510bce71bd
-  zh: 742ca999aaacd137
-/deepseek-harness-python-sdk/client-approvals:
-  en: 1d18c09832dd4a42
-  zh: 6e7260b650a1f987
-/deepseek-harness-python-sdk/customize-plugins:
-  en: 5d91d1905add265f
-  zh: ecec2471aba1d2ad
-/deepseek-harness-python-sdk/native-user-questions:
-  en: 979ad00fe498b2be
-  zh: 4b656bd268292a13
-/deepseek-harness-python-sdk/results-and-notifications:
-  en: 26dcdc193e82adb5
-  zh: 5d4075ff9859b0ce
+/mice-python-sdk:
+  en: 9683fcb4679fe3c2
+  zh: 4043fc1cf3556283
+/mice-python-sdk/optional-office-operations:
+  en: a0234938e21db515
+  zh: ddee374d48802777
+/mice-python-sdk/start-a-runtime:
+  en: a37b41c317651fd3
+  zh: 4860bae698d53cd9
+/mice-python-sdk/run-text-and-commands:
+  en: b81b637f9ed4c936
+  zh: dbbc1b28a1e262ca
+/mice-python-sdk/client-approvals:
+  en: 3b04e549d5ef7f75
+  zh: 5c6dea854c42185d
+/mice-python-sdk/customize-plugins:
+  en: 4f3636a608614763
+  zh: 67cb676f82eb6757
+/mice-python-sdk/native-user-questions:
+  en: 28c3066e692165f2
+  zh: d8cc9adfdb7e25a4
+/mice-python-sdk/results-and-notifications:
+  en: 4d26c111b59b3523
+  zh: 446bdc46b38fd937

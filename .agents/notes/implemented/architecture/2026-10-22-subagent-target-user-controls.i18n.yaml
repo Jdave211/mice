@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-22-subagent-target-user-controls.md
 /agent-note-user-controls-address-the-target-subagent:
-  en: d7dcf54ddb311881
-  zh: 5f388447737c5414
+  en: 5c9ec571f6f158fd
+  zh: 5f24eb194e7280ce
 /agent-note-user-controls-address-the-target-subagent/problem:
   en: 962c75771235903c
   zh: 203b651c0830310e
 /agent-note-user-controls-address-the-target-subagent/decision:
-  en: 13a2617e28445744
-  zh: 75d193ef7d8c7804
+  en: 11e0e9b251ef8a8b
+  zh: 3bc06ab51bdac516
 /agent-note-user-controls-address-the-target-subagent/alternatives-considered:
   en: 447adb24280bf2bb
   zh: 08d95a93b14aa5c7
 /agent-note-user-controls-address-the-target-subagent/consequences:
-  en: 98e784f55775247d
-  zh: 1c62d2ebc71b658f
+  en: 603b183dcbebced8
+  zh: 97618e22e739d25a

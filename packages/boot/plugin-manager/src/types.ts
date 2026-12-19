@@ -1,13 +1,13 @@
 /** Public plugin management records shared with clients. */
-import type { Branded } from '@deepseek-ai/dsh-brand'
-import type { PluginLocalizedMeta } from '@deepseek-ai/dsh-package-manifest'
-import type { PluginInventoryEntry } from '@deepseek-ai/dsh-host-plugin-inventory/types'
-export type { PluginEntryId } from '@deepseek-ai/dsh-host-plugin-inventory/types'
-import type { PluginEntryId } from '@deepseek-ai/dsh-host-plugin-inventory/types'
-import type {} from '@deepseek-ai/dsh-typert-protocol'
-import type { DetailFailureReason } from '@deepseek-ai/dsh-plugin-detail/types'
+import type { Branded } from '@mice-ai/mice-brand'
+import type { PluginLocalizedMeta } from '@mice-ai/mice-package-manifest'
+import type { PluginInventoryEntry } from '@mice-ai/mice-host-plugin-inventory/types'
+export type { PluginEntryId } from '@mice-ai/mice-host-plugin-inventory/types'
+import type { PluginEntryId } from '@mice-ai/mice-host-plugin-inventory/types'
+import type {} from '@mice-ai/mice-typert-protocol'
+import type { DetailFailureReason } from '@mice-ai/mice-plugin-detail/types'
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@mice-ai/mice-typert-protocol' {
   interface RemoteErrorDetailsMap {
     /** The profile lists no such bundle, or its directory cannot be resolved. */
     'plugin-manager/unknown-bundle': { readonly name: string }
@@ -25,12 +25,12 @@ declare module '@deepseek-ai/dsh-typert-protocol' {
 /** Reasons a profile control cannot modify its target. */
 export type ReadOnlyReason = 'management-required' | 'unaddressable'
 
-/** A package whose declared DSH requirements reject the running DSH version, without an exemption for the exact pair. */
+/** A package whose declared MICE requirements reject the running MICE version, without an exemption for the exact pair. */
 export interface IncompatiblePlugin {
   name: string
   version: string
   runtimeVersion: string
-  /** Only the requirements the running version does not satisfy, keyed `engines.dsh` or by DSH peer package name. */
+  /** Only the requirements the running version does not satisfy, keyed `engines.mice` or by MICE peer package name. */
   requirements: Record<string, string>
 }
 
@@ -38,7 +38,7 @@ export interface IncompatiblePlugin {
 export interface ManagementError {
   code: ReadOnlyReason | 'unknown-plugin' | 'invalid-spec' | 'already-installed' | 'ambiguous-install' | 'not-bundle' | 'not-removable' | 'stop-profile' | 'bundle-in-use' | 'stale-approval' | 'incompatible-version' | 'unsupported-platform' | 'unexpected-package' | 'operation-error'
   diagnostic?: string
-  /** Present with `incompatible-version`: the packages the running DSH version rejects. */
+  /** Present with `incompatible-version`: the packages the running MICE version rejects. */
   incompatible?: IncompatiblePlugin[]
   /** Present with `unsupported-platform`: the Host platforms the bundle supports. */
   platforms?: string[]
@@ -46,7 +46,7 @@ export interface ManagementError {
 
 /**
  * Why a change waits for the next start: `no-hmr` profiles apply changes only at startup; `package-moved` changes map an
- * installed package to another directory without removing it first, or change or locally override a package the DSH
+ * installed package to another directory without removing it first, or change or locally override a package the MICE
  * installation provides; `host-module` changes reach
  * modules the running process itself imports; `unmanaged-plugin` changes reach a plugin running outside a Loader entry;
  * `module-comparison` means loaded modules could not be compared with disk.
@@ -159,7 +159,7 @@ export interface PackageResult {
    * its failure is read as rather than a status the process returned.
    */
   timedOut?: boolean
-  /** Present when a compatibility check refused the run: the packages the running DSH version rejects. */
+  /** Present when a compatibility check refused the run: the packages the running MICE version rejects. */
   incompatible?: IncompatiblePlugin[]
   /**
    * Present when an `expected` check refused the run: `unexpected-package` when the run left the expected package
@@ -291,9 +291,9 @@ export interface PluginVersion {
   readonly prerelease: boolean
   /** The registry's deprecation message, when the version is deprecated. */
   readonly deprecated?: string
-  /** Whether the version declares a `dsh.bundle`; a version that does not cannot replace a bundle. */
+  /** Whether the version declares a `mice.bundle`; a version that does not cannot replace a bundle. */
   readonly bundle: boolean
-  /** Present when the version's `engines.dsh` or DSH peers reject the running DSH version without an exemption for the exact pair. */
+  /** Present when the version's `engines.mice` or MICE peers reject the running MICE version without an exemption for the exact pair. */
   readonly incompatible?: IncompatiblePlugin
 }
 
@@ -444,7 +444,7 @@ export type PluginOperation = {
   | { readonly phase: 'unknown' }
 )
 
-declare module '@deepseek-ai/cordis' {
+declare module '@mice-ai/cordis' {
   interface Events {
     /**
      * One manager invocation started or ended; subscribers run independently without delaying management.

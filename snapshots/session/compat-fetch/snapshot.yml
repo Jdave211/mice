@@ -1,0 +1,13 @@
+version: 1
+scenario: compat-fetch
+profile: headless
+composition: compat-fetch
+recording: authored
+permission: workspace-write
+header:
+  class: compat-fetch
+  pin: true
+  systemPromptSource: web-fetch
+  toolSchemasSource: web-fetch
+environment:
+  MICE_SNAPSHOT_FETCH_KEY: snapshot-key

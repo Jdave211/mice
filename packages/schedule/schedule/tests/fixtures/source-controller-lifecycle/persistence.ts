@@ -1,6 +1,6 @@
 /** Controlled handoff around the actual Loader-owned JSONL create method. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { SessionHeader } from '@deepseek-ai/dsh-session'
+import type { Context } from '@mice-ai/cordis'
+import type { SessionHeader } from '@mice-ai/mice-session'
 
 /**
  * Pause before or after real persistence creates its handle; restore the method with the owner.

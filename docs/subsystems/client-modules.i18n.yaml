@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/client-modules.md
 /client-modules:
-  en: e256a29cc5bc2726
-  zh: e181d6b1a6e5c647
+  en: b9efdf70349104c2
+  zh: 5829a4a30b7b3e4a
 /client-modules/the-wire:
-  en: 5a4ccceddebdbfdc
-  zh: 2cb4f6e854148bdd
+  en: ea232f2cef857f12
+  zh: 40d9da48df8a4dc3
 /client-modules/the-scan:
-  en: f4d641734c47b129
-  zh: 670819fb119ae688
+  en: f131002b64d79f64
+  zh: 8b5c63c5ccd50dd0
 /client-modules/the-bundle-route-and-index-injection:
-  en: 82c089fbd9ffd535
-  zh: 30ac52d01b4fc074
+  en: 6bff00ec1df81776
+  zh: 23949681b777808a
 /client-modules/the-service:
-  en: b1df1bf2b8ee3ad1
-  zh: 6373d1b8cae22d02
+  en: 0d16c81c981b19d8
+  zh: b619a6c7dfc19dda

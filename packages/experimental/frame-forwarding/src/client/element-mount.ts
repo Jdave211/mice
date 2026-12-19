@@ -42,7 +42,7 @@ export function mountElement(element: HTMLElement, owner: MountOwner, initialVis
   const document = element.ownerDocument
   const view = document.defaultView
   if (view === null) throw new FrameFailureError('presentation', 'The frame mount needs a live document.')
-  if (element.hasAttribute('data-dsh-frame-mount')) throw new Error('Native element already has a frame consumer.')
+  if (element.hasAttribute('data-mice-frame-mount')) throw new Error('Native element already has a frame consumer.')
   let disposed = false
   let explicitVisible = initialVisible
   let raf: number | undefined
@@ -89,7 +89,7 @@ export function mountElement(element: HTMLElement, owner: MountOwner, initialVis
     view.removeEventListener('resize', dirty)
     media?.dispose()
     media = undefined
-    element.removeAttribute('data-dsh-frame-mount')
+    element.removeAttribute('data-mice-frame-mount')
     if (changePosition) restore('position', position, positionPriority)
     restore('isolation', isolation, isolationPriority)
     owner.report({ kind: 'content', submittedGeneration: undefined })
@@ -152,7 +152,7 @@ export function mountElement(element: HTMLElement, owner: MountOwner, initialVis
     } catch (error) { fail(error) }
   }
   try {
-    element.setAttribute('data-dsh-frame-mount', 'video')
+    element.setAttribute('data-mice-frame-mount', 'video')
     if (changePosition) element.style.position = 'relative'
     element.style.isolation = 'isolate'
     resize.observe(element)

@@ -1,0 +1,31 @@
+# Bilingual-pair consistency record for mice-v0.1.2-alpha.1.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/persistence-changes/releases/mice-v0.1.2-alpha.1.md
+/:
+  en: aefa65f75327b34c
+  zh: e2f7f56376580483
+/persistence-release-mice-v0-1-2-alpha-1:
+  en: baa612a218bef405
+  zh: 80f06a4e5c075078
+/persistence-release-mice-v0-1-2-alpha-1/summary:
+  en: 30148f1fb82be3eb
+  zh: 3d887a22566d1eb0
+/persistence-release-mice-v0-1-2-alpha-1/table-of-contents:
+  en: 0ff4a6f3c6af323f
+  zh: f5c7bd70cc1585c7
+/persistence-release-mice-v0-1-2-alpha-1/release-evidence:
+  en: eb6df248b450c920
+  zh: cef41d6043bd4f58
+/persistence-release-mice-v0-1-2-alpha-1/declaration:
+  en: af9cea43334ee692
+  zh: c6c8bd0d6a17718a
+/persistence-release-mice-v0-1-2-alpha-1/structural-changes:
+  en: aa94c77a8fefd1db
+  zh: f5a4661406d42873
+/persistence-release-mice-v0-1-2-alpha-1/verification:
+  en: 8ccca317964523b1
+  zh: 2c8b3e70a3320778
+/persistence-release-mice-v0-1-2-alpha-1/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

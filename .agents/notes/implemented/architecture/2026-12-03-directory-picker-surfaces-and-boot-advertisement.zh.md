@@ -18,14 +18,14 @@ Status: implemented
 
 | 包 | Factory 名 | 定义 | 入参 props |
 |---|---|---|---|
-| `dsh-client-ui-directory-picker-browse` | `directory.browser.web` | 驱动 `list`/`createDirectory` 的应用内目录对话框 | `DirectoryFlowOwnerProps` |
-| `dsh-client-ui-directory-picker-native` | `directory.browser.native` | 桌面桥或 Host OS chooser 的无渲染驱动器 | `DirectoryFlowOwnerProps` |
+| `mice-client-ui-directory-picker-browse` | `directory.browser.web` | 驱动 `list`/`createDirectory` 的应用内目录对话框 | `DirectoryFlowOwnerProps` |
+| `mice-client-ui-directory-picker-native` | `directory.browser.native` | 桌面桥或 Host OS chooser 的无渲染驱动器 | `DirectoryFlowOwnerProps` |
 
 两个定义都随各自插件的 fiber 存活，与是否挂载了后端、是否有 occurrence 渲染它们无关。native 定义保留原有的访问闸门：`ctx.remoteAccess.whenAccess('directoryPicker/pick', …)` 只在当前 Peer 可以调用拾取时注册它。每个包在 `SlotFactoryMap` 里声明自己的 Factory；其他包只用 `import type` 读取该声明，绝不运行时 import surface 的值。
 
 ### `directory-picker-auto` 变成双面包，Host 面只挂后端
 
-包名与 Loader 行都保持不变。`src/index.ts` 是 Host 面，`src/client/index.ts` 是通过包清单 `dsh.client` 声明的浏览器面；两者从同一棵源码树编译，使用分离的 Host 与 Client 编译叶配置，以及一份 `clientBundle(…, { hostPhase: true })` 构建配置。Host 面不再挂载任何 client 条目，也不再导出 surface 包映射。
+包名与 Loader 行都保持不变。`src/index.ts` 是 Host 面，`src/client/index.ts` 是通过包清单 `mice.client` 声明的浏览器面；两者从同一棵源码树编译，使用分离的 Host 与 Client 编译叶配置，以及一份 `clientBundle(…, { hostPhase: true })` 构建配置。Host 面不再挂载任何 client 条目，也不再导出 surface 包映射。
 
 启动决策本身不变：`resolveDirectoryPickerBackend` 对 Host 事实只采样一次，任何含糊情况都归为 `browse`。Host 面只读取 Host 事实；不存在用于选择交互的 Config 字段或其他运行期覆盖。测试和部署通过安排所需交互对应的 Host 事实来选中它。Host 面只把一个后端作为普通的内存 Loader 条目挂载，并且只负责这一个条目的卸载。每次激活采样一次：这些都是启动事实，不同环境意味着新的 Host 进程；Host 面被 Loader 重启时会重新采样，而已打开的页面保留自己启动时收到的通告。
 
@@ -34,10 +34,10 @@ Status: implemented
 Host 面注册一个 `webserver/index-inject` 监听器，为每个渲染出的 index 页面追加一条结构化行：
 
 ```ts
-const advertisement = { kind: 'global', name: '__DSH_DIRECTORY_PICKER_BACKEND__', value: { kind: 'native' } }
+const advertisement = { kind: 'global', name: '__MICE_DIRECTORY_PICKER_BACKEND__', value: { kind: 'native' } }
 ```
 
-键名与值类型由两个面共享的 `packages/host/directory-picker-auto/src/advertisement.ts` 拥有。`__DSH_DIRECTORY_PICKER__` 已经是桌面 preload 的目录选择桥对象，因此通告绝不能使用这个名称。该值是在激活时依据启动事实计算出的启动决策，可 JSON 序列化，不携带任何文件系统数据。它和 `__DSH_BOOT__`、`__DSH_REMOTE_ACCESS__` 一样随页面到达，所以浏览器半部在插件激活时同步读取它，启动时序与之前完全相同：没有请求、没有 Promise、没有中间等待态。
+键名与值类型由两个面共享的 `packages/host/directory-picker-auto/src/advertisement.ts` 拥有。`__MICE_DIRECTORY_PICKER__` 已经是桌面 preload 的目录选择桥对象，因此通告绝不能使用这个名称。该值是在激活时依据启动事实计算出的启动决策，可 JSON 序列化，不携带任何文件系统数据。它和 `__MICE_BOOT__`、`__MICE_REMOTE_ACCESS__` 一样随页面到达，所以浏览器半部在插件激活时同步读取它，启动时序与之前完全相同：没有请求、没有 Promise、没有中间等待态。
 
 `workspace-controller`、它的 `DirectoryPickerController` 以及生成的 `ctx.remote.directoryPicker` 命名空间一律不动。实际操作动词仍是 wire 上唯一的目录选择流量。
 
@@ -66,7 +66,7 @@ const advertisement = { kind: 'global', name: '__DSH_DIRECTORY_PICKER_BACKEND__'
 
 ## 本变更有意不改动的部分
 
-`ui-renderer`、`ui-slots`、`ui-workspace`、`workspace-controller`，以及 seam 与后端包 `dsh-host-directory-picker`、`-native`、`-browse` 全部不动。没有新增任何渲染器原语（例如定义存活钩子）：统一 Factory 恰好在选择器接受通告时存在，其余能力嵌套的 `renderFactorySlot` 已经提供。
+`ui-renderer`、`ui-slots`、`ui-workspace`、`workspace-controller`，以及 seam 与后端包 `mice-host-directory-picker`、`-native`、`-browse` 全部不动。没有新增任何渲染器原语（例如定义存活钩子）：统一 Factory 恰好在选择器接受通告时存在，其余能力嵌套的 `renderFactorySlot` 已经提供。
 
 ## 考虑过的替代方案
 

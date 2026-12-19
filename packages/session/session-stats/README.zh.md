@@ -3,7 +3,7 @@ description: "面向客户端与维护者的全日志会话计数与墙钟时间
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-session-stats
+# @mice-ai/mice-session-stats
 
 [English](README.md) | 中文
 
@@ -30,9 +30,9 @@ kind: "package-reference"
 ### 组合
 
 ```yaml
-- name: '@deepseek-ai/dsh-session-store'
-- name: '@deepseek-ai/dsh-session-projection'
-- name: '@deepseek-ai/dsh-session-stats'
+- name: '@mice-ai/mice-session-store'
+- name: '@mice-ai/mice-session-projection'
+- name: '@mice-ai/mice-session-stats'
 ```
 
 ### 各字段含义

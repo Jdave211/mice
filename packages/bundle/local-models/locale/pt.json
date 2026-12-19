@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Gerenciador de modelos locais",
+    "description": "Gerenciador local de modelos Ollama do Mice: liste, baixe, alterne, perfile, oriente, recomende, avalie e exclua modelos instalados."
+  }
+}

@@ -1,0 +1,18 @@
+- id: llm-compat
+  disabled: true
+
+- insert:
+    - id: llm-replay
+      name: '@mice-ai/mice-llm-replay'
+      config:
+        providers:
+          - id: compat-messages
+            name: Mice
+            models:
+              - id: compat-v4-flash
+                systemPromptUpdate: in-history
+                defaultMaxTokens: 256000
+                reasoningEfforts: [off, low, high, max]
+                defaultReasoningEffort: high
+    - id: prompt-update
+      name: '../../../packages/test-support/session-snapshot/tests/fixtures/in-history-prompt-update.ts'

@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-02-system-prompt-as-surface-node.md
 /agent-note-the-system-prompt-is-surface-node-0:
-  en: 449b745953058cff
-  zh: f2ae7c4c4920cfdd
+  en: 1162962d7909a00d
+  zh: eeb9a3a379780332
 /agent-note-the-system-prompt-is-surface-node-0/problem:
   en: 99c28399e0d722dd
   zh: df17045e6b8c5346
 /agent-note-the-system-prompt-is-surface-node-0/decision:
-  en: 3d3e8cfd46453ff7
-  zh: e95f6aefc8bf45c7
+  en: 6cd08dab3a57bc80
+  zh: b7bb930dc88900b8
 /agent-note-the-system-prompt-is-surface-node-0/decision/released-conversion:
-  en: 1cab1035e35837e5
-  zh: b9aec3cf8f1c92ae
+  en: aeb939653ed44cfb
+  zh: cae186c59652de54
 /agent-note-the-system-prompt-is-surface-node-0/alternatives-considered:
   en: 376b3546528fd792
   zh: f0af870e99b65a86

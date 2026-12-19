@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-sdk-app",
-  "description": "The dsh SDK profile bundle: stdio JSON-RPC serving and process lifecycle over dsh-base",
+  "name": "@mice-ai/mice-sdk-app",
+  "description": "The mice SDK profile bundle: stdio JSON-RPC serving and process lifecycle over mice-base",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/bundle/sdk-app"
   },
   "type": "module",
@@ -33,44 +33,44 @@
     "src"
   ],
   "license": "MIT",
-  "dsh": {
+  "mice": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
   },
   "dependencies": {
-    "@deepseek-ai/dsh-action-cards": "workspace:*",
-    "@deepseek-ai/dsh-agent-preset": "workspace:*",
-    "@deepseek-ai/dsh-cmdline": "workspace:*",
-    "@deepseek-ai/dsh-creation-recommendations": "workspace:*",
-    "@deepseek-ai/dsh-office-kit": "workspace:*",
-    "@deepseek-ai/dsh-plugin-recommendations": "workspace:*",
-    "@deepseek-ai/dsh-sdk-jsonrpc-server": "workspace:*",
-    "@deepseek-ai/dsh-tool-document": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@mice-ai/mice-action-cards": "workspace:*",
+    "@mice-ai/mice-agent-preset": "workspace:*",
+    "@mice-ai/mice-cmdline": "workspace:*",
+    "@mice-ai/mice-creation-recommendations": "workspace:*",
+    "@mice-ai/mice-office-kit": "workspace:*",
+    "@mice-ai/mice-plugin-recommendations": "workspace:*",
+    "@mice-ai/mice-sdk-jsonrpc-server": "workspace:*",
+    "@mice-ai/mice-tool-document": "workspace:*",
+    "@mice-ai/schemastery": "workspace:~",
     "commander": "^15.0.0",
-    "@deepseek-ai/dsh-skill-office": "workspace:*",
-    "@deepseek-ai/dsh-tool-workspace-dependencies": "workspace:*",
-    "@deepseek-ai/dsh-client-connection": "workspace:*",
-    "@deepseek-ai/dsh-client-file-upload": "workspace:*",
-    "@deepseek-ai/dsh-workspace": "workspace:*",
-    "@deepseek-ai/dsh-schedule": "workspace:*",
-    "@deepseek-ai/dsh-time-context": "workspace:*",
-    "@deepseek-ai/dsh-tool-schedule": "workspace:*",
-    "@deepseek-ai/dsh-tool-ask-user": "workspace:*",
-    "@deepseek-ai/dsh-tool-present": "workspace:*",
-    "@deepseek-ai/dsh-file-reference": "workspace:*",
-    "@deepseek-ai/dsh-file-reference-local": "workspace:*",
-    "@deepseek-ai/dsh-deliverable-file-references": "workspace:*",
-    "@deepseek-ai/dsh-cordis-host-runner": "workspace:*",
-    "@deepseek-ai/dsh-tool-cordis": "workspace:*",
-    "@deepseek-ai/dsh-mcp-manager": "workspace:*"
+    "@mice-ai/mice-skill-office": "workspace:*",
+    "@mice-ai/mice-tool-workspace-dependencies": "workspace:*",
+    "@mice-ai/mice-client-connection": "workspace:*",
+    "@mice-ai/mice-client-file-upload": "workspace:*",
+    "@mice-ai/mice-workspace": "workspace:*",
+    "@mice-ai/mice-schedule": "workspace:*",
+    "@mice-ai/mice-time-context": "workspace:*",
+    "@mice-ai/mice-tool-schedule": "workspace:*",
+    "@mice-ai/mice-tool-ask-user": "workspace:*",
+    "@mice-ai/mice-tool-present": "workspace:*",
+    "@mice-ai/mice-file-reference": "workspace:*",
+    "@mice-ai/mice-file-reference-local": "workspace:*",
+    "@mice-ai/mice-deliverable-file-references": "workspace:*",
+    "@mice-ai/mice-cordis-host-runner": "workspace:*",
+    "@mice-ai/mice-tool-cordis": "workspace:*",
+    "@mice-ai/mice-mcp-manager": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/cordis-plugin-include": "workspace:~",
+    "@mice-ai/cordis": "workspace:~"
   }
 }

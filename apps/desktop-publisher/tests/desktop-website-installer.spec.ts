@@ -3,12 +3,12 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it } from 'vitest'
-import { createDesktopCos } from '@deepseek-ai/dsh-desktop-publisher/desktop-cos.ts'
-import { desktopPublishCos } from '@deepseek-ai/dsh-desktop-publisher/desktop-publish-cos.ts'
+import { createDesktopCos } from '@mice-ai/mice-desktop-publisher/desktop-cos.ts'
+import { desktopPublishCos } from '@mice-ai/mice-desktop-publisher/desktop-publish-cos.ts'
 import { answer, cosError, startCosLoopback } from './cos-loopback.ts'
-import { prepareWebsiteInstaller, uploadWebsiteInstaller } from '@deepseek-ai/dsh-desktop-publisher/desktop-website-installer.ts'
-import type { DesktopRetainedManifest } from '@deepseek-ai/dsh-desktop-publisher/desktop-release-store.ts'
-import type { DesktopPublishRoute } from '@deepseek-ai/dsh-desktop-publisher/desktop-publish-route.ts'
+import { prepareWebsiteInstaller, uploadWebsiteInstaller } from '@mice-ai/mice-desktop-publisher/desktop-website-installer.ts'
+import type { DesktopRetainedManifest } from '@mice-ai/mice-desktop-publisher/desktop-release-store.ts'
+import type { DesktopPublishRoute } from '@mice-ai/mice-desktop-publisher/desktop-publish-route.ts'
 
 const roots: string[] = []
 afterEach(async () => { await Promise.all(roots.splice(0).map(root => rm(root, { recursive: true, force: true }))) })
@@ -17,8 +17,8 @@ async function fixture(target: DesktopPublishRoute['target'] = 'mac-arm64') {
   roots.push(directory)
   const bytes = Buffer.from('final installer bytes')
   const route: DesktopPublishRoute = { runId: '12', attempt: '1', commit: 'a'.repeat(40), sourceRef: 'master',
-    channel: 'stable', runnerName: 'mini', runnerLabel: 'dsh-mini', target, preset: 'production' }
-  const filename = `deepseek-harness-0.2.1-rc.5-${target}.${target === 'win-x64' ? 'exe' : 'dmg'}`
+    channel: 'stable', runnerName: 'mini', runnerLabel: 'mice-mini', target, preset: 'production' }
+  const filename = `mice-0.2.1-rc.5-${target}.${target === 'win-x64' ? 'exe' : 'dmg'}`
   await writeFile(join(directory, filename), bytes)
   const manifest: DesktopRetainedManifest = { schemaVersion: 1, source: {
     runId: route.runId, attempt: route.attempt, commit: route.commit, sourceRef: route.sourceRef,
@@ -57,7 +57,7 @@ it.each(['preset', 'qualification', 'attempt', 'commit', 'target', 'repository',
   if (field === 'repository') source.repository = 'other/repo'
   if (field === 'runId') source.runId = '13'
   if (field === 'runnerName') source.runnerName = 'other'
-  if (field === 'sourceRef') source.sourceRef = 'dsh-v0.2.1'
+  if (field === 'sourceRef') source.sourceRef = 'mice-v0.2.1'
   if (field === 'channel') source.channel = 'nightly'
   await expect(prepareWebsiteInstaller(f.directory, { ...f.manifest, source }, f.route, 'owner/repo', 'production-123')).rejects.toThrow('identity or production qualification mismatch')
 })

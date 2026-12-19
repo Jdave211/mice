@@ -1,30 +1,30 @@
 /** SQLite event rows keyed by Session id, projected through SessionPersistence handles. @module */
 import { LiveWriteBuffer } from './buffer.ts'
 import { createHash, randomUUID } from 'node:crypto'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { Branded } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
+import type { Branded } from '@mice-ai/mice-brand'
 import type { DatabaseSync, StatementSync } from 'node:sqlite'
 import { mkdir, open, rename, stat, readdir, realpath, rm } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { setImmediate, setTimeout as delay } from 'node:timers/promises'
 import { isDeepStrictEqual } from 'node:util'
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@mice-ai/cordis'
 import { z } from 'zod'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import { SESSION_FORMAT_VERSION, KNOWN_SESSION_EVENT_TYPES, SessionLogOffset, SessionId as sessionIdentity } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
+import { HarnessError } from '@mice-ai/mice-llm'
+import { SESSION_FORMAT_VERSION, KNOWN_SESSION_EVENT_TYPES, SessionLogOffset, SessionId as sessionIdentity } from '@mice-ai/mice-session'
+import type { SessionEvent, SessionHeader, SessionId } from '@mice-ai/mice-session'
 import { assertContiguous, materializeAppendBatch, validateStoredEvents, SessionAlreadyExistsError,
   SessionAlreadyOwnedError, SessionFormatUnsupportedError, SessionHandleClosedError, SessionPersistenceCorruptionError,
   SessionPersistenceNotFoundError, SessionPersistenceRevision, SessionReadOnlyError,
-  sessionFormatVersionRefusal } from '@deepseek-ai/dsh-session-persistence'
+  sessionFormatVersionRefusal } from '@mice-ai/mice-session-persistence'
 import type { SessionAccess, SessionHandle, SessionHandleAppendOptions, SessionHandleFlushOptions,
-  SessionHandleReadOptions, SessionPersistenceCreateOptions, SessionPersistenceSnapshot } from '@deepseek-ai/dsh-session-persistence'
+  SessionHandleReadOptions, SessionPersistenceCreateOptions, SessionPersistenceSnapshot } from '@mice-ai/mice-session-persistence'
 import { decodeHeader, decodeEvent, materializeHeader } from './codec.ts'
 import { SessionWriteLease } from './lease.ts'
 import { ensureDurableDirectoryWin32 } from './win32.ts'
-import { SessionFormatUnsupportedMigrationError } from '@deepseek-ai/dsh-session-format'
-import type { SessionFormatEvent } from '@deepseek-ai/dsh-session-format'
-import { restoreReleasedV4Artifact } from '@deepseek-ai/dsh-session-format-v3-to-v4'
+import { SessionFormatUnsupportedMigrationError } from '@mice-ai/mice-session-format'
+import type { SessionFormatEvent } from '@mice-ai/mice-session-format'
+import { restoreReleasedV4Artifact } from '@mice-ai/mice-session-format-v3-to-v4'
 import { sessionDir } from './paths.ts'
 import { decodeRow, encodeRow, eventRow } from './row.ts'
 import type { EventCompression, EventRow } from './row.ts'
@@ -388,7 +388,7 @@ export class SqliteStore {
    */
   private lockOutcome(error: unknown): Error {
     return new HarnessError(`SQLite Session database "${this.path}" is locked by another process, which may be writing it; `
-      + 'close every other DSH process that uses this storage root and open the Session again',
+      + 'close every other MICE process that uses this storage root and open the Session again',
     'SESSION_STORAGE_LOCKED', { cause: asError(error) })
   }
 

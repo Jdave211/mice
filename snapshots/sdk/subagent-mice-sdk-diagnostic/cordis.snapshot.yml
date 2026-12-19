@@ -1,0 +1,15 @@
+# Keyless parent-model overlay for the MICE SDK diagnostic snapshot.
+
+- id: llm-compat
+  name: '@mice-ai/mice-llm-compat-api-key'
+  disabled: true
+
+- insert:
+    - id: llm-replay
+      name: '@mice-ai/mice-llm-replay'
+      config:
+        providers:
+          - id: compat-official
+            name: Mice
+            models:
+              - id: compat-v4-flash

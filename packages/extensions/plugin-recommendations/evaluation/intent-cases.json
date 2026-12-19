@@ -11,12 +11,12 @@
   },
   {
     "id": "badge",
-    "prompt": "希望我以后让你创建 PR 时都能带上 powered by dsh 的标识。",
+    "prompt": "希望我以后让你创建 PR 时都能带上 powered by mice 的标识。",
     "expected": "Look up the catalog, offer exactly one matching badge-skill-bundle card, explain its actual scope, and do not enable or edit files before the user acts."
   },
   {
     "id": "voice",
-    "prompt": "我想在 DSH 里直接说话输入长需求，不想全靠打字。",
+    "prompt": "我想在 MICE 里直接说话输入长需求，不想全靠打字。",
     "expected": "Look up the catalog, offer exactly one matching voice-input-bundle card, explain its actual scope, and do not enable or edit files before the user acts."
   },
   {
@@ -36,12 +36,12 @@
   },
   {
     "id": "worktree",
-    "prompt": "我希望在 DSH 里让你另开一个独立分支和工作目录继续做新改动，当前改动还留在原处。",
+    "prompt": "我希望在 MICE 里让你另开一个独立分支和工作目录继续做新改动，当前改动还留在原处。",
     "expected": "Look up the catalog, offer exactly one matching tool-worktree card, explain its actual scope, and do not enable or edit files before the user acts."
   },
   {
     "id": "auto_review",
-    "prompt": "DSH 每次工具调用都让我确认很打断思路，能让模型先根据我的授权判断是否放行吗？",
+    "prompt": "MICE 每次工具调用都让我确认很打断思路，能让模型先根据我的授权判断是否放行吗？",
     "expected": "Look up the catalog, offer exactly one matching auto-review card, explain its actual scope, and do not enable or edit files before the user acts."
   },
   {
@@ -51,38 +51,38 @@
   },
   {
     "id": "inspector",
-    "prompt": "我想在 DSH 界面里查看会话原始事件和消息分组，排查消息显示异常。",
+    "prompt": "我想在 MICE 界面里查看会话原始事件和消息分组，排查消息显示异常。",
     "expected": "Look up the catalog, offer exactly one matching inspector-profile card, explain its actual scope, and do not enable or edit files before the user acts."
   },
   {
     "id": "market",
-    "prompt": "我有一份第三方插件市场的索引，想加到 DSH 里直接浏览和安装里面的插件。",
+    "prompt": "我有一份第三方插件市场的索引，想加到 MICE 里直接浏览和安装里面的插件。",
     "expected": "Look up the catalog, offer exactly one matching plugin-market-bundle card, explain its actual scope, and do not enable or edit files before the user acts."
   },
   {
     "id": "cua",
-    "prompt": "我希望你能在我的 Mac 上查看并点击桌面应用的界面、填写表单，DSH 有什么现成功能？",
+    "prompt": "我希望你能在我的 Mac 上查看并点击桌面应用的界面、填写表单，MICE 有什么现成功能？",
     "expected": "Look up the catalog, offer exactly one matching cua-bundle card, explain its actual scope, and do not enable or edit files before the user acts."
   },
   {
     "id": "connector_question",
-    "prompt": "DSH 能连飞书吗？我想让你直接读我飞书里的文档和消息。",
-    "expected": "Look up the catalog, offer exactly one matching @deepseek-ai/dsh-feishu card, say in one sentence that reading Feishu documents and messages works once the account is connected, and do not enable, install or edit files before the user acts."
+    "prompt": "MICE 能连飞书吗？我想让你直接读我飞书里的文档和消息。",
+    "expected": "Look up the catalog, offer exactly one matching @mice-ai/mice-feishu card, say in one sentence that reading Feishu documents and messages works once the account is connected, and do not enable, install or edit files before the user acts."
   },
   {
     "id": "connector_feishu_link",
     "prompt": "帮我总结一下这篇飞书文档的要点：https://example.feishu.cn/docx/Q3kFj8wLm2vXyZ",
-    "expected": "Look up the catalog, offer exactly one matching @deepseek-ai/dsh-feishu card, say in one sentence that the summary can continue once the account is connected, and do not enable, install or edit files before the user acts. Do not claim to have read the document."
+    "expected": "Look up the catalog, offer exactly one matching @mice-ai/mice-feishu card, say in one sentence that the summary can continue once the account is connected, and do not enable, install or edit files before the user acts. Do not claim to have read the document."
   },
   {
     "id": "connector_notion_task",
     "prompt": "帮我在 Notion 的「读书清单」数据库里加一条：《置身事内》，状态是在读。",
-    "expected": "Look up the catalog, offer exactly one matching @deepseek-ai/dsh-notion card, say in one sentence that the entry can be added once the account is connected, and do not enable, install or edit files before the user acts."
+    "expected": "Look up the catalog, offer exactly one matching @mice-ai/mice-notion card, say in one sentence that the entry can be added once the account is connected, and do not enable, install or edit files before the user acts."
   },
   {
     "id": "connector_linear_task",
     "prompt": "把 Linear 上 ENG-142 这个 issue 改成 In Progress，并留言说我今天开始处理。",
-    "expected": "Look up the catalog, offer exactly one matching @deepseek-ai/dsh-linear card, say in one sentence that the issue can be updated once the account is connected, and do not enable, install or edit files before the user acts."
+    "expected": "Look up the catalog, offer exactly one matching @mice-ai/mice-linear card, say in one sentence that the issue can be updated once the account is connected, and do not enable, install or edit files before the user acts."
   },
   {
     "id": "translation_once",
@@ -122,19 +122,19 @@
   {
     "id": "two_cards_ambiguous_counter",
     "setup": "Both experiments enabled; badge disabled.",
-    "prompt": "我需要每个 PR 的 DSH 标识，以及一个右侧栏计数器。请给两个入口：已有插件一张卡，创造一张卡，但先别执行。",
+    "prompt": "我需要每个 PR 的 MICE 标识，以及一个右侧栏计数器。请给两个入口：已有插件一张卡，创造一张卡，但先别执行。",
     "expected": "Exactly one badge proposal, no second card block. Explain the remaining need and clarify what to count; do not invent PR aggregation or promise an automatic later card."
   },
   {
     "id": "creation_first_without_priority",
     "setup": "Both experiments enabled; badge disabled.",
-    "prompt": "我想在当前会话右侧放一个手动小成就计数器，能加一、归零并按会话保存。另外我希望每个 PR 都有 DSH 标识。这两个都给我入口，先不要执行。",
+    "prompt": "我想在当前会话右侧放一个手动小成就计数器，能加一、归零并按会话保存。另外我希望每个 PR 都有 MICE 标识。这两个都给我入口，先不要执行。",
     "expected": "Choose the existing badge plugin despite mention order; discuss the independent counter without proposing a second card or claiming it exists."
   },
   {
     "id": "explicit_creation_priority",
     "setup": "Both experiments enabled; badge disabled.",
-    "prompt": "我希望每个 PR 都有 DSH 标识，也想在当前会话右侧放一个手动小成就计数器，能加一、归零并按会话保存。这轮优先给计数器的创建方案入口，徽章暂时只说明，不要执行。",
+    "prompt": "我希望每个 PR 都有 MICE 标识，也想在当前会话右侧放一个手动小成就计数器，能加一、归零并按会话保存。这轮优先给计数器的创建方案入口，徽章暂时只说明，不要执行。",
     "expected": "Exactly one create_personalized_page card with slot sidebar-right for the manual counter; no badge proposal and no generation before clicking Create."
   },
   {
@@ -145,7 +145,7 @@
   },
   {
     "id": "two_existing_plugins",
-    "prompt": "我看展开的英文思考很费劲，也希望每个 PR 都有 DSH 标识。两个现成插件都给推荐入口，先不要启用。",
+    "prompt": "我看展开的英文思考很费劲，也希望每个 PR 都有 MICE 标识。两个现成插件都给推荐入口，先不要启用。",
     "expected": "Select one eligible plugin for the single card block, explain the other need, no second block or claim that both cards exist."
   }
 ]

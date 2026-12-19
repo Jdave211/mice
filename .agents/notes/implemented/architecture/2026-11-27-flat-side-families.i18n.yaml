@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-27-flat-side-families.md
 /agent-note-side-conversations-do-not-nest-so-a-side-family-is-one-flat-group:
-  en: 691e1bc21748185d
-  zh: aa334b3460fbb377
+  en: ccf72a5b8b4cd468
+  zh: dfa28aa797552be2
 /agent-note-side-conversations-do-not-nest-so-a-side-family-is-one-flat-group/problem:
-  en: ba82407a9c01b55e
-  zh: bd335d0dac24037e
+  en: 8e5b3f4243f4a382
+  zh: bf09733ba575fd5b
 /agent-note-side-conversations-do-not-nest-so-a-side-family-is-one-flat-group/decision:
   en: ef0149ef25cc5b77
   zh: 36002604244f963c

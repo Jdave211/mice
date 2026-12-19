@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-16-steering-batch-start-in-definition-state.md
 /agent-note-precompute-the-steering-batch-start-in-conversation-node-definition-state:
-  en: 6f27c4f6133966ba
-  zh: 36b1e3bf1b809f09
+  en: 08b1a4ffa84d75cc
+  zh: 01524deae45e4c5f
 /agent-note-precompute-the-steering-batch-start-in-conversation-node-definition-state/problem:
-  en: 6901df0549909883
-  zh: 3e7f9698a26fe568
+  en: c61d4879b90168e8
+  zh: 66186f48a7eae0b2
 /agent-note-precompute-the-steering-batch-start-in-conversation-node-definition-state/decision:
-  en: 581f8768c22fda63
-  zh: 1db7d743dbe65e96
+  en: db87b03405e97437
+  zh: dbd54b859d22578b
 /agent-note-precompute-the-steering-batch-start-in-conversation-node-definition-state/alternatives-considered:
   en: 479dc0bcce2c7674
   zh: a9fa5ed6eaa40919

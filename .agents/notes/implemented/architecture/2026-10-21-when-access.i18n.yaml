@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-21-when-access.md
 /agent-note-whenaccess-registration-that-follows-access:
-  en: 2ef7cfef514c138a
-  zh: 064e3aecbfafcd9c
+  en: db68240f5874fca1
+  zh: c20895e1084a4b9c
 /agent-note-whenaccess-registration-that-follows-access/problem:
   en: 4f88d3ee7868eaa5
   zh: 72a4ce2dde13bef7
@@ -21,8 +21,8 @@
   en: ddc432b693608163
   zh: 620294d8812b0a31
 /agent-note-whenaccess-registration-that-follows-access/consequences:
-  en: de44fa92c49bc335
-  zh: 34436fe971ab013f
+  en: c4363e4f8f6b8a55
+  zh: c4c4643ef4cd8229
 /agent-note-whenaccess-registration-that-follows-access/related:
-  en: 89073ffbfcff0641
-  zh: 736a180d13a08981
+  en: aa9846725f4a2621
+  zh: 0f6e441afd176683

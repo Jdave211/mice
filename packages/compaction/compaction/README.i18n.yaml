@@ -5,81 +5,81 @@
 /:
   en: 5c47c9629036f119
   zh: 7730d7468a38b38d
-/deepseek-ai-dsh-compaction:
-  en: bc4cc254f61e84cb
-  zh: d08be13940dd3779
-/deepseek-ai-dsh-compaction/summary:
-  en: 8cde722f68374b24
-  zh: 11f5aff0d0ecd573
-/deepseek-ai-dsh-compaction/table-of-contents:
+/mice-ai-mice-compaction:
+  en: 64baf84548a2dfce
+  zh: 1455af2898e922b5
+/mice-ai-mice-compaction/summary:
+  en: 315784ba78e81714
+  zh: 8a7584e68afa2241
+/mice-ai-mice-compaction/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-compaction/use-this-package:
+/mice-ai-mice-compaction/use-this-package:
   en: 7d1dad97626dbd2e
   zh: 075fef4e1844ad12
-/deepseek-ai-dsh-compaction/use-this-package/when-to-choose-it:
-  en: 19c39a458294769b
-  zh: fd7534068f49e2af
-/deepseek-ai-dsh-compaction/use-this-package/what-condensation-looks-like:
+/mice-ai-mice-compaction/use-this-package/when-to-choose-it:
+  en: f802e7bd3e1496ec
+  zh: 509c38ad46b1c62d
+/mice-ai-mice-compaction/use-this-package/what-condensation-looks-like:
   en: 0abbee3a3b929a90
   zh: 334736dffe93488d
-/deepseek-ai-dsh-compaction/use-this-package/turning-condensation-on:
-  en: 8213b79c776f1a75
-  zh: 481c0dffd342426a
-/deepseek-ai-dsh-compaction/use-this-package/implementing-a-backend:
-  en: 280b5fda4c9b9c8b
-  zh: 764ca79fccf98279
-/deepseek-ai-dsh-compaction/use-this-package/recognizing-condensed-history:
+/mice-ai-mice-compaction/use-this-package/turning-condensation-on:
+  en: cae1d3c467481f79
+  zh: 491a818ab045617e
+/mice-ai-mice-compaction/use-this-package/implementing-a-backend:
+  en: 028d8b9486319680
+  zh: c7a058c51aebf3d5
+/mice-ai-mice-compaction/use-this-package/recognizing-condensed-history:
   en: 35502487f2850f05
   zh: 333d2b86cc1d6eb0
-/deepseek-ai-dsh-compaction/understand-the-implementation:
+/mice-ai-mice-compaction/understand-the-implementation:
   en: 321c3dc665ea03ff
   zh: f0fa408cde7b0454
-/deepseek-ai-dsh-compaction/understand-the-implementation/design-philosophy:
-  en: 226e05fde1f7ad54
-  zh: 4b0f671d68aee872
-/deepseek-ai-dsh-compaction/understand-the-implementation/service-api:
-  en: 9b333ed7df47d133
-  zh: b519bd0291a14fd8
-/deepseek-ai-dsh-compaction/understand-the-implementation/manual-failure-taxonomy:
-  en: 81449c88ba52f445
-  zh: 2cdcce236bfbf284
-/deepseek-ai-dsh-compaction/understand-the-implementation/tool-pairing-boundaries:
+/mice-ai-mice-compaction/understand-the-implementation/design-philosophy:
+  en: 3251a388169b6814
+  zh: e80ca0e0f08f70bb
+/mice-ai-mice-compaction/understand-the-implementation/service-api:
+  en: 39bb3495d5bc027f
+  zh: 385221876e06d5ac
+/mice-ai-mice-compaction/understand-the-implementation/manual-failure-taxonomy:
+  en: c1612c3d806a2e42
+  zh: 20c2f515d72cc83d
+/mice-ai-mice-compaction/understand-the-implementation/tool-pairing-boundaries:
   en: 15dad68a04d6c86b
   zh: 3b95acf1b7e503bf
-/deepseek-ai-dsh-compaction/understand-the-implementation/the-surface-contract:
-  en: 4b1288a7549e98e1
-  zh: 43501922aaec68fe
-/deepseek-ai-dsh-compaction/understand-the-implementation/source-map:
+/mice-ai-mice-compaction/understand-the-implementation/the-surface-contract:
+  en: 793a4e9993cc19df
+  zh: 8932727db3579711
+/mice-ai-mice-compaction/understand-the-implementation/source-map:
   en: 076448ecc9911baf
   zh: 1b671f96fb217d5e
-/deepseek-ai-dsh-compaction/understand-the-implementation/locking-and-serialization:
+/mice-ai-mice-compaction/understand-the-implementation/locking-and-serialization:
   en: 68caa51bed28bada
   zh: 3f8261f9dcba95ed
-/deepseek-ai-dsh-compaction/understand-the-implementation/events:
-  en: dc5faf71b27cc340
-  zh: 065f8339009c1a3a
-/deepseek-ai-dsh-compaction/further-exploration:
-  en: b12341c6424d7960
-  zh: 09fe5b30a599146f
-/deepseek-ai-dsh-compaction/model-experience:
+/mice-ai-mice-compaction/understand-the-implementation/events:
+  en: 9bd177771fd0fdf6
+  zh: 6678ae2e78e68f0b
+/mice-ai-mice-compaction/further-exploration:
+  en: f3dca0266f29bdfd
+  zh: a723e3bdb10610e9
+/mice-ai-mice-compaction/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
-/deepseek-ai-dsh-compaction/model-experience/conversation-history-when-a-backend-is-invoked:
+/mice-ai-mice-compaction/model-experience/conversation-history-when-a-backend-is-invoked:
   en: 94de97ed1e85db85
   zh: c8e37d8050609e63
-/deepseek-ai-dsh-compaction/model-experience/conversation-history-when-a-backend-is-invoked/what-the-model-sees:
+/mice-ai-mice-compaction/model-experience/conversation-history-when-a-backend-is-invoked/what-the-model-sees:
   en: a9b01787258ddeed
   zh: ffab47444b0c0e6a
-/deepseek-ai-dsh-compaction/model-experience/conversation-history-when-a-backend-is-invoked/token-effect:
+/mice-ai-mice-compaction/model-experience/conversation-history-when-a-backend-is-invoked/token-effect:
   en: be91f4a4bbb9338b
   zh: 2b5de31d4d7caff1
-/deepseek-ai-dsh-compaction/model-experience/conversation-history-when-a-backend-is-invoked/kv-cache-effect:
+/mice-ai-mice-compaction/model-experience/conversation-history-when-a-backend-is-invoked/kv-cache-effect:
   en: 40ba838a2309c44a
   zh: c609fc1587a0d666
-/deepseek-ai-dsh-compaction/known-limitations-and-deferred-work:
+/mice-ai-mice-compaction/known-limitations-and-deferred-work:
   en: fc4c3c601aa8602b
   zh: f3b83a3529ac3bd4
-/deepseek-ai-dsh-compaction/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-compaction/known-limitations-and-deferred-work/dev-note:
   en: 98c4b3642dafbadd
   zh: 0733519dfdf5ca49

@@ -3,23 +3,23 @@
  * One child lock orders input acceptance and closure; one activation map owns
  * capacity, runtime ownership, and resource release across all providers.
  *
- * @module @deepseek-ai/dsh-subagent/manager
+ * @module @mice-ai/mice-subagent/manager
  */
 
 import { randomUUID } from 'node:crypto'
 import { isAbsolute, resolve } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
-import type {} from '@deepseek-ai/dsh-working-directory'
-import { FiberState, type Context } from '@deepseek-ai/cordis'
-import type { Agent, AgentOptions, CreateAgentOptions, ModelSelection } from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { contentHasImage, createUserMessage, errorChain } from '@deepseek-ai/dsh-llm'
-import type { ContentBlock, MessageId, MessageSource } from '@deepseek-ai/dsh-llm'
-import { SessionLogOffset } from '@deepseek-ai/dsh-session'
-import type { Session, SessionId, SessionEvent, UserMessage } from '@deepseek-ai/dsh-session'
-import type { SessionPersistence } from '@deepseek-ai/dsh-session-persistence'
-import type { SessionObservation, SessionQueryEngine } from '@deepseek-ai/dsh-session-query'
-import type { ObjectJsonSchema } from '@deepseek-ai/dsh-tools'
+import type {} from '@mice-ai/mice-working-directory'
+import { FiberState, type Context } from '@mice-ai/cordis'
+import type { Agent, AgentOptions, CreateAgentOptions, ModelSelection } from '@mice-ai/mice-agent'
+import { brandString } from '@mice-ai/mice-brand'
+import { contentHasImage, createUserMessage, errorChain } from '@mice-ai/mice-llm'
+import type { ContentBlock, MessageId, MessageSource } from '@mice-ai/mice-llm'
+import { SessionLogOffset } from '@mice-ai/mice-session'
+import type { Session, SessionId, SessionEvent, UserMessage } from '@mice-ai/mice-session'
+import type { SessionPersistence } from '@mice-ai/mice-session-persistence'
+import type { SessionObservation, SessionQueryEngine } from '@mice-ai/mice-session-query'
+import type { ObjectJsonSchema } from '@mice-ai/mice-tools'
 import {
   appendDelegatedPolicyOverrides, applyChildComposition, captureDelegatedPolicyOverrides,
   childSessionMeta, resolveChildAgentOptions, resolveChildDepth,
@@ -363,6 +363,7 @@ export class SubagentManager {
         mode: 'continuable',
         provider: spec.provider,
         label: spec.label,
+        ...(spec.toolFilter === undefined ? {} : { toolFilter: spec.toolFilter }),
       })
       // Capture before the first await: a later parent switch belongs to the
       // parent's future, not to this child.
@@ -415,7 +416,10 @@ export class SubagentManager {
             initialModel,
           },
           agentOptions,
-          composition: { agentPreset: spec.agentPreset },
+          composition: {
+            agentPreset: spec.agentPreset,
+            ...(spec.toolFilter === undefined ? {} : { toolFilter: spec.toolFilter }),
+          },
           signal,
           delivery: spec.delivery,
           outputSchema: spec.outputSchema,
@@ -1566,7 +1570,7 @@ export class SubagentManager {
     const persistence = this.ctx.get('sessionPersistence')
     if (persistence === undefined) {
       throw new SubagentError(
-        'continuable subagents require session persistence (load a dsh-session-persistence backend)',
+        'continuable subagents require session persistence (load a mice-session-persistence backend)',
         'PERSISTENCE_UNAVAILABLE',
       )
     }
@@ -1578,7 +1582,7 @@ export class SubagentManager {
     const query = this.ctx.get('sessionQuery')
     if (query === undefined) {
       throw new SubagentError(
-        'continuable subagents require session query (load @deepseek-ai/dsh-session-query)',
+        'continuable subagents require session query (load @mice-ai/mice-session-query)',
         'CONTINUATION_UNAVAILABLE',
       )
     }

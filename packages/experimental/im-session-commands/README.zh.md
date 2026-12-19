@@ -3,13 +3,13 @@ description: "在路由策略运行前处理 IM 聊天斜杠命令（`/stop`、`
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-im-session-commands
+# @mice-ai/mice-im-session-commands
 
 [English](README.md) | 中文
 
 ## 概述
 
-在 IM 聊天中直接执行斜杠命令，而不将命令文本发送给模型。`/stop` 取消当前聊天正在运行的轮次，`/clear` 与 `/new` 将以该聊天为 home 的会话重置为全新上下文，`/status` 报告会话 id、模型、运行状态、排队消息数与最近活动时间，`/help` 列出可用命令，配置在 `passthrough` 中的命令（如 `/compact`）则转发给 `dsh` 命令注册表执行。本插件挂载在 `im/message` 事件链最前端，直接在聊天中回复结果，并将非命令消息继续向后传递。特权命令可配置为仅允许指定管理员执行。
+在 IM 聊天中直接执行斜杠命令，而不将命令文本发送给模型。`/stop` 取消当前聊天正在运行的轮次，`/clear` 与 `/new` 将以该聊天为 home 的会话重置为全新上下文，`/status` 报告会话 id、模型、运行状态、排队消息数与最近活动时间，`/help` 列出可用命令，配置在 `passthrough` 中的命令（如 `/compact`）则转发给 `mice` 命令注册表执行。本插件挂载在 `im/message` 事件链最前端，直接在聊天中回复结果，并将非命令消息继续向后传递。特权命令可配置为仅允许指定管理员执行。
 
 ## 目录
 
@@ -25,11 +25,11 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用方式
 
-将 `@deepseek-ai/dsh-im-session-commands` 与 `@deepseek-ai/dsh-im` 一起挂载。本插件使用 `{ prepend: true }` 注册 `im/message` 监听器，因此被它处理的命令不会进入后续路由策略。随附的 [IM profile](../im-bundle/README.zh.md) 使用以下默认配置挂载本插件。
+将 `@mice-ai/mice-im-session-commands` 与 `@mice-ai/mice-im` 一起挂载。本插件使用 `{ prepend: true }` 注册 `im/message` 监听器，因此被它处理的命令不会进入后续路由策略。随附的 [IM profile](../im-bundle/README.zh.md) 使用以下默认配置挂载本插件。
 
 ```yaml
 - id: im-session-commands
-  name: '@deepseek-ai/dsh-im-session-commands'
+  name: '@mice-ai/mice-im-session-commands'
   config:
     allow: all
     admins: []
@@ -48,7 +48,7 @@ kind: "package-reference"
 | `locale` | `'zh'` | 命令回复语言（`'zh'` 或 `'en'`） |
 | `retentionMs` | 7 天 | 已记录命令回执的最短保留时间 |
 
-完整字段定义见生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-im-session-commands)。
+完整字段定义见生成的[配置目录](../../../docs/config-catalog.zh.md#mice-aimice-im-session-commands)。
 
 ### 支持的命令
 
@@ -105,7 +105,7 @@ kind: "package-reference"
 <a id="model-experience"></a>
 ## 模型体验
 
-间接影响，通过 `ctx.commands` 执行配置的 `passthrough` 命令（默认 `/compact` 委托给 `dsh-compaction` 发起摘要模型请求），而内建命令只直接在聊天中回复、不调用模型。
+间接影响，通过 `ctx.commands` 执行配置的 `passthrough` 命令（默认 `/compact` 委托给 `mice-compaction` 发起摘要模型请求），而内建命令只直接在聊天中回复、不调用模型。
 
 #### KV Cache 影响
 
@@ -115,7 +115,7 @@ kind: "package-reference"
 
 <a id="known-limitations-and-deferred-work"></a>
 
-`@deepseek-ai/dsh-im-session-commands` 当前存在以下限制：
+`@mice-ai/mice-im-session-commands` 当前存在以下限制：
 
 - **群聊命令必须 `@` 机器人** — 群聊中未 `@` 机器人的 `/stop` 不会被本插件执行，而是会传递给后续监听器。
 - **`/stop` 会停止目标范围内的全部运行中会话** — 不支持通过参数指定只停止某一个会话或单个后台任务。

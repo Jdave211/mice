@@ -2,7 +2,7 @@
  * `mice models` app: list, download, select, and delete models on the
  * locally running Ollama server. Selection is persisted under the Harness home
  * and read by the shipped `local` and `local-web` profiles.
- * @module @deepseek-ai/dsh-local-models
+ * @module @mice-ai/mice-local-models
  */
 
 import { randomUUID } from 'node:crypto'
@@ -10,21 +10,23 @@ import { statfsSync } from 'node:fs'
 import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { totalmem } from 'node:os'
 import { dirname, join } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@mice-ai/cordis'
 import { Command } from 'commander'
-import { parseCmdline } from '@deepseek-ai/dsh-cmdline'
+import { parseCmdline } from '@mice-ai/mice-cmdline'
 import {
   OllamaClient,
   OllamaRequestError,
   deriveModelProfile,
   normalizeOllamaBaseURL,
+  pickInstalledModel,
   readLocalModelSelection,
   writeLocalModelSelection,
-} from '@deepseek-ai/dsh-llm-ollama'
-import type { OllamaModelTag, OllamaShow } from '@deepseek-ai/dsh-llm-ollama'
-import type {} from '@deepseek-ai/cordis'
+} from '@mice-ai/mice-llm-ollama'
+import type { OllamaShow } from '@mice-ai/mice-llm-ollama'
+import type {} from '@mice-ai/cordis'
 import { LOCAL_MODEL_CATALOG, hasDiskSpace, modelFit, requiredFreeGB } from './catalog.ts'
-import type { LocalHardware, LocalModelSpec } from './catalog.ts'
+import { renderInstalledModels, renderModelGuide, renderModelRecommendations, type InstalledModelRow } from './render.ts'
+import type { LocalHardware } from './catalog.ts'
 import { USECASE_CASES, type UsecaseCase, type UsecaseReply, type UsecaseToolResult } from './usecase-cases.ts'
 import {
   evaluateEvalGate,
@@ -58,14 +60,23 @@ function formatBytes(bytes: number | undefined): string {
   return `${bytes} B`
 }
 
-function modelLine(tag: OllamaModelTag, selected: string | undefined, show: OllamaShow | undefined, hw: LocalHardware): string {
-  const marker = tag.name === selected ? '*' : ' '
-  const size = formatBytes(tag.size)
-  const details = [tag.details?.parameter_size, tag.details?.quantization_level].filter(Boolean).join(' · ')
-  const capabilities = show?.capabilities?.length ? show.capabilities.join(',') : 'unknown'
-  const window = parseContextWindow(show)
-  const ramFit = tag.size === undefined ? '' : `\tram:${modelFit({ minRamGB: Math.ceil(tag.size / 1e9) + 4, comfortableRamGB: Math.ceil(tag.size / 1e9) + 8 }, hw.ramGB)}`
-  return `${marker} ${tag.name}${size === '' ? '' : `\t${size}`}${details === '' ? '' : `\t${details}`}\tctx:${window ?? '?'}\t${capabilities}${ramFit}`
+async function resolveModelSelection(
+  client: OllamaClient,
+  selectionFile: string,
+  explicit?: string,
+): Promise<string | undefined> {
+  const chosen = (explicit ?? '').trim()
+  if (chosen !== '') return chosen
+  const saved = await readLocalModelSelection(selectionFile)
+  if (saved !== undefined && saved.trim() !== '') return saved.trim()
+  return pickInstalledModel((await client.listTags()).map(tag => ({ id: tag.name || tag.model || '' })))
+}
+
+function installedFitLabel(sizeGB: number | undefined, fit: string): string {
+  if (sizeGB === undefined) return 'fit unknown'
+  if (fit === 'comfortable') return 'fits comfortably'
+  if (fit === 'tight') return 'tight fit'
+  return 'needs more RAM'
 }
 
 function parseContextWindow(show: OllamaShow | undefined): number | undefined {
@@ -104,51 +115,14 @@ function hardware(selectionFile: string): LocalHardware {
   }
 }
 
-function hardwareLine(hw: LocalHardware): string {
-  const disk = hw.freeDiskGB === undefined ? 'disk free unknown' : `${hw.freeDiskGB} GB disk free`
-  return `detected: ${hw.ramGB} GB RAM · ${disk} · ${hw.platform}/${hw.arch}`
-}
-
-function catalogLine(spec: LocalModelSpec, hw: LocalHardware): string {
-  const fit = modelFit(spec, hw.ramGB)
-  const diskOk = hasDiskSpace(spec.sizeGB, hw.freeDiskGB)
-  const caps = spec.capabilities.join(',')
-  let marker = 'x'
-  if (fit === 'comfortable') marker = ' '
-  else if (fit === 'tight') marker = '~'
-  return `${marker} ${spec.tag.padEnd(22)} ${String(spec.sizeGB).padStart(5)} GB  ctx ${Math.round(spec.contextWindow / 1024)}K  ${caps.padEnd(26)} ${fit}${diskOk ? '' : ' · disk short'}`
-}
-
 function guide(selectionFile: string): void {
   const hw = hardware(selectionFile)
-  const lines = [
-    'Local model guide (hardware-aware; no cloud tags; no downloads started)',
-    hardwareLine(hw),
-    '',
-    'Legend: space = comfortable, ~ = tight, x = too large for this machine RAM',
-    ...LOCAL_MODEL_CATALOG.map(spec => catalogLine(spec, hw)),
-    '',
-    'Rules of thumb:',
-    '  - 8 GB: 2B-4B Q4 models; 16 GB: one 7-12B model at a time; 32 GB+: 26-35B tier.',
-    '  - Keep ~4 GB RAM and ~2 GB plus model-size disk headroom for OS and KV cache.',
-    '  - Check an installed model with: mice models info <model>',
-    '  - Tool calling needs Ollama Jinja templates: start ollama serve with OLLAMA_GO_TEMPLATE=0',
-    '  - Select or switch with: mice models use <model>',
-  ]
-  process.stdout.write(`${lines.join('\n')}\n`)
+  process.stdout.write(renderModelGuide(LOCAL_MODEL_CATALOG, hw))
 }
 
 function recommend(selectionFile: string, task: string): void {
   const hw = hardware(selectionFile)
-  const wanted = task.trim().toLowerCase()
-  const matching = LOCAL_MODEL_CATALOG.filter(spec => modelFit(spec, hw.ramGB) !== 'too-large'
-    && (wanted === '' || wanted === 'all' || spec.tasks.includes(wanted)))
-  process.stdout.write(`${hardwareLine(hw)}\n`)
-  if (matching.length === 0) {
-    process.stdout.write(`No catalog model fits task "${task}" on this machine; try mice models guide\n`)
-    return
-  }
-  for (const spec of matching) process.stdout.write(`${catalogLine(spec, hw)}\n    ${spec.note}\n`)
+  process.stdout.write(renderModelRecommendations(LOCAL_MODEL_CATALOG, hw, task))
 }
 
 async function pullWithProgress(client: OllamaClient, model: string): Promise<void> {
@@ -205,13 +179,14 @@ async function evalRequest(
   }
   let response: Response
   try {
-    response = await fetch(`${client.baseURL}/api/chat`, {
+    response = await client.request('/api/chat', {
       method: 'POST',
       headers: { 'content-type': 'application/json', accept: 'application/json' },
       body: JSON.stringify(requestBody),
       signal: AbortSignal.timeout(timeoutMs),
     })
   } catch (error) {
+    if (error instanceof OllamaRequestError) throw error
     throw new OllamaRequestError(`could not reach Ollama at ${client.baseURL}: ${error instanceof Error ? error.message : String(error)}`)
   }
   if (!response.ok) {
@@ -638,17 +613,32 @@ export function apply(ctx: Context, config: Config): void {
     }
   }
   const list = async (): Promise<void> => {
-    const selected = await readLocalModelSelection(config.selectionFile)
+    const saved = await readLocalModelSelection(config.selectionFile)
     const tags = await client.listTags()
+    const hw = hardware(config.selectionFile)
     if (tags.length === 0) {
-      process.stdout.write('No models installed. Run: mice models use <model> (see: mice models guide)\n')
+      process.stdout.write(renderInstalledModels([]))
       return
     }
-    const hw = hardware(config.selectionFile)
+    const selected = saved ?? pickInstalledModel(tags.map(tag => ({ id: tag.name || tag.model || '' })))
     const shows = await Promise.all(tags.map(async tag => client.show(tag.name).catch(() => undefined)))
-    tags.forEach((tag, index) => {
-      process.stdout.write(`${modelLine(tag, selected, shows[index], hw)}\n`)
+    const rows: InstalledModelRow[] = tags.map((tag, index) => {
+      const show = shows[index]
+      const sizeGB = tag.size === undefined ? undefined : tag.size / 1e9
+      const fit = sizeGB === undefined ? 'unknown' : modelFit({ minRamGB: Math.ceil(sizeGB) + 4, comfortableRamGB: Math.ceil(sizeGB) + 8 }, hw.ramGB)
+      const contextWindow = parseContextWindow(show)
+      const components = [tag.details?.parameter_size, tag.details?.quantization_level].filter(Boolean).join(' · ')
+      return {
+        tag: tag.name,
+        selected: tag.name === selected,
+        size: formatBytes(tag.size),
+        contextWindow,
+        capabilities: show?.capabilities?.length ? show.capabilities.join(', ') : 'unknown',
+        details: components,
+        fit: installedFitLabel(sizeGB, fit),
+      }
     })
+    process.stdout.write(renderInstalledModels(rows))
   }
   const use = async (model: string): Promise<void> => {
     const trimmed = model.trim()
@@ -682,8 +672,8 @@ export function apply(ctx: Context, config: Config): void {
     .description('Print the currently selected local model')
     .action(() => {
       void run(async () => {
-        const selected = await readLocalModelSelection(config.selectionFile)
-        process.stdout.write(`${selected ?? '(none; defaulting to DSH_LOCAL_MODEL or qwen3.5:9b)'}\n`)
+        const selected = await resolveModelSelection(client, config.selectionFile)
+        process.stdout.write(`${selected ?? '(none; no local model installed — run: mice models use <model>)'}\n`)
       })
     })
   program
@@ -722,9 +712,9 @@ export function apply(ctx: Context, config: Config): void {
     .description('Show the derived harness profile (tier, category, context budget, tool policy, image budget)')
     .action((model?: string) => {
       void run(async () => {
-        const selected = model ?? await readLocalModelSelection(config.selectionFile) ?? ''
-        const trimmed = selected.trim()
-        if (trimmed === '') throw new Error('no model selected; pass a model tag or run mice models use <model>')
+        const selected = await resolveModelSelection(client, config.selectionFile, model)
+        const trimmed = selected?.trim() ?? ''
+        if (trimmed === '') throw new Error('no local model selected or installed; pass a model tag or run mice models use <model>')
         const show = await client.show(trimmed)
         const profile = deriveModelProfile(trimmed, show, hardware(config.selectionFile))
         process.stdout.write([
@@ -765,8 +755,8 @@ export function apply(ctx: Context, config: Config): void {
       maxTokenRegression?: string
     }) => {
       void run(async () => {
-        const model = (options.model ?? await readLocalModelSelection(config.selectionFile) ?? '').trim()
-        if (model === '') throw new Error('no model selected; pass --model <tag> or run mice models use <model>')
+        const model = (await resolveModelSelection(client, config.selectionFile, options.model) ?? '').trim()
+        if (model === '') throw new Error('no local model selected or installed; pass --model <tag> or run mice models use <model>')
         const timeoutMs = Number(options.timeout)
         if (!Number.isInteger(timeoutMs) || timeoutMs <= 0) throw new Error('--timeout must be a positive integer')
         if (options.suite !== 'core' && options.suite !== 'agent' && options.suite !== 'usecases' && options.suite !== 'all') {

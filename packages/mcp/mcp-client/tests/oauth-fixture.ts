@@ -5,15 +5,15 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, onTestFinished, vi } from 'vitest'
-import { Context, Logger, LoggerLevel, type Exporter } from '@deepseek-ai/cordis'
-import Authorization from '@deepseek-ai/dsh-authorization'
-import { LocalCredentialProvider } from '@deepseek-ai/dsh-credentials-local'
-import WebServer from '@deepseek-ai/dsh-host-webserver'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import Tools from '@deepseek-ai/dsh-tools'
+import { Context, Logger, LoggerLevel, type Exporter } from '@mice-ai/cordis'
+import Authorization from '@mice-ai/mice-authorization'
+import { LocalCredentialProvider } from '@mice-ai/mice-credentials-local'
+import WebServer from '@mice-ai/mice-host-webserver'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import * as NativeToolRegistry from '@mice-ai/mice-tool-registry-native'
+import Tools from '@mice-ai/mice-tools'
 import { createMcpHandler, McpServer } from '@modelcontextprotocol/server'
 import { toNodeHandler, type NodeIncomingMessageLike } from '@modelcontextprotocol/node'
 import { z } from 'zod'
@@ -41,6 +41,7 @@ export async function oauthWorld(interactive = true, webHost = '127.0.0.1') {
   const behavior: {
     token?: (request: OAuthRequest) => Promise<void>
     rejection?: { status: number; challenge?: string }
+    getNotAllowed?: boolean
     metadata?: false
     authorizationEndpoint?: string
     resource?: string
@@ -57,7 +58,7 @@ export async function oauthWorld(interactive = true, webHost = '127.0.0.1') {
   const server = createServer((request, response) => {
     void handle(request, response).catch(() => { response.writeHead(500).end() })
   })
-  const dir = await mkdtemp(join(tmpdir(), 'dsh-mcp-oauth-'))
+  const dir = await mkdtemp(join(tmpdir(), 'mice-mcp-oauth-'))
   onTestFinished(async () => {
     for (const release of releases) release()
     try {
@@ -100,6 +101,7 @@ export async function oauthWorld(interactive = true, webHost = '127.0.0.1') {
       if (behavior.token !== undefined) await behavior.token(observed)
       else json({ access_token: 'access-' + String(tokenCount), refresh_token: 'refresh-' + String(tokenCount), token_type: 'Bearer', expires_in: 3600, scope: 'tools' })
     } else if (path === '/mcp') {
+      if (behavior.getNotAllowed === true && request.method === 'GET') { response.writeHead(405).end(); return }
       if (request.headers.authorization === undefined) {
         response.writeHead(401, { 'www-authenticate': behavior.metadata === false ? 'Bearer' : `Bearer resource_metadata="${origin}/.well-known/oauth-protected-resource", scope="tools"` }).end()
       } else if (behavior.rejection !== undefined) {

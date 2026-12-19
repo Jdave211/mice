@@ -1,12 +1,12 @@
 /** Exercise host reset and a tool that remains pending until its evaluation ends. */
-import { CodeResetFailedError, PtcToolRegistry, inject as executorInject } from '@deepseek-ai/dsh-tool-registry-ptc'
+import { CodeResetFailedError, PtcToolRegistry, inject as executorInject } from '@mice-ai/mice-tool-registry-ptc'
 
 export const name = 'ptc-host-reset-fixture'
 export const inject = executorInject
 
 /** Mount the shipped PTC root and drive recovery through its host API. */
 export function apply(ctx) {
-  // `run_code` is the reserved entry name; built profiles do not resolve dsh-tools from scenario fixtures.
+  // `run_code` is the reserved entry name; built profiles do not resolve mice-tools from scenario fixtures.
   const executor = new PtcToolRegistry(ctx, { name: 'run_code' })
   executor.mountRoot()
   const runtime = ctx.ptcRuntime

@@ -1,23 +1,23 @@
 {
   "formatVersion": 2,
   "roots": [
-    {"key":"event:team/task","kind":"event","event":"team/task","surface":false,"digest":"bca0f9cb63d8620b6954bb045b07bb07cb557513a7f0e2e177f5e87f704e7ba7"}
+    {"key":"event:team/task","kind":"event","event":"team/task","surface":false,"digest":"9612b6034593cf14ef95735e5198840d706bd726ea1557c5d402c644a6e64438"}
   ],
   "types": [],
   "nodes": {
-    "0657d3ca5ac4e7bf": {"kind":"primitive","type":"number"},
-    "1ebc6f9ff3aa9e3a": {"kind":"literal","value":"completed"},
-    "234142ee4f996f38": {"kind":"literal","value":"pending"},
-    "4018a00144474b6c": {"kind":"object","properties":[{"name":"blockedBy","type":"93c33d9687613293","optional":false},{"name":"description","type":"4cd48f3e5108bd6e","optional":false},{"name":"id","type":"4cd48f3e5108bd6e","optional":false},{"name":"ownerId","type":"4cd48f3e5108bd6e","optional":true},{"name":"ownerName","type":"4cd48f3e5108bd6e","optional":true},{"name":"revision","type":"0657d3ca5ac4e7bf","optional":false},{"name":"status","type":"b2d2a01e51341a3b","optional":false},{"name":"subject","type":"4cd48f3e5108bd6e","optional":false},{"name":"writeScopes","type":"93c33d9687613293","optional":false}],"indices":[]},
-    "4cd48f3e5108bd6e": {"kind":"primitive","type":"string"},
-    "93c33d9687613293": {"kind":"array","element":"4cd48f3e5108bd6e"},
-    "94c56aeb1564ad73": {"kind":"literal","value":"in_progress"},
-    "a0f906856fc06f1c": {"kind":"literal","value":2},
-    "a9427866376b691a": {"kind":"object","properties":[{"name":"task","type":"4018a00144474b6c","optional":false},{"name":"teamId","type":"4cd48f3e5108bd6e","optional":false},{"name":"version","type":"a0f906856fc06f1c","optional":false}],"indices":[]},
-    "b2d2a01e51341a3b": {"kind":"union","types":["1ebc6f9ff3aa9e3a","234142ee4f996f38","94c56aeb1564ad73","e7e8f1318170b828"]},
-    "b57ae1b37e52bee0": {"kind":"literal","value":"team/task"},
-    "bca0f9cb63d8620b": {"kind":"object","properties":[{"name":"data","type":"a9427866376b691a","optional":false},{"name":"ignorable","type":"dacf3d5f3e4ff619","optional":true},{"name":"seq","type":"0657d3ca5ac4e7bf","optional":false},{"name":"time","type":"0657d3ca5ac4e7bf","optional":false},{"name":"type","type":"b57ae1b37e52bee0","optional":false}],"indices":[]},
-    "dacf3d5f3e4ff619": {"kind":"literal","value":true},
-    "e7e8f1318170b828": {"kind":"literal","value":"deleted"}
+    "29d2ef67ec26ff8b": {"kind":"literal","value":true},
+    "3ac55bc888635f21": {"kind":"literal","value":"deleted"},
+    "3b7cd2d16352b70d": {"kind":"literal","value":"pending"},
+    "3ff5c2ee1940a2bb": {"kind":"literal","value":"team/task"},
+    "4cec6bc63ed03b67": {"kind":"literal","value":2},
+    "4e3c5f05fa2f6200": {"kind":"object","properties":[{"name":"task","type":"7e7121469574ce2f","optional":false},{"name":"teamId","type":"51960070aa95e98b","optional":false},{"name":"version","type":"4cec6bc63ed03b67","optional":false}],"indices":[]},
+    "51960070aa95e98b": {"kind":"primitive","type":"string"},
+    "65fd0edf7514f44d": {"kind":"literal","value":"completed"},
+    "7e7121469574ce2f": {"kind":"object","properties":[{"name":"blockedBy","type":"8e2dc438607e1770","optional":false},{"name":"description","type":"51960070aa95e98b","optional":false},{"name":"id","type":"51960070aa95e98b","optional":false},{"name":"ownerId","type":"51960070aa95e98b","optional":true},{"name":"ownerName","type":"51960070aa95e98b","optional":true},{"name":"revision","type":"ca1252cf2077ba59","optional":false},{"name":"status","type":"83e0793f56f4e562","optional":false},{"name":"subject","type":"51960070aa95e98b","optional":false},{"name":"writeScopes","type":"8e2dc438607e1770","optional":false}],"indices":[]},
+    "83966fcbf59beb38": {"kind":"literal","value":"in_progress"},
+    "83e0793f56f4e562": {"kind":"union","types":["3ac55bc888635f21","3b7cd2d16352b70d","65fd0edf7514f44d","83966fcbf59beb38"]},
+    "8e2dc438607e1770": {"kind":"array","element":"51960070aa95e98b"},
+    "9612b6034593cf14": {"kind":"object","properties":[{"name":"data","type":"4e3c5f05fa2f6200","optional":false},{"name":"ignorable","type":"29d2ef67ec26ff8b","optional":true},{"name":"seq","type":"ca1252cf2077ba59","optional":false},{"name":"time","type":"ca1252cf2077ba59","optional":false},{"name":"type","type":"3ff5c2ee1940a2bb","optional":false}],"indices":[]},
+    "ca1252cf2077ba59": {"kind":"primitive","type":"number"}
   }
 }

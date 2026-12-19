@@ -93,7 +93,7 @@
       "path": "../../host/plugin-inventory"
     },
     {
-      "path": "../../account/deepseek-account"
+      "path": "../../account/compat-account"
     },
     {
       "path": "../../web/web"

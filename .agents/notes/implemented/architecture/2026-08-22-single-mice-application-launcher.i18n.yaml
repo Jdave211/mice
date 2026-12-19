@@ -1,0 +1,40 @@
+# Bilingual-pair consistency record for 2026-08-22-single-mice-application-launcher.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-22-single-mice-application-launcher.md
+/agent-note-one-mice-launcher-for-application-profiles:
+  en: fdb990524c763c49
+  zh: 5e360b8ad3aa358f
+/agent-note-one-mice-launcher-for-application-profiles/problem:
+  en: 48ed16523726c1af
+  zh: 943563fc442a6ad0
+/agent-note-one-mice-launcher-for-application-profiles/decision:
+  en: a15c7c13f167e5ac
+  zh: a15c7c13f167e5ac
+/agent-note-one-mice-launcher-for-application-profiles/decision/launch-scope:
+  en: 7c7155f84304d901
+  zh: c25232f33c4f4fb1
+/agent-note-one-mice-launcher-for-application-profiles/decision/profile-applications:
+  en: 343dec61a18bad21
+  zh: 4ff1e20c919e353d
+/agent-note-one-mice-launcher-for-application-profiles/decision/typescript-sdk-customization:
+  en: b26d58ad25a09f46
+  zh: 1d7a215d0d561a18
+/agent-note-one-mice-launcher-for-application-profiles/decision/python-runtime:
+  en: 9d8bfa57818d83e5
+  zh: c5e25b06cc783c1b
+/agent-note-one-mice-launcher-for-application-profiles/decision/enforcement:
+  en: dc492f0f0ae48534
+  zh: 7f02342952167e5a
+/agent-note-one-mice-launcher-for-application-profiles/existing-decisions-and-supersession:
+  en: d23ab41be248e067
+  zh: 2c044eafa05c8e02
+/agent-note-one-mice-launcher-for-application-profiles/alternatives-considered:
+  en: 87ce30cdbb4fd941
+  zh: 174d24dee744f6d8
+/agent-note-one-mice-launcher-for-application-profiles/verification:
+  en: b0ff89542e03bd84
+  zh: 7fc2220efd47401f
+/agent-note-one-mice-launcher-for-application-profiles/consequences:
+  en: d6953b0cd09be04e
+  zh: a12291d020b26d2b

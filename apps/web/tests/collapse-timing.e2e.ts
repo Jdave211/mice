@@ -6,14 +6,14 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import { deriveReplayScript } from '@deepseek-ai/dsh-llm-replay'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import { deriveReplayScript } from '@mice-ai/mice-llm-replay'
+import type { SessionId } from '@mice-ai/mice-session'
 import {
   assertFixtureInventory, captureStableAria, compareOrRefreshGolden, fixtureUserPrompts,
   launchWebScaffold, parseSeedFixture, readPersistedEvents, seedSession, watchConsole, webSnapshotMode, type WebScaffold,
 } from './scaffold.ts'
 import { newEnglishPage, openSettings, pinBrowserClock, pinHostClock, saveFailureShot, WEB_FIXTURE_TIME, writeComposerDraft } from './support.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
 const SNAPSHOT_DIR = fileURLToPath(new URL('../../../snapshots/web/collapse-timing', import.meta.url))
 const SEED = fileURLToPath(new URL('../../../snapshots/web/seeded-history/session.v3.jsonl', import.meta.url))
@@ -51,7 +51,7 @@ describe.skipIf(MODE === 'record')('web e2e: recorded collapse timing', () => {
     prompt = prompts[0]!
     const continuation = deriveReplayScript(parseSeedFixture(fixture).events).at(-1)
     expect(continuation?.kind).toBe('chunks')
-    replayDir = await mkdtemp(join(tmpdir(), 'dsh-collapse-timing-replay-'))
+    replayDir = await mkdtemp(join(tmpdir(), 'mice-collapse-timing-replay-'))
     const replayOverride = join(replayDir, 'replay.override.json')
     // Reuse the recorded final reasoning and answer without repeating historical tool-call ids.
     await writeFile(replayOverride, JSON.stringify([continuation]))

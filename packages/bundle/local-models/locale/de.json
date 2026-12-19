@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Lokaler Modellmanager",
+    "description": "Lokaler Ollama-Modellmanager für Mice: installierte Modelle auflisten, herunterladen, wechseln, profilieren, anleiten, empfehlen, bewerten und löschen."
+  }
+}

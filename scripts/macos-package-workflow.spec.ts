@@ -33,17 +33,17 @@ describe.each(['arm64', 'x64'])('macOS %s packaging', (arch) => {
 
   it('confines signed Mac packaging to manual dispatch and a dedicated Apple Silicon runner', () => {
     expect(Object.keys(workflow.on)).toEqual(['workflow_dispatch'])
-    expect(workflow.jobs.package!.env.PACKAGE_VERSION_MODE).toBe("${{ inputs.version_mode == 'follow-dsh' && 'product' || inputs.version_mode == 'build-number' && 'auto' || inputs.version_mode }}")
+    expect(workflow.jobs.package!.env.PACKAGE_VERSION_MODE).toBe("${{ inputs.version_mode == 'follow-mice' && 'product' || inputs.version_mode == 'build-number' && 'auto' || inputs.version_mode }}")
     expect(workflow.on.workflow_dispatch).toMatchObject({ inputs: {
       update_channel: { default: 'stable', options: ['stable', 'develop', 'nightly'] },
-      version_mode: { default: 'default', options: ['default', 'follow-dsh', 'build-number', 'manual'] },
+      version_mode: { default: 'default', options: ['default', 'follow-mice', 'build-number', 'manual'] },
     } })
     expect(workflow.jobs.package).not.toHaveProperty('name')
     expect(workflow.on.workflow_dispatch).toMatchObject({ inputs: { test_release_id: { type: 'string', default: '', required: false } } })
     expect(workflow.on.workflow_dispatch).not.toHaveProperty('inputs.publish')
     expect(workflow.permissions).toEqual({ contents: 'read' })
     expect(workflow.concurrency).toEqual({ group: 'macos-desktop-package', 'cancel-in-progress': false })
-    expect(workflow.jobs.package!['runs-on']).toEqual(['self-hosted', 'macOS', 'ARM64', 'dsh-mac-package-trial'])
+    expect(workflow.jobs.package!['runs-on']).toEqual(['self-hosted', 'macOS', 'ARM64', 'mice-mac-package-trial'])
     const steps = workflow.jobs.package!.steps
     expect(steps.find(step => step.id === 'checkout')?.with).toMatchObject({ 'persist-credentials': false, clean: true })
     for (const step of steps) expect(step.run ?? '').not.toContain('${{ inputs.')
@@ -72,9 +72,9 @@ describe.each(['arm64', 'x64'])('macOS %s packaging', (arch) => {
     expect(JSON.stringify(env)).not.toContain('runner.')
     const steps = workflow.jobs.package!.steps
     const cache = steps.find(step => step.name === 'Configure persistent package caches')!
-    expect(cache.env?.DSH_DESKTOP_PACKAGE_CACHE_DIR).toBe('${{ runner.tool_cache }}/dsh-desktop-package-cache')
-    expect(cache.run).toContain('PNPM_CONFIG_STORE_DIR=$DSH_DESKTOP_PACKAGE_CACHE_DIR/workspace-pnpm-store')
-    expect(cache.run).toContain('DSH_DESKTOP_PACKAGE_CACHE_DIR=$DSH_DESKTOP_PACKAGE_CACHE_DIR')
+    expect(cache.env?.MICE_DESKTOP_PACKAGE_CACHE_DIR).toBe('${{ runner.tool_cache }}/mice-desktop-package-cache')
+    expect(cache.run).toContain('PNPM_CONFIG_STORE_DIR=$MICE_DESKTOP_PACKAGE_CACHE_DIR/workspace-pnpm-store')
+    expect(cache.run).toContain('MICE_DESKTOP_PACKAGE_CACHE_DIR=$MICE_DESKTOP_PACKAGE_CACHE_DIR')
     expect(steps.indexOf(cache)).toBeLessThan(steps.findIndex(step => step.name === 'Install locked dependencies'))
   })
 
@@ -91,8 +91,8 @@ describe.each(['arm64', 'x64'])('macOS %s packaging', (arch) => {
     expect(staging).toBeGreaterThan(steps.findIndex(step => step.name === 'Check packaging configuration and toolchain'))
     expect(staging).toBeLessThan(steps.findIndex(step => step.name === 'Build signed installers'))
     const run = steps[staging]?.run ?? ''
-    // Sources whose dsh does not ship the bundle, or that predate helper packaging, skip staging.
-    expect(run.indexOf("dependencies?.['@deepseek-ai/dsh-cua-bundle']")).toBeLessThan(run.indexOf('scripts/cua-helper/package.ts --out'))
+    // Sources whose mice does not ship the bundle, or that predate helper packaging, skip staging.
+    expect(run.indexOf("dependencies?.['@mice-ai/mice-cua-bundle']")).toBeLessThan(run.indexOf('scripts/cua-helper/package.ts --out'))
     expect(run.indexOf('[[ ! -f scripts/cua-helper/package.ts ]]')).toBeLessThan(run.indexOf('scripts/cua-helper/package.ts --out'))
     expect(run).toContain('pnpm exec tsx scripts/cua-helper/package.ts --out dist/cua-helper')
     expect(run).toContain('pnpm exec tsx scripts/cua-helper/stage.ts --from dist/cua-helper/extracted')
@@ -111,8 +111,8 @@ describe.each(['arm64', 'x64'])('macOS %s packaging', (arch) => {
       expect(uploads[index]?.if).toBe("${{ !cancelled() && steps.archive.outcome == 'success' }}")
     }
     const job = workflow.jobs.package!
-    expect(job.env.DSH_DESKTOP_TARGET_PLATFORM).toBe('darwin')
-    expect(job.env.DSH_DESKTOP_TARGET_ARCH).toBe(arch)
+    expect(job.env.MICE_DESKTOP_TARGET_PLATFORM).toBe('darwin')
+    expect(job.env.MICE_DESKTOP_TARGET_ARCH).toBe(arch)
     const builds = job.steps.filter(step => step.run?.includes('pnpm run package:desktop:mac:'))
     expect(builds).toHaveLength(2)
     for (const step of builds) expect(step.run).toContain(`package:desktop:mac:${arch}`)

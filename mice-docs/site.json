@@ -19,6 +19,10 @@
         "href": "/guides/overview"
       },
       {
+        "label": "Models",
+        "href": "/reference/models"
+      },
+      {
         "label": "API",
         "href": "/reference/api"
       },
@@ -54,7 +58,10 @@
         "pages": [
           "guides/overview",
           "guides/terminal",
+          "guides/small-model-tuning",
+          "guides/automations",
           "guides/models",
+          "guides/connectors",
           "guides/tools",
           "guides/memory",
           "guides/documents",
@@ -68,6 +75,7 @@
       {
         "group": "Reference",
         "pages": [
+          "reference/models",
           "reference/api",
           "reference/overview",
           "reference/cli",

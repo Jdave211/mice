@@ -1,0 +1,70 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/experimental/compat-chat-import/README.md
+/:
+  en: 5a9fb44167344bf2
+  zh: ed12c6f41fbbc44c
+/mice-ai-mice-compat-chat-import:
+  en: 35814b8b6af77932
+  zh: b6e075535663bc94
+/mice-ai-mice-compat-chat-import/summary:
+  en: 4a241f6e150c2776
+  zh: aa4c5cc3a415dcef
+/mice-ai-mice-compat-chat-import/table-of-contents:
+  en: b563e4ec4727d0de
+  zh: 44c7102c1efbf197
+/mice-ai-mice-compat-chat-import/use-this-package:
+  en: fd12a25c4f3cb012
+  zh: 24bc0f618480982d
+/mice-ai-mice-compat-chat-import/use-this-package/import-a-chat-export:
+  en: 85618ddba7ca7570
+  zh: d4eef143a8008ec6
+/mice-ai-mice-compat-chat-import/use-this-package/configuration:
+  en: beea8ad32b34feb4
+  zh: 267e1ede6fd13b7b
+/mice-ai-mice-compat-chat-import/use-this-package/import-results:
+  en: 651f72ebe7835e2c
+  zh: 0430f7122790e648
+/mice-ai-mice-compat-chat-import/use-this-package/failures:
+  en: 697ac6e2105e4f3b
+  zh: 090c82a3b29522b7
+/mice-ai-mice-compat-chat-import/understand-the-implementation:
+  en: 42b15ac6321706aa
+  zh: e15901d8462ec7c7
+/mice-ai-mice-compat-chat-import/understand-the-implementation/modules:
+  en: 67a3975611666208
+  zh: b568f3460e63e336
+/mice-ai-mice-compat-chat-import/understand-the-implementation/upload:
+  en: 9f12d9ac431c19ce
+  zh: 74ce52665e09ef6b
+/mice-ai-mice-compat-chat-import/understand-the-implementation/event-mapping:
+  en: 0e6530d1617a6b0e
+  zh: ed343178ba8f0e6b
+/mice-ai-mice-compat-chat-import/understand-the-implementation/writes:
+  en: 5138e05facc8910d
+  zh: 0e81e70cf8d770d2
+/mice-ai-mice-compat-chat-import/further-exploration:
+  en: 2a34353874be7ae9
+  zh: 28cd30280a3fe982
+/mice-ai-mice-compat-chat-import/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/mice-ai-mice-compat-chat-import/model-experience/imported-history:
+  en: 9cdfa5c1981e07c4
+  zh: 89aa74f317ed5862
+/mice-ai-mice-compat-chat-import/model-experience/imported-history/what-the-model-sees:
+  en: 8c7f74983502dea6
+  zh: 3ce28fe38df55485
+/mice-ai-mice-compat-chat-import/model-experience/imported-history/token-effect:
+  en: 4089ec9e1b4dff0d
+  zh: 39019590c45a13a1
+/mice-ai-mice-compat-chat-import/model-experience/imported-history/kv-cache-effect:
+  en: e1e24cae9826663a
+  zh: dfe9c44dba9edd8d
+/mice-ai-mice-compat-chat-import/known-limitations-and-deferred-work:
+  en: 32aec0c8d2f8fd38
+  zh: 5b18c32e66521ac0
+/mice-ai-mice-compat-chat-import/known-limitations-and-deferred-work/dev-note:
+  en: 365e2aae2f62b247
+  zh: 5d4c482153c0cb8f

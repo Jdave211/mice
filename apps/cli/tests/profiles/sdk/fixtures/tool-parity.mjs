@@ -1,8 +1,8 @@
 /** Observe the model context a step declares without changing either shipped root tool registry. */
 import { realpathSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { projectToolSchema } from '@deepseek-ai/dsh-tools'
+import { createUserMessage } from '@mice-ai/mice-llm'
+import { projectToolSchema } from '@mice-ai/mice-tools'
 
 export const inject = ['tools', 'agents', 'loader']
 
@@ -64,7 +64,7 @@ export function apply(ctx, config) {
     if (presets === undefined) throw new Error('Desktop context parity requires the shipped presets')
     const handle = await ctx.agents.create({
       sessionId: 'tool-parity', cwd: config.cwd,
-      agentOptions: { provider: 'deepseek-official', model: 'deepseek-v4-pro' },
+      agentOptions: { provider: 'compat-official', model: 'compat-v4-pro' },
       setup: scope => presets.mount(scope, config.preset).then(() => undefined),
     })
     try {

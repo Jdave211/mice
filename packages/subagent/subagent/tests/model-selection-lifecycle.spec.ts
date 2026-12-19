@@ -1,14 +1,14 @@
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import * as SubagentSpawn from '@deepseek-ai/dsh-subagent-spawn-in-process'
+import { Context } from '@mice-ai/cordis'
+import AgentLoop from '@mice-ai/mice-agent-loop'
+import { mountAgentLoopTestDependencies } from '@mice-ai/mice-agent-loop-testkit'
+import type { SessionId } from '@mice-ai/mice-session'
+import * as JsonlSessionPersistence from '@mice-ai/mice-session-persistence-jsonl'
+import * as SubagentSpawn from '@mice-ai/mice-subagent-spawn-in-process'
 import { MockAdapter } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { liveConfig } from '../../../settings/settings/tests/live-config.ts'
 import SubagentRuntime from '../src/index.ts'
@@ -18,7 +18,7 @@ import { mountWorkingDirectoryFixture } from './working-directory-fixture.ts'
 
 async function harness(persistent = true) {
   const ctx = new Context()
-  const directory = await mkdtemp(join(tmpdir(), 'dsh-model-selection-lifecycle-'))
+  const directory = await mkdtemp(join(tmpdir(), 'mice-model-selection-lifecycle-'))
   onTestFinished(async () => {
     try { await ctx.fiber.dispose() } finally {
       await rm(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })

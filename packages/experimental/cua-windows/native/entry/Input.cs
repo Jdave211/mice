@@ -1,8 +1,8 @@
 // Global key and pointer injection requires an explicitly foregrounded target.
 using System.Runtime.InteropServices;
-using DeepSeek.Cua.Protocol;
+using Mice.Cua.Protocol;
 
-namespace DeepSeek.Cua.Windows;
+namespace Mice.Cua.Windows;
 
 internal static class Input
 {

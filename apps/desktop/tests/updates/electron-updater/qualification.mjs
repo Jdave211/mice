@@ -17,11 +17,11 @@ import {
 } from '../../../lib/types/updates/electron-updater/provider.js'
 
 const FEED_HEADER_NAMES = [
-  'x-dsh-config-version',
+  'x-mice-config-version',
   'x-client-update-channel',
   'x-client-channel-source',
   'x-client-version',
-  'x-client-bundled-dsh-version',
+  'x-client-bundled-mice-version',
   'x-client-platform',
   'x-client-arch',
   'x-client-device-id',
@@ -29,7 +29,7 @@ const FEED_HEADER_NAMES = [
 
 async function main() {
   await app.whenReady()
-  const root = process.env.DSH_CHANNEL_TEST_ROOT
+  const root = process.env.MICE_CHANNEL_TEST_ROOT
   assert.ok(root)
   const requests = []
   let percentage
@@ -74,7 +74,7 @@ async function main() {
       channel,
       channelSource,
       clientVersion: adapter.version,
-      bundledDshVersion: '0.2.3-alpha.2',
+      bundledMiceVersion: '0.2.3-alpha.2',
     }))
     target.quitAndInstall = forbidden
     target.on('error', () => {}) // Awaited check/download promises report failures.
@@ -85,11 +85,11 @@ async function main() {
     assert.ok(updaterId.length > 0)
     const firstFeedRequest = requests.at(-1)
     assert.equal(firstFeedRequest.path, `/stable${process.platform === 'darwin' ? '-mac' : ''}.yml`)
-    assert.equal(firstFeedRequest.headers['x-dsh-config-version'], '1')
+    assert.equal(firstFeedRequest.headers['x-mice-config-version'], '1')
     assert.equal(firstFeedRequest.headers['x-client-update-channel'], 'stable')
     assert.equal(firstFeedRequest.headers['x-client-channel-source'], 'default')
     assert.equal(firstFeedRequest.headers['x-client-version'], '1.0.0')
-    assert.equal(firstFeedRequest.headers['x-client-bundled-dsh-version'], '0.2.3-alpha.2')
+    assert.equal(firstFeedRequest.headers['x-client-bundled-mice-version'], '0.2.3-alpha.2')
     assert.equal(firstFeedRequest.headers['x-client-platform'], resolveDesktopFeedPlatform())
     assert.equal(firstFeedRequest.headers['x-client-arch'], resolveDesktopFeedArch())
     assert.equal(firstFeedRequest.headers['x-client-device-id'], updaterId)
@@ -102,7 +102,7 @@ async function main() {
     await target.checkForUpdates()
     const nightlyFeedRequest = requests.at(-1)
     assert.equal(nightlyFeedRequest.path, `/nightly${process.platform === 'darwin' ? '-mac' : ''}.yml`)
-    assert.equal(nightlyFeedRequest.headers['x-dsh-config-version'], '1')
+    assert.equal(nightlyFeedRequest.headers['x-mice-config-version'], '1')
     assert.equal(nightlyFeedRequest.headers['x-client-update-channel'], 'nightly')
     assert.equal(nightlyFeedRequest.headers['x-client-channel-source'], 'explicit')
     assert.equal(nightlyFeedRequest.headers['x-client-device-id'], updaterId)
@@ -178,7 +178,7 @@ async function main() {
       channel: 'stable',
       channelSource: 'default',
       clientVersion: adapter.version,
-      bundledDshVersion: '0.2.3-alpha.2',
+      bundledMiceVersion: '0.2.3-alpha.2',
     }))
     recovered.quitAndInstall = forbidden
     recovered.on('error', () => {})

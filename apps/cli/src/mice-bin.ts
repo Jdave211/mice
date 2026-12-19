@@ -2,7 +2,7 @@
 /**
  * Public `mice` command-line entry: normalizes product arguments and then runs
  * the shared profile launcher in this installation's module tree.
- * @module @deepseek-ai/dsh/mice-bin
+ * @module @mice-ai/mice/mice-bin
  */
 
 /* v8 ignore file -- built-bin acceptance exercises this self-executing dispatch. */

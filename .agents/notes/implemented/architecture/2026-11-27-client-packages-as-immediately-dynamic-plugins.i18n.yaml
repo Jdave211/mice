@@ -3,35 +3,35 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-27-client-packages-as-immediately-dynamic-plugins.md
 /agent-note-three-client-packages-as-immediately-dynamic-plugins:
-  en: b34766020b1e727a
-  zh: 9c8562d7f7507247
+  en: ab0e6675672178fb
+  zh: 3a9bd5e1b6acb382
 /agent-note-three-client-packages-as-immediately-dynamic-plugins/problem:
-  en: b11e91ee567e7aff
-  zh: e816110f3790a233
+  en: c9e15b93f71e9090
+  zh: 63a023b46c400eef
 /agent-note-three-client-packages-as-immediately-dynamic-plugins/decision:
   en: a15c7c13f167e5ac
   zh: a15c7c13f167e5ac
 /agent-note-three-client-packages-as-immediately-dynamic-plugins/decision/immediately-dynamic-plugin-packages:
-  en: 7a34195d528c191b
-  zh: 75979f76214888a9
+  en: f22f9279104fe852
+  zh: fb85bf9aed4291c9
 /agent-note-three-client-packages-as-immediately-dynamic-plugins/decision/client-store-is-a-statically-linked-library:
-  en: b9737ccd537fa2ee
-  zh: 1b57fb604301b1a5
+  en: 5e6d7ce9d77a6c11
+  zh: df965724a138fab0
 /agent-note-three-client-packages-as-immediately-dynamic-plugins/decision/the-package-root-a-host-entry-with-the-client-types:
   en: f31140235b594234
   zh: f7e20b1c99cbf20e
 /agent-note-three-client-packages-as-immediately-dynamic-plugins/decision/x-and-x-client-name-one-module:
-  en: 02a7d2643cbe549e
-  zh: f0894d118b5a09d3
+  en: 2f322f59bae425a4
+  zh: 6b860b94206780f2
 /agent-note-three-client-packages-as-immediately-dynamic-plugins/decision/the-repository-names-the-packages-through-client:
-  en: 1a74ea871fd9782d
-  zh: 68fddb7b3fdca13e
+  en: 1a2a07af3cffabb0
+  zh: c39dd7978ad48691
 /agent-note-three-client-packages-as-immediately-dynamic-plugins/decision/compatibility-commitments:
-  en: 377f185528c7f125
-  zh: 3d2b9662dd247792
+  en: 123621eac8af6ac2
+  zh: 55f8fafa85fc45cf
 /agent-note-three-client-packages-as-immediately-dynamic-plugins/alternatives-considered:
-  en: e655be0fac71c29f
-  zh: 3968d36b340cf2ab
+  en: ba12d922720b0051
+  zh: c37070cf3410f7b3
 /agent-note-three-client-packages-as-immediately-dynamic-plugins/consequences:
-  en: 14d8f4d89f940069
-  zh: c11f24c898072c1f
+  en: 4f8acfd1adc840e2
+  zh: f30ac19b54632ae4

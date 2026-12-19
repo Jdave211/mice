@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os'
 import * as path from 'node:path'
 import vm from 'node:vm'
 import { describe, expect, it } from 'vitest'
-import { fileOperation, type FileOperationEnv, type FileOperationRequest } from '@deepseek-ai/dsh-util-file-operations'
+import { fileOperation, type FileOperationEnv, type FileOperationRequest } from '@mice-ai/mice-util-file-operations'
 
 type RemoteFunction = (request: FileOperationRequest, env: FileOperationEnv) => Promise<unknown>
 
@@ -29,7 +29,7 @@ function compile(): RemoteFunction {
 
 describe('fileOperation source is self-contained', () => {
   it('runs a hook-free request in a bare context', async (context) => {
-    const dir = await mkdtemp(path.join(tmpdir(), 'dsh-fs-operation-vm-'))
+    const dir = await mkdtemp(path.join(tmpdir(), 'mice-fs-operation-vm-'))
     // Only the directory this test created is removed.
     context.onTestFinished(() => rm(dir, { recursive: true, force: true }))
     const remote = compile()
@@ -53,7 +53,7 @@ describe('fileOperation source is self-contained', () => {
   })
 
   it('reports a rule failure as a coded error without module scope', async (context) => {
-    const dir = await mkdtemp(path.join(tmpdir(), 'dsh-fs-operation-vm-'))
+    const dir = await mkdtemp(path.join(tmpdir(), 'mice-fs-operation-vm-'))
     context.onTestFinished(() => rm(dir, { recursive: true, force: true }))
     const remote = compile()
     const env = { fs, path, platform: process.platform, cwd: dir }
@@ -65,7 +65,7 @@ describe('fileOperation source is self-contained', () => {
   })
 
   it('reads a failure of the machine\'s fs, which comes from another realm, by its fields', async (context) => {
-    const dir = await mkdtemp(path.join(tmpdir(), 'dsh-fs-operation-vm-'))
+    const dir = await mkdtemp(path.join(tmpdir(), 'mice-fs-operation-vm-'))
     context.onTestFinished(() => rm(dir, { recursive: true, force: true }))
     const remote = compile()
     const file = path.join(dir, 'a.txt')

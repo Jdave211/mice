@@ -1,7 +1,7 @@
 /**
  * Pure terminal rendering helpers for the local TUI: ANSI styling, compact
  * previews of tool output, and banner/help/slash-command formatting.
- * @module @deepseek-ai/dsh-local-tui/render
+ * @module @mice-ai/mice-local-tui/render
  */
 
 import { MOUSE_LOGO_WIDTH, renderMouseArt } from './mouse-art.ts'
@@ -64,6 +64,29 @@ export function compactText(text: string, limit = 160): string {
 }
 
 /**
+ * Render a short directory label for the banner: replace the home prefix with
+ * `~`, then keep only the trailing path segments when still wide.
+ * @param cwd - absolute working directory.
+ * @param homeDirectory - optional home directory used for the `~` shortening.
+ * @param limit - maximum characters before collapsing to trailing segments.
+ * @returns compact directory text for display.
+ */
+export function compactDirectory(cwd: string, homeDirectory?: string, limit = 34): string {
+  let value = cwd.trim()
+  if (value === '') return ''
+  if (homeDirectory !== undefined && homeDirectory.trim() !== '') {
+    const home = homeDirectory.trim().replace(/\/+$/u, '')
+    if (home !== '' && (value === home || value.startsWith(`${home}/`))) {
+      value = `~${value.slice(home.length)}`
+    }
+  }
+  if (value.length <= limit) return value
+  const parts = value.split('/').filter(Boolean)
+  if (parts.length <= 2) return value
+  return `…/${parts.slice(-2).join('/')}`
+}
+
+/**
  * Format a tool call's raw JSON arguments as a short, recognizable preview.
  * @param rawArguments - exact argument JSON string from the Session log.
  * @param limit - maximum preview characters.
@@ -120,6 +143,8 @@ export interface BannerInfo {
   readonly cwd: string
   /** Session id shown for `--resume`. */
   readonly sessionId: string
+  /** Human-readable session title, when one has been generated. */
+  readonly title?: string | undefined
   /** Whether this process resumed an existing Session. */
   readonly resumed: boolean
   /** Active deterministic task mode. */
@@ -128,39 +153,84 @@ export interface BannerInfo {
   readonly toolCount?: number | undefined
 }
 
+/** Terminal geometry used to keep the banner from wrapping over the mouse mark. */
+export interface BannerLayout {
+  /** Terminal columns reported by the output stream; omit for the default wide layout. */
+  readonly columns?: number | undefined
+  /** Home directory used to shorten the directory row. */
+  readonly homeDirectory?: string | undefined
+}
+
 /**
  * Render the opening header shown for a new or resumed Session.
  * @param info - active session facts.
  * @param palette - styling helper.
+ * @param layout - optional terminal geometry and home directory for compact rendering.
  * @returns banner text ending in a blank line.
  */
-export function renderBanner(info: BannerInfo, palette: Palette): string {
-  const context = info.contextWindow === undefined ? '' : palette.dim(` · ctx ${info.contextWindow}`)
-  const resumed = info.resumed ? palette.dim(' (resumed)') : ''
+export function renderBanner(info: BannerInfo, palette: Palette, layout: BannerLayout = {}): string {
+  const columns = layout.columns
+  const stacked = columns !== undefined && columns < 100
+  const available = columns === undefined
+    ? undefined
+    : Math.max(16, stacked ? columns - 10 : columns - MOUSE_LOGO_WIDTH - 12)
+  const fit = (value: string): string => available === undefined ? value : compactText(value, available)
+  const context = info.contextWindow === undefined ? '' : ` · ctx ${info.contextWindow}`
   const tools = info.toolCount === undefined ? '' : ` · ${info.toolCount} tools`
-  const mode = info.taskMode === undefined ? '' : palette.dim(' · /tools')
-  const infoLines = [
-    `${palette.bold(palette.cyan('Mice'))} ${palette.dim('· local terminal agent')}`,
-    `${palette.dim('model  ')} ${info.model}${palette.dim(` · ${info.provider}`)}${context}`,
-    ...(info.taskMode === undefined
-      ? []
-      : [`${palette.dim('mode   ')} ${info.taskMode}${palette.dim(tools)}${mode}`]),
-    `${palette.dim('cwd    ')} ${info.cwd}`,
-    `${palette.dim('session')} ${info.sessionId}${resumed}`,
+  const mode = info.taskMode === undefined ? '' : ' · /tools'
+  const title = info.title?.trim() || (info.resumed ? 'untitled session' : 'new session')
+  const resumed = info.resumed ? ' (resumed)' : ''
+  const label = (name: string): string => palette.dim(name.padEnd(7))
+  const modelValue = fit(`${info.model} · ${info.provider}${context}`)
+  const infoLines: Array<{ readonly label?: string; readonly value: string }> = [
+    { value: `${palette.bold(palette.cyan('Mice'))} ${palette.dim('· local terminal agent')}` },
+    { label: label('model'), value: palette.bold(modelValue) },
+    ...(info.taskMode === undefined ? [] : [{
+      label: label('mode'),
+      value: palette.cyan(fit(`${info.taskMode}${tools}${mode}`)),
+    }]),
+    { label: label('cwd'), value: palette.cyan(fit(compactDirectory(info.cwd, layout.homeDirectory))) },
+    { label: label('session'), value: palette.bold(fit(title)) },
+    { label: label('id'), value: palette.dim(fit(`${info.sessionId}${resumed}`)) },
   ]
   const art = renderMouseArt(palette.color)
-  const rows = Math.max(art.length, infoLines.length)
-  const body: string[] = []
-  for (let index = 0; index < rows; index += 1) {
-    const left = art[index] ?? ' '.repeat(MOUSE_LOGO_WIDTH)
-    const right = infoLines[index]
-    body.push(right === undefined ? `  ${left}` : `  ${left}  ${right}`)
+  const lines: string[] = []
+  if (stacked) {
+    lines.push('', ...art.map(line => `  ${line}`), '')
+    for (const line of infoLines) {
+      lines.push(line.label === undefined ? `  ${line.value}` : `  ${line.label} ${line.value}`)
+    }
+  } else {
+    const infoLineStrings = infoLines.map(line => line.label === undefined ? line.value : `${line.label} ${line.value}`)
+    const rows = Math.max(art.length, infoLineStrings.length)
+    for (let index = 0; index < rows; index += 1) {
+      const left = art[index] ?? ' '.repeat(MOUSE_LOGO_WIDTH)
+      const right = infoLineStrings[index]
+      lines.push(right === undefined ? `  ${left}` : `  ${left}  ${right}`)
+    }
+  }
+  const help = '/help commands · /tools tools · /plugin plugins · Ctrl-C cancel · Ctrl-D exit'
+  const helpLines: string[] = []
+  if (columns === undefined) {
+    helpLines.push(`  ${palette.dim(help)}`)
+  } else {
+    let current = ''
+    for (const word of help.split(' ')) {
+      const candidate = current === '' ? word : `${current} ${word}`
+      if (candidate.length > columns - 2 && current !== '') {
+        helpLines.push(`  ${palette.dim(current)}`)
+        current = word
+      } else {
+        current = candidate
+      }
+    }
+    if (current !== '') helpLines.push(`  ${palette.dim(current)}`)
   }
   return [
     '',
-    ...body,
+    ...lines,
     '',
-    `  ${palette.dim('/help commands · /tools tools · /plugin plugins · Ctrl-C cancel · Ctrl-D exit')}`,
+    ...helpLines,
     '',
   ].join('\n')
 }
@@ -173,8 +243,9 @@ export function renderBanner(info: BannerInfo, palette: Palette): string {
 export function renderHelp(palette: Palette): string {
   const rows: ReadonlyArray<readonly [string, string]> = [
     ['/help', 'show this help'],
-    ['/model [tag]', 'show or switch the model for this session'],
-    ['/models', 'list installed local models'],
+    ['/model [tag|use <tag>|available]', 'show/switch the model, download and switch, or list downloadable models'],
+    ['/models [use|pull|delete <tag>|recommend [task]|guide]', 'list, download, select, delete, recommend, or guide local models'],
+    ['/connect [id|id off]', 'list and connect curated remote MCP tools (GitHub, Slack, Notion, Google...)'],
     ['/plugin [list|add|remove|enable|disable|rows|toggle|mcp]', 'manage profile bundles, plugin rows, and pasted MCP servers'],
     ['/remember <fact>', 'save a durable user preference or fact'],
     ['/learn <title>: <steps>', 'save a reusable project procedure'],
@@ -196,7 +267,7 @@ export function renderHelp(palette: Palette): string {
   ]
   const width = Math.max(...rows.map(([command]) => command.length))
   return `${[
-    palette.bold('Commands'),
+    `${palette.cyan('▸')} ${palette.bold(palette.cyan('mice'))} ${palette.dim('·')} ${palette.bold('Commands')}`,
     ...rows.map(([command, description]) => `  ${palette.cyan(command.padEnd(width))}  ${palette.dim(description)}`),
     '',
   ].join('\n')}`

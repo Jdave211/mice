@@ -3,14 +3,14 @@
  * while forge-session runs, the `glab` commands that bind merge requests to a Session.
  */
 
-import type { Context, Volatile } from '@deepseek-ai/cordis'
+import type { Context, Volatile } from '@mice-ai/cordis'
 // Type-only: the Loader's `loader/volatile-update` event and the optional `settings` service.
-import type {} from '@deepseek-ai/cordis-plugin-loader'
-import z from '@deepseek-ai/schemastery'
-import type {} from '@deepseek-ai/dsh-experimental-forge'
-import type {} from '@deepseek-ai/dsh-experimental-forge-session'
-import type {} from '@deepseek-ai/dsh-settings'
-import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
+import type {} from '@mice-ai/cordis-plugin-loader'
+import z from '@mice-ai/schemastery'
+import type {} from '@mice-ai/mice-experimental-forge'
+import type {} from '@mice-ai/mice-experimental-forge-session'
+import type {} from '@mice-ai/mice-settings'
+import { MAX_TIMER_DELAY_MS } from '@mice-ai/mice-timeout'
 import { GLAB_COMMANDS } from './commands.ts'
 import { glabRunner } from './glab.ts'
 import { GitLabProvider } from './provider.ts'

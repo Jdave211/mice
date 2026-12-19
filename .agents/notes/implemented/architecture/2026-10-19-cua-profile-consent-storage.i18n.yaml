@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-19-cua-profile-consent-storage.md
 /agent-note-durable-computer-use-consent-within-one-profile:
-  en: b2aa270d586efd93
-  zh: 99606fa28dc4a752
+  en: 216a8ed3896ceca4
+  zh: fa4a61088c5ea90c
 /agent-note-durable-computer-use-consent-within-one-profile/problem:
   en: f2c70036a57ddb41
   zh: 9bbbf3dd09d486f5
 /agent-note-durable-computer-use-consent-within-one-profile/decision:
-  en: fa65adc692d849b8
-  zh: 15d234ba7b791b45
+  en: 51a8fc7b620b1167
+  zh: a2180eb35014c982
 /agent-note-durable-computer-use-consent-within-one-profile/alternatives-considered:
   en: 2af74afa3ecaf3b9
   zh: 96f7f43c5d1150df

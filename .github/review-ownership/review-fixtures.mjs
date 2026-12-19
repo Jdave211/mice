@@ -23,7 +23,7 @@ export async function credentialProbe(directory) {
   await writeFile(module, [
     "import { writeFileSync } from 'node:fs'",
     `const names = ${JSON.stringify(CREDENTIAL_PROBE_NAMES)}`,
-    "process.on('exit', () => writeFileSync(process.env.DSH_CREDENTIAL_PROBE, JSON.stringify(Object.fromEntries(names.map(name => [name, process.env[name] ?? null])))))",
+    "process.on('exit', () => writeFileSync(process.env.MICE_CREDENTIAL_PROBE, JSON.stringify(Object.fromEntries(names.map(name => [name, process.env[name] ?? null])))))",
     '',
   ].join('\n'))
   return { nodeOptions: `--import ${pathToFileURL(module).href}`, output }
@@ -40,11 +40,11 @@ export function assertNoApprovalCheckRequests(requests) {
 }
 
 export const HEAD_SHA = '1234567890abcdef1234567890abcdef12345678'
-export const PUBLISHER = { id: 359_032_549, login: 'deepseek-ai-harness' }
+export const PUBLISHER = { id: 359_032_549, login: 'mice-ai-harness' }
 /** Marker the pilot writes on its status comments and approving reviews. */
 export const STATUS_MARKER = '<!-- weighted-approval -->'
 /** Dedicated approval App bot account that authors the status comment with its installation token. */
-export const APPROVAL_BOT = { id: 345_756_341, login: 'dsh-weighted-approval[bot]' }
+export const APPROVAL_BOT = { id: 345_756_341, login: 'mice-weighted-approval[bot]' }
 /** Shared GitHub Actions bot account that must never own the status comment. */
 export const ACTIONS_BOT = { id: 41_898_282, login: 'github-actions[bot]' }
 
@@ -85,7 +85,7 @@ export const accountUser = login => ({ login, id: accountId(login) })
  * @returns {object} Pull-request event.
  */
 export const pullRequestEvent = ({ author = 'author', draft = false } = {}) => ({
-  repository: { full_name: 'deepseek-harness/deepseek-harness' },
+  repository: { full_name: 'Jdave211/mice' },
   pull_request: {
     number: 42,
     state: 'open',

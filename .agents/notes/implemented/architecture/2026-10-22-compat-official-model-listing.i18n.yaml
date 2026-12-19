@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for 2026-10-22-compat-official-model-listing.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-22-compat-official-model-listing.md
+/agent-note-the-official-mice-route-follows-the-official-model-listing-until-its-catalog-is-customized:
+  en: 85167643f193f9e3
+  zh: 978baa67e66e4da4
+/agent-note-the-official-mice-route-follows-the-official-model-listing-until-its-catalog-is-customized/problem:
+  en: 0d300b3555f343e0
+  zh: a10dd8472232cc90
+/agent-note-the-official-mice-route-follows-the-official-model-listing-until-its-catalog-is-customized/decision:
+  en: 2bf3964f114c5dfa
+  zh: a509822ce3a45b2c
+/agent-note-the-official-mice-route-follows-the-official-model-listing-until-its-catalog-is-customized/alternatives-considered:
+  en: fa126e4f4e0790b4
+  zh: c4f6d266d1ba6753
+/agent-note-the-official-mice-route-follows-the-official-model-listing-until-its-catalog-is-customized/consequences:
+  en: 047e30a0f55acb24
+  zh: 804e15532d172157

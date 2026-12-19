@@ -28,7 +28,7 @@ baseline: false
 changes:
   - root: "event:subagent/catalog"
     previous: "2026-09-20-unknown-child-catalog"
-    after: "53750b9abf61efb7992b0aadc3e247ec927449c63266df28230fd1139f5590ac"
+    after: "a78bfc0e9557ae24e8f0023c7adda163b4e13a5c44bafef386ff44c537a124db"
     decision: same-version
 ```
 

@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-rc.3/compat-refusal-code/guide.md
+/:
+  en: 334dc6e927fd904f
+  zh: 0c8f6966304c0274
+/mice-content-refusal-error-code:
+  en: 40a4b4ec5ecf3d6e
+  zh: a4782b3188948f78
+/mice-content-refusal-error-code/change:
+  en: e60084e454761bd7
+  zh: 7707f67c9d446418
+/mice-content-refusal-error-code/migration:
+  en: 3ff56b094c294f34
+  zh: e8ce9baca41700bf

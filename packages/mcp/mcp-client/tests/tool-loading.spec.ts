@@ -1,16 +1,16 @@
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { createScope, type Scope } from '@deepseek-ai/dsh-scope'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import ToolRuntime, { defineTool } from '@deepseek-ai/dsh-tools'
+import { Context } from '@mice-ai/cordis'
+import type { Agent } from '@mice-ai/mice-agent'
+import { brandString } from '@mice-ai/mice-brand'
+import { ToolCallId } from '@mice-ai/mice-llm'
+import { createScope, type Scope } from '@mice-ai/mice-scope'
+import { type SessionId } from '@mice-ai/mice-session'
+import { createUnpublishedSession, MemorySessionDataService } from '@mice-ai/mice-agent-loop-testkit'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import { executeToolFixture } from '@mice-ai/mice-tool-testkit'
+import * as NativeToolRegistry from '@mice-ai/mice-tool-registry-native'
+import ToolRuntime, { defineTool } from '@mice-ai/mice-tools'
 import * as McpClient from '../src/index.ts'
 import { connectionStatusIn, McpStatusCell } from '../src/status.ts'
 import { McpToolLoader } from '../src/tool-loading.ts'
@@ -59,7 +59,7 @@ function createMockClient(tools: MockTool[]) {
 const object = { type: 'object' }
 
 /** One on-demand server in its own plugin context: a loader plus the generation each sync publishes to it. */
-async function onDemand(ctx: Context, maxLength = 160) {
+async function onDemand(ctx: Context, maxLength = 60) {
   let owner!: Context
   await ctx.plugin({ inject: ['tools'], apply(inner: Context) { owner = inner } })
   const status = new McpStatusCell(() => {})

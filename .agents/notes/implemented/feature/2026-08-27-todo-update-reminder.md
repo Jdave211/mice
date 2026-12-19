@@ -12,13 +12,13 @@ A reminder must recognize this drift without making Todo updates mandatory for t
 
 ## Decision
 
-Stale-list update reminders live inside `@deepseek-ai/dsh-tool-todo` (`packages/todo/tool-todo/src/reminder.ts`) under the optional `reminder` configuration block, disabled by default (`enabled: false`, `intervalSteps: 64`, `maxReminderChars: 16384`) so `dsh-base` and Desktop presets leave reminders off unless an overlay opts in (`reminder.enabled: true`). Deployments and users opt in via configuration overlays before enabling reminders by default.
+Stale-list update reminders live inside `@mice-ai/mice-tool-todo` (`packages/todo/tool-todo/src/reminder.ts`) under the optional `reminder` configuration block, disabled by default (`enabled: false`, `intervalSteps: 64`, `maxReminderChars: 16384`) so `mice-base` and Desktop presets leave reminders off unless an overlay opts in (`reminder.enabled: true`). Deployments and users opt in via configuration overlays before enabling reminders by default.
 
 When enabled, the plugin advises every agent whose current tool view exposes `todo_write`. It does not create a list, mutate Todo state, block a model step, reject a final answer, or infer task completion.
 
 ## Scheduling authority
 
-The raw Session event log is the only scheduling authority. When `reminder.enabled` is `true`, `dsh-tool-todo` registers a private host-only `todoReminder` unit on `ctx.sessionProjections` that folds three records: an unfinished `todo/write` stores that event's immutable list and resets the counter; a completed or empty `todo/write` clears it and resets the counter; each later `assistant/message` increments the counter while unfinished work exists. A `todo-reminder` message resets the same counter.
+The raw Session event log is the only scheduling authority. When `reminder.enabled` is `true`, `mice-tool-todo` registers a private host-only `todoReminder` unit on `ctx.sessionProjections` that folds three records: an unfinished `todo/write` stores that event's immutable list and resets the counter; a completed or empty `todo/write` clears it and resets the counter; each later `assistant/message` increments the counter while unfinished work exists. A `todo-reminder` message resets the same counter.
 
 An accepted `agent/pre-step` emits a reminder when the counter reaches `intervalSteps` and `todo_write` remains visible to the calling agent. It delegates first, so a rejected decision or aborted signal emits nothing. A reminder becomes the next cadence anchor only when the loop appends its returned message; an append failure leaves the old durable history authoritative.
 
@@ -34,7 +34,7 @@ The source is `{ kind: 'todo-reminder', form: 'snapshot', sections: [{ name: 'to
 
 ## Package ownership
 
-`dsh-tool-todo` owns the `todo_write` tool schema, write validation, `todo/write` durable event, current-turn client projection (`todos`), and the opt-in reminder policy (`todoReminder` host-only projection unit and prompt rendering). Keeping the reminder policy co-located inside `dsh-tool-todo` avoids multiplying single-feature packages for one domain while keeping default runtime overhead at zero until `reminder.enabled` is set to `true`.
+`mice-tool-todo` owns the `todo_write` tool schema, write validation, `todo/write` durable event, current-turn client projection (`todos`), and the opt-in reminder policy (`todoReminder` host-only projection unit and prompt rendering). Keeping the reminder policy co-located inside `mice-tool-todo` avoids multiplying single-feature packages for one domain while keeping default runtime overhead at zero until `reminder.enabled` is set to `true`.
 
 The plugin uses the existing `agent/pre-step` and `sessionProjections` extension points. No `agent-loop` behavior, new session event type, or Todo service is added.
 
@@ -44,7 +44,7 @@ Package tests run the real AgentLoop and Loader `cordis.yml` composition with sc
 
 ## Alternatives considered
 
-**Ship a separate `@deepseek-ai/dsh-todo-reminder` plugin package enabled by default.** Putting reminder policy in a separate package adds package, manifest, and bundle wiring overhead for behavior that shares the exact Todo domain, `tools`, and `sessionProjections` injections with `dsh-tool-todo`. Merging it behind an opt-in `reminder.enabled: false` setting keeps one Todo package and lets adopters test reminders before enabling them by default.
+**Ship a separate `@mice-ai/mice-todo-reminder` plugin package enabled by default.** Putting reminder policy in a separate package adds package, manifest, and bundle wiring overhead for behavior that shares the exact Todo domain, `tools`, and `sessionProjections` injections with `mice-tool-todo`. Merging it behind an opt-in `reminder.enabled: false` setting keeps one Todo package and lets adopters test reminders before enabling them by default.
 
 **Put the reminder in the global system prompt.** This adds tokens to every request, including sessions with no list, and cannot carry the current list or a state-dependent cadence without changing system-prompt assembly.
 

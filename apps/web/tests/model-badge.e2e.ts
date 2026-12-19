@@ -1,7 +1,7 @@
 /** Catalog badges reach every selector placement through the Host catalog without changing catalog identity. */
 import { fileURLToPath } from 'node:url'
-import { LlmAdapter, type LlmModelBadge, type StreamChunk } from '@deepseek-ai/dsh-llm'
-import { parseModelListing } from '@deepseek-ai/dsh-llm-deepseek'
+import { LlmAdapter, type LlmModelBadge, type StreamChunk } from '@mice-ai/mice-llm'
+import { parseModelListing } from '@mice-ai/mice-llm-compat'
 import { chromium, type Browser, type Page } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
@@ -9,15 +9,15 @@ import {
 } from './scaffold.ts'
 import { connectFreshWorkspaceZh, ZH_BROWSER_LOCALE } from './support.ts'
 
-const NAME = 'DeepSeek-V4.1-Flash'
-const LONG_NAME = 'DeepSeek model with a very long release and capability description that exceeds the selector width'
+const NAME = 'Mice-V4.1-Flash'
+const LONG_NAME = 'Mice model with a very long release and capability description that exceeds the selector width'
 const FIXTURE = fileURLToPath(new URL('./fixtures/model-badge/session.v4.jsonl', import.meta.url))
 const EXPECTED = fileURLToPath(new URL('./expected/model-badge/models.expected.md', import.meta.url))
 const MODE = webSnapshotMode()
 
-/** DeepSeek fixture declarations pass through the production wire decoder before replay. */
+/** Mice fixture declarations pass through the production wire decoder before replay. */
 function listedModel(id: string, name: string, badge: unknown) {
-  const entry = parseModelListing({ data: [{ id, name, client_metadata: { 'deepseek-harness': { badge } } }] }).entries[0]!
+  const entry = parseModelListing({ data: [{ id, name, client_metadata: { 'mice': { badge } } }] }).entries[0]!
   return { id, name, ...(entry.badge?.kind === 'badge' ? { badge: entry.badge.badge } : {}) }
 }
 
@@ -33,16 +33,16 @@ describe.skipIf(MODE === 'record')('web e2e: catalog model badges', () => {
       replayFixture: FIXTURE,
       replayProvidersOnly: true,
       replayProviders: [
-        { id: 'deepseek-account', name: 'DeepSeek Account', models: [
-          listedModel('deepseek-flash', NAME, { text: ' 1017 ', tone: 'info' }),
+        { id: 'compat-account', name: 'Mice Account', models: [
+          listedModel('compat-flash', NAME, { text: ' 1017 ', tone: 'info' }),
         ] },
-        { id: 'deepseek-official', name: 'DeepSeek', models: [
-          listedModel('deepseek-flash', NAME, { text: { en: ' New ', zh: ' 新 ' }, tone: 'success' }),
-          { id: 'deepseek-v4-pro', name: 'DeepSeek-V4-Pro' },
+        { id: 'compat-official', name: 'Mice', models: [
+          listedModel('compat-flash', NAME, { text: { en: ' New ', zh: ' 新 ' }, tone: 'success' }),
+          { id: 'compat-v4-pro', name: 'Mice-V4-Pro' },
           listedModel('long', LONG_NAME, { text: 'Preview', tone: 'future-tone' }),
           listedModel('invalid-badge', 'Invalid badge model', { text: { en: 'New', zh: '\u200b' } }),
         ] },
-        { id: 'external', name: 'External', models: [{ id: 'deepseek-flash', name: NAME }] },
+        { id: 'external', name: 'External', models: [{ id: 'compat-flash', name: NAME }] },
       ],
     })
     browser = await chromium.launch()
@@ -73,13 +73,13 @@ describe.skipIf(MODE === 'record')('web e2e: catalog model badges', () => {
       expect(await menu.getByRole('group', { name: 'External', exact: true }).locator('[data-tone]').count()).toBe(0)
       expect(await menu.getByRole('menuitemradio', { name: 'Invalid badge model', exact: true }).locator('[data-tone]').count()).toBe(0)
       expect(await menu.getByRole('menuitemradio', { name: `${LONG_NAME} Preview`, exact: true }).locator('[data-tone]').getAttribute('data-tone')).toBe('neutral')
-      const account = menu.getByRole('group', { name: 'DeepSeek 账号', exact: true })
+      const account = menu.getByRole('group', { name: 'Mice 账号', exact: true })
       expect(await account.getByText('1017', { exact: true }).getAttribute('data-tone')).toBe('info')
       await account.getByRole('menuitemradio', { name: `${NAME} 1017`, exact: true }).click()
-      await expect.poll(() => scaffold.ctx.agentDefaultModel.currentSelection()).toEqual({ provider: 'deepseek-account', model: 'deepseek-flash' })
+      await expect.poll(() => scaffold.ctx.agentDefaultModel.currentSelection()).toEqual({ provider: 'compat-account', model: 'compat-flash' })
       await expect.poll(() => trigger.textContent()).toContain(`1017 ${NAME}`)
-      const catalog = await scaffold.ctx.llm.listModels('deepseek-account')
-      expect(catalog.map(model => ({ id: model.id, name: model.name }))).toEqual([{ id: 'deepseek-flash', name: NAME }])
+      const catalog = await scaffold.ctx.llm.listModels('compat-account')
+      expect(catalog.map(model => ({ id: model.id, name: model.name }))).toEqual([{ id: 'compat-flash', name: NAME }])
     } finally {
       await page.keyboard.press('Escape')
       await page.keyboard.press('Escape')

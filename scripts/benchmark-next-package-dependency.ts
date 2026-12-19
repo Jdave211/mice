@@ -19,8 +19,8 @@ import {
   type WorkspacePackageManifest,
 } from './verify-package-dependencies.ts'
 
-const TARGET_PACKAGE = '@deepseek-ai/dsh'
-const CORDIS = '@deepseek-ai/cordis'
+const TARGET_PACKAGE = '@mice-ai/mice'
+const CORDIS = '@mice-ai/cordis'
 
 interface Options {
   readonly candidates?: readonly string[]

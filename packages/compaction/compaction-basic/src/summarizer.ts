@@ -1,16 +1,16 @@
 /**
  * Default one-shot summarization and durable checkpoint framing.
  *
- * @module @deepseek-ai/dsh-compaction-basic/summarizer
+ * @module @mice-ai/mice-compaction-basic/summarizer
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { contentHasImage, BlockAssembler, LlmError } from '@deepseek-ai/dsh-llm'
-import { deepFreeze } from '@deepseek-ai/dsh-util-values'
+import type { Context } from '@mice-ai/cordis'
+import { contentHasImage, BlockAssembler, LlmError } from '@mice-ai/mice-llm'
+import { deepFreeze } from '@mice-ai/mice-util-values'
 import type {
   ContentBlock, FinishReason, GenerateOptions, Message, RequestMessage, TokenUsage, ToolSchema,
-} from '@deepseek-ai/dsh-llm'
-import type { Agent } from '@deepseek-ai/dsh-agent'
+} from '@mice-ai/mice-llm'
+import type { Agent } from '@mice-ai/mice-agent'
 
 interface SummaryConfig {
   readonly summarizationProvider: string

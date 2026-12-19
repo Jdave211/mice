@@ -5,63 +5,63 @@
 /:
   en: 65c981be6a40344b
   zh: 468873de4e2db85f
-/deepseek-ai-dsh-client-ui-plugin-manager:
-  en: 719d90bd71d7b957
-  zh: 492767e7ea9f88f8
-/deepseek-ai-dsh-client-ui-plugin-manager/summary:
+/mice-ai-mice-client-ui-plugin-manager:
+  en: eb90b1fa28b4d824
+  zh: 4b0873a45532889f
+/mice-ai-mice-client-ui-plugin-manager/summary:
   en: 3c168fb38c18d523
   zh: 13c37617819af3fe
-/deepseek-ai-dsh-client-ui-plugin-manager/table-of-contents:
+/mice-ai-mice-client-ui-plugin-manager/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-client-ui-plugin-manager/use-this-package:
-  en: a0a9097a6d590f22
-  zh: 2f79eed2dafdbcd5
-/deepseek-ai-dsh-client-ui-plugin-manager/use-this-package/installing-a-bundle:
-  en: c1bb43b2ebd0cf79
-  zh: 0d3237b3afa205a6
-/deepseek-ai-dsh-client-ui-plugin-manager/use-this-package/updating-a-bundle:
-  en: 934d4723dff36a1f
-  zh: baa6f1ed282ff8c1
-/deepseek-ai-dsh-client-ui-plugin-manager/use-this-package/switching-a-bundle:
-  en: d1b8657fe1e6cff9
-  zh: eec4b854d6e514f7
-/deepseek-ai-dsh-client-ui-plugin-manager/use-this-package/switching-one-row-of-a-bundle:
-  en: 2c338faf806bd469
-  zh: fe947a1b27382e5d
-/deepseek-ai-dsh-client-ui-plugin-manager/use-this-package/configuration-pages:
-  en: 501cc3aaee34ea6c
-  zh: 36599c3a716fb4f2
-/deepseek-ai-dsh-client-ui-plugin-manager/use-this-package/detail-page-extension-points:
+/mice-ai-mice-client-ui-plugin-manager/use-this-package:
+  en: 2fe27d2e30971d39
+  zh: 90d40d624edd735f
+/mice-ai-mice-client-ui-plugin-manager/use-this-package/installing-a-bundle:
+  en: 8bd41aa172e5277b
+  zh: 473b0bc1aeb75048
+/mice-ai-mice-client-ui-plugin-manager/use-this-package/updating-a-bundle:
+  en: 0f18b632c7d87830
+  zh: ea34abcf5854ac15
+/mice-ai-mice-client-ui-plugin-manager/use-this-package/switching-a-bundle:
+  en: 2d96e5c9d172797b
+  zh: d5e9bcea82b5ca5e
+/mice-ai-mice-client-ui-plugin-manager/use-this-package/switching-one-row-of-a-bundle:
+  en: 7eb524003e6c2957
+  zh: 2228428609b0ddc6
+/mice-ai-mice-client-ui-plugin-manager/use-this-package/configuration-pages:
+  en: 8b202f718542cca8
+  zh: b1e98afccece674c
+/mice-ai-mice-client-ui-plugin-manager/use-this-package/detail-page-extension-points:
   en: 16dbfb0ab558c951
   zh: adf098c0751a7144
-/deepseek-ai-dsh-client-ui-plugin-manager/use-this-package/page-tabs:
-  en: 11c020bb023f4776
-  zh: 11188238b8be372e
-/deepseek-ai-dsh-client-ui-plugin-manager/understand-the-implementation:
+/mice-ai-mice-client-ui-plugin-manager/use-this-package/page-tabs:
+  en: 4c020b38b2b92bbc
+  zh: 16a99ff3ea079ca8
+/mice-ai-mice-client-ui-plugin-manager/understand-the-implementation:
   en: 203168fc87e939bd
   zh: 72d0ccd2c54f3f44
-/deepseek-ai-dsh-client-ui-plugin-manager/understand-the-implementation/registration:
+/mice-ai-mice-client-ui-plugin-manager/understand-the-implementation/registration:
   en: 93871919adaf1082
   zh: 67c9ef0b500e6917
-/deepseek-ai-dsh-client-ui-plugin-manager/understand-the-implementation/the-store:
+/mice-ai-mice-client-ui-plugin-manager/understand-the-implementation/the-store:
   en: ef7ab41b4119c7b9
   zh: 3166661bf84415e5
-/deepseek-ai-dsh-client-ui-plugin-manager/understand-the-implementation/configuration-slots:
-  en: a8efaca9e2f9616b
-  zh: cb42a9279f723bc2
-/deepseek-ai-dsh-client-ui-plugin-manager/further-exploration:
-  en: f9a42dfed0360d6a
-  zh: 455a70bcb6c69624
-/deepseek-ai-dsh-client-ui-plugin-manager/model-experience:
+/mice-ai-mice-client-ui-plugin-manager/understand-the-implementation/configuration-slots:
+  en: 16d0fa9df84ae784
+  zh: 3527d6b06e435105
+/mice-ai-mice-client-ui-plugin-manager/further-exploration:
+  en: be65bb635525eeda
+  zh: d963413591ad85e1
+/mice-ai-mice-client-ui-plugin-manager/model-experience:
   en: 8dcc6c6fbfb567d2
   zh: 43690ae350f1d6a7
-/deepseek-ai-dsh-client-ui-plugin-manager/model-experience/kv-cache-effect:
+/mice-ai-mice-client-ui-plugin-manager/model-experience/kv-cache-effect:
   en: ca75c51c89c2c9b0
   zh: 2064958b0754647e
-/deepseek-ai-dsh-client-ui-plugin-manager/known-limitations-and-deferred-work:
-  en: 59bdd1e0bab0001a
-  zh: e3c96402be2e0687
-/deepseek-ai-dsh-client-ui-plugin-manager/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-client-ui-plugin-manager/known-limitations-and-deferred-work:
+  en: 75ab3685749a9e05
+  zh: 68229f59ac85332a
+/mice-ai-mice-client-ui-plugin-manager/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

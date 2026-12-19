@@ -14,7 +14,7 @@ holds `clang_rt.asan_dynamic-x86_64.dll` on PATH for the runs.
 Directory of the native source snapshot to compile. Required.
 
 .PARAMETER WorkDir
-Directory for binaries, the generated corpus, crash artifacts, and logs. Defaults to `%TEMP%\dsh-frame-forwarding-fuzz\work`.
+Directory for binaries, the generated corpus, crash artifacts, and logs. Defaults to `%TEMP%\mice-frame-forwarding-fuzz\work`.
 
 .PARAMETER CorpusDir
 Checked-in seed corpus merged into the generated corpus. Defaults to `corpus` beside this script.
@@ -32,12 +32,12 @@ Build only, or build before running.
 Run only, or build before running. Passing neither builds and runs.
 
 .EXAMPLE
-.\run-windows.ps1 -NativeDir "$env:TEMP\dsh-frame-forwarding-fuzz\src\packages\experimental\frame-forwarding\native" -Build
+.\run-windows.ps1 -NativeDir "$env:TEMP\mice-frame-forwarding-fuzz\src\packages\experimental\frame-forwarding\native" -Build
 #>
 [CmdletBinding()]
 param(
   [Parameter(Mandatory = $true)][string]$NativeDir,
-  [string]$WorkDir = (Join-Path $env:TEMP 'dsh-frame-forwarding-fuzz\work'),
+  [string]$WorkDir = (Join-Path $env:TEMP 'mice-frame-forwarding-fuzz\work'),
   [string]$CorpusDir = (Join-Path $PSScriptRoot 'corpus'),
   [ValidateSet('packet', 'endpoint')][string[]]$Targets = @('packet', 'endpoint'),
   [int]$MaxTotalTime = 600,

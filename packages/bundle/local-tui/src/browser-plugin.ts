@@ -4,21 +4,21 @@
  * tools navigate, snapshot interactive elements with refs, click, type, and
  * screenshot. The browser persists across turns until `/browser off` or Mice
  * exits.
- * @module @deepseek-ai/dsh-local-tui/browser-plugin
+ * @module @mice-ai/mice-local-tui/browser-plugin
  */
 
 import { existsSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
 import type { Browser, BrowserContext, Page } from 'playwright-core'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { dshHomePath } from '@deepseek-ai/dsh-home-paths'
-import { ToolArgsError, defineTool, type ToolDefinition } from '@deepseek-ai/dsh-tools'
+import { HarnessError } from '@mice-ai/mice-error'
+import { miceHomePath } from '@mice-ai/mice-home-paths'
+import { ToolArgsError, defineTool, type ToolDefinition } from '@mice-ai/mice-tools'
 
 /** Playwright browser package used at runtime. */
 export const BROWSER_PLAYWRIGHT_PACKAGE = 'playwright-core'
 
 /** Standard missing-browser guidance. */
-const BROWSER_INSTALL_HINT = 'Playwright Chromium is not installed; run `npx playwright-core install chromium` or set DSH_BROWSER_EXECUTABLE to a Chromium/Chrome executable.'
+const BROWSER_INSTALL_HINT = 'Playwright Chromium is not installed; run `npx playwright-core install chromium` or set MICE_BROWSER_EXECUTABLE to a Chromium/Chrome executable.'
 
 /** Browser runtime control exposed to the interactive TUI. */
 export interface BrowserControl {
@@ -152,10 +152,10 @@ export function createBrowserSession(): BrowserSession {
     async enable(headed: boolean): Promise<string> {
       await closeAll()
       const { chromium } = await import('playwright-core')
-      const configured = process.env.DSH_BROWSER_EXECUTABLE?.trim()
+      const configured = process.env.MICE_BROWSER_EXECUTABLE?.trim()
       let executablePath = configured === undefined || configured === '' ? undefined : configured
       if (executablePath !== undefined && !existsSync(executablePath)) {
-        throw new HarnessError(`DSH_BROWSER_EXECUTABLE "${executablePath}" does not exist`, 'BROWSER_NOT_INSTALLED')
+        throw new HarnessError(`MICE_BROWSER_EXECUTABLE "${executablePath}" does not exist`, 'BROWSER_NOT_INSTALLED')
       }
       if (executablePath === undefined) {
         const bundled = chromium.executablePath()
@@ -235,7 +235,7 @@ export function createBrowserSession(): BrowserSession {
     },
     async screenshot(): Promise<string> {
       const active = await ensurePage()
-      const directory = dshHomePath('browser-screenshots')
+      const directory = miceHomePath('browser-screenshots')
       await mkdir(directory, { recursive: true })
       const path = `${directory}/shot-${Date.now()}.png`
       await active.screenshot({ path, fullPage: false })

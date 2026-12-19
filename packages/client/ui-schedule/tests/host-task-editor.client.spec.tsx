@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { allowAllAccess, bindSnapshotSelector, contextMenuHook, makeTranslate, responsiveHooks, themeHooks } from '@deepseek-ai/dsh-client-test-runtime'
-import type { ScheduleId, ScheduleCatalogEntry, ScheduleRecord } from '@deepseek-ai/dsh-schedule/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { SessionListState } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { WorkspaceId, WorkspaceSnapshot } from '@deepseek-ai/dsh-api-workspace-controller/client'
-import { RRule } from '@deepseek-ai/dsh-util-time'
+import { allowAllAccess, bindSnapshotSelector, contextMenuHook, makeTranslate, responsiveHooks, themeHooks } from '@mice-ai/mice-client-test-runtime'
+import type { ScheduleId, ScheduleCatalogEntry, ScheduleRecord } from '@mice-ai/mice-schedule/client'
+import type { SessionId } from '@mice-ai/mice-session/types'
+import type { SessionListState } from '@mice-ai/mice-api-session-controller/client'
+import type { WorkspaceId, WorkspaceSnapshot } from '@mice-ai/mice-api-workspace-controller/client'
+import { RRule } from '@mice-ai/mice-util-time'
 import { TaskManagerPage, type TaskManagerPageProps } from '../src/client/TaskManagerPage.tsx'
 import type { HostTaskActions } from '../src/client/TaskDetail.tsx'
 import type { TaskCreateOutcome } from '../src/client/TaskDetail.tsx'
@@ -20,7 +20,7 @@ import { formatAvailableAt, formatScheduleFrequency, orderScheduleRecords, zoneL
 import { en, zh, ja, es, fr, de, ru, pt } from '../src/client/task-manager-locales.ts'
 import { pinSystemZone } from './zone-fixture.ts'
 import css from '../src/client/TaskManagerPage.module.css'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
 const targetSession = 'existing-session' as SessionId
 const task: ScheduleCatalogEntry = { kind: 'rrule',
@@ -1595,7 +1595,7 @@ describe('stored timing preservation', () => {
 })
 
 describe('time zone menu', () => {
-  const RECENT = 'dsh.schedule.recent-time-zones.v1'
+  const RECENT = 'mice.schedule.recent-time-zones.v1'
   beforeEach(() => { localStorage.clear() })
 
   it('lists zones that share a name once and keeps the stored zone when that name is chosen', async () => {
@@ -1692,7 +1692,7 @@ describe('time zone menu', () => {
 })
 
 /** Read the authoritative RRULE selected by a form submission. */
-function rruleOf(timing: import('@deepseek-ai/dsh-schedule/client').ScheduleTiming | undefined): string {
+function rruleOf(timing: import('@mice-ai/mice-schedule/client').ScheduleTiming | undefined): string {
   if (timing?.kind !== 'rrule') throw new Error('expected RRULE timing')
   return timing.rrule
 }

@@ -2,10 +2,10 @@
 
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ContentBlock, LlmFailure, MessageId, StreamChunk } from '@deepseek-ai/dsh-llm'
-import { AssistantStreamAccumulator } from '@deepseek-ai/dsh-llm/assistant-stream'
-import { SESSION_FORMAT_VERSION, type SessionEvent, type SessionId } from '@deepseek-ai/dsh-session'
+import { brandString } from '@mice-ai/mice-brand'
+import type { ContentBlock, LlmFailure, MessageId, StreamChunk } from '@mice-ai/mice-llm'
+import { AssistantStreamAccumulator } from '@mice-ai/mice-llm/assistant-stream'
+import { SESSION_FORMAT_VERSION, type SessionEvent, type SessionId } from '@mice-ai/mice-session'
 import { eventLines, toHeaderLine } from '../../packages/session/session-persistence-jsonl/src/format.ts'
 import { compressZstdFrame } from '../../packages/session/session-persistence-jsonl/src/zstd.ts'
 import { SYNTHETIC_SESSION_CWD, SYNTHETIC_SESSION_DIRECTORY, SYNTHETIC_SESSION_ID } from './session-open.constants.ts'
@@ -34,7 +34,7 @@ const PROVIDER = 'bench'
 const MODEL = 'bench'
 /** Unbounded retry policy with 1–30 s exponential backoff and no jitter. */
 const POLICY = { initialDelayMs: 1_000, maxDelayMs: 30_000 } as const
-/** Key `dsh-llm-retry` derives for {@link POLICY}. */
+/** Key `mice-llm-retry` derives for {@link POLICY}. */
 const POLICY_KEY = JSON.stringify(['always', POLICY.initialDelayMs, POLICY.maxDelayMs, 0])
 const FAILURE: LlmFailure = { message: 'synthetic rate limit', code: 'RATE_LIMIT', status: 429 }
 /** Pending frame compressions; each holds one native Zstandard context. */

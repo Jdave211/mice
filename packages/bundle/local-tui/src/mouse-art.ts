@@ -2,7 +2,7 @@
  * Pixel-art mouse rendered in the interactive Mice startup banner. The same
  * grid defines the brand mark: transparent cells are spaces, and ANSI 24-bit
  * half-blocks pack two pixel rows into one terminal line.
- * @module @deepseek-ai/dsh-local-tui/mouse-art
+ * @module @mice-ai/mice-local-tui/mouse-art
  */
 
 /** One RGB color in the mouse pixel palette. */

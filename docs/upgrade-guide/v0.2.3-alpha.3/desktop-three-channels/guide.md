@@ -17,4 +17,4 @@ Website publication now accepts only packages built with `source.channel: stable
 
 1. With no saved channel, follow the package default. To receive Stable updates when General Settings shows Development, switch to Stable there. To receive Development updates when it shows Stable, switch to Development. To select Nightly, click Current version five times and confirm the incompatibility warning. The selector then shows Nightly.
 2. For publication automation, use `publish_develop` to publish the Development feed and `rollout_develop` to change its rollout percentage. Prepare that feed before distributing the public selector. Development binaries use the target's `develop/` subdirectory; Nightly retains its existing binary root. Inspect the preparation summary for the selected feed and binary URLs before approval.
-3. Build website installers with `DSH_DESKTOP_UPDATE_CHANNEL=stable`. The publication preflight rejects other embedded channels, even if the stable feed is selected.
+3. Build website installers with `MICE_DESKTOP_UPDATE_CHANNEL=stable`. The publication preflight rejects other embedded channels, even if the stable feed is selected.

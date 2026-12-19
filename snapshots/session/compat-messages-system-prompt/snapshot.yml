@@ -1,0 +1,12 @@
+version: 1
+scenario: compat-messages-system-prompt
+profile: headless
+composition: compat-messages-system-prompt
+recording: authored
+header:
+  class: compat-messages-system-prompt
+  pin: true
+  toolSchemasSource: text-turn
+  promptChanges: 1
+replay:
+  override: true

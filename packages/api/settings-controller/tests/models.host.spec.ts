@@ -1,11 +1,11 @@
 /** Model Remote catalog projection and account default-model initialization. */
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { LlmAdapter, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
+import { Context } from '@mice-ai/cordis'
+import { brandString } from '@mice-ai/mice-brand'
+import LlmRuntime, { LlmAdapter, type ReasoningEffortId } from '@mice-ai/mice-llm'
 import type {
   GenerateOptions, LlmModelInfo, LlmModelReasoningInfo, LlmProviderInfo, LlmResolvedModelInfo, StreamChunk,
-} from '@deepseek-ai/dsh-llm'
+} from '@mice-ai/mice-llm'
 import { ModelController } from '../src/models.ts'
 import { configurationFixture } from '../../../settings/settings/tests/configuration-fixture.ts'
 import type { ModelCatalogSelection } from '../src/types.ts'
@@ -60,7 +60,7 @@ async function boot(options: {
   readonly credentials?: object
 } = {}) {
   const ctx = new Context()
-  let selection: ModelCatalogSelection = { provider: 'deepseek-official', model: 'deepseek-chat' }
+  let selection: ModelCatalogSelection = { provider: 'compat-official', model: 'compat-chat' }
   await ctx.plugin(LlmRuntime)
   ctx.provide('agentDefaultModel', {
     currentSelection: () => selection,
@@ -88,9 +88,9 @@ async function bootConfigured(credentials: object) {
 describe('models catalog', () => {
   it('groups successful providers and isolates provider failures', async () => {
     const { ctx, models } = await boot()
-    ctx.llm.registerAdapter(['deepseek-official'], new CatalogAdapter('DeepSeek', [
-      { provider: 'deepseek-official', id: 'deepseek-chat', name: 'DeepSeek Chat' },
-      { provider: 'deepseek-official', id: 'deepseek-reasoner', name: 'DeepSeek Reasoner', description: 'Reasoning model' },
+    ctx.llm.registerAdapter(['compat-official'], new CatalogAdapter('Mice', [
+      { provider: 'compat-official', id: 'compat-chat', name: 'Mice Chat' },
+      { provider: 'compat-official', id: 'compat-reasoner', name: 'Mice Reasoner', description: 'Reasoning model' },
     ], REASONING))
     ctx.llm.registerAdapter(['broken'], new CatalogAdapter('Broken Provider', new Error('catalog offline')))
     ctx.llm.registerAdapter(['metadata-broken'], new CatalogAdapter('Metadata Broken', [
@@ -103,14 +103,14 @@ describe('models catalog', () => {
     ]))
     try {
       expect(await models.catalog()).toEqual({
-        default: { provider: 'deepseek-official', model: 'deepseek-chat' },
-        routableProviders: ['deepseek-official'],
+        default: { provider: 'compat-official', model: 'compat-chat' },
+        routableProviders: ['compat-official'],
         groups: [{
-          id: 'deepseek-official',
-          name: 'DeepSeek',
+          id: 'compat-official',
+          name: 'Mice',
           models: [
-            { id: 'deepseek-chat', name: 'DeepSeek Chat', reasoning: REASONING },
-            { id: 'deepseek-reasoner', name: 'DeepSeek Reasoner', description: 'Reasoning model', reasoning: REASONING },
+            { id: 'compat-chat', name: 'Mice Chat', reasoning: REASONING },
+            { id: 'compat-reasoner', name: 'Mice Reasoner', description: 'Reasoning model', reasoning: REASONING },
           ],
         }],
         failures: [
@@ -204,21 +204,21 @@ describe('models initializeDefaultModel', () => {
     { outcome: 'keeps the default when another API key is configured', configuredKey: true, saved: { provider: 'removed', model: 'saved' }, replaced: false },
     {
       outcome: 'keeps a listed account model with its effort', configuredKey: false, replaced: false,
-      saved: { provider: 'deepseek-account', model: 'second-model', reasoningEffort: brandString<ReasoningEffortId>('max') },
+      saved: { provider: 'compat-account', model: 'second-model', reasoningEffort: brandString<ReasoningEffortId>('max') },
     },
     {
       outcome: 'replaces an account model the account no longer lists', configuredKey: false, replaced: true,
-      saved: { provider: 'deepseek-account', model: 'delisted-model', reasoningEffort: brandString<ReasoningEffortId>('max') },
+      saved: { provider: 'compat-account', model: 'delisted-model', reasoningEffort: brandString<ReasoningEffortId>('max') },
     },
   ])('account login $outcome', async ({ configuredKey, saved, replaced }) => {
     const describe = vi.fn(async () => ({ configured: configuredKey, writable: true }))
     const { ctx, models } = await bootConfigured({ describe })
-    ctx.effect(() => ctx.llm.registerAdapter(['deepseek-account'], new CatalogAdapter('Account', [
-      { provider: 'deepseek-account', id: 'first-model', name: 'First' },
-      { provider: 'deepseek-account', id: 'second-model', name: 'Second' },
+    ctx.effect(() => ctx.llm.registerAdapter(['compat-account'], new CatalogAdapter('Account', [
+      { provider: 'compat-account', id: 'first-model', name: 'First' },
+      { provider: 'compat-account', id: 'second-model', name: 'Second' },
     ], REASONING)))
     ctx.effect(() => ctx.llm.registerConfigurableProviders([
-      { provider: 'deepseek-account', displayName: 'Account', settingsNs: 'account', settingsPath: [] },
+      { provider: 'compat-account', displayName: 'Account', settingsNs: 'account', settingsPath: [] },
       { provider: 'removed-model-provider', displayName: 'Custom', settingsNs: 'first', settingsPath: ['providers', 'custom'] },
     ]))
     vi.spyOn(ctx.settings, 'describe').mockReturnValue([{
@@ -229,20 +229,20 @@ describe('models initializeDefaultModel', () => {
     await models.initializeDefaultModel()
     expect(describe).toHaveBeenCalledWith('CUSTOM_API_KEY')
     expect(ctx.agentDefaultModel.currentSelection()).toEqual(replaced
-      ? { provider: 'deepseek-account', model: 'first-model', reasoningEffort: 'high' }
+      ? { provider: 'compat-account', model: 'first-model', reasoningEffort: 'high' }
       : saved)
   })
 
   it('initializes the account model without reasoning metadata and rejects an empty account catalog', async () => {
     const { ctx, models } = await bootConfigured({ describe: vi.fn() })
-    const dispose = ctx.llm.registerAdapter(['deepseek-account'], new CatalogAdapter('Account', [
-      { provider: 'deepseek-account', id: 'basic', name: 'Basic' },
+    const dispose = ctx.llm.registerAdapter(['compat-account'], new CatalogAdapter('Account', [
+      { provider: 'compat-account', id: 'basic', name: 'Basic' },
     ]))
     await models.initializeDefaultModel()
-    expect(ctx.agentDefaultModel.currentSelection()).toEqual({ provider: 'deepseek-account', model: 'basic' })
+    expect(ctx.agentDefaultModel.currentSelection()).toEqual({ provider: 'compat-account', model: 'basic' })
     dispose()
     await expect(models.initializeDefaultModel()).rejects.toMatchObject({
-      code: 'models/provider-models-unavailable', details: { provider: 'deepseek-account' },
+      code: 'models/provider-models-unavailable', details: { provider: 'compat-account' },
     })
   })
 })

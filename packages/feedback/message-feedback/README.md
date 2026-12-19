@@ -3,7 +3,7 @@ description: "Canonical Session-log ratings, categories, and notes for finalized
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-message-feedback
+# @mice-ai/mice-message-feedback
 
 English | [中文](README.zh.md)
 
@@ -22,7 +22,7 @@ This service records positive or negative ratings, an optional category from the
 <a id="use-this-package"></a>
 ## Use this package
 
-Mount `dsh-message-feedback` alongside `sessions` and `sessionProjections`. A composition serving Remote calls also needs the Session controller and its persistence stack for the configured `session` lookup. The Web bundle supplies the browser consumer and a note limit of 8192 bytes.
+Mount `mice-message-feedback` alongside `sessions` and `sessionProjections`. A composition serving Remote calls also needs the Session controller and its persistence stack for the configured `session` lookup. The Web bundle supplies the browser consumer and a note limit of 8192 bytes.
 
 ### Configuration
 
@@ -92,7 +92,7 @@ Independent. Feedback does not change the model request prefix.
 - **Deletion retains history:** delete removes current feedback, not earlier ratings or notes from the append-only log; it is not a privacy-erasure operation.
 - **Live Session resolution:** `put`, `delete`, and `list` resolve the wire id themselves: an attached Session answers directly, and any other id goes through `ctx.sessionController`, whose optional service a composition may omit, leaving only attached Sessions addressable. A subagent child whose Agent has stopped cannot be resolved and stays unratable. A resumed Session stays resident until the Host exits. A `session/flush` listener that resolves without persisting its Session is accepted without detection.
 - **Trusted callers:** requests contain no authenticated actor or audit identity. Deployments must protect the Host gateway.
-- **Telemetry export:** for all users and providers, including `deepseek-official`, the shipped OTel backend in `FEEDBACK_ONLY` releases the complete canonical prefix only after new own explicit text feedback, rating, note, or category edits, or withdrawal appended to a live Session. The prefix includes context and verbatim notes; later records wait for the next feedback, feedback already in storage never authorizes capture, and `DISABLED` prevents capture. Deployments own redaction; see the [OTel export policy](../../session/session-telemetry-otel/README.md).
+- **Telemetry export:** for all users and providers, including `compat-official`, the shipped OTel backend in `FEEDBACK_ONLY` releases the complete canonical prefix only after new own explicit text feedback, rating, note, or category edits, or withdrawal appended to a live Session. The prefix includes context and verbatim notes; later records wait for the next feedback, feedback already in storage never authorizes capture, and `DISABLED` prevents capture. Deployments own redaction; see the [OTel export policy](../../session/session-telemetry-otel/README.md).
 - **Projection cost:** effective items and ratable assistant-message ids are host-only state of the `messageFeedback` Session projection the service registers at startup. The registry folds each committed event once; `put` checks its target against that state, and `put`, `delete`, and `list` read the existing items from it without scanning the log in the service. Nothing from this projection is added to client snapshots or Session summaries, and there is no cache or cold-read path.
 - **Retention:** `maxNoteBytes` limits one note, not aggregate log size or mutation count.
 

@@ -20,7 +20,7 @@ Bearer 令牌以及标为密钥的请求头或环境变量行保存在凭据服�
 
 标签允许添加 stdio 服务器。本地命令启动之前，会先显示风险确认：写明命令，并说明它会以用户权限在这台电脑上运行、不经过沙箱。确认出现在保存本地命令时（服务器处于关闭状态的除外），以及打开本地命令的开关时。自定义服务器不属于连接器：它们是 profile 的行，“连接器”bundle 关闭时仍会运行。
 
-Host 服务把每个已开启的 OAuth 服务器行以键 `mcp:<名称>` 登记到 [`dsh-mcp-account`](../../../../packages/mcp/mcp-account/README.zh.md)，不带 bundle 包，文案中写出服务器名，因此它的账号显示和操作都像连接器一样来自 Host。它在列表行中的状态，以及它页面上的账号区块，都通过 [`ui-connector-account`](../../../../packages/client/ui-connector-account/README.zh.md) 的 `connector.account` 组件工厂渲染。
+Host 服务把每个已开启的 OAuth 服务器行以键 `mcp:<名称>` 登记到 [`mice-mcp-account`](../../../../packages/mcp/mcp-account/README.zh.md)，不带 bundle 包，文案中写出服务器名，因此它的账号显示和操作都像连接器一样来自 Host。它在列表行中的状态，以及它页面上的账号区块，都通过 [`ui-connector-account`](../../../../packages/client/ui-connector-account/README.zh.md) 的 `connector.account` 组件工厂渲染。
 
 ## 考虑过的替代方案
 
@@ -30,7 +30,7 @@ Host 服务把每个已开启的 OAuth 服务器行以键 `mcp:<名称>` 登记�
 
 **从管理器读取列表。** `list()` 需要加入管理器并不持有的关闭的行，还需要一个区分行的服务器和插件的服务器的字段，两者都只为这一个调用方。
 
-**由行插件登记账号。** 管理器包会依赖 `dsh-mcp-account`，而后者依赖管理器；写出服务器名的文案也属于“连接器”。
+**由行插件登记账号。** 管理器包会依赖 `mice-mcp-account`，而后者依赖管理器；写出服务器名的文案也属于“连接器”。
 
 **不允许浏览器添加 stdio。** 本地服务器是添加自定义服务器的主要原因之一，而 Desktop 的页面就运行在 Host 所在的电脑上；改为在确认中写明命令。
 

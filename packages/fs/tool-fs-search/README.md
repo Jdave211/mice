@@ -3,13 +3,13 @@ description: "The model-facing glob and grep discovery tools for users and maint
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-tool-fs-search
+# @mice-ai/mice-tool-fs-search
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-Use `dsh-tool-fs-search` to give models `glob` file discovery and `grep` content search over a local workspace. Searches need no host `rg` installation or filesystem provider, return workdir-relative results, and include hidden and ignored files while excluding VCS metadata. Configurable caps bound inline output; with an optional spill store, capped results remain fully recoverable. A call that targets a non-local execution environment searches that environment's files instead. Choose the sibling `dsh-tool-fs` package for reading, writing, or editing files.
+Use `mice-tool-fs-search` to give models `glob` file discovery and `grep` content search over a local workspace. Searches need no host `rg` installation or filesystem provider, return workdir-relative results, and include hidden and ignored files while excluding VCS metadata. Configurable caps bound inline output; with an optional spill store, capped results remain fully recoverable. A call that targets a non-local execution environment searches that environment's files instead. Choose the sibling `mice-tool-fs` package for reading, writing, or editing files.
 
 ## Table of Contents
 
@@ -34,11 +34,11 @@ Mount the tools after a `ctx.subprocess` backend; no host `rg` install is needed
 A subprocess backend, then the tools; the spill backend is optional and makes capped results fully recoverable.
 
 ```yaml
-- name: '@deepseek-ai/dsh-subprocess-local'
-- name: '@deepseek-ai/dsh-tool-fs-search'
+- name: '@mice-ai/mice-subprocess-local'
+- name: '@mice-ai/mice-tool-fs-search'
   config:
     sampleOverCapGlobResults: false
-- name: '@deepseek-ai/dsh-spill-local'
+- name: '@mice-ai/mice-spill-local'
 ```
 
 `sampleOverCapGlobResults` is required and has no fallback: deployments choose the over-cap ordering contract explicitly. When formatted spill succeeds, both modes preserve the complete sorted list in the spill artifact.
@@ -70,11 +70,11 @@ Both tools opt into concurrent scheduling with sibling parallel-safe calls. A se
 | `stderrMaxBytes` | `65536` | Diagnostic-tail budget for `rg` stderr |
 | `searchMetaMaxBytes` | `65536` | Max bytes of one search's serialized `presentationMeta`; trailing groups/paths drop past it |
 
-The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-tool-fs-search) is the exhaustive source for every accepted field and its JSDoc.
+The generated [configuration catalog](../../../docs/config-catalog.md#mice-aimice-tool-fs-search) is the exhaustive source for every accepted field and its JSDoc.
 
 ### Execution environments
 
-Both tools declare `environment: 'bound'`. A call whose `exec.environment` names a non-local environment runs the same ripgrep arguments on that machine: one self-contained function, run through the optional `ctx.environments` service (`@deepseek-ai/dsh-environment`, a development dependency imported only for types), starts the ripgrep executable the environment's provider installed (`env.ripgrep`) through `env.exec`, with `--no-config` and no sandbox policy, since ripgrep only reads. The originating dsh then interprets the exit status and parses the output with the same rules as a local search, and runs rendering, sampling, presentation metadata and formatted-result spill. Relative paths and displayed results resolve against the target's `cwd`, or the environment's working directory when the target names none. Without `ctx.environments` the call fails with the tool runtime's `ENVIRONMENT_UNAVAILABLE`, and on a machine where no ripgrep is installed it fails with `SEARCH_FAILED`, naming that machine's platform. The environment keeps at most `floor((maxMessageBytes - 4096) / 4)` bytes of ripgrep's output, about 16 MiB with the registry's defaults; output it discarded fails with `SEARCH_RAW_OUTPUT_OVERFLOW` before anything parses it, like raw output over `rawOutputMaxBytes`.
+Both tools declare `environment: 'bound'`. A call whose `exec.environment` names a non-local environment runs the same ripgrep arguments on that machine: one self-contained function, run through the optional `ctx.environments` service (`@mice-ai/mice-environment`, a development dependency imported only for types), starts the ripgrep executable the environment's provider installed (`env.ripgrep`) through `env.exec`, with `--no-config` and no sandbox policy, since ripgrep only reads. The originating mice then interprets the exit status and parses the output with the same rules as a local search, and runs rendering, sampling, presentation metadata and formatted-result spill. Relative paths and displayed results resolve against the target's `cwd`, or the environment's working directory when the target names none. Without `ctx.environments` the call fails with the tool runtime's `ENVIRONMENT_UNAVAILABLE`, and on a machine where no ripgrep is installed it fails with `SEARCH_FAILED`, naming that machine's platform. The environment keeps at most `floor((maxMessageBytes - 4096) / 4)` bytes of ripgrep's output, about 16 MiB with the registry's defaults; output it discarded fails with `SEARCH_RAW_OUTPUT_OVERFLOW` before anything parses it, like raw output over `rawOutputMaxBytes`.
 
 ### Deployment requirement
 
@@ -124,9 +124,9 @@ After `pnpm run build`, compile the package-local diagnostic with external runti
 cd packages/fs/tool-fs-search
 node --input-type=module <<'JS'
 import { build } from 'tsdown';
-await build({ config: false, tsconfig: false, dts: false, entry: 'tests/glob-native.perf.ts', outDir: 'tests/.dsh-build', clean: false, deps: { neverBundle: [/^[^./]/] } });
+await build({ config: false, tsconfig: false, dts: false, entry: 'tests/glob-native.perf.ts', outDir: 'tests/.mice-build', clean: false, deps: { neverBundle: [/^[^./]/] } });
 JS
-node tests/.dsh-build/glob-native.perf.mjs
+node tests/.mice-build/glob-native.perf.mjs
 ```
 
 The diagnostic creates 20,000 unrelated files and six matches, then measures five `ctx.tools.execute()` calls through the native root registry with a real Agent, working-directory service, and local subprocess backend. It reports raw timings, the median, and a hash of the complete value, text, and presentation metadata. `--plugin <built-module>` selects another search-package revision; `--workspace <directory>` opts into a read-only existing workspace instead of the synthetic tree. Setup, model generation, UI, and Session persistence are excluded; there is no timing threshold.
@@ -149,7 +149,7 @@ Read these pages when the package-level contract is not enough. They move from t
 - [Subprocess capability](../../../docs/subsystems/subprocess.md) — the spawn seam these tools execute through.
 - [Spill store](../../spill/spill/README.md) — the optional backend that makes capped results fully recoverable.
 - [Timeout utility](../../util/timeout/README.md) — the `MAX_TIMER_DELAY_MS` bound on the terminate grace.
-- [Generated tool catalog](../../../docs/tool-catalog.md#deepseek-aidsh-tool-fs-search) — the exhaustive schemas this package registers.
+- [Generated tool catalog](../../../docs/tool-catalog.md#mice-aimice-tool-fs-search) — the exhaustive schemas this package registers.
 
 -----
 
@@ -186,7 +186,7 @@ Prefix-stable while the registered tools, plugin scope, sampling choice, and gui
 
 #### What the model sees
 
-The glob description states the configured over-cap ordering. The generated [`glob` and `grep` schemas](../../../docs/tool-catalog.md#deepseek-aidsh-tool-fs-search) use `sampleOverCapGlobResults: true`; the tools are registered unconditionally.
+The glob description states the configured over-cap ordering. The generated [`glob` and `grep` schemas](../../../docs/tool-catalog.md#mice-aimice-tool-fs-search) use `sampleOverCapGlobResults: true`; the tools are registered unconditionally.
 
 #### Token effect
 
@@ -235,7 +235,7 @@ These limits define when the search tools are a poor fit or need special operati
 - **The packaged binary is fixed at dependency version** — Node deployments use the version selected by `@vscode/ripgrep`; Python single-file runtimes copy that target-native version into the required `-rg` sidecar. An unsupported platform or a corrupted installation fails with `SEARCH_FAILED`, while the Python runtime package rejects a missing sidecar before launch. Virtual filesystems need a co-located workspace or another search consumer.
 - **Directory wildcards retain workspace traversal** — patterns such as `src/**/*.ts` do not narrow the traversal root automatically; supply an explicit `path` to constrain them.
 - **The schemas expose one bounded page** — offset pagination, case-mode switches, alternate output modes, and provider-backed discovery remain outside this package; capped complete output requires a spill backend.
-- **Environment searches display paths by this host's path rules** — the originating dsh relativizes the paths ripgrep prints in an execution environment with its own `node:path`, so a Windows host searching a POSIX machine shows an absolute path with Windows separators.
+- **Environment searches display paths by this host's path rules** — the originating mice relativizes the paths ripgrep prints in an execution environment with its own `node:path`, so a Windows host searching a POSIX machine shows an absolute path with Windows separators.
 - **Sampling, when enabled, groups by first path segment beneath the search root only** — an over-cap `glob` page balances across those top-level entries, so a result concentrated deeper is still shown unevenly below that level; recursive balancing is deferred.
 
 <a id="dev-note"></a>

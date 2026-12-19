@@ -71,14 +71,14 @@ describe('StateDot.module.css', () => {
 
   it('derives the ring stroke and its inset from the glyph size', () => {
     expect(ruleBody('.spinnerTrack,\n.spinnerArc'))
-      .toContain('border: var(--dsh-state-dot-stroke) solid currentColor')
-    expect(ruleBody('.spinnerTrack')).toContain('inset: var(--dsh-state-dot-inset)')
+      .toContain('border: var(--mice-state-dot-stroke) solid currentColor')
+    expect(ruleBody('.spinnerTrack')).toContain('inset: var(--mice-state-dot-inset)')
     expect(ruleBody('.spinnerTrack')).toContain('opacity: 0.25')
   })
 
   it('turns the whole glyph once per period on a linear transform', () => {
-    expect(ruleBody('.spinnerRotor')).toContain('animation: dsh-state-dot-rotate 1.5s linear infinite')
-    expect(css).toMatch(/@keyframes dsh-state-dot-rotate \{\s*to \{ transform: rotate\(360deg\); \}/su)
+    expect(ruleBody('.spinnerRotor')).toContain('animation: mice-state-dot-rotate 1.5s linear infinite')
+    expect(css).toMatch(/@keyframes mice-state-dot-rotate \{\s*to \{ transform: rotate\(360deg\); \}/su)
     // The static track never animates, and the glyph's own box carries no
     // animation of its own.
     expect(ruleBody('.spinnerTrack')).not.toContain('animation:')
@@ -88,8 +88,8 @@ describe('StateDot.module.css', () => {
   it('breathes the arc by rotating one half ring inside each clip window', () => {
     const left = ".spinnerClip[data-side='left'] .spinnerArc"
     const right = ".spinnerClip[data-side='right'] .spinnerArc"
-    expect(ruleBody(left)).toContain('animation: dsh-state-dot-breathe-left 1.5s ease-in-out infinite')
-    expect(ruleBody(right)).toContain('animation: dsh-state-dot-breathe-right 1.5s ease-in-out infinite')
+    expect(ruleBody(left)).toContain('animation: mice-state-dot-breathe-left 1.5s ease-in-out infinite')
+    expect(ruleBody(right)).toContain('animation: mice-state-dot-breathe-right 1.5s ease-in-out infinite')
     // A window shows 135deg of its ring unrotated, so these angles sweep the
     // two windows from 36deg each to 72.5deg each: 72deg to 145deg together.
     expect(css).toMatch(/0%, 100% \{ transform: rotate\(99deg\); \}/su)
@@ -113,13 +113,13 @@ describe('StateDot.module.css', () => {
       ".spinnerClip[data-side='left'] .spinnerArc",
       ".spinnerClip[data-side='right'] .spinnerArc",
     ]) {
-      expect(ruleBody(selector), selector).toContain('animation-delay: var(--dsh-state-dot-phase, 0ms)')
+      expect(ruleBody(selector), selector).toContain('animation-delay: var(--mice-state-dot-phase, 0ms)')
     }
   })
 
   it('suspends all three animations while the component aligns a fresh run', () => {
     const reset = css.indexOf('.spinner[data-state-dot-restart] .spinnerRotor')
-    expect(reset).toBeGreaterThan(css.indexOf('animation: dsh-state-dot-breathe-right'))
+    expect(reset).toBeGreaterThan(css.indexOf('animation: mice-state-dot-breathe-right'))
     const rule = css.slice(reset, css.indexOf('}', reset) + 1)
     expect(rule).toContain('.spinner[data-state-dot-restart] .spinnerRotor,')
     expect(rule).toMatch(/\.spinner\[data-state-dot-restart\] \.spinnerArc \{\s*animation-name: none;\s*\}/su)

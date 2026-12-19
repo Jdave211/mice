@@ -6,23 +6,23 @@ from pathlib import Path
 
 import pytest
 
-from deepseek_harness import DeepSeekHarness
+from mice import Mice
 
 ROOT = Path(__file__).resolve().parents[3]
 CLI = ROOT / 'apps' / 'cli' / 'lib' / 'bin.js'
 
 
-@pytest.mark.skipif(not CLI.exists(), reason='requires the built dsh profile runtime')
+@pytest.mark.skipif(not CLI.exists(), reason='requires the built mice profile runtime')
 def test_account_provider_signout_snapshot(tmp_path: Path) -> None:
-    with DeepSeekHarness(
-        dsh_bin=str(CLI),
-        dsh_home=str(tmp_path / 'home'),
+    with Mice(
+        mice_bin=str(CLI),
+        mice_home=str(tmp_path / 'home'),
         cwd=str(tmp_path),
         profile='sdk',
         patches=(str(ROOT / 'snapshots' / 'sdk' / 'account-provider-signout' / 'cordis.yml'),),
-        provider='deepseek-account',
-        model='deepseek-v4-flash',
-        env={'DSH_TELEMETRY_DISABLED': '1', 'DSH_SNAPSHOT': 'replay'},
+        provider='compat-account',
+        model='compat-v4-flash',
+        env={'MICE_TELEMETRY_DISABLED': '1', 'MICE_SNAPSHOT': 'replay'},
     ) as harness:
         result = harness.run('Reply with exactly: SDK snapshot', time_zone='UTC')
     ending = next(event for event in reversed(result.events) if event['type'] == 'turn/end')

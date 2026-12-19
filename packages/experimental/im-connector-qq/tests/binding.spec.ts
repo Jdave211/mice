@@ -60,7 +60,7 @@ describe('bindBot', () => {
     expect(Buffer.from(calls[0]!.data.key!, 'base64')).toHaveLength(32)
     expect(calls[1]!.data).toEqual({ task_id: 't1' })
     expect(waits).toEqual([2000, 2000])
-    expect(pages).toEqual(['https://q.qq.com/qqbot/openclaw/connect.html?task_id=t1&source=dsh-qqbot&_wv=2'])
+    expect(pages).toEqual(['https://q.qq.com/qqbot/openclaw/connect.html?task_id=t1&source=mice-qqbot&_wv=2'])
   })
 
   it('replaces an expired task with a new key and page', async () => {

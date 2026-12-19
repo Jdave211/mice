@@ -2,15 +2,15 @@
 import { join } from 'node:path'
 import { Buffer } from 'node:buffer'
 import { tmpdir } from 'node:os'
-import { withFileLock } from '@deepseek-ai/dsh-atomic-write'
-import type { Context, Volatile } from '@deepseek-ai/cordis'
-import Schema from '@deepseek-ai/schemastery'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { ComputerUseProviderName } from '@deepseek-ai/dsh-computer-use/types'
-import { admitEncodedImages } from '@deepseek-ai/dsh-attachment'
-import type { ImageAttachmentRef, ImageRequestTarget } from '@deepseek-ai/dsh-attachment'
-import type { ContentBlock } from '@deepseek-ai/dsh-llm'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import { withFileLock } from '@mice-ai/mice-atomic-write'
+import type { Context, Volatile } from '@mice-ai/cordis'
+import Schema from '@mice-ai/schemastery'
+import type { Agent } from '@mice-ai/mice-agent'
+import type { ComputerUseProviderName } from '@mice-ai/mice-computer-use/types'
+import { admitEncodedImages } from '@mice-ai/mice-attachment'
+import type { ImageAttachmentRef, ImageRequestTarget } from '@mice-ai/mice-attachment'
+import type { ContentBlock } from '@mice-ai/mice-llm'
+import type { JsonValue } from '@mice-ai/mice-util-values'
 import { z } from 'zod'
 import { NativeClient, NativeError, type NativeClientConfig, type NativeChannelFactory } from './native-client.ts'
 import { SystemInputControl } from './system-input.ts'
@@ -25,12 +25,12 @@ import { CuaConfigFields, type CuaScreenshotTargetConfig, type CuaStandaloneRunC
 import { fixedScreenshotTarget, installCuaTools } from './tool-registration.ts'
 import { CuaCoordinates } from './coordinates.ts'
 import { observeNativeWindows } from './native-observation.ts'
-import { ToolArgsError, ToolContextUnavailableError, type ToolDefinition, type ToolExecution } from '@deepseek-ai/dsh-tools'
-import type {} from '@deepseek-ai/dsh-subprocess'
-import type {} from '@deepseek-ai/dsh-computer-use'
-import type {} from '@deepseek-ai/dsh-ptc-runtime'
-import type {} from '@deepseek-ai/cordis-plugin-loader'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { ToolArgsError, ToolContextUnavailableError, type ToolDefinition, type ToolExecution } from '@mice-ai/mice-tools'
+import type {} from '@mice-ai/mice-subprocess'
+import type {} from '@mice-ai/mice-computer-use'
+import type {} from '@mice-ai/mice-ptc-runtime'
+import type {} from '@mice-ai/cordis-plugin-loader'
+import { brandString } from '@mice-ai/mice-brand'
 
 export { CuaAccess } from './access.ts'
 export type { CuaStartupCapabilities } from './types.ts'
@@ -102,7 +102,7 @@ export const CuaConfig = Schema.object(CuaConfigFields) satisfies Schema<Record<
 
 
 function executionAgent(execution: Readonly<ToolExecution>): Agent {
-  if (!execution.agent) throw new ToolContextUnavailableError('dsh-cua requires an agent-owned execution')
+  if (!execution.agent) throw new ToolContextUnavailableError('mice-cua requires an agent-owned execution')
   return execution.agent
 }
 
@@ -242,11 +242,11 @@ export function installCua(ctx: Context, config: CuaConfig, backend: CuaBackend)
     store: new CuaPermissionStore(ctx, config.allowedApps.map(grant => ({ ...grant, id: grant.id as CuaApplicationId })), config.timeoutMs),
   })
   ctx.effect(function* () {
-    yield ctx.computerUse.register(brandString<ComputerUseProviderName>('dsh-cua'))
+    yield ctx.computerUse.register(brandString<ComputerUseProviderName>('mice-cua'))
     yield async () => {
       try { await access.dispose() } finally {
         try { await backend.disposeNative?.() }
-        catch (error) { ctx.logger.error(new AggregateError([error], 'dsh-cua helper cleanup failed')) }
+        catch (error) { ctx.logger.error(new AggregateError([error], 'mice-cua helper cleanup failed')) }
       }
     }
     if (preference && config.blockSystemInput === undefined && backend.capabilities.systemInput) {
@@ -258,7 +258,7 @@ export function installCua(ctx: Context, config: CuaConfig, backend: CuaBackend)
     } else {
       yield installCuaRuntime(ctx, config, backend, native, access, backend.capabilities.systemInput === true && !blocked())
     }
-  }, 'dsh-cua.provider')
+  }, 'mice-cua.provider')
 }
 
 function installCuaRuntime(ctx: Context, config: CuaConfig, backend: CuaBackend, native: NativeClientConfig,
@@ -284,7 +284,7 @@ function installCuaRuntime(ctx: Context, config: CuaConfig, backend: CuaBackend,
   }>()
   const closedOwners = new WeakSet<Agent>()
   function ownerFor(agent: Agent) {
-    if (closedOwners.has(agent) || ctx.agents.get(agent.id) !== agent) throw new ToolContextUnavailableError('dsh-cua agent has been disposed')
+    if (closedOwners.has(agent) || ctx.agents.get(agent.id) !== agent) throw new ToolContextUnavailableError('mice-cua agent has been disposed')
     const existing = ownerCleanups.get(agent)
     if (existing) return existing
     const controller = new AbortController()
@@ -303,7 +303,7 @@ function installCuaRuntime(ctx: Context, config: CuaConfig, backend: CuaBackend,
         }
       })
     }
-    const release = agent.ctx.effect(() => close, 'dsh-cua.agent')
+    const release = agent.ctx.effect(() => close, 'mice-cua.agent')
     const owner = { close, release, signal: controller.signal, coordinates: new CuaCoordinates() }
     ownerCleanups.set(agent, owner)
     return owner
@@ -318,7 +318,7 @@ function installCuaRuntime(ctx: Context, config: CuaConfig, backend: CuaBackend,
       const releases = await Promise.allSettled(owners.map(owner => owner.release()))
       const errors: unknown[] = []
       for (const result of [...results, ...releases]) if (result.status === 'rejected') errors.push(result.reason)
-      if (errors.length > 0) ctx.logger.error(new AggregateError(errors, 'dsh-cua helper cleanup failed'))
+      if (errors.length > 0) ctx.logger.error(new AggregateError(errors, 'mice-cua helper cleanup failed'))
     }
     const callNative = async (request: CuaOperation, execution: Readonly<CuaExecution>, useSystemInput?: boolean) => {
       const { method, params: parsedParams } = request
@@ -384,7 +384,7 @@ function installCuaRuntime(ctx: Context, config: CuaConfig, backend: CuaBackend,
           pixelWidth: image.width, pixelHeight: image.height, coordinateSpace: 'screenshot-pixels', attachment }
       }
       const result = method === 'paste'
-        ? await withFileLock(join(tmpdir(), 'dsh-cua-system-clipboard'), requestNative, { waitMs: config.timeoutMs, signal })
+        ? await withFileLock(join(tmpdir(), 'mice-cua-system-clipboard'), requestNative, { waitMs: config.timeoutMs, signal })
         : await requestNative()
       if (method === 'getApp') {
         const prepared = AppResult.parse(result)
@@ -493,10 +493,10 @@ function installCuaRuntime(ctx: Context, config: CuaConfig, backend: CuaBackend,
       },
     }
     yield installCuaTools(ctx, config, tool, guidance, programGuidance, agent => heldInputs?.release(agent) ?? Promise.resolve())
-  }, 'dsh-cua.runtime')
+  }, 'mice-cua.runtime')
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@mice-ai/cordis' {
   interface Context {
     /** Applied ui-cua preference for the active native provider. */
     cuaInputPreference: {

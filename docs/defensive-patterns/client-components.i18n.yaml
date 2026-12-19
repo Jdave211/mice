@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/defensive-patterns/client-components.md
 /client-component-rules:
-  en: a6e8a87976040c04
-  zh: 08b59ad3c14fe250
+  en: 8ebef76c948c3017
+  zh: 63206ffa1b60ecbd
 /client-component-rules/state-arrives-through-injection:
-  en: 112232a703ce472d
-  zh: cf42bda22d8e4da4
+  en: bfa9e5aa2d52f435
+  zh: 9325f5aeabf52b6d
 /client-component-rules/props-carry-data-and-callbacks-not-react-nodes:
-  en: 253f05568dd7e26f
-  zh: fa12565ff5afb8bd
+  en: cb080a85fec8dd13
+  zh: 641a4106e552773d
 /client-component-rules/a-slot-registration-is-a-stable-function-component:
   en: 784d3a4bba02f8a4
   zh: 0ccfcc1a504b135c
@@ -21,11 +21,11 @@
   en: 652ec94d13ee51c9
   zh: b47c39e96c53cfac
 /client-component-rules/resource-consumers-go-through-useresource:
-  en: 6650c772df96f935
-  zh: 57fc0a564caf62a8
+  en: cf2bc36c39bd3fec
+  zh: c28f8f12fc23f92e
 /client-component-rules/store-usage-is-narrow-and-explicit:
-  en: 697b2e81a862e3bf
-  zh: 13cf31bef332a601
+  en: a2f0f406ed455bd0
+  zh: 19feda0a4ae76428
 /client-component-rules/identity-and-initial-state-are-deliberate:
   en: 2dec01395fee1745
   zh: dace8183cbe54a46
@@ -36,11 +36,11 @@
   en: 580441bd6cce9ee9
   zh: a5f093d8e7dec2ee
 /client-component-rules/build-and-style-follow-their-owners:
-  en: 10cf740d4a8bb15f
-  zh: 01a3265f58dee3a1
+  en: b6e24af2aa5c1bc8
+  zh: 9398bfe8e3cfb0d7
 /client-component-rules/selectors-match-through-a-class-or-attribute-not-not-empty-or-has:
-  en: f37261ef34a9d593
-  zh: 83d9735801f6bb3d
+  en: 7cbddf67bb02b8cb
+  zh: 728a1b3d3e4c6e44
 /client-component-rules/a-key-states-what-it-identifies:
   en: 1d6f9bdc2b267fef
   zh: cf4d579ca877c422

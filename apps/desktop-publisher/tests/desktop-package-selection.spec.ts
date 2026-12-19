@@ -3,14 +3,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { selectDesktopPackage } from '../src/resolve-desktop-publish-ci.ts'
-import { resolveRetainedDesktopPublication } from '@deepseek-ai/dsh-desktop-publisher/resolve-retained-desktop-publish-ci.ts'
-import { retainDesktopRelease, verifyRetainedDesktopRelease } from '@deepseek-ai/dsh-desktop-publisher/desktop-release-store.ts'
+import { resolveRetainedDesktopPublication } from '@mice-ai/mice-desktop-publisher/resolve-retained-desktop-publish-ci.ts'
+import { retainDesktopRelease, verifyRetainedDesktopRelease } from '@mice-ai/mice-desktop-publisher/desktop-release-store.ts'
 
 function fixture() {
   const run = { id: 42, run_attempt: 2, head_sha: 'a'.repeat(40), status: 'completed', conclusion: 'success',
     event: 'workflow_dispatch', path: '.github/workflows/macos-package.yml', repository: { full_name: 'owner/repo' } }
   const jobs = [{ name: 'package', run_attempt: 2, runner_name: 'mini', conclusion: 'success' }]
-  const routes = { mini: { label: 'dsh-mini', target: 'mac-arm64' } }
+  const routes = { mini: { label: 'mice-mini', target: 'mac-arm64' } }
   const calls: string[] = []
   const api = (path: string, paginate?: boolean) => {
     calls.push(path)
@@ -24,15 +24,15 @@ function fixture() {
 it('pins the latest successful attempt and finds the package job across pages', () => {
   const f = fixture()
   expect(selectDesktopPackage('owner/repo', { package_run_id: '42' }, f.routes, f.api))
-    .toMatchObject({ run: { run_attempt: 2 }, runnerName: 'mini', runnerLabel: 'dsh-mini' })
+    .toMatchObject({ run: { run_attempt: 2 }, runnerName: 'mini', runnerLabel: 'mice-mini' })
   expect(f.calls).toContain('repos/owner/repo/actions/runs/42/attempts/2')
 })
 
 it('routes a Windows package through its own configured machine target', () => {
   const f = fixture()
   f.run.path = '.github/workflows/windows-package.yml'
-  const routes = { mini: { label: 'dsh-windows', target: 'win-x64' } }
-  expect(selectDesktopPackage('owner/repo', { package_run_id: '42' }, routes, f.api)).toMatchObject({ runnerLabel: 'dsh-windows' })
+  const routes = { mini: { label: 'mice-windows', target: 'win-x64' } }
+  expect(selectDesktopPackage('owner/repo', { package_run_id: '42' }, routes, f.api)).toMatchObject({ runnerLabel: 'mice-windows' })
   expect(() => selectDesktopPackage('owner/repo', { package_run_id: '42' }, f.routes, f.api)).toThrow(/no configured/u)
 })
 
@@ -81,7 +81,7 @@ it('resolves an old locally retained package with publishRequested=false without
       target: 'mac-arm64' as const, preset: 'test' as const, productVersion: '1.0.0', version: '1.0.0',
       testReleaseId: 'b'.repeat(32), publishRequested: false, qualification: 'notarized' as const }
     await retainDesktopRelease(join(root, 'releases'), source, [file])
-    const env = { GITHUB_REPOSITORY: 'owner/repo', RUNNER_NAME: 'mini', DSH_PACKAGING_CONFIG_DIR: join(root, 'packaging'),
+    const env = { GITHUB_REPOSITORY: 'owner/repo', RUNNER_NAME: 'mini', MICE_PACKAGING_CONFIG_DIR: join(root, 'packaging'),
       DESKTOP_PACKAGE_SELECTION: JSON.stringify(selection) }
     const apiCalls: string[] = []
     const api = (path: string) => {
@@ -132,10 +132,10 @@ it('resolves an old locally retained package with publishRequested=false without
       if (path.includes('/compare/')) throw new Error('branch deleted or missing')
       return api(path)
     })).rejects.toThrow(/branch deleted/u)
-    tagged.source.sourceRef = 'dsh-v1.0.0'
+    tagged.source.sourceRef = 'mice-v1.0.0'
     await writeFile(manifestPath, JSON.stringify(tagged))
-    expect(await resolveRetainedDesktopPublication(env, api)).toMatchObject({ sourceRef: 'dsh-v1.0.0' })
-    await expect(resolveRetainedDesktopPublication(env, path => path.endsWith('/commits/refs%2Ftags%2Fdsh-v1.0.0') ? { sha: 'c'.repeat(40) } : api(path)))
+    expect(await resolveRetainedDesktopPublication(env, api)).toMatchObject({ sourceRef: 'mice-v1.0.0' })
+    await expect(resolveRetainedDesktopPublication(env, path => path.endsWith('/commits/refs%2Ftags%2Fmice-v1.0.0') ? { sha: 'c'.repeat(40) } : api(path)))
       .rejects.toThrow(/source tag changed/u)
     await writeFile(manifestPath, original)
     await writeFile(join(root, 'releases/42/2/installer.dmg'), 'changed')
@@ -147,15 +147,15 @@ it('resolves an old locally retained package with publishRequested=false without
 
 it('routes both Mac architectures to one machine without authorizing an unlisted target', () => {
   const f = fixture()
-  const routes = { mini: { label: 'dsh-mini', target: ['mac-arm64', 'mac-x64'] } }
+  const routes = { mini: { label: 'mice-mini', target: ['mac-arm64', 'mac-x64'] } }
   for (const path of ['macos-package.yml', 'macos-intel-package.yml']) {
     f.run.path = `.github/workflows/${path}`
     expect(selectDesktopPackage('owner/repo', { package_run_id: '42' }, routes, f.api))
-      .toMatchObject({ runnerName: 'mini', runnerLabel: 'dsh-mini' })
+      .toMatchObject({ runnerName: 'mini', runnerLabel: 'mice-mini' })
   }
   expect(() => selectDesktopPackage('owner/repo', { package_run_id: '42' }, f.routes, f.api)).toThrow(/no configured/u)
   for (const target of [[], ['mac-x64', 'linux-x64']]) {
-    expect(() => selectDesktopPackage('owner/repo', { package_run_id: '42' }, { mini: { label: 'dsh-mini', target } }, f.api)).toThrow()
+    expect(() => selectDesktopPackage('owner/repo', { package_run_id: '42' }, { mini: { label: 'mice-mini', target } }, f.api)).toThrow()
   }
 })
 

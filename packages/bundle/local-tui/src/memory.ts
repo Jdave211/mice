@@ -4,15 +4,15 @@
  * recall. Stores explicit facts, user-profile items, reusable procedures
  * (skills), and session episode summaries. Search blends lexical relevance,
  * vector similarity when configured, recency, and scope filters.
- * @module @deepseek-ai/dsh-local-tui/memory
+ * @module @mice-ai/mice-local-tui/memory
  */
 
 import { mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import type { DatabaseSync, SQLOutputValue } from 'node:sqlite'
-import { defineTool, type ToolDefinition } from '@deepseek-ai/dsh-tools'
-import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
-import { extractTextContent } from '@deepseek-ai/dsh-llm/message'
+import { defineTool, type ToolDefinition } from '@mice-ai/mice-tools'
+import type { Session, SessionEvent } from '@mice-ai/mice-session'
+import { extractTextContent } from '@mice-ai/mice-llm/message'
 import {
   cosineSimilarity,
   decodeVector,
@@ -26,6 +26,7 @@ import {
   type DistilledMemory,
   type MemoryDistiller,
 } from './distiller.ts'
+import { HARNESS_MEMORY_SEEDS, HARNESS_MEMORY_VERSION } from './model-guidance.ts'
 
 /** Memory item kind. */
 export type MemoryKind = 'fact' | 'profile' | 'procedure' | 'episode'
@@ -33,7 +34,7 @@ export type MemoryKind = 'fact' | 'profile' | 'procedure' | 'episode'
 /** Memory item namespace. */
 export type MemoryScope = 'user' | 'project'
 
-/** Provenance of one memory item. */
+/** Source attribution of one memory item. */
 export type MemorySource = 'user' | 'session' | 'consolidated'
 
 /** One stored memory item. */
@@ -78,7 +79,7 @@ export interface MemorySaveInput {
   readonly cwd?: string | undefined
   /** Source session when available. */
   readonly sourceSession?: string | undefined
-  /** Provenance override; defaults to explicit user storage. */
+  /** Source override; defaults to explicit user storage. */
   readonly source?: MemorySource | undefined
 }
 
@@ -344,9 +345,9 @@ export class LocalMemoryStore implements MemoryStoreControl {
   constructor(private readonly databasePath: string, options: LocalMemoryOptions = {}) {
     this.options = options
     this.consolidationEvery = options.consolidationEvery
-      ?? envInteger(process.env, ['MICE_CONSOLIDATE_EVERY', 'DSH_CONSOLIDATE_EVERY'], 4)
+      ?? envInteger(process.env, ['MICE_CONSOLIDATE_EVERY', 'MICE_CONSOLIDATE_EVERY'], 4)
     this.staleDays = options.staleDays
-      ?? envInteger(process.env, ['MICE_MEMORY_STALE_DAYS', 'DSH_MEMORY_STALE_DAYS'], 90)
+      ?? envInteger(process.env, ['MICE_MEMORY_STALE_DAYS', 'MICE_MEMORY_STALE_DAYS'], 90)
     this.now = options.now ?? (() => Date.now())
   }
 
@@ -473,6 +474,53 @@ export class LocalMemoryStore implements MemoryStoreControl {
       const inserted = coerceRow(db.prepare('SELECT * FROM memories WHERE id = ?').get(id))
       if (inserted === undefined) throw new Error(`memory #${id} vanished after insert`)
       return rowToEntry(inserted)
+    } finally {
+      await this.close(db)
+    }
+  }
+
+  /**
+   * Install or refresh the built-in Mice harness self-knowledge entries in
+   * durable memory. Runs once per knowledge version recorded in `memory_meta`
+   * so normal startups do not reorder or rewrite remembered entries.
+   * @returns number of built-in entries inserted or refreshed.
+   */
+  async seedHarnessKnowledge(): Promise<number> {
+    const prepared = HARNESS_MEMORY_SEEDS.map(seed => ({
+      kind: seed.kind,
+      scope: seed.scope,
+      title: seed.title,
+      text: seed.text.trim(),
+    }))
+    const db = await this.open()
+    try {
+      const current = db.prepare('SELECT value FROM memory_meta WHERE key = ?').get('mice_harness_knowledge') as { value?: string } | undefined
+      if (current?.value === HARNESS_MEMORY_VERSION) return 0
+      const now = this.now()
+      let written = 0
+      for (const seed of prepared) {
+        const existing = coerceRow(db.prepare(
+          'SELECT * FROM memories WHERE kind = ? AND scope = ? AND title = ? AND cwd IS NULL ORDER BY id LIMIT 1',
+        ).get(seed.kind, seed.scope, seed.title))
+        if (existing !== undefined) {
+          db.prepare(
+            'UPDATE memories SET text = ?, source = \'user\', embedding = NULL, consolidated = 0, updated_at = ? WHERE id = ?',
+          ).run(seed.text, now, existing.id)
+          db.prepare('DELETE FROM memories_fts WHERE rowid = ?').run(existing.id)
+          db.prepare('INSERT INTO memories_fts(rowid, title, text) VALUES (?, ?, ?)').run(existing.id, seed.title, seed.text)
+        } else {
+          const result = db.prepare(
+            'INSERT INTO memories(kind, scope, title, text, cwd, source_session, source, embedding, consolidated, created_at, updated_at) VALUES (?, ?, ?, ?, NULL, NULL, \'user\', NULL, 0, ?, ?)',
+          ).run(seed.kind, seed.scope, seed.title, seed.text, now, now)
+          const id = Number(result.lastInsertRowid)
+          db.prepare('INSERT INTO memories_fts(rowid, title, text) VALUES (?, ?, ?)').run(id, seed.title, seed.text)
+        }
+        written += 1
+      }
+      db.prepare(
+        'INSERT INTO memory_meta(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+      ).run('mice_harness_knowledge', HARNESS_MEMORY_VERSION)
+      return written
     } finally {
       await this.close(db)
     }
@@ -790,7 +838,7 @@ export class LocalMemoryStore implements MemoryStoreControl {
       if (entry.kind === 'episode') label = `episode ${new Date(entry.updatedAt).toISOString().slice(0, 10)}`
       else if (entry.title !== undefined) label = `${entry.kind}: ${entry.title}`
       if (entry.kind === 'procedure') hasProcedure = true
-      const limit = entry.kind === 'episode' ? 260 : 360
+      const limit = entry.kind === 'episode' ? 260 : 460
       const line = `- [${label}] (#${entry.id}) ${compact(entry.text, limit)}`
       if (used + line.length + 1 > maxChars) break
       lines.push(line)

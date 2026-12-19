@@ -11,23 +11,23 @@ import * as path from 'node:path'
 import { tmpdir } from 'node:os'
 import { PassThrough } from 'node:stream'
 import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@mice-ai/cordis'
+import { brandString } from '@mice-ai/mice-brand'
 import EnvironmentRegistry, {
   EnvironmentError, type EnvironmentContext, type EnvironmentDefineOptions, type EnvironmentExecResult, type EnvironmentFunction,
   type EnvironmentHandlers, type EnvironmentRunner, type EnvironmentSandbox, type EnvironmentValue,
-} from '@deepseek-ai/dsh-environment'
-import { serveConnection } from '@deepseek-ai/dsh-environment/src/daemon.ts'
-import { HarnessError, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { type SpillLocator, SpillStore, type SaveTextSpill, type SpillRef } from '@deepseek-ai/dsh-spill'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import { executeDefinitionFixture, executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import ToolRuntime, { type ToolEnvironmentId, type ToolExecutionResult } from '@deepseek-ai/dsh-tools'
-import { provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import * as ToolFsSearch from '@deepseek-ai/dsh-tool-fs-search'
+} from '@mice-ai/mice-environment'
+import { serveConnection } from '@mice-ai/mice-environment/src/daemon.ts'
+import { HarnessError, type ToolCallId } from '@mice-ai/mice-llm'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import { type SpillLocator, SpillStore, type SaveTextSpill, type SpillRef } from '@mice-ai/mice-spill'
+import LocalSubprocessRuntime from '@mice-ai/mice-subprocess-local'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import { executeDefinitionFixture, executeToolFixture } from '@mice-ai/mice-tool-testkit'
+import * as NativeToolRegistry from '@mice-ai/mice-tool-registry-native'
+import ToolRuntime, { type ToolEnvironmentId, type ToolExecutionResult } from '@mice-ai/mice-tools'
+import { provideWorkingDirectoryFixture } from '@mice-ai/mice-agent-loop-testkit'
+import * as ToolFsSearch from '@mice-ai/mice-tool-fs-search'
 
 const buildHost = brandString<ToolEnvironmentId>('build-host')
 const maxMessageBytes = 1024 * 1024
@@ -199,7 +199,7 @@ async function file(name: string, content: string | Buffer = 'needle\n'): Promis
 }
 
 beforeAll(async () => {
-  dir = await realpath(await mkdtemp(path.join(tmpdir(), 'dsh-search-environment-')))
+  dir = await realpath(await mkdtemp(path.join(tmpdir(), 'mice-search-environment-')))
   await file('.git/HEAD')
   await file('.gitignore', '*.log\nbuild/\n!keep.log\n')
   await file('.ignore', 'skipped.ts\n')

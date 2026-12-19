@@ -10,7 +10,7 @@ pnpm mice
 ```
 
 <Note>
-  Mice runs against your local Ollama server. It needs no API key, sends no telemetry, and never downloads a model unless you run `mice models use` or `mice models pull`.
+  Mice starts your installed local Ollama server automatically, uses an already-installed local model when no selection exists, needs no API key, sends no telemetry, and never downloads a model unless you run `mice models use` or `mice models pull`.
 </Note>
 
 ## Start
@@ -31,15 +31,18 @@ Topic-oriented walkthroughs for the terminal, tools, memory, search, documents, 
 | Guide | What it covers |
 | --- | --- |
 | [The Mice terminal](/guides/terminal) | Streaming REPL, spinner, reasoning, Markdown, slash commands, task modes |
+| [Small-model tuning and benchmarks](/guides/small-model-tuning) | `repo_map` with project checks, edit-time lint/syntax feedback, structured test-failure feedback, coding playbook and `swe-coding` skill, benchmark readiness |
 | [Models and Ollama](/guides/models) | Model profiles, context budgets, thinking toggles, local-only routing |
+| [Connectors and tools](/guides/connectors) | One-command `/connect` setup for GitHub, Slack, Notion, Google Workspace, and local Office/PDF tools |
 | [Tools](/guides/tools) | Workspace tools, document conversion, background jobs, static servers, budgets |
-| [Memory and skills](/guides/memory) | Hybrid FTS5/vector recall, consolidation, provenance, `/learn` procedures |
+| [Memory and skills](/guides/memory) | Hybrid FTS5/vector recall, consolidation, source tracking, `/learn` procedures |
 | [Documents and PDFs](/guides/documents) | PDF text extraction and Markdown/HTML/DOCX conversion without network access |
 | [Web search](/guides/search) | Headless Playwright search, engine fallback, SearXNG, citation checks |
 | [Sessions and traces](/guides/sessions) | Persisted sessions, resume, `/export`, JSONL span traces |
 | [MCP and plugins](/guides/mcp-and-plugins) | Paste-to-register MCP servers, `/plugin` bundle and row controls |
-| [Permissions](/guides/permissions) | Permission presets, sandbox roots, approvals, loop guardrails |
+| [Permissions](/guides/permissions) | Default unrestricted access, permission presets, nested-folder roots, approvals, loop guardrails |
 | [Evals and traces](/guides/evals-and-traces) | Core/agent eval suites, baselines, thresholds, trace-linked spans |
+| [Small-model tuning and benchmarks](/guides/small-model-tuning) | Repository map, edit/test feedback, playbooks, and benchmark readiness workflow |
 
 ## Reference
 
@@ -47,11 +50,12 @@ Exact command, environment, tool, and trace surfaces.
 
 | Reference | What it covers |
 | --- | --- |
+| [Models](/reference/models) | Local Ollama catalog: 239 model families, sizes, tags, context, and capabilities |
 | [API reference](/reference/api) | Public imports, surfaces, exported types, and versioning |
 | [CLI](/reference/cli) | `mice`, `mice run`, and `mice models` commands |
 | [Slash commands](/reference/slash-commands) | Every interactive `/command` |
 | [Tools](/reference/tools) | Every tool exposed to the model |
-| [Environment](/reference/environment) | `MICE_*` variables and legacy `DSH_*` aliases |
+| [Environment](/reference/environment) | `MICE_*` variables and compatibility aliases |
 | [Trace spans](/reference/traces) | Span kinds, fields, and where traces are written |
 
 ## Development

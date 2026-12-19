@@ -5,7 +5,7 @@
  * memory/MCP extraction, instruction following, reasoning, coding, and
  * docs/web grounding with deterministic checks against real local Ollama
  * replies.
- * @module @deepseek-ai/dsh-local-models/usecase-cases
+ * @module @mice-ai/mice-local-models/usecase-cases
  */
 
 /** One normalized tool call from an eval reply. */

@@ -58,9 +58,9 @@ import { BundleInputIsolation, physicalBundleInput } from '../../scripts/bundle-
  * (which requires @tsdown/css). The suffix matters: tsdown's guard matches ids
  * ending in `.css`, so the virtual id must not.
  */
-const CSS_VIRTUAL_PREFIX = '\0dsh-css:'
-const GLOBAL_CSS_VIRTUAL_PREFIX = '\0dsh-global-css:'
-const INLINE_CSS_VIRTUAL_PREFIX = '\0dsh-inline-css:'
+const CSS_VIRTUAL_PREFIX = '\0mice-css:'
+const GLOBAL_CSS_VIRTUAL_PREFIX = '\0mice-global-css:'
+const INLINE_CSS_VIRTUAL_PREFIX = '\0mice-inline-css:'
 const CSS_VIRTUAL_SUFFIX = '.mjs'
 const INLINE_CSS_QUERY = '?inline'
 
@@ -107,21 +107,21 @@ function compiledClientStyle(
 /**
  * Contract layers and pure folds a client bundle may inline: browser-safe
  * values with no runtime identity to share (no Symbol/instanceof/singleton state).
- * Everything else under @deepseek-ai/* is either a module-table entry
+ * Everything else under @mice-ai/* is either a module-table entry
  * (external) or a leak the purity gate rejects.
  */
-export const INLINE_SAFE = /^(?:@deepseek-ai\/dsh-(?:file-reference|fs-patch|session|llm|tools|brand|error|official-bundles|deque|output-retention|typert-protocol|util-code-language|util-crypto|util-text-search|util-time|util-values|util-workspace-path)(?:\/|$)|@deepseek-ai\/dsh-util-file-drag$|@deepseek-ai\/dsh-token-meter\/client$|@deepseek-ai\/dsh-commands\/builtin$|@deepseek-ai\/dsh-native-command\/types$|@deepseek-ai\/dsh-host-open-in-app\/shared$|@deepseek-ai\/dsh-plugin-manager\/(?:grammar|registry)$|@deepseek-ai\/dsh-plugin-market-index\/source$|@deepseek-ai\/dsh-agent-preset-registry\/display$|@deepseek-ai\/dsh-api-workspace-controller\/default-workspace$|@deepseek-ai\/dsh-api-session-controller\/client\/directories$|@deepseek-ai\/dsh-spill-policy\/notice$)/
+export const INLINE_SAFE = /^(?:@mice-ai\/mice-(?:file-reference|fs-patch|session|llm|tools|brand|error|official-bundles|deque|output-retention|typert-protocol|util-code-language|util-crypto|util-text-search|util-time|util-values|util-workspace-path)(?:\/|$)|@mice-ai\/mice-util-file-drag$|@mice-ai\/mice-token-meter\/client$|@mice-ai\/mice-commands\/builtin$|@mice-ai\/mice-native-command\/types$|@mice-ai\/mice-host-open-in-app\/shared$|@mice-ai\/mice-plugin-manager\/(?:grammar|registry)$|@mice-ai\/mice-plugin-market-index\/source$|@mice-ai\/mice-agent-preset-registry\/display$|@mice-ai\/mice-api-workspace-controller\/default-workspace$|@mice-ai\/mice-api-session-controller\/client\/directories$|@mice-ai\/mice-spill-policy\/notice$)/
 
 /**
- * Vendored framework libraries: rescoped into @deepseek-ai, so the gate below
+ * Vendored framework libraries: rescoped into @mice-ai, so the gate below
  * would read them as plugin packages. They carry no cross-plugin runtime
  * identity to share — the framework itself is a requested module-table row
  * (external), while these are ordinary libraries a browser bundle inlines.
  */
-const VENDORED_LIBRARY = /^@deepseek-ai\/(?:(?:cosmokit|schemastery)(?:\/|$)|cordis-plugin-timer$)/
+const VENDORED_LIBRARY = /^@mice-ai\/(?:(?:cosmokit|schemastery)(?:\/|$)|cordis-plugin-timer$)/
 
 /** Generated descriptor/codec contribution with no shared runtime identity. */
-const GENERATED_REMOTE = /^@deepseek-ai\/dsh-[a-z0-9]+(?:-[a-z0-9]+)*\/remote$/
+const GENERATED_REMOTE = /^@mice-ai\/mice-[a-z0-9]+(?:-[a-z0-9]+)*\/remote$/
 
 /**
  * Workspace mode replaces an empty config array with the root defaults. A
@@ -161,7 +161,7 @@ function browserSourcePath(source: string, sourcemapPath: string): string {
  * @param options - phase placement, lib overrides, optional independently bundled Node Client, companion configs,
  * per-file Client banner, and the module ids the browser bundle provides.
  * @returns ENV-selected tsdown config for the current build face. Evaluating it throws when `options.provides` is set
- * for a package that does not declare `dsh.client.immediately: true`, names the package itself, or gives two ids one
+ * for a package that does not declare `mice.client.immediately: true`, names the package itself, or gives two ids one
  * chunk file name.
  * @throws {Error} when `<packageDir>/package.json` is unreadable or declares no name.
  */
@@ -173,7 +173,7 @@ export function clientBundle(
   const manifest = readPackageManifest(packageDir)
   const lib = clientLibraryConfig(manifest, libEntry, options.lib)
   return ({ env }) => {
-    const face = buildFace(env?.DSH_BUILD_FACE)
+    const face = buildFace(env?.MICE_BUILD_FACE)
     const clientEntry = face === undefined ? 'src/client/index.ts' : 'lib/types/client/index.js'
     const client = clientConfig(manifest, packageDir, clientEntry, face === undefined, options.clientBanner, options.dualClient === true, options.provides)
     const node = [lib, ...(options.companions ?? [])]
@@ -253,7 +253,7 @@ export function clientLibrary(packageDir: string, libEntry: readonly string[]): 
  * @returns ENV-selected tsdown config for the Client build face.
  */
 export function clientOnly(configs: readonly UserConfig[]): BuildFaceConfig {
-  return ({ env }) => buildFace(env?.DSH_BUILD_FACE) === 'host'
+  return ({ env }) => buildFace(env?.MICE_BUILD_FACE) === 'host'
     ? [SKIP_WORKSPACE_BUILD]
     : [...configs]
 }
@@ -275,7 +275,7 @@ interface ClientBundleOptions {
   /**
    * Module ids this package provides to every other bundle of the page, such as `react`, each with the source file
    * that re-exports it. The file becomes a package-local chunk named after itself, beside `client.js`. The package
-   * must declare `dsh.client.immediately: true`: a consumer requires a provided id synchronously and names no
+   * must declare `mice.client.immediately: true`: a consumer requires a provided id synchronously and names no
    * supplier, so only the stage-one tier registers in time.
    */
   readonly provides?: Readonly<Record<string, string>>
@@ -287,7 +287,7 @@ type BuildFaceConfig = (inlineConfig: Pick<UserConfig, 'env'>) => UserConfig[]
 
 function buildFace(value: unknown): BuildFace {
   if (value === undefined || value === 'host' || value === 'client') return value
-  throw new Error(`tsdown: --env.DSH_BUILD_FACE must be host or client, received ${String(value)}`)
+  throw new Error(`tsdown: --env.MICE_BUILD_FACE must be host or client, received ${String(value)}`)
 }
 
 function clientLibraryConfig(
@@ -377,7 +377,7 @@ function staticLinkedConfig(
       },
     }, tscSourceMapPlugin(), isolation.plugin, {
       // Preserve stylesheet imports for the shell's final CSS build.
-      name: 'dsh-css-asset',
+      name: 'mice-css-asset',
       async resolveId(this: AssetEmitter, source: string, importer: string | undefined) {
         if (!source.endsWith('.css') || importer === undefined) return null
         const { file, fileName } = stylesheetAsset(source, importer)
@@ -428,7 +428,7 @@ function staticManifestConfig(id: string, packageDir: string, entry: string): Us
           const specifier = `${owner.name}/${relative(directory, real).split(sep).join('/')}?url`
           let binding = imports.get(specifier)
           if (binding === undefined) {
-            binding = `__dshStaticAsset${imports.size}`
+            binding = `__miceStaticAsset${imports.size}`
             imports.set(specifier, binding)
           }
           return binding
@@ -439,7 +439,7 @@ function staticManifestConfig(id: string, packageDir: string, entry: string): Us
     throw new Error(`tsdown: ${id}: asset ${file} has no package owner`)
   }
   const css: TsdownPlugin = {
-    name: 'dsh-static-css-metadata',
+    name: 'mice-static-css-metadata',
     buildStart() { styles.clear(); imports.clear(); emitted.clear() },
     resolveId: {
       order: 'pre',
@@ -463,7 +463,7 @@ function staticManifestConfig(id: string, packageDir: string, entry: string): Us
         if (url.url === '' || url.url.startsWith('#') || url.url.startsWith('/') || URL_SCHEME.test(url.url)) return undefined
         const parts = /^([^?#]+)(.*)$/.exec(url.url)!
         const expression = resource(this, resolvePath(dirname(file), decodeURIComponent(parts[1]!)))
-        const marker = `__dshStaticCss_${nonce}_${references.size}__`
+        const marker = `__miceStaticCss_${nonce}_${references.size}__`
         references.set(marker, parts[2] === '' ? expression : `(${expression} + ${JSON.stringify(parts[2])})`)
         return { ...url, url: marker }
       }
@@ -496,7 +496,7 @@ function staticManifestConfig(id: string, packageDir: string, entry: string): Us
     },
   }
   const envelope: TsdownPlugin = {
-    name: 'dsh-static-module-manifest',
+    name: 'mice-static-module-manifest',
     renderChunk(code, chunk) {
       if (!chunk.isEntry) throw new Error(`tsdown: ${id}: static module unexpectedly emitted ${chunk.fileName}`)
       const output = new Rolldown.RolldownMagicString(code)
@@ -508,7 +508,7 @@ function staticManifestConfig(id: string, packageDir: string, entry: string): Us
       const table = (specifier: string): void => {
         if (coversRequest(PLATFORM_REQUESTS, specifier)) required.add(specifier)
       }
-      let exportObject = '__dshModuleExports'
+      let exportObject = '__miceModuleExports'
       while (code.includes(exportObject)) exportObject += '_'
       const key = (name: { type: string; name?: string; value?: unknown }): string => name.type === 'Identifier' ? name.name! : String(name.value)
       const getter = (exported: string, value: string): void => {
@@ -524,7 +524,7 @@ function staticManifestConfig(id: string, packageDir: string, entry: string): Us
           let source: string | undefined
           if (statement.source !== null) {
             table(String(statement.source.value))
-            source = `__dshReexport${imported.length}`
+            source = `__miceReexport${imported.length}`
             imported.push(`import * as ${source} from ${JSON.stringify(String(statement.source.value))};`)
           }
           for (const specifier of statement.specifiers) {
@@ -532,7 +532,7 @@ function staticManifestConfig(id: string, packageDir: string, entry: string): Us
           }
         } else if (statement.type === 'ExportAllDeclaration') {
           table(String(statement.source.value))
-          const binding = `__dshReexport${imported.length}`
+          const binding = `__miceReexport${imported.length}`
           imported.push(`import * as ${binding} from ${JSON.stringify(String(statement.source.value))};`)
           if (statement.exported !== null) getter(key(statement.exported), binding)
           else stars.push(binding)
@@ -554,7 +554,7 @@ function staticManifestConfig(id: string, packageDir: string, entry: string): Us
       return output
     },
   }
-  config.plugins = [css, ...(config.plugins as TsdownPlugin[]).filter(plugin => plugin.name !== 'dsh-css-asset'), envelope]
+  config.plugins = [css, ...(config.plugins as TsdownPlugin[]).filter(plugin => plugin.name !== 'mice-css-asset'), envelope]
   return config
 }
 
@@ -586,7 +586,7 @@ interface PackageManifest {
   readonly optionalDependencies?: Record<string, string>
   /** Package exports; the browser face emits assets only while `./assets/*` publishes `lib/assets`. */
   readonly exports?: Readonly<Record<string, unknown>>
-  readonly dsh?: { readonly client?: { readonly external?: unknown, readonly immediately?: unknown } }
+  readonly mice?: { readonly client?: { readonly external?: unknown, readonly immediately?: unknown } }
 }
 
 /**
@@ -630,10 +630,10 @@ function productionExternals(manifest: PackageManifest): readonly RegExp[] {
 }
 
 /**
- * Module-table specifiers one `dsh.client` declaration requests, as declared.
+ * Module-table specifiers one `mice.client` declaration requests, as declared.
  * {@link coversRequest} decides which import specifiers a request covers.
  * @param subject - package name, used in diagnostics.
- * @param declaration - the package's `dsh.client` object.
+ * @param declaration - the package's `mice.client` object.
  * @returns the requested specifiers, empty when the package declares none.
  * @throws {Error} when `external` is not a string array.
  */
@@ -641,7 +641,7 @@ export function requestedExternals(
   subject: string,
   declaration: { readonly external?: unknown },
 ): ReadonlySet<string> {
-  return new Set(optionalStringArray(subject, 'dsh.client.external', declaration.external) ?? [])
+  return new Set(optionalStringArray(subject, 'mice.client.external', declaration.external) ?? [])
 }
 
 /**
@@ -659,16 +659,16 @@ export function coversRequest(requested: ReadonlySet<string>, specifier: string)
 
 /**
  * Module-table specifiers one package requests. The shell baseline is implicit
- * for every dynamic bundle; `dsh.client.external` only adds package-specific
+ * for every dynamic bundle; `mice.client.external` only adds package-specific
  * dynamic rows or subpaths.
- * @param manifest - the package's own manifest, whose `dsh.client` declaration adds requests.
+ * @param manifest - the package's own manifest, whose `mice.client` declaration adds requests.
  * @returns the baseline plus the package's explicit requests.
  */
 function clientExternals(manifest: PackageManifest): ReadonlySet<string> {
   return new Set([
     ...PLATFORM_MODULES,
     ...PRELOADED_CLIENT_EXTERNALS,
-    ...requestedExternals(manifest.name, manifest.dsh?.client ?? {}),
+    ...requestedExternals(manifest.name, manifest.mice?.client ?? {}),
   ])
 }
 
@@ -704,7 +704,7 @@ interface ProvidedModule {
  * @param fromSource - Whether this pass bundles sources, as the entry selection of {@link clientBundle} decides.
  * @returns each provided id with its source file, build input and chunk, in option order; undefined when the package
  * provides no module id.
- * @throws {Error} when the package does not declare `dsh.client.immediately: true`, an id names the package itself,
+ * @throws {Error} when the package does not declare `mice.client.immediately: true`, an id names the package itself,
  * a source file is missing, or two ids name one file.
  */
 function providedModules(
@@ -716,9 +716,9 @@ function providedModules(
 ): readonly ProvidedModule[] | undefined {
   const ids = Object.entries(provided ?? {})
   if (ids.length === 0) return undefined
-  if (manifest.dsh?.client?.immediately !== true) {
+  if (manifest.mice?.client?.immediately !== true) {
     throw new Error(
-      `tsdown: ${manifest.name}: the provides option requires dsh.client.immediately: true — a consumer requires a `
+      `tsdown: ${manifest.name}: the provides option requires mice.client.immediately: true — a consumer requires a `
       + 'provided id synchronously and names no supplier, so only a package of the stage-one tier may provide',
     )
   }
@@ -821,7 +821,7 @@ function providedExternalPlugin(
   return {
     imported,
     plugin: {
-      name: 'dsh-client-provided-external',
+      name: 'mice-client-provided-external',
       buildStart() { imported.clear() },
       resolveId: {
         // Answer before any other resolver, so which plugin sees the id first cannot change the rule.
@@ -852,7 +852,7 @@ const CHUNK_SOURCEMAP_COMMENT = /\n\/\/# sourceMappingURL=\S+\s*$/u
  */
 function asyncChunkRequirePlugin(entryFileName: string, provided: readonly ProvidedModule[] | undefined): TsdownPlugin {
   return {
-    name: 'dsh-client-async-chunk-require',
+    name: 'mice-client-async-chunk-require',
     renderChunk(code, chunk, outputOptions, meta) {
       if (outputOptions.format !== 'cjs') return null
       // The loader keys the entry by its package id, so a chunk has no relative specifier that reaches it.
@@ -950,7 +950,7 @@ const URL_SCHEME = /^[a-z][a-z\d+.-]*:/i
  * to contain the shorter prefix out of that rewrite, and keeps the source maps
  * that carry the loaded module text byte-stable across builds.
  */
-const PACKAGE_ASSET_CALL = '__dshPackageAsset_5f8e2c1a9b7d'
+const PACKAGE_ASSET_CALL = '__micePackageAsset_5f8e2c1a9b7d'
 
 /** Compile one asset reference into the resolver call. */
 function packageAssetCall(reference: string): string {
@@ -1055,7 +1055,7 @@ function firstFontSources(filename: string, code: Uint8Array): Uint8Array {
 
 /** Browser-face package assets: the import plugin and the stylesheet `url()` rewrite share one per-build emission record. */
 interface PackageAssets {
-  /** `dsh-package-asset`: resolves asset imports, emits referenced files, and prunes stale `lib/assets` files after writing. */
+  /** `mice-package-asset`: resolves asset imports, emits referenced files, and prunes stale `lib/assets` files after writing. */
   readonly plugin: TsdownPlugin
   /**
    * Select the lightningcss options that rewrite one stylesheet's relative `url()` values.
@@ -1132,7 +1132,7 @@ function packageAssets(manifest: PackageManifest, packageDir: string): PackageAs
 
   return {
     plugin: {
-      name: 'dsh-package-asset',
+      name: 'mice-package-asset',
       buildStart() { references.clear() },
       resolveId(source, importer) {
         if (importer === undefined || packageAssetMediaType(source) === undefined) return null
@@ -1182,7 +1182,7 @@ function packageAssets(manifest: PackageManifest, packageDir: string): PackageAs
         if (/[#?]/u.test(url.url)) {
           throw new Error(`tsdown: ${name}: ${stylesheet} references ${JSON.stringify(url.url)}; a package asset url() takes no fragment or query`)
         }
-        const placeholder = `__dshPackageAsset_${nonce}_${String(inserted.size)}__`
+        const placeholder = `__micePackageAsset_${nonce}_${String(inserted.size)}__`
         inserted.set(placeholder, reference(context, resolvePath(base, url.url), assetBase))
         return { ...url, url: placeholder }
       }
@@ -1255,7 +1255,7 @@ async function pruneDirectory(directory: string, keep: (file: string) => boolean
  */
 function browserOnlyAssets(id: string): TsdownPlugin {
   return {
-    name: 'dsh-package-asset-browser-only',
+    name: 'mice-package-asset-browser-only',
     resolveId(source) {
       if (packageAssetMediaType(source) === undefined) return null
       throw new Error(`tsdown: ${id}: asset imports are browser-only (${source})`)
@@ -1312,7 +1312,7 @@ function clientConfig(
   const resolveStylesheet = (source: string, importer: string | undefined): string => isBareSpecifier(source)
     ? packageRequire.resolve(source)
     : importer === undefined ? source : sourceAssetPath(source, importer)
-  const styleMarker = `/*__dshChunkStyles_${randomBytes(16).toString('hex')}__*/`
+  const styleMarker = `/*__miceChunkStyles_${randomBytes(16).toString('hex')}__*/`
   /**
    * Compile one physical stylesheet with its package-asset `url()` rewrite and register it as a watch dependency,
    * which its virtual module id otherwise hides from Rolldown's watch graph.
@@ -1400,24 +1400,24 @@ function clientConfig(
     plugins: [{
       // Bundle purity gate (build-time mirror of the module-edge rules): the
       // baseline and package-specific requests stay external, inline-safe wire layers
-      // inline, and every other @deepseek-ai value import is a build error — a
+      // inline, and every other @mice-ai value import is a build error — a
       // cross-plugin value import either inlines a duplicate runtime instance
       // or requires a specifier the module table cannot answer for this package.
       // Cross-plugin collaboration goes through cordis services instead.
-      name: 'dsh-client-bundle-purity',
+      name: 'mice-client-bundle-purity',
       resolveId(source: string) {
-        if (!source.startsWith('@deepseek-ai/')) return null
+        if (!source.startsWith('@mice-ai/')) return null
         if (isRequested(source)) return null // requested module-table row: external wins
         if (VENDORED_LIBRARY.test(source)) return null // vendored library: inline, no shared identity
         if (INLINE_SAFE.test(source) || GENERATED_REMOTE.test(source)) return null // wire contribution: inline is the point
         throw new Error(
-          `client bundle purity: "${source}" is not in the default client externals or ${id}'s dsh.client.external, an inline-safe wire layer, or a generated /remote contribution — `
+          `client bundle purity: "${source}" is not in the default client externals or ${id}'s mice.client.external, an inline-safe wire layer, or a generated /remote contribution — `
           + 'cross-plugin value imports are forbidden; declare a non-default module request or collaborate through cordis services '
           + '(type-only imports are erased and never reach this gate)',
         )
       },
     }, providedExternal.plugin, tscSourceMapPlugin(), asyncChunkRequirePlugin(entryFileName, provided), isolation.plugin, {
-      name: 'dsh-client-style-factory',
+      name: 'mice-client-style-factory',
       renderChunk(code, chunk) {
         const marker = code.indexOf(styleMarker)
         if (marker < 0 || code.indexOf(styleMarker, marker + styleMarker.length) !== -1) {
@@ -1437,7 +1437,7 @@ function clientConfig(
         return output
       },
     }, {
-      name: 'dsh-css-modules-inline',
+      name: 'mice-css-modules-inline',
       resolveId(source: string, importer: string | undefined) {
         if (!source.endsWith('.module.css')) return null
         const abs = resolveStylesheet(source, importer)
@@ -1456,7 +1456,7 @@ function clientConfig(
         return { code: `export default ${JSON.stringify(classMap)};`, moduleSideEffects: 'no-treeshake' }
       },
     }, {
-      name: 'dsh-css-text-inline',
+      name: 'mice-css-text-inline',
       resolveId(source: string, importer: string | undefined) {
         if (!source.endsWith(`.css${INLINE_CSS_QUERY}`)) return null
         const stylesheet = source.slice(0, -INLINE_CSS_QUERY.length)
@@ -1470,7 +1470,7 @@ function clientConfig(
         return `export default ${stylesheetSource(compiled.code, compiled.references)};`
       },
     }, {
-      name: 'dsh-css-global-inline',
+      name: 'mice-css-global-inline',
       resolveId(source: string, importer: string | undefined) {
         if (!source.endsWith('.css') || source.endsWith('.module.css')) return null
         const abs = resolveStylesheet(source, importer)
@@ -1544,7 +1544,7 @@ function clientInputIsolation(id: string): {
   const inputs = new BundleInputIsolation(REPOSITORY_ROOT, `client bundle isolation (${id})`)
   return {
     plugin: {
-      name: 'dsh-client-input-isolation',
+      name: 'mice-client-input-isolation',
       buildStart() { inputs.reset() },
       generateBundle(_options, bundle) {
         if (experimental) return
@@ -1592,7 +1592,7 @@ function clientInputFile(id: string): string {
 /** Chain tsc's emitted maps into any Client bundle that consumes `lib/types`. */
 function tscSourceMapPlugin() {
   return {
-    name: 'dsh-tsc-sourcemap',
+    name: 'mice-tsc-sourcemap',
     async load(id: string) {
       if (!id.includes(TYPES_MARKER) || !id.endsWith('.js') || !existsSync(`${id}.map`)) return null
       const code = await readFile(id, 'utf8')
@@ -1625,7 +1625,7 @@ function tscSourceMapPlugin() {
 const TYPES_MARKER = `${sep}lib${sep}types${sep}`
 
 /** Plugin name carrying contract 1, and the marker that identifies a statically linked config. */
-const STATIC_LINKED_PLUGIN = 'dsh-static-linked-external'
+const STATIC_LINKED_PLUGIN = 'mice-static-linked-external'
 
 /** Path segment a package's sources hang under, and the root emitted assets mirror. */
 const SOURCE_MARKER = `${sep}src${sep}`

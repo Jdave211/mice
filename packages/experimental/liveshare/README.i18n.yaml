@@ -3,50 +3,50 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/liveshare/README.md
 /:
-  en: 01889c844628a948
-  zh: 94366d9239f1c383
-/deepseek-ai-dsh-experimental-liveshare:
-  en: d922aebfcdd341f4
-  zh: 92b631fd849b6d03
-/deepseek-ai-dsh-experimental-liveshare/summary:
-  en: 5079cf4c5eb1d15a
-  zh: 96b21dd402dfae5c
-/deepseek-ai-dsh-experimental-liveshare/table-of-contents:
+  en: 788d45362dc03f2d
+  zh: b3dc9caefaff4456
+/mice-ai-mice-experimental-liveshare:
+  en: 6c18a94cfa2170d6
+  zh: 65abf360a1bd617a
+/mice-ai-mice-experimental-liveshare/summary:
+  en: 8f573e506335d56c
+  zh: efa8f3476498b624
+/mice-ai-mice-experimental-liveshare/table-of-contents:
   en: d152484eb41ac6b4
   zh: 405b30feaf48c087
-/deepseek-ai-dsh-experimental-liveshare/use-this-package:
+/mice-ai-mice-experimental-liveshare/use-this-package:
   en: bbff250eba0f1b89
   zh: 0a618f05cc88ee2b
-/deepseek-ai-dsh-experimental-liveshare/use-this-package/profile-and-build-requirements:
-  en: 86aa723d77827dca
-  zh: 3cb8774c8c7b1b8c
-/deepseek-ai-dsh-experimental-liveshare/use-this-package/default-visibility-and-enabling:
-  en: 34cb99a56d9c5c9f
-  zh: 9e06fb1a28fd06c3
-/deepseek-ai-dsh-experimental-liveshare/use-this-package/owner-configuration:
-  en: 42b24e06e416eb1d
-  zh: 45f7e2003eb3ae2f
-/deepseek-ai-dsh-experimental-liveshare/use-this-package/sign-in-and-manage-shares:
+/mice-ai-mice-experimental-liveshare/use-this-package/profile-and-build-requirements:
+  en: fa07c41924d8cc0d
+  zh: 85385a09864e829d
+/mice-ai-mice-experimental-liveshare/use-this-package/default-visibility-and-enabling:
+  en: 47484b9c487d7c9f
+  zh: e5015f6693375746
+/mice-ai-mice-experimental-liveshare/use-this-package/owner-configuration:
+  en: 0a56ac8788df787c
+  zh: 28240b30f9235c4e
+/mice-ai-mice-experimental-liveshare/use-this-package/sign-in-and-manage-shares:
   en: 1fe6f26bdb202f25
   zh: b25c130e4921ff08
-/deepseek-ai-dsh-experimental-liveshare/use-this-package/session-tiers:
-  en: bdfbb67470182a4a
-  zh: b0a953fff8d760f3
-/deepseek-ai-dsh-experimental-liveshare/understand-the-implementation:
-  en: f1cd35127edb2f2d
-  zh: b565ebd91e74fc32
-/deepseek-ai-dsh-experimental-liveshare/further-exploration:
-  en: 7bb2e8bd8c074cd6
-  zh: 6de36c3b450e61e2
-/deepseek-ai-dsh-experimental-liveshare/model-experience:
+/mice-ai-mice-experimental-liveshare/use-this-package/session-tiers:
+  en: b77a15082bd87c6b
+  zh: 2c13e73ad30e3014
+/mice-ai-mice-experimental-liveshare/understand-the-implementation:
+  en: 21d5495a669ed7ca
+  zh: 624c027118d27b27
+/mice-ai-mice-experimental-liveshare/further-exploration:
+  en: 02b1adf87bdebdfc
+  zh: 93b9eb422d6fe323
+/mice-ai-mice-experimental-liveshare/model-experience:
   en: 3b248c02220df02d
   zh: 9d752fb049a04e83
-/deepseek-ai-dsh-experimental-liveshare/model-experience/kv-cache-effect:
+/mice-ai-mice-experimental-liveshare/model-experience/kv-cache-effect:
   en: 22a9da7d4b23a015
   zh: 5700901ba5f655c8
-/deepseek-ai-dsh-experimental-liveshare/known-limitations-and-deferred-work:
-  en: 96b2d7098bca29a1
-  zh: d865578190526a11
-/deepseek-ai-dsh-experimental-liveshare/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-experimental-liveshare/known-limitations-and-deferred-work:
+  en: fac965f1de3242ee
+  zh: 5fde2c40f96f0c49
+/mice-ai-mice-experimental-liveshare/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 8ec3e73528ddb1a6

@@ -4,9 +4,9 @@ import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
-import type {} from '@deepseek-ai/dsh-agent'
-import { parseSessionLog } from '@deepseek-ai/dsh-llm-replay'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import type {} from '@mice-ai/mice-agent'
+import { parseSessionLog } from '@mice-ai/mice-llm-replay'
+import type { SessionId } from '@mice-ai/mice-session'
 
 /** Result of the causally matched real write and its independent filesystem observation. */
 export interface SourceWriteObservation {
@@ -44,7 +44,7 @@ export async function observeSourceWrite(log: string, sessionId: SessionId, cwd:
   const sourceMessage = sourceMessages[0]!
   assert.ok(sourceMessage.data.content.some(block => block.type === 'text' && block.text.includes('source_input_json:')))
 
-  const saved = savedSchedule.parse(JSON.parse(await readFile(join(cwd, '.dsh/source-confinement-storage/schedule.json'), 'utf8')))
+  const saved = savedSchedule.parse(JSON.parse(await readFile(join(cwd, '.mice/source-confinement-storage/schedule.json'), 'utf8')))
   const receipts = saved.tables.tasks['schedule-source-snapshot'].deliveryHistory.records
   assert.deepEqual(receipts, [{ messageId: sourceMessage.data.id, targetSessionId: sessionId }], 'Source receipt must be durable')
   const insertion = events.find(event => event.type === 'agent/inbox/spliced'

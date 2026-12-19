@@ -2,10 +2,10 @@ import { existsSync } from 'node:fs'
 import { access, mkdir, readdir, rm, symlink, writeFile } from 'node:fs/promises'
 import { basename, join, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { pluginRecordOf } from '@deepseek-ai/dsh-session-store'
+import { pluginRecordOf } from '@mice-ai/mice-session-store'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import { FsError } from '@deepseek-ai/dsh-fs'
+import type { Context } from '@mice-ai/cordis'
+import { FsError } from '@mice-ai/mice-fs'
 import WorktreeService from '../src/index.ts'
 import type { RestoreWorktreeRequest } from '../src/index.ts'
 import { contents, git, harness, repository, testAgent } from './harness.ts'
@@ -258,7 +258,7 @@ describe('creating and entering retained worktrees', () => {
     ctx = await harness(root)
     const agent = await testAgent(ctx, root, 'session-6B1F02C4-61de-44ee-813f-1191894bc2c5')
     const created = await ctx.worktrees.create(agent)
-    expect(created.branch).toMatch(/^dsh-6b1f02c4-[0-9a-f]{4}$/)
+    expect(created.branch).toMatch(/^mice-6b1f02c4-[0-9a-f]{4}$/)
     expect(created.path).toBe(join(root, '.agents/worktrees', created.branch))
   })
 

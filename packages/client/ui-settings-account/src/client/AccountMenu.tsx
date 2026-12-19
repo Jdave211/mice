@@ -2,8 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   Toast, Menu, IconEllipsisOutlineMedium, IconPaperPlaneOutlineRegular, IconSettingsOutlineRegular, IconUserOutlineRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+} from '@mice-ai/mice-client-ui-primitives/client'
+import type { InjectFace, PropsLocale, PropsRuntime } from '@mice-ai/mice-client-ui-slots/client'
 import type { AccountSectionInjected } from './AccountSection.tsx'
 import { SignOutDialog } from './SignOutDialog.tsx'
 import { SignInDialog } from './SignInDialog.tsx'
@@ -63,7 +63,7 @@ export function AccountMenu({
   const dismissSignInNotice = useCallback((): void => { setSignInNotice(0) }, [])
   const dismissExpiryNotice = useCallback((): void => { setExpiryNotice(false) }, [])
   const closeSignIn = useCallback((): void => { showLogin(false) }, [showLogin])
-  const signInWithApiKey = useCallback((): void => { showLogin(false); openOnboarding('deepseek-official') }, [openOnboarding, showLogin])
+  const signInWithApiKey = useCallback((): void => { showLogin(false); openOnboarding('compat-official') }, [openOnboarding, showLogin])
   const closeSignOut = useCallback((): void => { setSignOutImpact(undefined) }, [])
   return <div className={css.root} data-inset={signedIn && wide}>
     {signInNotice > 0 && <Toast key={signInNotice} text={t('modelSignInRequired')} onDone={dismissSignInNotice} />}

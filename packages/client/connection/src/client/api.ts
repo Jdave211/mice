@@ -9,9 +9,9 @@ export type {
   ServerResponse,
 } from '../rpc.ts'
 export { RpcId, transportError } from '../rpc.ts'
-export type { SessionId, SessionEvent } from '@deepseek-ai/dsh-session/types'
-export type { MessageId } from '@deepseek-ai/dsh-llm/types'
-export type { ContentBlock, StreamChunk } from '@deepseek-ai/dsh-llm/types'
+export type { SessionId, SessionEvent } from '@mice-ai/mice-session/types'
+export type { MessageId } from '@mice-ai/mice-llm/types'
+export type { ContentBlock, StreamChunk } from '@mice-ai/mice-llm/types'
 
 import type { RpcResponse, RpcResult } from '../rpc.ts'
 

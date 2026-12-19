@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Terminal interactif",
+    "description": "Agent de codage interactif en terminal de Mice pour modèles locaux : REPL en flux, état d’activité, trace des outils, approbations, mémoire, navigateur, plugins et sessions persistantes."
+  }
+}

@@ -3,13 +3,13 @@ description: "The keyless Bing HTML search provider for ctx.web: a zero-configur
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-web-search-bing
+# @mice-ai/mice-web-search-bing
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-With `dsh-web-search-bing`, the harness searches the web through Bing's public HTML results page and needs no API key or account. It registers the `bing` search provider in `ctx.web` and is the default search path for the shipped `local`, `local-tui`, and `local-web` profiles when no SearXNG URL is configured. One failed HTTP, transport, or timeout response becomes a structured `WebError`; valid pages yield citeable source links and snippets.
+With `mice-web-search-bing`, the harness searches the web through Bing's public HTML results page and needs no API key or account. It registers the `bing` search provider in `ctx.web` and is the default search path for the shipped `local`, `local-tui`, and `local-web` profiles when no SearXNG URL is configured. One failed HTTP, transport, or timeout response becomes a structured `WebError`; valid pages yield citeable source links and snippets.
 
 ## Table of Contents
 
@@ -24,27 +24,27 @@ With `dsh-web-search-bing`, the harness searches the web through Bing's public H
 <a id="use-this-package"></a>
 ## Use this package
 
-The local profiles mount this provider automatically. To mount it in another composition, place it beside `dsh-web` and `dsh-tool-web` and select `bing` as the search provider.
+The local profiles mount this provider automatically. To mount it in another composition, place it beside `mice-web` and `mice-tool-web` and select `bing` as the search provider.
 
 ```yaml
-- name: '@deepseek-ai/dsh-web'
+- name: '@mice-ai/mice-web'
   config:
     fetchProvider: http
     searchProvider: bing
-- name: '@deepseek-ai/dsh-web-fetch-http'
-- name: '@deepseek-ai/dsh-web-search-bing'
+- name: '@mice-ai/mice-web-fetch-http'
+- name: '@mice-ai/mice-web-search-bing'
   config:
     timeoutMs: 15000
-- name: '@deepseek-ai/dsh-tool-web'
+- name: '@mice-ai/mice-tool-web'
 ```
 
 | Field | Default | Meaning |
 |---|---|---|
-| `endpoint` | `$DSH_BING_URL` or `https://www.bing.com/search` | HTML search endpoint URL; must use http or https |
+| `endpoint` | `$MICE_BING_URL` or `https://www.bing.com/search` | HTML search endpoint URL; must use http or https |
 | `timeoutMs` | `15000` | Positive per-search timeout in milliseconds |
 | `market` | omitted | Optional Bing market parameter, such as `en-US` |
 
-Set `DSH_SEARXNG_URL` on the local profiles to switch from this provider to the self-hosted SearXNG provider. Invalid endpoints or non-positive timeouts reject the plugin at load.
+Set `MICE_SEARXNG_URL` on the local profiles to switch from this provider to the self-hosted SearXNG provider. Invalid endpoints or non-positive timeouts reject the plugin at load.
 
 <a id="understand-the-implementation"></a>
 ## Understand the implementation
@@ -58,11 +58,11 @@ Set `DSH_SEARXNG_URL` on the local profiles to switch from this provider to the 
 
 #### What the model sees
 
-This provider adds no prompt or schema. [`dsh-tool-web`](../tool-web/README.md) renders returned sources into `web_search` results; a provider failure becomes a `WebError` surfaced as a structured error tool result. The provider description appears only in provider-selection surfaces, not in model requests.
+This provider adds no prompt or schema. [`mice-tool-web`](../tool-web/README.md) renders returned sources into `web_search` results; a provider failure becomes a `WebError` surfaced as a structured error tool result. The provider description appears only in provider-selection surfaces, not in model requests.
 
 #### Token effect
 
-Zero prompt tokens. A search adds only the formatted search result within `dsh-tool-web`'s configured source and summary caps.
+Zero prompt tokens. A search adds only the formatted search result within `mice-tool-web`'s configured source and summary caps.
 
 #### KV Cache effect
 
@@ -72,7 +72,7 @@ Independent of the model request prefix; a search result appends to conversation
 
 - **HTML result page dependency.** Bing can change its markup or return bot/challenge pages without notice; in that case the provider returns no sources or a structured error. Point `endpoint` at a compatible mirror or switch to SearXNG when this matters.
 - **No availability probe.** `available()` is configuration-only, so network failures surface at call time rather than hiding the tool.
-- **Single query per request.** The provider executes one query per `search()` call; multi-query batching and de-duplication belong to `dsh-tool-web`.
+- **Single query per request.** The provider executes one query per `search()` call; multi-query batching and de-duplication belong to `mice-tool-web`.
 
 <a id="dev-note"></a>
 ### Dev Note

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import clsx from 'clsx'
-import type { WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
-import { workspaceDisplayTitle } from '@deepseek-ai/dsh-api-workspace-controller/default-workspace'
+import type { WorkspaceId } from '@mice-ai/mice-workspace/types'
+import { workspaceDisplayTitle } from '@mice-ai/mice-api-workspace-controller/default-workspace'
 import type { ConversationContentProps, ConversationViewsProps, InputZone } from '../contract/slots.ts'
 import { HeroShell, WorkspaceChip, workspaceLabel } from './EmptyHero.tsx'
 import css from './ConversationRoot.module.css'
@@ -43,14 +43,14 @@ export function ConversationContent(props: ConversationContentProps) {
   const pickerAnchor = useRef<HTMLButtonElement>(null)
 
   // Publishes the two live measurements floating View chrome reads off the
-  // scroll body: the seat's height as --dsh-composer-height, so controls clear
+  // scroll body: the seat's height as --mice-composer-height, so controls clear
   // the composer as it grows, and the scrollport's own height as
-  // --dsh-conversation-viewport-height, so a control can sit in the band the
+  // --mice-conversation-viewport-height, so a control can sit in the band the
   // seat leaves visible. Both are registered inheriting properties
   // (ConversationRoot.module.css) written as computed pixels; readers keep
   // their 100dvh/152px fallbacks. The transcript and the composer seat reset
   // them, so only the floating chrome is restyled. The scrollport's width goes
-  // on the body as --dsh-conversation-viewport-width, where the end reserve's
+  // on the body as --mice-conversation-viewport-width, where the end reserve's
   // lengths derive from it for the scrollport and the width handles alike; the
   // width counts the scrollport's padding, so the inset it sizes does not
   // change it. Callback ref, not an effect; stable identity prevents observer
@@ -73,17 +73,17 @@ export function ConversationContent(props: ConversationContentProps) {
     seatObserver.current = new ResizeObserver(() => {
       if (seat.offsetHeight !== seatHeight) {
         seatHeight = seat.offsetHeight
-        scroller.style.setProperty('--dsh-composer-height', `${seatHeight}px`)
+        scroller.style.setProperty('--mice-composer-height', `${seatHeight}px`)
       }
       if (scroller.clientHeight !== viewportHeight) {
         viewportHeight = scroller.clientHeight
-        scroller.style.setProperty('--dsh-conversation-viewport-height', `${viewportHeight}px`)
+        scroller.style.setProperty('--mice-conversation-viewport-height', `${viewportHeight}px`)
       }
       // The body is an ancestor of the whole transcript: write its property only when the width changes,
       // not on every report of the composer's height.
       if (scroller.clientWidth === width) return
       width = scroller.clientWidth
-      content.style.setProperty('--dsh-conversation-viewport-width', `${width}px`)
+      content.style.setProperty('--mice-conversation-viewport-width', `${width}px`)
     })
     seatObserver.current.observe(seat)
     // The scrollport's border box: its end inset changes only the content box, and no published length depends on that.

@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 /** Notification integration shares the account plugin's single state stream. */
 import { afterEach, beforeEach, expect, onTestFinished, vi } from 'vitest'
-import { ok } from '@deepseek-ai/dsh-remote-mock'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
-import { createClientTest, type TestClient, webApp } from '@deepseek-ai/dsh-client-test-runtime/src/assembly/index.ts'
-import type { AccountNotificationBatch, AccountNotificationId, AccountDetails, AccountView, SignInAttemptId } from '@deepseek-ai/dsh-deepseek-account/types'
-import type { AccountSectionInjected } from '@deepseek-ai/dsh-client-ui-settings-account/client'
+import { ok } from '@mice-ai/mice-remote-mock'
+import { RemoteError } from '@mice-ai/mice-typert-protocol'
+import { createClientTest, type TestClient, webApp } from '@mice-ai/mice-client-test-runtime/src/assembly/index.ts'
+import type { AccountNotificationBatch, AccountNotificationId, AccountDetails, AccountView, SignInAttemptId } from '@mice-ai/mice-compat-account/types'
+import type { AccountSectionInjected } from '@mice-ai/mice-client-ui-settings-account/client'
 import type { AccountNotificationsInjected } from '../src/client/AccountNotifications.tsx'
-import type { Context } from '@deepseek-ai/cordis'
-import { syncedConfig } from '@deepseek-ai/dsh-client-test-runtime'
+import type { Context } from '@mice-ai/cordis'
+import { syncedConfig } from '@mice-ai/mice-client-test-runtime'
 import { apply as notificationsApply, inject as notificationsInject } from '../src/client/index.ts'
 import type { AccountNotificationsConfig } from '../src/types.ts'
 import { notification } from './notification-fixture.ts'
@@ -16,13 +16,13 @@ import { notification } from './notification-fixture.ts'
 const it = createClientTest({ roster: webApp })
 /** The same composition with a one-second initial polling delay synced from the Host. */
 const itWithInterval = createClientTest({ roster: webApp, provide: {
-  '@deepseek-ai/dsh-client-ui-account-notifications': { inject: notificationsInject, apply: (ctx: Context) => {
+  '@mice-ai/mice-client-ui-account-notifications': { inject: notificationsInject, apply: (ctx: Context) => {
     notificationsApply(ctx, syncedConfig<AccountNotificationsConfig>({ notificationPollIntervalMs: 1_000 }))
   } },
 } })
-const SELF = '@deepseek-ai/dsh-client-ui-settings-account'
+const SELF = '@mice-ai/mice-client-ui-settings-account'
 const view: AccountView = { status: 'signed-out', attempt: null,
-  links: { usageUrl: 'https://platform.deepseek.com/usage', topUpUrl: 'https://platform.deepseek.com/top_up' } }
+  links: { usageUrl: 'https://platform.mice.ai/usage', topUpUrl: 'https://platform.mice.ai/top_up' } }
 const stored: AccountView = { ...view, status: 'credential-stored' }
 function bonus(orderId: string, message = 'Awarded 5.00'): AccountNotificationBatch {
   return { nextPollAfterSeconds: 300, notifications: [notification(orderId, { body: message, displayUntil: '2099-01-01T00:00:00Z' })] }
@@ -35,11 +35,11 @@ function notificationOperations(c: TestClient): AccountNotificationsInjected {
   const injected: object = c.ctx.slots.entries('settings.launcher.notifications')[0]!.inject!()
   return injected as AccountNotificationsInjected
 }
-beforeEach(() => { vi.stubEnv('DSH_CLIENT_VERSION', '0.0.0-test') })
+beforeEach(() => { vi.stubEnv('MICE_CLIENT_VERSION', '0.0.0-test') })
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks() })
 
 it('reads the unnotified bonus in the active locale and acknowledges only after the card renders', async ({ start }) => {
-  vi.stubGlobal('dshDesktop', {})
+  vi.stubGlobal('miceDesktop', {})
   const c = await start()
   const orderId = '4c1b0000-0000-4000-8000-000000000000'
   c.mock.remote.account.getNotifications.mockResolvedValue(ok(bonus(orderId)))
@@ -122,12 +122,12 @@ it('clears notification cards and ignores old event failures when credentials ch
     await vi.advanceTimersByTimeAsync(3_000)
     expect(c.mock.remote.account.reportNotificationEvent).toHaveBeenCalledTimes(1)
     expect(c.mock.remote.account.getNotifications).toHaveBeenCalledTimes(2)
-    expect(log).toHaveBeenCalledWith('[deepseek-account] notification read failed; retaining cards and retrying on the next poll')
+    expect(log).toHaveBeenCalledWith('[compat-account] notification read failed; retaining cards and retrying on the next poll')
   } finally { vi.useRealTimers() }
 }, 60_000)
 
 it('keeps the notice without retrying its event across repeated signed-in frames', async ({ start }) => {
-  vi.stubGlobal('dshDesktop', {})
+  vi.stubGlobal('miceDesktop', {})
   const c = await start()
   const orderId = '4c1b0000-0000-4000-8000-000000000000' as AccountNotificationId
   c.mock.remote.account.getNotifications.mockResolvedValue(ok(bonus(orderId)))
@@ -148,12 +148,12 @@ it('keeps the notice without retrying its event across repeated signed-in frames
     expect(c.mock.remote.account.getNotifications).toHaveBeenCalledOnce()
     expect(c.mock.remote.account.reportNotificationEvent).toHaveBeenCalledOnce()
     expect(log).toHaveBeenCalledWith(
-      '[deepseek-account] notification event report failed; keeping local state without retry', { event: 'displayed' })
+      '[compat-account] notification event report failed; keeping local state without retry', { event: 'displayed' })
   } finally { vi.useRealTimers() }
 }, 60_000)
 
 it('keeps the notice absent when the bonus read is refused, then shows the next read', async ({ start }) => {
-  vi.stubGlobal('dshDesktop', {})
+  vi.stubGlobal('miceDesktop', {})
   const c = await start()
   const actions = operations(c)
   const orderId = '4c1b0000-0000-4000-8000-000000000000'
@@ -172,7 +172,7 @@ it('keeps the notice absent when the bonus read is refused, then shows the next 
 }, 60_000)
 
 it('drops the previous account notice and stops reading after sign-out', async ({ start }) => {
-  vi.stubGlobal('dshDesktop', {})
+  vi.stubGlobal('miceDesktop', {})
   const c = await start()
   const actions = operations(c)
   c.mock.remote.account.getNotifications.mockResolvedValue(ok(bonus('4c1b0000-0000-4000-8000-000000000001')))
@@ -190,7 +190,7 @@ it('drops the previous account notice and stops reading after sign-out', async (
 }, 60_000)
 
 it('refreshes balances and notifications immediately on Settings entry', async ({ start }) => {
-  vi.stubGlobal('dshDesktop', {})
+  vi.stubGlobal('miceDesktop', {})
   const c = await start()
   const actions = operations(c)
   const balance: AccountDetails['balance'] = {
@@ -247,7 +247,7 @@ itWithInterval('replaces polling on startup, sign-in and Settings entry and stop
 }, 60_000)
 
 it('publishes a failed balance from a Settings entry without dropping the bonus read', async ({ start }) => {
-  vi.stubGlobal('dshDesktop', {})
+  vi.stubGlobal('miceDesktop', {})
   const c = await start()
   const actions = operations(c)
   c.mock.remote.account.getBalance.mockResolvedValueOnce({ ok: false, error: new RemoteError('gateway/internal', 'offline', {}) })
@@ -261,7 +261,7 @@ it('publishes a failed balance from a Settings entry without dropping the bonus 
 }, 60_000)
 
 it('refreshes consumed notification content on a locale change without reading the unconsumed list again', async ({ start }) => {
-  vi.stubGlobal('dshDesktop', {})
+  vi.stubGlobal('miceDesktop', {})
   const c = await start()
   const id = '4c1b0000-0000-4000-8000-000000000000'
   c.mock.remote.account.getNotifications.mockResolvedValue(ok(bonus(id)))
@@ -296,7 +296,7 @@ it('retains notification content when the localization RPC is refused', async ({
     applies: 'live', secrets: [], revision: 1,
   }))
   c.ctx.locale.setLocale('zh')
-  await vi.waitFor(() => { expect(output).toHaveBeenCalledWith('[deepseek-account] notification content read failed') })
+  await vi.waitFor(() => { expect(output).toHaveBeenCalledWith('[compat-account] notification content read failed') })
   expect(notificationOperations(c).hooks.notices.getSnapshot()?.[0]?.body).toBe('Awarded 5.00')
 }, 60_000)
 
@@ -332,7 +332,7 @@ it('reloads notifications without opening another account stream', async ({ star
   await c.flush()
   const stream = vi.spyOn(c.ctx.remote, '$stream')
   const before = c.mock.remote.account.getNotifications.mock.calls.length
-  await c.reload('@deepseek-ai/dsh-client-ui-account-notifications')
+  await c.reload('@mice-ai/mice-client-ui-account-notifications')
   await c.flush()
   expect(stream).not.toHaveBeenCalled()
   expect(c.mock.remote.account.getNotifications).toHaveBeenCalledTimes(before + 1)

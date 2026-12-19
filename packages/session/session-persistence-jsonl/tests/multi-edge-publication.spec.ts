@@ -1,17 +1,17 @@
 /** Durable composition of historical chunk collapse and V3 system/reference migration. */
 
-import { Context } from '@deepseek-ai/cordis'
-import { MemorySessionDataService, replaySessionFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionHeader } from '@deepseek-ai/dsh-session'
-import { createSessionFormatCatalog } from '@deepseek-ai/dsh-session-format'
-import { releasedV0SessionFormatCodec, releasedV1SessionFormatCodec, sessionFormatV0ToV1 } from '@deepseek-ai/dsh-session-format-v0-to-v1'
+import { Context } from '@mice-ai/cordis'
+import { MemorySessionDataService, replaySessionFixture } from '@mice-ai/mice-agent-loop-testkit'
+import { SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq } from '@mice-ai/mice-session'
+import type { SessionEvent, SessionHeader } from '@mice-ai/mice-session'
+import { createSessionFormatCatalog } from '@mice-ai/mice-session-format'
+import { releasedV0SessionFormatCodec, releasedV1SessionFormatCodec, sessionFormatV0ToV1 } from '@mice-ai/mice-session-format-v0-to-v1'
 import {
   assertReleasedV2Header, RELEASED_V2_EVENT_TYPES, releasedV2SessionFormatCodec,
   restoreReleasedV2Artifact, sessionFormatV1ToV2,
-} from '@deepseek-ai/dsh-session-format-v1-to-v2'
-import { SessionFormatUnsupportedError } from '@deepseek-ai/dsh-session-persistence'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
+} from '@mice-ai/mice-session-format-v1-to-v2'
+import { SessionFormatUnsupportedError } from '@mice-ai/mice-session-persistence'
+import * as JsonlSessionPersistence from '@mice-ai/mice-session-persistence-jsonl'
 import { appendFile, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
@@ -20,7 +20,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { JsonlGenerationSourceChangedError } from '../src/generation.ts'
 import { generationLogPath, type JsonlCompression } from '../src/format.ts'
 import { compressZstdFrame, decompressZstdFrame, scanZstdFrames } from '../src/zstd.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
 const id = brandString<SessionId>('multi-edge-seeded')
 const config = { provider: 'mock', model: 'mock' }
@@ -100,7 +100,7 @@ async function mount(root: string, compression: JsonlCompression) {
 }
 
 async function seed(version: 0 | 1, compression: JsonlCompression, refuse = false) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-multi-edge-publication-'))
+  const root = await mkdtemp(join(tmpdir(), 'mice-multi-edge-publication-'))
   roots.push(root)
   const path = generationLogPath(root, undefined, id, version, compression)
   await mkdir(dirname(path), { recursive: true })

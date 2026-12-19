@@ -2,7 +2,7 @@
  * The host's half of one owner-authorization: a transaction the page starts here, a single-use code the
  * Relay issues on its own origin, and the verifier only this host holds.
  *
- * The owner authorizes one DSH instance to be reported by one Relay address. The long-term credential
+ * The owner authorizes one MICE instance to be reported by one Relay address. The long-term credential
  * never travels through the browser: the owner signs in on the Relay in any browser, the Relay holds the
  * code it issues for this transaction, and this host collects that code and redeems it over TLS with the
  * PKCE verifier that never left the process. The page that began the transaction reads its settlement
@@ -11,7 +11,7 @@
  */
 
 import { createHash, randomBytes } from 'node:crypto'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+import { assertNever } from '@mice-ai/mice-util-values'
 import type { OwnerIdentityStatus } from '../owner-identity.ts'
 
 /** Why one owner-authorization attempt was refused. */

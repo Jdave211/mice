@@ -173,13 +173,13 @@ napi_value open(napi_env env, napi_callback_info info) {
   // limit is the delivery capacity. Its two threads are the reader, which releases it on exit, and `finish_on_main`,
   // which aborts it.
   auto deliver_holder = new Holder(value);
-  if (napi_create_threadsafe_function(env, args[1], nullptr, string(env, "DSH shared-texture ingress"), kDeliveryCapacity, 2,
+  if (napi_create_threadsafe_function(env, args[1], nullptr, string(env, "MICE shared-texture ingress"), kDeliveryCapacity, 2,
       deliver_holder, holder_finalized, deliver_holder, dispatch, &value->deliver) != napi_ok) {
     delete deliver_holder;
     return addon::fail(env, "Cannot create the shared-texture delivery function");
   }
   auto done_holder = new Holder(value);
-  if (napi_create_threadsafe_function(env, args[1], nullptr, string(env, "DSH shared-texture ingress completion"), 0, 1, done_holder,
+  if (napi_create_threadsafe_function(env, args[1], nullptr, string(env, "MICE shared-texture ingress completion"), 0, 1, done_holder,
       done_finalized, value.get(),
       [](napi_env env, napi_value callback, void* context, void*) { finish_on_main(static_cast<Ingress*>(context), env ? callback : nullptr); },
       &value->done) != napi_ok) {

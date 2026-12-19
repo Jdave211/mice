@@ -3,53 +3,53 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/llm-streaming.md
 /llm-streaming:
-  en: 989057ec9786a505
-  zh: 03e20367da473086
+  en: 7d8b64e22f7a6407
+  zh: f79a7424239d87b1
 /llm-streaming/content-blocks-and-messages:
-  en: 451f5a4094996447
-  zh: 2cbbb538d1159066
+  en: c6a38cd196ab3942
+  zh: 2d6d70a3a9bb4a21
 /llm-streaming/streamchunk-the-raw-protocol:
   en: a18fe401763efde4
   zh: ef59a76d9c694654
 /llm-streaming/compact-assistant-streams:
-  en: ab4ea0563524a379
-  zh: fb1ba6e5a69adef7
+  en: dfbc325a0bd4cd95
+  zh: 43bba53274e0aadb
 /llm-streaming/llmfailure:
   en: 13415501869b4ca9
   zh: 723c7533cce3d1d6
 /llm-streaming/request-image-pricing:
-  en: 10598e1a98262415
-  zh: 7fb85b22174a1497
+  en: 8363acacccd2c75b
+  zh: d7b8f1ee6f1e8e76
 /llm-streaming/the-adapter-contract:
-  en: f9dacddf34a48d66
-  zh: 1a426c55909c081f
+  en: 1b11e9a1c7dc528d
+  zh: 437a5e348b962e35
 /llm-streaming/resolvedretrypolicy:
-  en: cbab49d689311d4d
-  zh: 76246140eabaa55e
+  en: 1173a93c463f43dd
+  zh: 64d1fd30712a0275
 /llm-streaming/appidentity-app-attribution:
-  en: fbe63500e4eea1f9
-  zh: ae55da1a7e22be3a
+  en: bd7287d7461c89c5
+  zh: af1691c3a31a4c0b
 /llm-streaming/tokenusage:
-  en: 0b09c6d47136d922
-  zh: f43a4502c4c3bfff
+  en: d23b431c837cf859
+  zh: 93849b7383c847a6
 /llm-streaming/blockassembler:
   en: 58dec2259b0b1c6f
   zh: fc99fe965acaabf3
 /llm-streaming/the-model-request:
-  en: b7f90b15ee055c8a
-  zh: c0a3543ae86a8d98
+  en: c10fe2550ca20ed9
+  zh: 1a0d2d8881f76ab3
 /llm-streaming/the-model-request/the-request-envelope-llmcallconfig-and-the-logged-header:
-  en: 311300c9bb9e2f12
-  zh: 1026adb49779ce60
-/llm-streaming/official-deepseek-request-extensions:
-  en: 805f392a0ac8f683
-  zh: d27b2b4beeb0810a
+  en: 168ad814995d3dc1
+  zh: da00a6266afc2e0c
+/llm-streaming/official-mice-request-extensions:
+  en: 407ac3b3d25d4543
+  zh: e50def6be190765d
 /llm-streaming/pi-ai-request-headers:
-  en: 8c140f9c5a799f01
-  zh: f66b895594247e92
+  en: ba607fb1025b07ce
+  zh: 99c58564a16da79d
 /llm-streaming/pi-ai-provider-rows:
-  en: 160e17e0f716a143
-  zh: f36e7482282b221f
+  en: bcd7c509d1db764c
+  zh: 90ece51f16ab4653
 /llm-streaming/service-and-provider-contracts:
-  en: 8dc79d4cc82824c2
-  zh: 3ebabd3a117ad717
+  en: 66fc2e1b9908b6fe
+  zh: 7da17c16ba2c19ea

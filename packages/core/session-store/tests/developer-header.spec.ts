@@ -1,15 +1,15 @@
 import { memoryContext } from './context.ts'
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@mice-ai/cordis'
 import { fixtureRestored, fixtureSession } from './fixtures.ts'
 /** Tool additions bind to one historical request header across Session lifecycle paths. */
 import { describe, expect, it } from 'vitest'
-import { createDeveloperMessage } from '@deepseek-ai/dsh-llm'
-import type { ToolSchema } from '@deepseek-ai/dsh-llm'
-import { type SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import { buildForkSeed } from '@deepseek-ai/dsh-session'
+import { createDeveloperMessage } from '@mice-ai/mice-llm'
+import type { ToolSchema } from '@mice-ai/mice-llm'
+import { type SessionId, SessionLogOffset, SessionSeq } from '@mice-ai/mice-session'
+import type { SessionEvent } from '@mice-ai/mice-session'
+import { buildForkSeed } from '@mice-ai/mice-session'
 import { foldSurface } from '../src/surface.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
 const first: ToolSchema = { name: 'search', description: 'First', parameters: { type: 'object' } }
 const second: ToolSchema = { name: 'search', description: 'Second', parameters: { properties: { query: { type: 'string' } } } }

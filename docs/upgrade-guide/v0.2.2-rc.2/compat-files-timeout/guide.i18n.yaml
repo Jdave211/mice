@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-rc.2/compat-files-timeout/guide.md
+/:
+  en: d37685066cb2ece9
+  zh: 4c5a304f23e7ec12
+/mice-image-upload-timeout:
+  en: 1c40e8a33bfabba4
+  zh: cb03eb246b032398
+/mice-image-upload-timeout/change:
+  en: 2fcab2b99d847c24
+  zh: e7b7a7104ebffa68
+/mice-image-upload-timeout/migration:
+  en: 36b36996f27d930f
+  zh: 8cc425b6aa86fb53

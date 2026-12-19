@@ -5,13 +5,13 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { expect, it } from 'vitest'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { initialShortcutConfig, parseShortcutDefinitions, parseShortcutEdit } from '@deepseek-ai/dsh-client-shortcuts/protocol'
-import type { DesktopShortcutInput, DesktopShortcutsApi, ShortcutCommandId, ShortcutRevision } from '@deepseek-ai/dsh-client-shortcuts/protocol'
+import type { SessionId } from '@mice-ai/mice-session'
+import { initialShortcutConfig, parseShortcutDefinitions, parseShortcutEdit } from '@mice-ai/mice-client-shortcuts/protocol'
+import type { DesktopShortcutInput, DesktopShortcutsApi, ShortcutCommandId, ShortcutRevision } from '@mice-ai/mice-client-shortcuts/protocol'
 import { desktopKeybindings } from '../../desktop/src/keybindings.ts'
 import { acknowledgeReloadConnectionLoss, compareOrRefreshGolden, launchWebScaffold, seedSession, watchConsole, webSnapshotMode } from './scaffold.ts'
 import { writeComposerDraft } from './support.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
 declare global {
   interface Window {
@@ -29,7 +29,7 @@ it.each([
   { platform: 'macos', marker: 'darwin', primary: 'Meta' },
   { platform: 'windows', marker: 'win32', primary: 'Control' },
 ] as const)('records, persists and prioritizes $platform Desktop single keys and chords over recorded history', async ({ platform, marker, primary }) => {
-  const userData = await mkdtemp(join(tmpdir(), 'dsh-shortcuts-desktop-'))
+  const userData = await mkdtemp(join(tmpdir(), 'mice-shortcuts-desktop-'))
   let snapshot = initialShortcutConfig()
   const persistence = desktopKeybindings(userData, platform, (value) => { snapshot = value })
   try {
@@ -53,7 +53,7 @@ it.each([
           const fixture = { recording: false, closedWindows: 0,
             deliver(input: DesktopShortcutInput) { for (const listener of listeners) listener(input) },
           }
-          Object.assign(window, { shortcutFixture: fixture, dshDesktop: { protocolVersion: 1,
+          Object.assign(window, { shortcutFixture: fixture, miceDesktop: { protocolVersion: 1,
             shortcuts: {
               get: window.desktopShortcutsGet, edit: window.desktopShortcutsEdit,
               recording: async (active: boolean) => { fixture.recording = active }, subscribe: () => () => {},
@@ -142,9 +142,9 @@ it.each([
         const readFontSizes = () => page.evaluate(() => {
           const style = document.body.style
           return {
-            text: Number.parseInt(style.getPropertyValue('--dsh-content-font-size'), 10),
-            code: Number.parseInt(style.getPropertyValue('--dsh-code-font-size'), 10),
-            terminal: Number.parseInt(style.getPropertyValue('--dsh-terminal-font-size'), 10),
+            text: Number.parseInt(style.getPropertyValue('--mice-content-font-size'), 10),
+            code: Number.parseInt(style.getPropertyValue('--mice-code-font-size'), 10),
+            terminal: Number.parseInt(style.getPropertyValue('--mice-terminal-font-size'), 10),
           }
         })
         const defaults = { text: 14, code: 11, terminal: 13 }
@@ -211,7 +211,7 @@ it.each([
           }
           await page.getByRole('dialog', { name, exact: true }).waitFor({ state: 'hidden' })
           expect(await page.evaluate(() => window.shortcutFixture.closedWindows)).toBe(0)
-          expect(await page.evaluate(() => document.activeElement?.hasAttribute('data-dsh-automatic-focus'))).toBe(true)
+          expect(await page.evaluate(() => document.activeElement?.hasAttribute('data-mice-automatic-focus'))).toBe(true)
           expect((await automaticFocusStyle()).outline).toBe('none')
         }
         await deliverPrimary('Comma')
@@ -231,7 +231,7 @@ it.each([
         expect(await page.evaluate(() => Number.parseFloat(getComputedStyle(document.activeElement!).outlineWidth))).toBeGreaterThan(0)
         await deliverPrimary('Comma')
         await settings.waitFor({ state: 'hidden' })
-        expect(await page.evaluate(() => document.activeElement?.hasAttribute('data-dsh-automatic-focus'))).toBe(true)
+        expect(await page.evaluate(() => document.activeElement?.hasAttribute('data-mice-automatic-focus'))).toBe(true)
         expect((await automaticFocusStyle()).outline).toBe('none')
         const dialogsAfterSettingsToggle = await page.getByRole('dialog').count()
         expect(dialogsAfterSettingsToggle).toBe(0)
@@ -253,7 +253,7 @@ it.each([
         const referenceShadow = await dialog.evaluate(node => getComputedStyle(node).boxShadow)
         await deliverPrimary('Slash')
         await dialog.waitFor({ state: 'hidden' })
-        expect(await page.evaluate(() => document.activeElement?.hasAttribute('data-dsh-automatic-focus'))).toBe(true)
+        expect(await page.evaluate(() => document.activeElement?.hasAttribute('data-mice-automatic-focus'))).toBe(true)
         expect((await automaticFocusStyle()).outline).toBe('none')
         const dialogsAfterReferenceToggle = await page.getByRole('dialog').count()
         expect(dialogsAfterReferenceToggle).toBe(0)
@@ -286,7 +286,7 @@ it.each([
         expect(await settings.isVisible()).toBe(true)
         const settingsAfterReferenceToggle = await modalState()
         expect(settingsAfterReferenceToggle).toEqual({ focused: 'Settings', foreground: 'Settings' })
-        expect(await selectedCategory.getAttribute('data-dsh-automatic-focus')).toBe('')
+        expect(await selectedCategory.getAttribute('data-mice-automatic-focus')).toBe('')
         expect(await automaticFocusStyle()).toEqual(noFocusRing)
         await openReference()
         await dialog.waitFor()
@@ -295,7 +295,7 @@ it.each([
         const settingsAfterClose = await modalState()
         expect(settingsAfterClose).toEqual({ focused: 'Settings', foreground: 'Settings' })
         expect(await automaticFocusStyle()).toEqual(noFocusRing)
-        expect(await selectedCategory.getAttribute('data-dsh-automatic-focus')).toBe('')
+        expect(await selectedCategory.getAttribute('data-mice-automatic-focus')).toBe('')
         expect(await settings.evaluate(node => getComputedStyle(node).boxShadow)).toBe(settingsShadow)
         await closeModal('Settings')
         const closedWindows = await page.evaluate(() => window.shortcutFixture.closedWindows)

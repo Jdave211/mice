@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Playwright web search",
+    "description": "Headless Playwright browser search provider for the Mice web capability."
+  }
+}

@@ -20,19 +20,19 @@ function declarationsOf(selector: string): string[] {
 
 describe('Turn rail measurement inputs', () => {
   it('stops the end inset at the rail, which never reads it', () => {
-    expect(declarationsOf('.slot')).toContain('--dsh-chat-end-inset: initial')
+    expect(declarationsOf('.slot')).toContain('--mice-chat-end-inset: initial')
   })
 
   it('keeps the composer and viewport heights flowing to the frame that measures the rail band', () => {
-    expect(declarationsOf('.slot').some(declaration => /^--dsh-(composer-height|conversation-viewport-height):/.test(declaration))).toBe(false)
+    expect(declarationsOf('.slot').some(declaration => /^--mice-(composer-height|conversation-viewport-height):/.test(declaration))).toBe(false)
     expect(declarationsOf('.frame')).toContain(
-      '--turn-rail-band: calc(var(--dsh-conversation-viewport-height, 100dvh) - var(--dsh-composer-height, 152px))',
+      '--turn-rail-band: calc(var(--mice-conversation-viewport-height, 100dvh) - var(--mice-composer-height, 152px))',
     )
   })
 
   it('stops the heights and the band at the scroller, so the marks below it read none of them', () => {
     expect(declarationsOf('.scroller')).toEqual(expect.arrayContaining([
-      '--dsh-composer-height: initial', '--dsh-conversation-viewport-height: initial', '--turn-rail-band: initial',
+      '--mice-composer-height: initial', '--mice-conversation-viewport-height: initial', '--turn-rail-band: initial',
     ]))
     // The scroller takes the frame's computed cap, not the band itself.
     expect(declarationsOf('.scroller')).toContain('max-height: inherit')

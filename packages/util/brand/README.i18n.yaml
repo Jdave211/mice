@@ -5,42 +5,42 @@
 /:
   en: 9c53a07c1a04a19a
   zh: 1fd4666fbc6c39a8
-/deepseek-ai-dsh-brand:
-  en: 7c38b29da46ac02f
-  zh: 4548a6802dc98508
-/deepseek-ai-dsh-brand/summary:
-  en: a6ee5719ee74cc75
-  zh: 329397be6f7228be
-/deepseek-ai-dsh-brand/table-of-contents:
+/mice-ai-mice-brand:
+  en: 901bb245c8dff47b
+  zh: 0ec4592075c9a5f1
+/mice-ai-mice-brand/summary:
+  en: 422b2cf2b993a618
+  zh: 4be5b3ef1252227e
+/mice-ai-mice-brand/table-of-contents:
   en: c992e0cd2e7042d6
   zh: 2e8cd826664632d1
-/deepseek-ai-dsh-brand/use-this-package:
+/mice-ai-mice-brand/use-this-package:
   en: abdf7a28d3af06f0
   zh: 8d68807326b03898
-/deepseek-ai-dsh-brand/use-this-package/branding-a-string:
+/mice-ai-mice-brand/use-this-package/branding-a-string:
   en: 49b137dc146f5c0a
   zh: 7fe82acb5ba633e8
-/deepseek-ai-dsh-brand/use-this-package/branding-a-number:
+/mice-ai-mice-brand/use-this-package/branding-a-number:
   en: fd9617ca2804f47b
   zh: cd3c0e6bda613509
-/deepseek-ai-dsh-brand/use-this-package/when-to-brand:
-  en: 4c8008d670bf2b4d
-  zh: 1bd3dcebe557f7b0
-/deepseek-ai-dsh-brand/understand-the-implementation:
+/mice-ai-mice-brand/use-this-package/when-to-brand:
+  en: c7523ee8505f367a
+  zh: 0db5af8000a49520
+/mice-ai-mice-brand/understand-the-implementation:
   en: 98a62299f46d5050
   zh: 042d3c626e1fbe34
-/deepseek-ai-dsh-brand/understand-the-implementation/source-map:
+/mice-ai-mice-brand/understand-the-implementation/source-map:
   en: 5032eec37cf68046
   zh: 971402fa5c6c0e63
-/deepseek-ai-dsh-brand/understand-the-implementation/how-values-stay-portable:
+/mice-ai-mice-brand/understand-the-implementation/how-values-stay-portable:
   en: 6a126aa2e31591c0
   zh: c85e395cdb0bbb0e
-/deepseek-ai-dsh-brand/understand-the-implementation/why-it-stays-dependency-free:
-  en: d9731342b094bbe7
-  zh: 81d9f2e0e359d2e7
-/deepseek-ai-dsh-brand/further-exploration:
-  en: 4213546b8b921601
-  zh: ba6a6fe0ef44aabf
-/deepseek-ai-dsh-brand/dev-note:
+/mice-ai-mice-brand/understand-the-implementation/why-it-stays-dependency-free:
+  en: cf6f321f11312a41
+  zh: d855f6881a37580f
+/mice-ai-mice-brand/further-exploration:
+  en: 9f3279bfb1e27620
+  zh: 3cdcd8ec8498f631
+/mice-ai-mice-brand/dev-note:
   en: 5de1d6304e00c58f
   zh: 8d8225361cfa29e5

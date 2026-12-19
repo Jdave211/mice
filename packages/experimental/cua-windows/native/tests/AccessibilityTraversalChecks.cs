@@ -1,5 +1,5 @@
 // A disappeared descendant becomes a marker row; readable siblings and the rest of the tree remain observable.
-using DeepSeek.Cua.Protocol;
+using Mice.Cua.Protocol;
 
 internal static class AccessibilityTraversalChecks
 {

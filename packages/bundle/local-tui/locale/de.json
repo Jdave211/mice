@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Interaktives Terminal",
+    "description": "Interaktiver Terminal-Codierungsagent von Mice für lokale Modelle: Streaming-REPL, Arbeitsstatus, Werkzeugprotokoll, Genehmigungen, Speicher, Browser, Plugins und dauerhafte Sitzungen."
+  }
+}

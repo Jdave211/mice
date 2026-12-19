@@ -34,25 +34,28 @@ import {
   formatTraceSpans,
   createOllamaModelWake,
   ollamaModelMatches,
-} from '@deepseek-ai/dsh-local-tui'
+
+} from '<local-tui-package>'
 
 import {
   OllamaAdapter,
   OllamaClient,
   deriveModelProfile,
+  ensureOllamaServer,
+  pickInstalledModel,
   readLocalModelSelection,
   writeLocalModelSelection,
-} from '@deepseek-ai/dsh-llm-ollama'
+} from '<ollama-llm-package>'
 
 import {
   PlaywrightSearchProvider,
   buildSearchUrl,
   normalizeSearchQuery,
   parseRenderedSearchPage,
-} from '@deepseek-ai/dsh-web-search-playwright'
+} from '<playwright-search-package>'
 ```
 
-Mice is pre-1.0. The package scope remains internal workspace plumbing; the external product surface is the `mice` command, the tools, memory files, and trace files documented here.
+Mice is pre-1.0. The placeholder package specifiers in the example stand for the internal workspace packages in a source checkout; the external product surface is the `mice` command, the tools, memory files, and trace files documented here.
 
 ## By topic
 
@@ -60,7 +63,7 @@ Mice is pre-1.0. The package scope remains internal workspace plumbing; the exte
 - [Slash commands](/reference/slash-commands) — every interactive `/command`.
 - [Tools](/reference/tools) — every tool exposed to the model.
 - [Environment](/reference/environment) — `MICE_*` variables and legacy aliases.
-- [Memory format](/reference/memory) — schema, provenance, embeddings, consolidation.
+- [Memory format](/reference/memory) — schema, source fields, embeddings, consolidation.
 - [Trace spans](/reference/traces) — span fields, files, and eval trace linkage.
 - [Architecture](/development/overview) — packages, modules, and request flow.
 
@@ -79,17 +82,21 @@ These are part of the documented runtime surface but belong to pages above or ar
 | `convertDocument` / `ConvertDocumentInput` / `ConvertDocumentResult` | Local PDF/Markdown/TXT/HTML/RTF/DOCX conversion entry point. |
 | `TraceRecorder` / `TraceSpan` / `TraceSpanKind` | JSONL trace sink and span record schema. |
 | `ModelWakeProbe` / `ModelWakeState` | Ollama `/api/ps` wake probe for `Waking <model>…` status. |
-| `OllamaAdapter` / `OllamaClient` / `OllamaAdapterOptions` | Native Ollama chat, tool, image, and metadata client. |
+| `OllamaAdapter` / `OllamaClient` / `OllamaAdapterOptions` | Native Ollama chat, tool, image, and metadata client with loopback server auto-start. |
+| `ensureOllamaServer` / `OllamaServerStatus` / `EnsureOllamaServerOptions` | Background `ollama serve` bootstrap and readiness probe for local endpoints. |
+| `pickInstalledModel` | Choose an installed generation model when no selection exists. |
 | `ModelProfile` | Derived tier, context budget, tool-call mode, thinking default, and denied tools. |
 | `PlaywrightSearchProvider` / `PlaywrightSearchOptions` | Headless Playwright search provider with serialized queries and engine fallback. |
-| `WebSearchProvider` / `WebSearchResult` / `WebSearchSource` | Provider contract and normalized search result from `@deepseek-ai/dsh-web`. |
-| `ToolDefinition` | Model-facing tool contract from `@deepseek-ai/dsh-tools`. |
+| `WebSearchProvider` / `WebSearchResult` / `WebSearchSource` | Provider contract and normalized search result from the internal web capability package. |
+| `ToolDefinition` | Model-facing tool contract from the internal tools package. |
+| `ConnectorControl` / `ConnectorControlServices` | `/connect` lifecycle over credentials, the profile config editor, the MCP manager, and OAuth browser authorization. |
+| `ConnectorSpec` / `ConnectorStatus` / `ConnectorOutcome` | Curated connector metadata, live connection state, and connect/disconnect result used by `/connect` and the connector modules. |
 
 ## Versioning
 
 Mice is pre-1.0. Until a stable release:
 
 - The `mice` CLI, `MICE_*` environment variables, slash commands, and model-facing tool names are documented here and kept compatible across patch releases.
-- Internal package identifiers under `@deepseek-ai/dsh-*` and source-only helpers may move between minor releases.
+- Internal workspace package identifiers and source-only helpers may move between minor releases.
 - Session persistence is versioned and guarded; trace and eval JSONL records include schema fields documented in [Trace spans](/reference/traces) and [Memory format](/reference/memory).
 - Local model behavior is not guaranteed by version: use `mice models eval --suite all` and `--suite usecases` to measure the model on your hardware.

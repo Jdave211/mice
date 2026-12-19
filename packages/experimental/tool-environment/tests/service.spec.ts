@@ -6,22 +6,22 @@ import { mkdtemp, realpath, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import { createUnpublishedSession, MemorySessionDataService, unsupportedInbox, unsupportedModel } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import EnvironmentRegistry from '@deepseek-ai/dsh-environment'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { appendPluginRecord } from '@deepseek-ai/dsh-session-store'
-import type {} from '@deepseek-ai/dsh-experimental-worktree'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { defineTool, type ToolEnvironmentTarget } from '@deepseek-ai/dsh-tools'
-import { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import * as NativeRoot from '@deepseek-ai/dsh-tool-registry-native'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
+import { Context } from '@mice-ai/cordis'
+import AgentRegistry, { type Agent } from '@mice-ai/mice-agent'
+import { createUnpublishedSession, MemorySessionDataService, unsupportedInbox, unsupportedModel } from '@mice-ai/mice-agent-loop-testkit'
+import { brandString } from '@mice-ai/mice-brand'
+import EnvironmentRegistry from '@mice-ai/mice-environment'
+import type { SessionId } from '@mice-ai/mice-session'
+import { appendPluginRecord } from '@mice-ai/mice-session-store'
+import type {} from '@mice-ai/mice-experimental-worktree'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import ToolRuntime, { defineTool, type ToolEnvironmentTarget } from '@mice-ai/mice-tools'
+import { ToolCallId } from '@mice-ai/mice-llm'
+import { executeToolFixture } from '@mice-ai/mice-tool-testkit'
+import LocalFileSystem from '@mice-ai/mice-fs-local'
+import * as NativeRoot from '@mice-ai/mice-tool-registry-native'
+import WorkingDirectory from '@mice-ai/mice-working-directory'
 import * as ToolEnvironment from '../src/index.ts'
 import { registerInProcessEnvironment } from './fixtures/in-process-environment.ts'
 
@@ -39,7 +39,7 @@ afterEach(async () => {
 })
 
 async function boot(config: Partial<ToolEnvironment.Config> = {}): Promise<Context> {
-  directory = await realpath(await mkdtemp(join(tmpdir(), 'dsh-tool-environments-')))
+  directory = await realpath(await mkdtemp(join(tmpdir(), 'mice-tool-environments-')))
   const ctx = new Context()
   context = ctx
   await ctx.plugin(MemorySessionDataService)

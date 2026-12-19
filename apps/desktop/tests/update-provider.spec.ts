@@ -18,15 +18,15 @@ describe('desktop feed metadata headers', () => {
       channel: 'stable',
       channelSource: 'default',
       clientVersion: '0.2.3-rc.1.20261126.1',
-      bundledDshVersion: '0.2.3-rc.1',
+      bundledMiceVersion: '0.2.3-rc.1',
       platform: 'darwin',
       arch: 'arm64',
     }, '11111111-2222-5333-8444-555555555555')).toEqual({
-      'x-dsh-config-version': '1',
+      'x-mice-config-version': '1',
       'x-client-update-channel': 'stable',
       'x-client-channel-source': 'default',
       'x-client-version': '0.2.3-rc.1.20261126.1',
-      'x-client-bundled-dsh-version': '0.2.3-rc.1',
+      'x-client-bundled-mice-version': '0.2.3-rc.1',
       'x-client-platform': 'desktop-mac',
       'x-client-arch': 'arm64',
       'x-client-device-id': '11111111-2222-5333-8444-555555555555',
@@ -37,15 +37,15 @@ describe('desktop feed metadata headers', () => {
       channel: 'nightly',
       channelSource: 'explicit',
       clientVersion: '0.2.3-rc.1',
-      bundledDshVersion: '0.2.3-rc.1',
+      bundledMiceVersion: '0.2.3-rc.1',
       platform: 'win32',
       arch: 'x64',
     }, 'aaaaaaaa-bbbb-5ccc-8ddd-eeeeeeeeeeee')).toEqual({
-      'x-dsh-config-version': '1',
+      'x-mice-config-version': '1',
       'x-client-update-channel': 'nightly',
       'x-client-channel-source': 'explicit',
       'x-client-version': '0.2.3-rc.1',
-      'x-client-bundled-dsh-version': '0.2.3-rc.1',
+      'x-client-bundled-mice-version': '0.2.3-rc.1',
       'x-client-platform': 'desktop-win',
       'x-client-arch': 'x64',
       'x-client-device-id': 'aaaaaaaa-bbbb-5ccc-8ddd-eeeeeeeeeeee',
@@ -71,7 +71,7 @@ describe('desktop feed metadata headers', () => {
       channel: 'stable',
       channelSource: 'default',
       clientVersion: '0.2.3-rc.1.20261126.1',
-      bundledDshVersion: '0.2.3-rc.1',
+      bundledMiceVersion: '0.2.3-rc.1',
       platform: 'darwin',
       arch: 'arm64',
     }
@@ -102,11 +102,11 @@ describe('desktop feed metadata headers', () => {
     expect(captured[0]?.path).toMatch(/^\/feeds\/mac-arm64\/stable-mac\.yml\?/u)
     expect(captured[0]?.headers).toEqual({
       'x-user-staging-id': 'device-uuid-1',
-      'x-dsh-config-version': '1',
+      'x-mice-config-version': '1',
       'x-client-update-channel': 'stable',
       'x-client-channel-source': 'default',
       'x-client-version': '0.2.3-rc.1.20261126.1',
-      'x-client-bundled-dsh-version': '0.2.3-rc.1',
+      'x-client-bundled-mice-version': '0.2.3-rc.1',
       'x-client-platform': 'desktop-mac',
       'x-client-arch': 'arm64',
       'x-client-device-id': 'device-uuid-1',
@@ -117,7 +117,7 @@ describe('desktop feed metadata headers', () => {
     await updater.getUpdateInfoAndProvider()
     expect(captured[1]?.path).toMatch(/^\/feeds\/mac-arm64\/develop-mac\.yml\?/u)
     expect(captured[1]?.headers).toMatchObject({
-      'x-dsh-config-version': '1',
+      'x-mice-config-version': '1',
       'x-client-update-channel': 'develop',
       'x-client-channel-source': 'default',
     })
@@ -127,7 +127,7 @@ describe('desktop feed metadata headers', () => {
     await updater.getUpdateInfoAndProvider()
     expect(captured[2]?.path).toMatch(/^\/feeds\/mac-arm64\/nightly-mac\.yml\?/u)
     expect(captured[2]?.headers).toMatchObject({
-      'x-dsh-config-version': '1',
+      'x-mice-config-version': '1',
       'x-client-update-channel': 'nightly',
       'x-client-channel-source': 'explicit',
       'x-client-device-id': 'device-uuid-1',

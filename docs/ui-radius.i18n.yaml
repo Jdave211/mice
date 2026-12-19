@@ -2,30 +2,30 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/ui-radius.md
-/dsh-unified-corner-radius-standard:
-  en: e29e91bf80386fff
-  zh: 0bfca32865bcdfff
-/dsh-unified-corner-radius-standard/summary:
-  en: 9f7d83fc6c1e56ff
-  zh: 1bfd616392982482
-/dsh-unified-corner-radius-standard/table-of-contents:
+/mice-unified-corner-radius-standard:
+  en: 3dc3f79c6be19a34
+  zh: bf22a9e2a2048759
+/mice-unified-corner-radius-standard/summary:
+  en: 3ced44ed736833fc
+  zh: 41fd70f06a659021
+/mice-unified-corner-radius-standard/table-of-contents:
   en: aad65e4a8399adbb
   zh: e76b80d421b17992
-/dsh-unified-corner-radius-standard/scope-and-authority:
-  en: 909c1c11ccf420dc
-  zh: 23bec3e3dfa856b6
-/dsh-unified-corner-radius-standard/select-the-radius:
+/mice-unified-corner-radius-standard/scope-and-authority:
+  en: 8a92fade3f2aa4af
+  zh: f38be1a25d6d21f7
+/mice-unified-corner-radius-standard/select-the-radius:
   en: e736416ec85d6e16
   zh: 0edf60fccc867295
-/dsh-unified-corner-radius-standard/reuse-tokens-and-preserve-deliberate-shapes:
-  en: fb6d50f3139ad186
-  zh: 668cb0c02bd22167
-/dsh-unified-corner-radius-standard/nested-geometry-and-hover:
+/mice-unified-corner-radius-standard/reuse-tokens-and-preserve-deliberate-shapes:
+  en: 221306db4c39f97d
+  zh: be0ba773d5752ca2
+/mice-unified-corner-radius-standard/nested-geometry-and-hover:
   en: 76037a56b0e1bf64
   zh: 890f512cc1db5263
-/dsh-unified-corner-radius-standard/settings-card-materials:
-  en: 126066f9c638433c
-  zh: a7416d255f838b92
-/dsh-unified-corner-radius-standard/apply-and-verify:
+/mice-unified-corner-radius-standard/settings-card-materials:
+  en: 7fe17480b1e69422
+  zh: 72bd2061c6ca3bb4
+/mice-unified-corner-radius-standard/apply-and-verify:
   en: 2f6f10e45b27c19b
   zh: 9eb5fd964c643be6

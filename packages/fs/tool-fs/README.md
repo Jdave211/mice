@@ -3,13 +3,13 @@ description: "The model-facing read, read_image, write, and edit tools for users
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-tool-fs
+# @mice-ai/mice-tool-fs
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-Use `dsh-tool-fs` to let a model read UTF-8 files with line numbers, read supported images, create or atomically replace files, apply targeted literal edits, and apply multi-file patches. Results are capped, and failures provide stable error codes and recovery instructions. Add `dsh-fs-observation-policy` when writes and edits must follow a successful read; without it, mutations remain atomic but are unconditional. Image reads require durable attachment storage and an image-capable routed model. Choose the sibling discovery package for glob or grep searches.
+Use `mice-tool-fs` to let a model read UTF-8 files with line numbers, read supported images, create or atomically replace files, apply targeted literal edits, and apply multi-file patches. Results are capped, and failures provide stable error codes and recovery instructions. Add `mice-fs-observation-policy` when writes and edits must follow a successful read; without it, mutations remain atomic but are unconditional. Image reads require durable attachment storage and an image-capable routed model. Choose the sibling discovery package for glob or grep searches.
 
 ## Table of Contents
 
@@ -34,12 +34,12 @@ Mount the tools after a `ctx.fs` backend and, for read-before-write/edit behavio
 A backend, the policy plugin, then the tools; the attachment store is optional and enables `read_image`.
 
 ```yaml
-- name: '@deepseek-ai/dsh-fs-local'
-- name: '@deepseek-ai/dsh-fs-observation-policy'
-- name: '@deepseek-ai/dsh-tool-fs'
+- name: '@mice-ai/mice-fs-local'
+- name: '@mice-ai/mice-fs-observation-policy'
+- name: '@mice-ai/mice-tool-fs'
 ```
 
-The policy plugin is optional: without it the tools run against the bare provider (unconditional write, overwrite, edit, and patch with no observed state), which is how the shipped compositions run — [`dsh-base`](../../bundle/base/cordis.patch.yml) lists the `fs-observation-policy` row `disabled: true`; set it to `false` to require prior reads and reject stale versions for every mutating tool. `read_image` registers only while a durable `ctx.attachments` service is mounted; execution additionally refuses on a route whose exact model does not declare image input, so a text route's durable history stays free of image blocks.
+The policy plugin is optional: without it the tools run against the bare provider (unconditional write, overwrite, edit, and patch with no observed state), which is how the shipped compositions run — [`mice-base`](../../bundle/base/cordis.patch.yml) lists the `fs-observation-policy` row `disabled: true`; set it to `false` to require prior reads and reject stale versions for every mutating tool. `read_image` registers only while a durable `ctx.attachments` service is mounted; execution additionally refuses on a route whose exact model does not declare image input, so a text route's durable history stays free of image blocks.
 
 ### The tools
 
@@ -69,7 +69,7 @@ All keys are optional. The `read`, `readImage`, `write`, and `edit` switches def
 | `readMaxBytes` | `51200` | Byte cap on one `read` call's selected lines; overflow ends the window with a capped footer |
 | `readStreamMinSize` | `10485760` | Files at or above this size (or of unknown size) stream instead of loading whole into memory |
 
-The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-tool-fs) is the exhaustive source for every accepted field and its JSDoc.
+The generated [configuration catalog](../../../docs/config-catalog.md#mice-aimice-tool-fs) is the exhaustive source for every accepted field and its JSDoc.
 
 With `fs-observation-policy` mounted and `read` disabled, `write` can still create files, and successful writes or edits record the versions needed for later mutations in that session. Existing unobserved files remain protected; disabling `read` does not relax the policy. Another filesystem reader must emit `fs/observed` for an existing file to become observed.
 
@@ -81,7 +81,7 @@ With the policy plugin mounted, `write` and `edit` obtain their guard from the `
 
 ### Tool environments
 
-`read`, `read_image`, `write`, `edit`, and `apply_patch` declare `environment: 'bound'`. When an environment style binds one of their calls to a non-local environment, the tool performs every file operation in that environment through the optional `ctx.environments` service (`@deepseek-ai/dsh-environment`, a development dependency this package imports only for types, so installing the package never installs it), with relative paths resolved against the directory the call's target names, else the environment's default directory; `ctx.fs` and the Session directory are not used. The operations are [`EnvironmentFiles`](../fs-env/README.md) from `@deepseek-ai/dsh-fs-env`: each runs, where the file lives, the same function `LocalFileSystem` runs locally, so resolution, version tokens, atomic publication, literal edits, CRLF preservation, binary and UTF-8 checks, and `FsError` codes are identical; `apply_patch` applies hunks in this process between a load and a store guarded by the loaded version. Target keys are the environment handle and the remote realpath separated by NUL, so the `fs/*` observation and intent events, which still run in this process, never let an observation in one environment authorize a mutation in another; results report the remote realpath. Confinement travels with each mutation, as on the local path: a mutating tool passes the policy `ctx.sandboxPolicy` resolves for the Session as the mutation's `sandboxPolicy`, mapped onto that machine's own workspace root (the target's directory, else the environment's default directory), and the environment enforces it against its own paths before any file effect. `read` and `read_image` pass none, because no mode restricts reading. Like the local path, it resolves no mode when the mounted `ctx.fs` advertises no confinement, and none when no `sandboxPolicy` service is mounted. The mutating tools escalate as a local call does: `sandbox_permissions` and `justification` ask through `ctx.approval` on this host before the call runs there, the prompt names the environment and the directory the call runs in, and only that call's runs carry the granted mode. A denial there reports the same `[sandbox: …]` marker and escalation hint as a local one. A failure of the environment itself (unreachable, lost connection) is `FS_IO_ERROR`, cancellation `FS_ABORTED`; without the `environments` service a non-local call fails with `ENVIRONMENT_UNAVAILABLE`.
+`read`, `read_image`, `write`, `edit`, and `apply_patch` declare `environment: 'bound'`. When an environment style binds one of their calls to a non-local environment, the tool performs every file operation in that environment through the optional `ctx.environments` service (`@mice-ai/mice-environment`, a development dependency this package imports only for types, so installing the package never installs it), with relative paths resolved against the directory the call's target names, else the environment's default directory; `ctx.fs` and the Session directory are not used. The operations are [`EnvironmentFiles`](../fs-env/README.md) from `@mice-ai/mice-fs-env`: each runs, where the file lives, the same function `LocalFileSystem` runs locally, so resolution, version tokens, atomic publication, literal edits, CRLF preservation, binary and UTF-8 checks, and `FsError` codes are identical; `apply_patch` applies hunks in this process between a load and a store guarded by the loaded version. Target keys are the environment handle and the remote realpath separated by NUL, so the `fs/*` observation and intent events, which still run in this process, never let an observation in one environment authorize a mutation in another; results report the remote realpath. Confinement travels with each mutation, as on the local path: a mutating tool passes the policy `ctx.sandboxPolicy` resolves for the Session as the mutation's `sandboxPolicy`, mapped onto that machine's own workspace root (the target's directory, else the environment's default directory), and the environment enforces it against its own paths before any file effect. `read` and `read_image` pass none, because no mode restricts reading. Like the local path, it resolves no mode when the mounted `ctx.fs` advertises no confinement, and none when no `sandboxPolicy` service is mounted. The mutating tools escalate as a local call does: `sandbox_permissions` and `justification` ask through `ctx.approval` on this host before the call runs there, the prompt names the environment and the directory the call runs in, and only that call's runs carry the granted mode. A denial there reports the same `[sandbox: …]` marker and escalation hint as a local one. A failure of the environment itself (unreachable, lost connection) is `FS_IO_ERROR`, cancellation `FS_ABORTED`; without the `environments` service a non-local call fails with `ENVIRONMENT_UNAVAILABLE`.
 
 ### Failures and recovery
 
@@ -151,11 +151,11 @@ After a mutation rejects with `FS_IO_ERROR`, the executor compares each affected
 Read these pages when the package-level contract is not enough. They move from the tools to the contract, backends, and policy they compose with.
 
 - [Filesystem subsystem](../../../docs/subsystems/filesystem.md) — exhaustive provider contract, policy events, and error taxonomy.
-- [dsh-fs](../fs/README.md) — the `ctx.fs` contract these tools consume.
+- [mice-fs](../fs/README.md) — the `ctx.fs` contract these tools consume.
 - [fs-local](../fs-local/README.md) — the host-filesystem backend these tools run against.
 - [fs-sandbox](../fs-sandbox/README.md) — the sandbox-enforcing backend that adds the escalation fields.
 - [fs-observation-policy](../fs-observation-policy/README.md) — the policy plugin that guards mutations through the `fs/*` events.
-- [Generated tool catalog](../../../docs/tool-catalog.md#deepseek-aidsh-tool-fs) — the exhaustive schemas this package registers.
+- [Generated tool catalog](../../../docs/tool-catalog.md#mice-aimice-tool-fs) — the exhaustive schemas this package registers.
 
 -----
 
@@ -198,7 +198,7 @@ Prefix-stable while the registered tools, plugin scope, restrictions, and guidan
 
 #### What the model sees
 
-The model sees the generated [`read`, `read_image`, `write`, and `edit` schemas](../../../docs/tool-catalog.md#deepseek-aidsh-tool-fs), with snake_case arguments. The image tool appears only while a durable attachment store is mounted; its schema is route-independent, and the strict gate refuses at execution. Scoped tool restrictions can remove any definition for one agent.
+The model sees the generated [`read`, `read_image`, `write`, and `edit` schemas](../../../docs/tool-catalog.md#mice-aimice-tool-fs), with snake_case arguments. The image tool appears only while a durable attachment store is mounted; its schema is route-independent, and the strict gate refuses at execution. Scoped tool restrictions can remove any definition for one agent.
 
 #### Token effect
 
@@ -313,7 +313,7 @@ Stable while the visible tools are unchanged; call/result text appends to histor
 These limits define when the tool suite is a poor fit or needs special operational care. They are current package constraints, not a general filesystem comparison or a task backlog.
 
 - **Patch commits do not roll back** — earlier successes and a published move destination remain on disk after a later failure, and an `unknown` result requires re-reading the affected files before retrying.
-- **No model-facing directory listing ships** — `ctx.fs.listDir` serves provider code such as skill discovery, while the sibling `dsh-tool-fs-search` package supplies ripgrep-backed `glob` and `grep` rather than extending the filesystem seam.
+- **No model-facing directory listing ships** — `ctx.fs.listDir` serves provider code such as skill discovery, while the sibling `mice-tool-fs-search` package supplies ripgrep-backed `glob` and `grep` rather than extending the filesystem seam.
 - **`read` handles UTF-8 text files only** — images use the separate `read_image` tool; PDF, audio, and video remain deferred. A directory target is `FS_NOT_REGULAR_FILE`.
 - **Extension-declared media type** — an extension selects the declared type and the attachment store's magic-byte validation stays authoritative; a correctly formatted image under a wrong extension is refused with the rename remedy rather than sniffed. Only a path with no extension is identified from its file signature.
 - **Object paths re-enter source admission** — `read_image` on a normalized attachment object re-admits its bytes as a new source, so a deployment whose `maxImageBytes`/`maxMessageImageBytes` sit below the normalized-image byte budget can refuse an object path that `ctx.attachments.readImage` still serves; shipped defaults keep the normalized budget (4 MiB) far under the source caps (50 MiB).

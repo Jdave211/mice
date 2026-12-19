@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-18-frame-forwarding-channels.md
 /agent-note-frame-forwarding-channels-with-transferable-credentials-producer-local-handles-covered-views-and-a-memory-sized-budget:
-  en: 6ffcd2e12496f609
-  zh: 3aac5b5b6fcaf426
+  en: d375925fb44bcfbc
+  zh: 51a584c78f28934b
 /agent-note-frame-forwarding-channels-with-transferable-credentials-producer-local-handles-covered-views-and-a-memory-sized-budget/problem:
   en: 41f0d6fa7045c3a2
   zh: 15ee3e573127d43c
@@ -21,26 +21,26 @@
   en: 1c00e9088f93e12f
   zh: 060e06ef9ebc164b
 /agent-note-frame-forwarding-channels-with-transferable-credentials-producer-local-handles-covered-views-and-a-memory-sized-budget/decision/compatibility:
-  en: 0f0266faf90bd2b2
-  zh: 565841a9155bbfed
+  en: 51866d557c339f22
+  zh: 00325a388b5c4599
 /agent-note-frame-forwarding-channels-with-transferable-credentials-producer-local-handles-covered-views-and-a-memory-sized-budget/decision/host-and-renderer:
-  en: 135ab5329118eadb
-  zh: dd5f84ac1358764b
+  en: 6e4deaa2896cf33a
+  zh: 502706bc4149d18b
 /agent-note-frame-forwarding-channels-with-transferable-credentials-producer-local-handles-covered-views-and-a-memory-sized-budget/decision/hidden-and-covered-views-return-their-surfaces:
-  en: 216abcac1e6cd25d
-  zh: d19600a531086ccb
+  en: fc8b7e90d67588e1
+  zh: e2fc3716d1e4b8be
 /agent-note-frame-forwarding-channels-with-transferable-credentials-producer-local-handles-covered-views-and-a-memory-sized-budget/decision/the-window-budget-follows-physical-memory:
   en: 070fdad928fd862d
   zh: 85f39b3adccc19c5
 /agent-note-frame-forwarding-channels-with-transferable-credentials-producer-local-handles-covered-views-and-a-memory-sized-budget/decision/fullscreen-belongs-to-frame-forwarding:
-  en: 01ca9d01aacc84d6
-  zh: 82b7c5cdeedb33e1
+  en: b6a7e78c4c7dc5bf
+  zh: f73a4ba7122548bf
 /agent-note-frame-forwarding-channels-with-transferable-credentials-producer-local-handles-covered-views-and-a-memory-sized-budget/alternatives-considered:
   en: 43089e5b5935fe17
   zh: 9534aa449fbdd343
 /agent-note-frame-forwarding-channels-with-transferable-credentials-producer-local-handles-covered-views-and-a-memory-sized-budget/verification:
-  en: f9130f0bda61a5d7
-  zh: c1bf0f49f6c51908
+  en: e95c4aeee1db075f
+  zh: c656daaaac32d8fc
 /agent-note-frame-forwarding-channels-with-transferable-credentials-producer-local-handles-covered-views-and-a-memory-sized-budget/consequences:
   en: d73bd477975a1249
   zh: db4e9d5732c05513

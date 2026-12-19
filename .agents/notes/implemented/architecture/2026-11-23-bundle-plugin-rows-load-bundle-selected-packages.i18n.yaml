@@ -3,26 +3,26 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-23-bundle-plugin-rows-load-bundle-selected-packages.md
 /agent-note-load-bundle-plugin-rows-from-the-packages-their-bundles-select:
-  en: 3e8a9e80c194e072
-  zh: f6f7467a3f739923
+  en: 456ca1f6a34f5c64
+  zh: ba15c692cf06c104
 /agent-note-load-bundle-plugin-rows-from-the-packages-their-bundles-select/problem:
-  en: 36e5af01b5f093e5
-  zh: bf501a87896d43a3
+  en: adb72e4c6bad7719
+  zh: 381c214c169be525
 /agent-note-load-bundle-plugin-rows-from-the-packages-their-bundles-select/decision:
   en: e213e3b1ab018127
   zh: a483931c5766d7a9
 /agent-note-load-bundle-plugin-rows-from-the-packages-their-bundles-select/decision/binding:
-  en: 94e1810041de3219
-  zh: 26a6149659bf2578
+  en: 29cec1fdfad13d87
+  zh: 53da959e0999dd86
 /agent-note-load-bundle-plugin-rows-from-the-packages-their-bundles-select/decision/matching:
-  en: 0539d8bae51a8641
-  zh: c610525639f97b32
+  en: 187b0da6a569d542
+  zh: 2f0cb9f3427f2cf3
 /agent-note-load-bundle-plugin-rows-from-the-packages-their-bundles-select/decision/successor-generations:
   en: 0df3497888a8143e
   zh: e864e13665c7af4a
 /agent-note-load-bundle-plugin-rows-from-the-packages-their-bundles-select/alternatives-considered:
-  en: f0a6ebe2223c5fa4
-  zh: 2b6c06a20722b532
+  en: 22b1c74723c21bbf
+  zh: 7ea2c9ececce4d84
 /agent-note-load-bundle-plugin-rows-from-the-packages-their-bundles-select/consequences:
-  en: 8c8794d888dba2c8
-  zh: 2df252385c1ee124
+  en: 87c1bb63887d8714
+  zh: f07975e2134e59b0

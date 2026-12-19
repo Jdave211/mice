@@ -1,26 +1,26 @@
 /** Explicit opt-in compatibility check against an installed Cua Driver executable. */
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import { executeToolFixture } from '@mice-ai/mice-tool-testkit'
+import * as NativeToolRegistry from '@mice-ai/mice-tool-registry-native'
 import { isAbsolute } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import ComputerUse from '@deepseek-ai/dsh-computer-use'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
+import { Context } from '@mice-ai/cordis'
+import ComputerUse from '@mice-ai/mice-computer-use'
+import { brandString } from '@mice-ai/mice-brand'
+import type { ToolCallId } from '@mice-ai/mice-llm'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import ToolRuntime from '@mice-ai/mice-tools'
 import { expect, it } from 'vitest'
 import * as Provider from '../src/index.ts'
 
-const executable = process.env.DSH_COMPUTER_USE_MCP_EXECUTABLE
+const executable = process.env.MICE_COMPUTER_USE_MCP_EXECUTABLE
 
 function driverArguments(): string[] {
-  const raw = process.env.DSH_COMPUTER_USE_MCP_ARGS
+  const raw = process.env.MICE_COMPUTER_USE_MCP_ARGS
   if (raw === undefined) return ['mcp']
   const args: unknown = JSON.parse(raw)
   if (!Array.isArray(args) || !args.every((arg: unknown): arg is string => typeof arg === 'string')) {
-    throw new Error('DSH_COMPUTER_USE_MCP_ARGS must be a JSON array of strings')
+    throw new Error('MICE_COMPUTER_USE_MCP_ARGS must be a JSON array of strings')
   }
   return args
 }
@@ -30,7 +30,7 @@ it.skipIf(executable === undefined || executable === '')(
   { retry: 0 },
   async ({ signal }) => {
     if (executable === undefined || !isAbsolute(executable)) {
-      throw new Error('DSH_COMPUTER_USE_MCP_EXECUTABLE must be an absolute executable path')
+      throw new Error('MICE_COMPUTER_USE_MCP_EXECUTABLE must be an absolute executable path')
     }
     const ctx = new Context()
     try {

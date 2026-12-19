@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-20-routed-model-context-and-compaction-policy.md
 /agent-note-routed-model-context-and-compaction-policy:
-  en: eca190695d4857f5
-  zh: f9d6411b8a8612ae
+  en: 340fa3c04eeeb43d
+  zh: ae2a99a9993efe57
 /agent-note-routed-model-context-and-compaction-policy/problem:
   en: f7d1f343e487d725
   zh: c7f736180e44d586
@@ -12,11 +12,11 @@
   en: a15c7c13f167e5ac
   zh: 63bcc2ef60c2f344
 /agent-note-routed-model-context-and-compaction-policy/decision/adapters-own-exact-route-capacity:
-  en: 7bcf0ae2c74a0eb7
-  zh: bc0e04a25492d5ba
+  en: 09a7467cc071bbf2
+  zh: cd1a92038f8bf892
 /agent-note-routed-model-context-and-compaction-policy/decision/token-measurement-remains-model-agnostic:
-  en: 51d1b39d06407320
-  zh: 85c88f6b5d8508d6
+  en: f6f4fe13ee639217
+  zh: e987e177d1b61bb7
 /agent-note-routed-model-context-and-compaction-policy/decision/compact-basic-resolves-a-target-spec:
   en: d8827f9fa70aa65f
   zh: a9d29e05dcb0cfdb
@@ -24,11 +24,11 @@
   en: 1bd81ae0a1409e24
   zh: 635c2937d5a94df7
 /agent-note-routed-model-context-and-compaction-policy/testing:
-  en: 1ac13596df50571f
-  zh: 8605a6f0de049dfc
+  en: a81f69c1dfc7a231
+  zh: 39188d0cceea4afb
 /agent-note-routed-model-context-and-compaction-policy/alternatives-considered:
   en: 0ca0a4b1318188ec
   zh: de98cd4494a6c0d0
 /agent-note-routed-model-context-and-compaction-policy/consequences:
-  en: d00f83e85ba5e431
-  zh: 32665480f0cdc4ea
+  en: 9aefc47a644c4d5d
+  zh: eb0140cffb1db838

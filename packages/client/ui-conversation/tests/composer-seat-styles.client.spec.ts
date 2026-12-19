@@ -54,12 +54,12 @@ describe('docked composer seat styles', () => {
 
   it('stops the scrollport\'s published heights and the end inset at the seat, which reads none of them', () => {
     const base = rule(conversationCss, '.composerSeat')
-    for (const name of ['--dsh-composer-height', '--dsh-conversation-viewport-height', '--dsh-chat-end-inset']) {
+    for (const name of ['--mice-composer-height', '--mice-conversation-viewport-height', '--mice-chat-end-inset']) {
       expect(base, name).toMatch(new RegExp(`${name}:\\s*initial;`))
     }
     // The seat is the composer's only shared ancestor; no descendant of it reads either measurement.
     for (const file of ['InputBar.module.css', 'TodoPanel.module.css', 'ContextMeter.module.css', 'ConversationRoot.module.css']) {
-      const readers = [...readStyles(`../src/client/skeleton/${file}`).matchAll(/var\(--dsh-(?:composer-height|conversation-viewport-height)/g)]
+      const readers = [...readStyles(`../src/client/skeleton/${file}`).matchAll(/var\(--mice-(?:composer-height|conversation-viewport-height)/g)]
       expect(readers, file).toEqual([])
     }
   })
@@ -79,13 +79,13 @@ describe('docked composer seat styles', () => {
 describe('composer statistics row styles', () => {
   it('reserves one reading row in the docked composer only', () => {
     expect(rule(inputBarCss, '.root:not(.hero) > .dock'))
-      .toContain('min-height: calc(22px + var(--dsh-content-font-delta-secondary, 0px))')
+      .toContain('min-height: calc(22px + var(--mice-content-font-delta-secondary, 0px))')
     expect(rule(inputBarCss, '.hero .dock:empty')).toMatch(/display:\s*none;/)
   })
 
   it('sizes the reservation to one reading: a 20px secondary line plus 1px block padding', () => {
     const trigger = rule(contextMeterCss, '.trigger')
-    expect(trigger).toContain('line-height: calc(20px + var(--dsh-content-font-delta-secondary, 0px))')
+    expect(trigger).toContain('line-height: calc(20px + var(--mice-content-font-delta-secondary, 0px))')
     expect(trigger).toMatch(/padding:\s*1px 8px;/)
   })
 })

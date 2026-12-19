@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-04-unprefixed-experimental-package-names.md
 /agent-note-name-new-experimental-packages-without-the-experimental-prefix:
-  en: b84bbfa015f35105
-  zh: dff2c32694314996
+  en: 820ac6f3e3464c57
+  zh: 4f79f99608b134ff
 /agent-note-name-new-experimental-packages-without-the-experimental-prefix/problem:
-  en: 84638e34c7b1d291
-  zh: 0c3928b3424db016
+  en: 8ef868daa420baf6
+  zh: 764566a2e901283b
 /agent-note-name-new-experimental-packages-without-the-experimental-prefix/decision:
-  en: 0f13619da3b05747
-  zh: fac563c2a8b61270
+  en: c9dbbf494451e0d7
+  zh: 44e8d7b157261d33
 /agent-note-name-new-experimental-packages-without-the-experimental-prefix/alternatives-considered:
   en: 1c6a08a813dcb3a7
   zh: 16bf31184377c80b

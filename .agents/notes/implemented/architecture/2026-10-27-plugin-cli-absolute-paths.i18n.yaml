@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-27-plugin-cli-absolute-paths.md
 /agent-note-plugin-clis-by-absolute-path-in-runtime-context:
-  en: cf842dd82c5a905a
-  zh: 1cb7923bbc0e3583
+  en: a31f7e89019046be
+  zh: 7a381423b5c335b3
 /agent-note-plugin-clis-by-absolute-path-in-runtime-context/problem:
   en: 623b3e7c6bbb038d
   zh: 0c3725119fb9c41e
 /agent-note-plugin-clis-by-absolute-path-in-runtime-context/decision:
-  en: 3911a3ee37139116
-  zh: 648b896c5c71b16d
+  en: 2b3767f2a3d0b78a
+  zh: 8273c29969967fa7
 /agent-note-plugin-clis-by-absolute-path-in-runtime-context/alternatives-considered:
   en: 7c2f56152247cadf
   zh: a77e41a020ec6835

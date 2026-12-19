@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-09-14-desktop-primary-runtime.md
 /agent-note-desktop-primary-runtime:
-  en: aac537d0aef9e6c3
-  zh: 30166e8f8627087f
+  en: 6d3b11d1bf66fdb6
+  zh: 5cbd37ad81302aaa
 /agent-note-desktop-primary-runtime/problem:
   en: 36bf235f0821ef6a
   zh: a86bf07af03d54a3
 /agent-note-desktop-primary-runtime/decision:
-  en: 594ed7501283de88
-  zh: d2abc271a96a82d7
+  en: 3bb629b7894536fa
+  zh: d5c9bc51dbe9d98f
 /agent-note-desktop-primary-runtime/alternatives-considered:
   en: 566fd91c30cb0a0a
   zh: 70758ae2617f6ebb

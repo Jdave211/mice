@@ -28,19 +28,19 @@ baseline: false
 changes:
   - root: "event:agent/inbox/spliced"
     previous: "2026-11-24-todo-reminder-source"
-    after: "b8f729e11dc4e0da33168bd8a6a569ba2af6b864da5cdff4d2ab03526be8f8f1"
+    after: "8c7da535cb6096ba2639fe27b60c04556bb205a63262751559e83fc3fd1b6718"
     decision: same-version
   - root: "event:developer/message"
     previous: "2026-11-24-todo-reminder-source"
-    after: "ede5ea180c92635ba3c3ad8fd76010890d2c522c31feb85989cfcb627e1dc5c0"
+    after: "a152e9630906e7d04fb44428e3facd23a9de76c623ee6010453dc1090fdfda35"
     decision: same-version
   - root: "event:session/title-llm-request"
     previous: "2026-11-24-todo-reminder-source"
-    after: "a3c91620852c66f92afc6110c00234c996db1f80a2c557c5bdc69e749511ae67"
+    after: "5139d624dad2fb6c7bbb6490650cea74503fcf93944b4374c82b2a8c592a398d"
     decision: same-version
   - root: "event:user/message"
     previous: "2026-11-24-todo-reminder-source"
-    after: "8cc318dca5ee446af47adc318b16300d559bf43b27563c484f1b9b8343799fa9"
+    after: "ecbee3f0587c320c48158324c9e1c0c81cb166e4bfcaafa74f142761030e700a"
     decision: same-version
 ```
 

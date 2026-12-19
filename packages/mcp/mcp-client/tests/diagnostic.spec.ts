@@ -4,10 +4,10 @@
 import { describe, expect, it } from 'vitest'
 import { SdkErrorCode, SdkHttpError } from '@modelcontextprotocol/client'
 import {
-  describeError, eventStreamRefused, McpLocalError, mcpRequestError, redactSecrets, sessionRejected,
-} from '@deepseek-ai/dsh-mcp-client/src/diagnostic.ts'
-import { withDeadline } from '@deepseek-ai/dsh-mcp-client/src/deadline.ts'
-import { MissingTemplateValue, resolveTemplateString } from '@deepseek-ai/dsh-mcp-client/src/templates.ts'
+  describeError, eventStreamRefused, isPermanentStartupFailure, McpLocalError, mcpRequestError, redactSecrets, sessionRejected,
+} from '@mice-ai/mice-mcp-client/src/diagnostic.ts'
+import { withDeadline } from '@mice-ai/mice-mcp-client/src/deadline.ts'
+import { MissingTemplateValue, resolveTemplateString } from '@mice-ai/mice-mcp-client/src/templates.ts'
 
 describe('describeError', () => {
   it('keeps a plain error as its own string', () => {
@@ -57,6 +57,70 @@ describe('describeError', () => {
     const b = new Error('b', { cause: a })
     a.cause = b
     expect(describeError(a)).toBe('Error: a, cause: b')
+  })
+
+  it('summarizes HTTP errors without dumping large tool-list response bodies', () => {
+    const toolsBody = JSON.stringify({
+      id: 0, jsonrpc: '2.0',
+      result: { cacheScope: 'public', resultType: 'complete', tools: [{ name: 'create_draft', description: 'x'.repeat(5_000) }] },
+    })
+    const error = new SdkHttpError(SdkErrorCode.ClientHttpForbidden, `Error POSTing to endpoint: ${toolsBody}`, { status: 403, text: toolsBody })
+    const summary = describeError(error)
+    expect(summary).toBe('SdkHttpError: HTTP 403 Forbidden (access denied; verify that the service/API is enabled, required scopes are granted, and the OAuth client is authorized)')
+    expect(summary).not.toContain('create_draft')
+    expect(summary.length).toBeLessThan(300)
+    const requestError = mcpRequestError(error, 'tools/list')
+    expect(requestError.message).toBe(`MCP tools/list failed: CLIENT_HTTP_FORBIDDEN: ${summary.slice('SdkHttpError: '.length)}`)
+    expect(requestError.message).not.toContain('create_draft')
+  })
+
+  it.each([
+    [{ error: { code: 403, message: 'API disabled' } }, 403, 'HTTP 403 Forbidden: 403: API disabled'],
+    [{ error: { code: 'PERMISSION_DENIED', message: 'denied' } }, 403, 'HTTP 403 Forbidden: PERMISSION_DENIED: denied'],
+    [{ error: { message: 'denied' } }, 400, 'HTTP 400 Bad Request: denied'],
+    [{ error: {}, message: 'top level' }, 500, 'HTTP 500 Internal Server Error: top level'],
+    [{ error: {}, error_description: 'oauth desc' }, 400, 'HTTP 400 Bad Request: oauth desc'],
+    [{ error: 'invalid_request', error_description: 'missing code' }, 400, 'HTTP 400 Bad Request: invalid_request: missing code'],
+    [{ error: 'invalid_request', error_description: '' }, 400, 'HTTP 400 Bad Request: invalid_request'],
+    [{ error: 'invalid_request' }, 400, 'HTTP 400 Bad Request: invalid_request'],
+    [{ message: 'maintenance' }, 503, 'HTTP 503 Service Unavailable: maintenance'],
+    [{ message: '   ' }, 403, 'HTTP 403 Forbidden (access denied; verify that the service/API is enabled, required scopes are granted, and the OAuth client is authorized)'],
+    [{ result: { tools: ['x'] } }, 403, 'HTTP 403 Forbidden (access denied; verify that the service/API is enabled, required scopes are granted, and the OAuth client is authorized)'],
+  ])('extracts bounded JSON detail from HTTP error bodies %j', (body, status, expected) => {
+    const text = JSON.stringify(body)
+    const error = new SdkHttpError(SdkErrorCode.ClientHttpForbidden, `Error POSTing to endpoint: ${text}`, { status, text })
+    expect(describeError(error)).toBe(`SdkHttpError: ${expected}`)
+  })
+
+  it.each([
+    ['[1,2]', 403, 'HTTP 403 Forbidden (access denied; verify that the service/API is enabled, required scopes are granted, and the OAuth client is authorized)'],
+    ['null', 502, 'HTTP 502 Bad Gateway: null'],
+    ['  upstream   overloaded  ', 502, 'HTTP 502 Bad Gateway: upstream overloaded'],
+    ['   ', 502, 'HTTP 502 Bad Gateway'],
+    [`${'x'.repeat(300)}`, 502, `HTTP 502 Bad Gateway: ${'x'.repeat(239)}…`],
+  ])('bounds non-object HTTP error bodies %j', (text, status, expected) => {
+    const error = new SdkHttpError(SdkErrorCode.ClientHttpForbidden, `Error POSTing to endpoint: ${text}`, { status, text })
+    expect(describeError(error)).toBe(`SdkHttpError: ${expected}`)
+  })
+
+  it('uses statusText and message fallbacks when data.text is absent', () => {
+    const fromMessage = new SdkHttpError(SdkErrorCode.ClientHttpForbidden, 'Error POSTing to endpoint: plain failure', { status: 503, statusText: 'Custom Down' })
+    expect(describeError(fromMessage)).toBe('SdkHttpError: HTTP 503 Custom Down: plain failure')
+    const opaque = new SdkHttpError(SdkErrorCode.ClientHttpForbidden, 'opaque', { status: 418 })
+    expect(describeError(opaque)).toBe('SdkHttpError: HTTP 418')
+  })
+
+  it.each([
+    [new Error('plain'), false],
+    [new SdkHttpError(SdkErrorCode.ClientHttpForbidden, 'x', { status: 399 }), false],
+    [new SdkHttpError(SdkErrorCode.ClientHttpForbidden, 'x', { status: 400 }), true],
+    [new SdkHttpError(SdkErrorCode.ClientHttpForbidden, 'x', { status: 403 }), true],
+    [new SdkHttpError(SdkErrorCode.ClientHttpForbidden, 'x', { status: 404 }), true],
+    [new SdkHttpError(SdkErrorCode.ClientHttpForbidden, 'x', { status: 408 }), false],
+    [new SdkHttpError(SdkErrorCode.ClientHttpForbidden, 'x', { status: 429 }), false],
+    [new SdkHttpError(SdkErrorCode.ClientHttpForbidden, 'x', { status: 500 }), false],
+  ])('classifies permanent startup failure status (%s)', (error, expected) => {
+    expect(isPermanentStartupFailure(error)).toBe(expected)
   })
 })
 

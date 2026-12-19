@@ -1,10 +1,10 @@
 /** Offline mount of the Telegram adapter over a recording fake of the mtcute client. */
 import { afterEach } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Http from '@deepseek-ai/cordis-plugin-http'
-import { Satori, type Target } from '@deepseek-ai/cordis-plugin-im-core'
-import * as Markdown from '@deepseek-ai/cordis-plugin-im-markdown'
-import TelegramBot, { Config, MemoryTelegramStore, type TelegramConfig, type TelegramStore } from '@deepseek-ai/cordis-plugin-im-adapter-telegram'
+import { Context } from '@mice-ai/cordis'
+import Http from '@mice-ai/cordis-plugin-http'
+import { Satori, type Target } from '@mice-ai/cordis-plugin-im-core'
+import * as Markdown from '@mice-ai/cordis-plugin-im-markdown'
+import TelegramBot, { Config, MemoryTelegramStore, type TelegramConfig, type TelegramStore } from '@mice-ai/cordis-plugin-im-adapter-telegram'
 import { Long, type tl } from '@mtcute/core'
 import { writeStringSession } from '@mtcute/core/utils.js'
 

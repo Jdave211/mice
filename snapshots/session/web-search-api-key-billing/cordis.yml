@@ -1,21 +1,21 @@
-# Authored composition: a conversation on a non-DeepSeek model provider, a signed-in DeepSeek account, and no
-# DeepSeek API key, with Search billed only to the API key. The account route stays unmounted so
+# Authored composition: a conversation on a non-Mice model provider, a signed-in Mice account, and no
+# Mice API key, with Search billed only to the API key. The account route stays unmounted so
 # the account token goes to the default account origin.
-- id: llm-deepseek
-  name: '@deepseek-ai/dsh-llm-deepseek-api-key'
+- id: llm-compat
+  name: '@mice-ai/mice-llm-compat-api-key'
   disabled: true
 
-- id: llm-deepseek-account
+- id: llm-compat-account
   disabled: true
 
-- id: plugin-package-inventory-deepseek
+- id: plugin-package-inventory-compat
   disabled: true
 
 - insert:
     - id: web-search-billing-fixture
       name: '../web-search-account-billing/web-search-billing-fixture.mjs'
 
-- id: web-deepseek-api
-  name: '@deepseek-ai/dsh-web-deepseek-api'
+- id: web-compat-api
+  name: '@mice-ai/mice-web-compat-api'
   config:
     searchBilling: api-key

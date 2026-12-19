@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.2/cordis-inspect-providers-host-runner/guide.md
 /:
-  en: cd7d7ec8cd8afcbf
-  zh: 87d9f7f69dce9f7b
+  en: 0c0967f169317668
+  zh: c2d64bf07211db3c
 /host-inspect-providers-move-into-cordis-host-runner:
-  en: bfbfa5fba71725ea
-  zh: 48d3d8a40e30552c
+  en: fe93ecb98ab6952f
+  zh: 3f53e7e29dc7325b
 /host-inspect-providers-move-into-cordis-host-runner/change:
-  en: 8d83a8d6f6bfd08a
-  zh: 5ffc75149aadf2d2
+  en: de79d04c382cd55b
+  zh: 2f829557e74e4885
 /host-inspect-providers-move-into-cordis-host-runner/migration:
-  en: 1bb2457a444fc5bb
-  zh: d9555ba92a2faf19
+  en: a571fbf020fa2a5b
+  zh: 6871681c123be0f9

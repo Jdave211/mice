@@ -3,53 +3,53 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/ui-renderer/README.md
 /:
-  en: 06bd9d926c743736
-  zh: 39acdcb577fd8c6d
-/deepseek-ai-dsh-client-ui-renderer:
-  en: 9ec624489bbbdf7e
-  zh: 076b6a71841ea0cf
-/deepseek-ai-dsh-client-ui-renderer/summary:
-  en: 1ba1a4112d222f62
-  zh: c1b7601dfe949711
-/deepseek-ai-dsh-client-ui-renderer/table-of-contents:
+  en: d54baea07f11771a
+  zh: f7657ea356a1f548
+/mice-ai-mice-client-ui-renderer:
+  en: d7cf1cf24bb9ed2d
+  zh: 52567ff10d05c55c
+/mice-ai-mice-client-ui-renderer/summary:
+  en: 14aaf83a78584454
+  zh: 1f107da2c2676edd
+/mice-ai-mice-client-ui-renderer/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-client-ui-renderer/use-this-package:
-  en: b83a441098d5b7fd
-  zh: 57cd24edbc2e6602
-/deepseek-ai-dsh-client-ui-renderer/use-this-package/what-mounting-does:
+/mice-ai-mice-client-ui-renderer/use-this-package:
+  en: bbc4476d7e81beab
+  zh: 00cf2636834b4c77
+/mice-ai-mice-client-ui-renderer/use-this-package/what-mounting-does:
   en: d6f0d5c795be936a
   zh: dfbc8b6e1b7c646c
-/deepseek-ai-dsh-client-ui-renderer/use-this-package/for-business-plugins:
+/mice-ai-mice-client-ui-renderer/use-this-package/for-business-plugins:
   en: 197c17930f44e13b
   zh: e4cf607f09abb82a
-/deepseek-ai-dsh-client-ui-renderer/use-this-package/scope-one-package-s-styles:
-  en: 72d9880daed45421
-  zh: 9a7f49496dd767b9
-/deepseek-ai-dsh-client-ui-renderer/understand-the-implementation:
+/mice-ai-mice-client-ui-renderer/use-this-package/scope-one-package-s-styles:
+  en: fa83143b92b6aad1
+  zh: a3d53f7b6783096d
+/mice-ai-mice-client-ui-renderer/understand-the-implementation:
   en: 0de0a8ad857b93f6
   zh: 98a0fae2d6606a7d
-/deepseek-ai-dsh-client-ui-renderer/understand-the-implementation/activation-and-mount:
+/mice-ai-mice-client-ui-renderer/understand-the-implementation/activation-and-mount:
   en: b19992fdc2dcb485
   zh: 0ae1394d9d6b8810
-/deepseek-ai-dsh-client-ui-renderer/understand-the-implementation/slot-bindings:
+/mice-ai-mice-client-ui-renderer/understand-the-implementation/slot-bindings:
   en: 6ab26cf5744a23d4
   zh: 84a531322a724a84
-/deepseek-ai-dsh-client-ui-renderer/understand-the-implementation/identity:
+/mice-ai-mice-client-ui-renderer/understand-the-implementation/identity:
   en: eacf6fb6674d0172
   zh: 3b110f2d96179a14
-/deepseek-ai-dsh-client-ui-renderer/further-exploration:
-  en: 9c13fe9139ad4add
-  zh: 137924a6c57edfd4
-/deepseek-ai-dsh-client-ui-renderer/model-experience:
+/mice-ai-mice-client-ui-renderer/further-exploration:
+  en: 9e8d2b86e8c37b38
+  zh: e4b7940786cf6f74
+/mice-ai-mice-client-ui-renderer/model-experience:
   en: ca4e29db08d34e6d
   zh: de6ec680414b1d54
-/deepseek-ai-dsh-client-ui-renderer/model-experience/kv-cache-effect:
+/mice-ai-mice-client-ui-renderer/model-experience/kv-cache-effect:
   en: ca75c51c89c2c9b0
   zh: de54f3467ef3b9be
-/deepseek-ai-dsh-client-ui-renderer/known-limitations-and-deferred-work:
+/mice-ai-mice-client-ui-renderer/known-limitations-and-deferred-work:
   en: fbf0e9a88a5ea067
   zh: 7d2ef260bced1988
-/deepseek-ai-dsh-client-ui-renderer/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-client-ui-renderer/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

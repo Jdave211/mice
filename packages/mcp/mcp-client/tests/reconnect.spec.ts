@@ -5,20 +5,20 @@
  * HTTP session, and disposal stopping reconnection.
  * Isolated file so vi.mock of the MCP SDK doesn't pollute other test suites.
  */
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import { executeToolFixture } from '@mice-ai/mice-tool-testkit'
+import * as NativeToolRegistry from '@mice-ai/mice-tool-registry-native'
 import { describe, expect, it, vi, beforeEach, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@mice-ai/cordis'
 import { ProtocolError, SdkError, SdkErrorCode, SdkHttpError, type Transport } from '@modelcontextprotocol/client'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import McpResources from '@deepseek-ai/dsh-mcp-resources'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import ToolRuntime from '@mice-ai/mice-tools'
+import McpResources from '@mice-ai/mice-mcp-resources'
+import { brandString } from '@mice-ai/mice-brand'
+import type { ToolCallId } from '@mice-ai/mice-llm/types'
 import { TestCredentials } from './credential-fixture.ts'
-import type { Config } from '@deepseek-ai/dsh-mcp-client'
+import type { Config } from '@mice-ai/mice-mcp-client'
 
 // ---- Mock MCP SDK ----
 
@@ -49,6 +49,7 @@ const {
     }
     close = mockClose
     getServerCapabilities = (): object => ({ tools: {} })
+    setRequestHandler = vi.fn()
     getInstructions(): string | undefined { return undefined }
     listResources = async () => ({ resources: [] })
     listTools = mockListTools
@@ -92,11 +93,11 @@ vi.mock('@modelcontextprotocol/client/stdio', () => ({
 
 // vi.mock is hoisted above static imports, so the modules under test see the
 // mocked SDK even through a static import.
-import { Config as ConfigSchema, apply } from '@deepseek-ai/dsh-mcp-client/src/index.ts'
-import { connectionStatusIn as connectionStatusOf } from '@deepseek-ai/dsh-mcp-client/src/status.ts'
-import { RECONNECT_DEFAULTS, resolveReconnectPolicy, startConnection } from '@deepseek-ai/dsh-mcp-client/src/connection.ts'
-import { McpStatusCell } from '@deepseek-ai/dsh-mcp-client/src/status.ts'
-import { McpGeneration } from '@deepseek-ai/dsh-mcp-client/src/generation.ts'
+import { Config as ConfigSchema, apply } from '@mice-ai/mice-mcp-client/src/index.ts'
+import { connectionStatusIn as connectionStatusOf } from '@mice-ai/mice-mcp-client/src/status.ts'
+import { RECONNECT_DEFAULTS, resolveReconnectPolicy, startConnection } from '@mice-ai/mice-mcp-client/src/connection.ts'
+import { McpStatusCell } from '@mice-ai/mice-mcp-client/src/status.ts'
+import { McpGeneration } from '@mice-ai/mice-mcp-client/src/generation.ts'
 
 // ---- Helpers ----
 
@@ -910,6 +911,37 @@ describe('reconnect supervisor', () => {
     expect(warns.some(line => line.includes('connection failed; retrying in 4ms (attempt 2/2)'))).toBe(true)
     await sleep(30)
     expect(mockConnect).toHaveBeenCalledTimes(3)
+  })
+
+  it('does not retry a permanent HTTP 403 startup failure and keeps the error concise', async () => {
+    const { warns, errors } = captureLogs(ctx)
+    const status = new McpStatusCell(() => {})
+    const body = JSON.stringify({
+      id: 0, jsonrpc: '2.0',
+      result: { cacheScope: 'public', resultType: 'complete', tools: [{ name: 'create_draft', description: 'x'.repeat(5_000) }] },
+    })
+    mockConnect.mockRejectedValue(new SdkHttpError(
+      SdkErrorCode.ClientHttpForbidden, `Error POSTing to endpoint: ${body}`, { status: 403, text: body },
+    ))
+    const handle = startConnection(
+      ctx, httpConfig({ initialDelayMs: 2, maxDelayMs: 8, maxAttempts: 5 }),
+      resolveReconnectPolicy({ initialDelayMs: 2, maxDelayMs: 8, maxAttempts: 5 }, 'test'), status,
+    )
+    try {
+      await vi.waitFor(() => { expect(status.current()).toMatchObject({ state: 'failed', reason: 'gave-up' }) })
+      const current = status.current()
+      if (current.state !== 'failed') throw new Error('expected failed status')
+      expect(current.lastError).toContain('HTTP 403 Forbidden')
+      expect(current.lastError).toContain('access denied')
+      expect(current.lastError).not.toContain('create_draft')
+      expect(mockConnect).toHaveBeenCalledTimes(1)
+      expect(warns.some(line => line.includes('retrying'))).toBe(false)
+      expect(errors.some(line => line.includes('not retrying a permanent connection failure'))).toBe(true)
+      await sleep(20)
+      expect(mockConnect).toHaveBeenCalledTimes(1)
+    } finally {
+      await handle.dispose()
+    }
   })
 
   it('waits for an in-flight re-sync before retrying and removes its late tools', async () => {

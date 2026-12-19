@@ -5,33 +5,33 @@
 /:
   en: 75db4d505f21f46f
   zh: a0e463c38ed59efa
-/deepseek-ai-dsh-experimental-forge-bundle:
-  en: 567570af44a77fa2
-  zh: 3d7722fe3ade65d6
-/deepseek-ai-dsh-experimental-forge-bundle/summary:
+/mice-ai-mice-experimental-forge-bundle:
+  en: c077dae06a113773
+  zh: b334f304d291340b
+/mice-ai-mice-experimental-forge-bundle/summary:
   en: 8d8189bb9a91f049
   zh: 27f02215d6919b3d
-/deepseek-ai-dsh-experimental-forge-bundle/table-of-contents:
+/mice-ai-mice-experimental-forge-bundle/table-of-contents:
   en: d152484eb41ac6b4
   zh: 2f8a621b991260a1
-/deepseek-ai-dsh-experimental-forge-bundle/use-this-package:
-  en: 1a9a0bd82aa42825
-  zh: de398565b5682d81
-/deepseek-ai-dsh-experimental-forge-bundle/understand-the-implementation:
+/mice-ai-mice-experimental-forge-bundle/use-this-package:
+  en: 3970ce83dfbacfc9
+  zh: c11817394c4e52cd
+/mice-ai-mice-experimental-forge-bundle/understand-the-implementation:
   en: 3afaeb5efc183949
   zh: c916499192d320f3
-/deepseek-ai-dsh-experimental-forge-bundle/further-exploration:
-  en: ab1f524b8ad79c55
-  zh: 137cfcb6d192c269
-/deepseek-ai-dsh-experimental-forge-bundle/model-experience:
-  en: 644b2bf5400cc89f
-  zh: d796d4c675e6970c
-/deepseek-ai-dsh-experimental-forge-bundle/model-experience/kv-cache-effect:
-  en: 0192ab064b8000a7
-  zh: 1a1de04f87631b9a
-/deepseek-ai-dsh-experimental-forge-bundle/known-limitations-and-deferred-work:
-  en: 7446ae5ff50a9540
-  zh: 05b3b00cc35b32db
-/deepseek-ai-dsh-experimental-forge-bundle/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-experimental-forge-bundle/further-exploration:
+  en: 8eea61352615f39b
+  zh: c6c42bd21d4fec4c
+/mice-ai-mice-experimental-forge-bundle/model-experience:
+  en: 726e813920fe4c99
+  zh: 9dfb7c04a2b325eb
+/mice-ai-mice-experimental-forge-bundle/model-experience/kv-cache-effect:
+  en: 9c304406dba53f26
+  zh: 45de9a55f78065c8
+/mice-ai-mice-experimental-forge-bundle/known-limitations-and-deferred-work:
+  en: a9f9ec2b3c085020
+  zh: ac2b518cb3e1e6e6
+/mice-ai-mice-experimental-forge-bundle/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

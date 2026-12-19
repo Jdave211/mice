@@ -2,36 +2,36 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/architecture.md
-/deepseek-harness-architecture:
-  en: 20678ed3f962afba
-  zh: 87a2b81675d93346
-/deepseek-harness-architecture/cordis:
-  en: da5060e577578ea7
-  zh: 2e77d570e32d8938
-/deepseek-harness-architecture/profiles-and-bundles:
-  en: f014a85d487d11c6
-  zh: cfbdac7af150aae2
-/deepseek-harness-architecture/application-launch:
-  en: 2347980d71ff4444
-  zh: 8970434395bea4ee
-/deepseek-harness-architecture/desktop-application:
-  en: 6a361d54952c2a2c
-  zh: 70d87a12c43e042a
-/deepseek-harness-architecture/core-packages:
-  en: 085658309003d2c0
-  zh: 75aca89669eb91ed
-/deepseek-harness-architecture/events:
-  en: 8b87255d577187a5
-  zh: 026be77a9f3db68e
-/deepseek-harness-architecture/turn-flow:
-  en: 6b652fe326aa22c9
-  zh: 63086cb99adb0fcc
-/deepseek-harness-architecture/session-log:
-  en: b3b63d8fe7cab9fe
-  zh: 3703fcf30b1639d0
-/deepseek-harness-architecture/capability-seams:
-  en: 1d425c445bfcc931
-  zh: 834d486f88e68edf
-/deepseek-harness-architecture/where-new-behavior-goes:
-  en: 9242b0a1f24e7894
-  zh: 88cfd6e67f6637c5
+/mice-architecture:
+  en: 27038358d30d0fc0
+  zh: e42b8aacd3a61f25
+/mice-architecture/cordis:
+  en: 57e2f6b3c674e1ad
+  zh: 2a733cc28fa85310
+/mice-architecture/profiles-and-bundles:
+  en: f39d0ce1e39bbcff
+  zh: 90f6494d3677cecd
+/mice-architecture/application-launch:
+  en: e0e9fc0652b02221
+  zh: fae89f088d5434a7
+/mice-architecture/desktop-application:
+  en: 7796c52b472176de
+  zh: 539ab7410c44b757
+/mice-architecture/core-packages:
+  en: 7a920b50e8636518
+  zh: b73c0cef4eba2d74
+/mice-architecture/events:
+  en: c61383b56c1f50e9
+  zh: e1180799bd0ee5bf
+/mice-architecture/turn-flow:
+  en: faaf9e6fdbc6f7be
+  zh: d50b6bbd972c5cf6
+/mice-architecture/session-log:
+  en: 406c9d25bf292ab3
+  zh: b27db2b20f31f930
+/mice-architecture/capability-seams:
+  en: ad9f409b9d37d5ae
+  zh: 78586b22aac4243f
+/mice-architecture/where-new-behavior-goes:
+  en: e94c43cd9e662e79
+  zh: 7325d4dadcf4e0ac

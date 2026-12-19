@@ -1,13 +1,13 @@
-import { Context } from '@deepseek-ai/cordis'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import Sessions from '@deepseek-ai/dsh-session-store'
-import SandboxPolicy, { setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjections from '@deepseek-ai/dsh-session-projection'
+import { Context } from '@mice-ai/cordis'
+import { type SessionId } from '@mice-ai/mice-session'
+import Sessions from '@mice-ai/mice-session-store'
+import SandboxPolicy, { setSandboxMode } from '@mice-ai/mice-sandbox-policy'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import SessionProjections from '@mice-ai/mice-session-projection'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { PolicyProcesses } from '../src/policy-processes.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { brandString } from '@mice-ai/mice-brand'
+import { createLiveSession } from '@mice-ai/mice-agent-loop-testkit'
 
 async function setup() {
   const ctx = new Context()

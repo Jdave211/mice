@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-09-09-blacksmith-failover-leg.md
 /agent-note-blacksmith-as-a-failover-leg-for-ci-pools:
-  en: 018c4f4b64ca6634
-  zh: 949f97c78d0f0236
+  en: ad80e28237d54c59
+  zh: 1b4fd02c404b343c
 /agent-note-blacksmith-as-a-failover-leg-for-ci-pools/problem:
-  en: 43ecfec1601f933e
-  zh: 3db5365403ffeac5
+  en: eb739de17571fd75
+  zh: 1529d43885449f0f
 /agent-note-blacksmith-as-a-failover-leg-for-ci-pools/decision:
-  en: 978668eb8a7e187f
-  zh: 7d6fab4d9f1d5a8f
+  en: e9f3c281993f9c28
+  zh: 307aae3a33b9b25c
 /agent-note-blacksmith-as-a-failover-leg-for-ci-pools/alternatives-considered:
   en: a605440fed0ccc2a
   zh: 621b35ad2850ca1b

@@ -1,15 +1,15 @@
 {
   "formatVersion": 2,
   "roots": [
-    {"key":"event:workspace-root/change","kind":"event","event":"workspace-root/change","surface":false,"digest":"025f11632cd02aaecc23a46c3b5bf43b9009d88293ed9b35ccbc1139d73334dc"}
+    {"key":"event:workspace-root/change","kind":"event","event":"workspace-root/change","surface":false,"digest":"074e5f6a2e904f6442a9c3269c1533476e02af68210972f8dc33ce119eaa781d"}
   ],
   "types": [],
   "nodes": {
-    "025f11632cd02aae": {"kind":"object","properties":[{"name":"data","type":"da60ed58a8fa23d7","optional":false},{"name":"ignorable","type":"dacf3d5f3e4ff619","optional":true},{"name":"seq","type":"0657d3ca5ac4e7bf","optional":false},{"name":"time","type":"0657d3ca5ac4e7bf","optional":false},{"name":"type","type":"5f22f22ce033e6ce","optional":false}],"indices":[]},
-    "0657d3ca5ac4e7bf": {"kind":"primitive","type":"number"},
-    "4cd48f3e5108bd6e": {"kind":"primitive","type":"string"},
-    "5f22f22ce033e6ce": {"kind":"literal","value":"workspace-root/change"},
-    "da60ed58a8fa23d7": {"kind":"object","properties":[{"name":"cwd","type":"4cd48f3e5108bd6e","optional":false}],"indices":[]},
-    "dacf3d5f3e4ff619": {"kind":"literal","value":true}
+    "074e5f6a2e904f64": {"kind":"object","properties":[{"name":"data","type":"c23233ef64a24428","optional":false},{"name":"ignorable","type":"29d2ef67ec26ff8b","optional":true},{"name":"seq","type":"ca1252cf2077ba59","optional":false},{"name":"time","type":"ca1252cf2077ba59","optional":false},{"name":"type","type":"2b985c12b8bfbca6","optional":false}],"indices":[]},
+    "29d2ef67ec26ff8b": {"kind":"literal","value":true},
+    "2b985c12b8bfbca6": {"kind":"literal","value":"workspace-root/change"},
+    "51960070aa95e98b": {"kind":"primitive","type":"string"},
+    "c23233ef64a24428": {"kind":"object","properties":[{"name":"cwd","type":"51960070aa95e98b","optional":false}],"indices":[]},
+    "ca1252cf2077ba59": {"kind":"primitive","type":"number"}
   }
 }

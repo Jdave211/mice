@@ -2,7 +2,7 @@
  * Deterministic task-mode routing for the interactive local agent. A mode
  * narrows the visible tool surface before the model sees schemas; it never asks
  * the model to choose a giant prompt or classify the task itself.
- * @module @deepseek-ai/dsh-local-tui/modes
+ * @module @mice-ai/mice-local-tui/modes
  */
 
 /** Supported terminal task modes. */
@@ -25,10 +25,10 @@ export const TASK_MODE_DESCRIPTIONS: Readonly<Record<TaskMode, string>> = {
 
 const MODE_TOOLS: Readonly<Record<TaskMode, readonly string[] | 'all'>> = {
   coding: 'all',
-  extract: ['read', 'read_image', 'convert_document', 'glob', 'grep', 'web_search', 'web_fetch', 'browser_navigate', 'browser_snapshot', 'browser_click', 'browser_type', 'browser_screenshot', 'memory_search', 'memory_save', 'memory_forget'],
+  extract: ['read', 'read_image', 'read_document', 'convert_document', 'glob', 'grep', 'repo_map', 'web_search', 'web_fetch', 'browser_navigate', 'browser_snapshot', 'browser_click', 'browser_type', 'browser_screenshot', 'memory_search', 'memory_save', 'memory_forget'],
   search: ['web_search', 'web_fetch', 'browser_navigate', 'browser_snapshot', 'browser_click', 'browser_type', 'browser_screenshot', 'memory_search', 'memory_save', 'memory_forget'],
-  docs: ['read', 'read_image', 'convert_document', 'glob', 'grep', 'web_search', 'web_fetch', 'browser_navigate', 'browser_snapshot', 'browser_click', 'browser_type', 'browser_screenshot', 'write', 'edit', 'todo_write', 'memory_search', 'memory_save', 'memory_forget'],
-  vision: ['read', 'read_image', 'convert_document', 'glob', 'grep', 'write', 'edit', 'todo_write', 'memory_search', 'memory_save', 'memory_forget'],
+  docs: ['read', 'read_image', 'read_document', 'convert_document', 'glob', 'grep', 'repo_map', 'web_search', 'web_fetch', 'browser_navigate', 'browser_snapshot', 'browser_click', 'browser_type', 'browser_screenshot', 'write', 'edit', 'todo_write', 'memory_search', 'memory_save', 'memory_forget'],
+  vision: ['read', 'read_image', 'read_document', 'convert_document', 'glob', 'grep', 'repo_map', 'write', 'edit', 'todo_write', 'memory_search', 'memory_save', 'memory_forget'],
 }
 
 /**

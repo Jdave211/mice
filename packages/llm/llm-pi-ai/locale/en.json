@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "llm-pi-ai"
+    "title": "llm-pi-ai",
+    "description": "pi-ai-backed model adapter for the Mice LLM seam."
   }
 }

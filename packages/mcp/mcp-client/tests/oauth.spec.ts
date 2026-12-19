@@ -3,10 +3,10 @@ import { IncomingMessage, ServerResponse } from 'node:http'
 import { Socket } from 'node:net'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { Client, UnauthorizedError } from '@modelcontextprotocol/client'
-import * as Connection from '@deepseek-ai/dsh-client-connection'
-import { parseCredentialKey } from '@deepseek-ai/dsh-credentials'
-import { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import * as Connection from '@mice-ai/mice-client-connection'
+import { credentialRef, parseCredentialKey } from '@mice-ai/mice-credentials'
+import { ToolCallId } from '@mice-ai/mice-llm'
+import { executeToolFixture } from '@mice-ai/mice-tool-testkit'
 import { apply, type Config } from '../src/index.ts'
 import { probeServer } from '../src/probe.ts'
 import { connectionStatusIn as connectionStatusOf } from '../src/status.ts'
@@ -114,14 +114,55 @@ describe('MCP OAuth', () => {
     expect(rejected.headers.get('content-type')).toBe('text/html; charset=utf-8')
     expect(rejected.headers.get('content-security-policy')).toBe("default-src 'none'; style-src 'unsafe-inline'")
     const rejectedPage = await rejected.text()
-    expect(rejectedPage).toContain('Authorization was not completed.')
+    expect(rejectedPage).toContain('Sign-in link invalid')
+    expect(rejectedPage).toContain('This sign-in link is invalid or has expired.')
     expect(rejectedPage).not.toContain('fixture-')
     url.searchParams.set('state', authorization.searchParams.get('state')!)
     url.searchParams.set('iss', authorization.origin)
     const received = await fetch(url)
     expect(received.status).toBe(200)
-    expect(await received.text()).toContain('Authorization received.')
+    const receivedPage = await received.text()
+    expect(receivedPage).toContain('Authorization received')
+    expect(receivedPage).toContain('You can close this tab and return to')
     await phase(() => owner.current(), 'authorized')
+  })
+
+  it('renders localized denied and expired callback pages without external assets', async () => {
+    const world = await oauthWorld()
+    const owner = world.owner()
+    await owner.start()
+    const waiting = await phase(() => owner.current(), 'waiting-browser')
+    const authorization = new URL(waiting.authorizationUrl!)
+    const url = new URL(authorization.searchParams.get('redirect_uri')!)
+    url.searchParams.set('state', authorization.searchParams.get('state')!)
+    url.searchParams.set('iss', authorization.origin)
+    url.searchParams.set('error', 'access_denied')
+    const denied = await fetch(url, { headers: { 'accept-language': 'zh-CN,zh;q=0.9,en;q=0.8' } })
+    expect(denied.status).toBe(200)
+    const deniedPage = await denied.text()
+    expect(deniedPage).toContain('<html lang="zh-CN">')
+    expect(deniedPage).toContain('已取消登录')
+    expect(deniedPage).toContain('已取消授权。请回到')
+    expect(deniedPage).not.toContain('<script')
+    await phase(() => owner.current(), 'cancelled')
+
+    const second = world.owner()
+    await second.start()
+    const secondWaiting = await phase(() => second.current(), 'waiting-browser')
+    const secondAuthorization = new URL(secondWaiting.authorizationUrl!)
+    const secondUrl = new URL(secondAuthorization.searchParams.get('redirect_uri')!)
+    secondUrl.searchParams.set('state', 'wrong-state')
+    const invalid = await fetch(secondUrl, { headers: { 'accept-language': 'en-US,en;q=0.9' } })
+    expect(invalid.status).toBe(400)
+    expect(await invalid.text()).toContain('Sign-in link invalid')
+    secondUrl.searchParams.set('state', secondAuthorization.searchParams.get('state')!)
+    secondUrl.searchParams.set('iss', secondAuthorization.origin)
+    secondUrl.searchParams.set('code', 'fixture-code')
+    expect((await fetch(secondUrl)).status).toBe(200)
+    const expired = await fetch(secondUrl, { headers: { 'accept-language': 'en-US' } })
+    expect(expired.status).toBe(410)
+    expect(await expired.text()).toContain('Sign-in expired')
+    await second.dispose()
   })
 
   it('accepts the cross-site return from the authorization server while Connection refuses other cross-site requests', async () => {
@@ -547,8 +588,8 @@ describe('MCP OAuth', () => {
     const entered = world.barrier()
     const release = world.barrier()
     let held = false
-    // oxlint-disable-next-line typescript/unbound-method -- Invoked with the intercepted binding as receiver.
-    const resolve: (this: McpTemplateBinding, signal: AbortSignal) => Promise<Config> = McpTemplateBinding.prototype.resolve
+    const resolve = Reflect.get(McpTemplateBinding.prototype, 'resolve') as
+      (this: McpTemplateBinding, signal: AbortSignal) => Promise<Config>
     const spy = vi.spyOn(McpTemplateBinding.prototype, 'resolve').mockImplementation(async function (this: McpTemplateBinding, signal) {
       if (!held) {
         held = true
@@ -594,4 +635,18 @@ describe('MCP OAuth', () => {
     expect(await callback(waiting)).not.toBe(200)
     expect(world.tokens()).toBe(1)
   })
+})
+
+it('connects POST-only hosted MCP using a registered client secret and rejects a changed secret reference', async () => {
+  const world = await oauthWorld()
+  world.behavior.getNotAllowed = true
+  const logs = captureLogs(world.ctx)
+  await world.ctx.credentials.set(credentialRef('GOOGLE_CLIENT_SECRET'), 'fixture-google-client-secret')
+  const config = { ...world.config, oauth: { ...world.config.oauth, clientId: 'fixture-google-client', clientSecretRef: 'GOOGLE_CLIENT_SECRET' } }
+  await authorize(world.owner(config))
+  expect(world.registrations()).toBe(0)
+  expect(world.requests.find(request => request.path === '/token')?.form.get('client_secret')).toBe('fixture-google-client-secret')
+  expect(logs.join('\n')).not.toContain('fixture-google-client-secret')
+  const changed = new McpOAuthCredentials(world.ctx, { ...config.oauth, clientSecretRef: 'OTHER_SECRET' })
+  await expect(changed.read(config.url, new AbortController().signal)).rejects.toMatchObject({ reason: 'binding' })
 })

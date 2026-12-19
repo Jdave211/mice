@@ -9,16 +9,16 @@ import * as path from 'node:path'
 import { homedir, tmpdir } from 'node:os'
 import { PassThrough } from 'node:stream'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@mice-ai/cordis'
 import EnvironmentRegistry, {
   EnvironmentError, type EnvironmentContext, type EnvironmentDefineOptions, type EnvironmentFunction, type EnvironmentHandlers,
   type EnvironmentHandle, type EnvironmentRunner, type EnvironmentSandbox, type EnvironmentValue,
-} from '@deepseek-ai/dsh-environment'
-import { serveConnection } from '@deepseek-ai/dsh-environment/src/daemon.ts'
-import { LocalFileSystem } from '@deepseek-ai/dsh-fs-local'
-import { FsError, FsTargetKey, FsVersion, type FsErrorCode, type FsTarget } from '@deepseek-ai/dsh-fs'
-import { parsePatch, type PatchHunk } from '@deepseek-ai/dsh-fs-patch'
-import type { SandboxExecutionPolicy } from '@deepseek-ai/dsh-sandbox'
+} from '@mice-ai/mice-environment'
+import { serveConnection } from '@mice-ai/mice-environment/src/daemon.ts'
+import { LocalFileSystem } from '@mice-ai/mice-fs-local'
+import { FsError, FsTargetKey, FsVersion, type FsErrorCode, type FsTarget } from '@mice-ai/mice-fs'
+import { parsePatch, type PatchHunk } from '@mice-ai/mice-fs-patch'
+import type { SandboxExecutionPolicy } from '@mice-ai/mice-sandbox'
 import { EnvironmentFiles, type EnvironmentFileOperations } from '../src/index.ts'
 
 /**
@@ -146,7 +146,7 @@ describe.each([
     files = new EnvironmentFiles(environment.environments).files(handle)
   })
   afterAll(async () => { await dispose() })
-  beforeEach(async (context) => { dir = await testDir(context, 'dsh-fs-env-environment-') })
+  beforeEach(async (context) => { dir = await testDir(context, 'mice-fs-env-environment-') })
 
   describe('resolve and lstat', () => {
     it('resolves relative paths against cwd, follows links and keys the target by environment', async () => {
@@ -424,7 +424,7 @@ describe.each([
 
 describe('environment file operations take the sandbox policy per mutation', () => {
   it('carries a mutation\'s policy on each of its runs, and none on a read', async (context) => {
-    const dir = await testDir(context, 'dsh-fs-env-environment-sandbox-')
+    const dir = await testDir(context, 'mice-fs-env-environment-sandbox-')
     const runs: { op: string; sandbox: SandboxExecutionPolicy | undefined }[] = []
     const environment = inProcess({ runs })
     const files = new EnvironmentFiles(environment.environments).files(environment.handle)
@@ -454,7 +454,7 @@ describe('environment file operations take the sandbox policy per mutation', () 
   })
 
   it('carries each mutation\'s own policy, even while another is in flight, and none when it passes none', async (context) => {
-    const dir = await testDir(context, 'dsh-fs-env-environment-policies-')
+    const dir = await testDir(context, 'mice-fs-env-environment-policies-')
     const runs: { op: string; sandbox: SandboxExecutionPolicy | undefined }[] = []
     const environment = inProcess({ runs })
     const files = new EnvironmentFiles(environment.environments).files(environment.handle)
@@ -477,7 +477,7 @@ describe('environment file operations take the sandbox policy per mutation', () 
   })
 
   it('maps a file effect the environment denied to FS_SANDBOX_DENIED', async (context) => {
-    const dir = await testDir(context, 'dsh-fs-env-environment-denied-')
+    const dir = await testDir(context, 'mice-fs-env-environment-denied-')
     const message = 'cannot write "/srv/a.txt": sandbox mode "read-only" allows reads only'
     const environment = inProcess({
       refuse: ({ op }) => op === 'write' ? sandboxDenial(message) : undefined,
@@ -490,7 +490,7 @@ describe('environment file operations take the sandbox policy per mutation', () 
   })
 
   it('honours the policy a mutation passes through a daemon, whose file guard refuses a denied write before it touches the file', async (context) => {
-    const dir = await testDir(context, 'dsh-fs-env-environment-honoured-')
+    const dir = await testDir(context, 'mice-fs-env-environment-honoured-')
     const environment = await daemon()
     context.onTestFinished(environment.dispose)
     const files = new EnvironmentFiles(environment.environments).files(environment.handle)
@@ -522,9 +522,9 @@ describe('environment file operations take the sandbox policy per mutation', () 
   })
 
   it('refuses a move whose source lies outside the writable roots before it publishes the destination', async (context) => {
-    const dir = await testDir(context, 'dsh-fs-env-environment-move-root-')
+    const dir = await testDir(context, 'mice-fs-env-environment-move-root-')
     // `workspace-write` also grants the temp areas, so the source lives under the home directory instead.
-    const outside = await realpath(await mkdtemp(path.join(homedir(), '.dsh-fs-env-move-outside-')))
+    const outside = await realpath(await mkdtemp(path.join(homedir(), '.mice-fs-env-move-outside-')))
     context.onTestFinished(() => rm(outside, { recursive: true, force: true }))
     const environment = await daemon()
     context.onTestFinished(environment.dispose)
@@ -546,7 +546,7 @@ describe('environment file operations take the sandbox policy per mutation', () 
 
 describe('environment file operations refuse what they cannot honour', () => {
   it('fails a listing whose names exceed the connection limit, as a local listing of the same directory succeeds', async (context) => {
-    const dir = await testDir(context, 'dsh-fs-env-environment-wide-')
+    const dir = await testDir(context, 'mice-fs-env-environment-wide-')
     // Long names in one directory: each name and display path travels in the result.
     for (const suffix of ['a', 'b', 'c']) await writeFile(path.join(dir, `${'n'.repeat(120)}.${suffix}`), 'x')
     // Both sides see the same connection limit: the registry sizes the runs, the daemon bounds the result.
@@ -571,7 +571,7 @@ describe('environment file operations refuse what they cannot honour', () => {
 
 describe('environment file operations around concurrent changes and failures', () => {
   it('fails a patch whose file changed after it was loaded, leaving the change', async (context) => {
-    const dir = await testDir(context, 'dsh-fs-env-environment-race-')
+    const dir = await testDir(context, 'mice-fs-env-environment-race-')
     await writeFile(path.join(dir, 'a.txt'), 'one\n')
     const environment = inProcess({ before: async (request) => { if (request.op === 'store') await writeFile(path.join(dir, 'a.txt'), 'other\n') } })
     const files = new EnvironmentFiles(environment.environments).files(environment.handle)
@@ -580,7 +580,7 @@ describe('environment file operations around concurrent changes and failures', (
   })
 
   it('reports a move whose outcome became unknown as an I/O failure of the source', async (context) => {
-    const dir = await testDir(context, 'dsh-fs-env-environment-lost-')
+    const dir = await testDir(context, 'mice-fs-env-environment-lost-')
     await writeFile(path.join(dir, 'a.txt'), 'a')
     const environment = inProcess({ before: (request) => {
       if (request.op === 'move') throw new EnvironmentError('connection lost', 'ENVIRONMENT_OUTCOME_UNKNOWN')
@@ -593,7 +593,7 @@ describe('environment file operations around concurrent changes and failures', (
   })
 
   it.skipIf(cannotDenyByMode)('reports a published destination whose source could not be removed', async (context) => {
-    const dir = await testDir(context, 'dsh-fs-env-environment-move-')
+    const dir = await testDir(context, 'mice-fs-env-environment-move-')
     await mkdir(path.join(dir, 'locked'))
     await writeFile(path.join(dir, 'locked', 'a.txt'), 'a')
     const environment = inProcess({ before: async (request) => { if (request.op === 'move') await chmod(path.join(dir, 'locked'), 0o500) } })
@@ -608,7 +608,7 @@ describe('environment file operations around concurrent changes and failures', (
   })
 
   it('never publishes a mutation whose run is cancelled', async (context) => {
-    const dir = await testDir(context, 'dsh-fs-env-environment-cancel-')
+    const dir = await testDir(context, 'mice-fs-env-environment-cancel-')
     const environment = inProcess({ envSignal: AbortSignal.abort(new Error('cancelled')) })
     const files = new EnvironmentFiles(environment.environments).files(environment.handle)
     await writeFile(path.join(dir, 'kept.txt'), 'kept')
@@ -625,7 +625,7 @@ describe('environment file operations around concurrent changes and failures', (
   })
 
   it('cancels a metadata run with the caller signal instead of waiting for it', async (context) => {
-    const dir = await testDir(context, 'dsh-fs-env-environment-metadata-')
+    const dir = await testDir(context, 'mice-fs-env-environment-metadata-')
     await writeFile(path.join(dir, 'a.txt'), 'a')
     // A transport that never answers models a hanging daemon: only the caller's signal can settle the run.
     const signals: AbortSignal[] = []

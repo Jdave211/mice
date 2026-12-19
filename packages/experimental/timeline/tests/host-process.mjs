@@ -1,15 +1,15 @@
 import { executeTool } from './execute-tool.ts'
 // Independent Host process: use the shipped entry and published SDK, with no network or provider key.
-import { Context } from '@deepseek-ai/cordis'
-import { LlmAdapter, ToolCallId } from '@deepseek-ai/dsh-llm'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import { SessionAlreadyOwnedError } from '@deepseek-ai/dsh-session-persistence'
-import * as Jsonl from '@deepseek-ai/dsh-session-persistence-jsonl'
+import { Context } from '@mice-ai/cordis'
+import { LlmAdapter, ToolCallId } from '@mice-ai/mice-llm'
+import { SessionId } from '@mice-ai/mice-session'
+import { SessionAlreadyOwnedError } from '@mice-ai/mice-session-persistence'
+import * as Jsonl from '@mice-ai/mice-session-persistence-jsonl'
 import {
   mountAgentLoopTestDependencies,
   mountAgentLoopTestHarness,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import * as Timeline from '@deepseek-ai/dsh-timeline'
+} from '@mice-ai/mice-agent-loop-testkit'
+import * as Timeline from '@mice-ai/mice-timeline'
 
 const [mode, root, id] = process.argv.slice(2)
 const ctx = new Context()

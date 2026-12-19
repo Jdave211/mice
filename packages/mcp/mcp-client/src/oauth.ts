@@ -1,10 +1,11 @@
 /** Explicit browser authorization whose callback, flow, and in-flight work share one owner. */
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
-import type { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { AuthorizationSession } from '@deepseek-ai/dsh-authorization'
-import type { CredentialKey } from '@deepseek-ai/dsh-credentials'
-import type WebServer from '@deepseek-ai/dsh-host-webserver'
+import type { Context } from '@mice-ai/cordis'
+import { brandString } from '@mice-ai/mice-brand'
+import type { AuthorizationSession } from '@mice-ai/mice-authorization'
+import type { CredentialKey } from '@mice-ai/mice-credentials'
+import { credentialRef, resolveCredentialRef } from '@mice-ai/mice-credentials'
+import type WebServer from '@mice-ai/mice-host-webserver'
 import { auth, exchangeAuthorization, extractWWWAuthenticateParams, OAuthError, OAuthErrorCode, validateAuthorizationResponseIssuer } from '@modelcontextprotocol/client'
 import type { OAuthClientProvider, OAuthDiscoveryState, StoredOAuthClientInformation } from '@modelcontextprotocol/client'
 import { McpTemplateBinding } from './credentials.ts'
@@ -19,19 +20,142 @@ import type { McpCloseResult, McpOAuthAttemptId, McpOAuthAttemptView } from './t
 const CLEANUP_FAILED = 'MCP OAuth cleanup failed'
 const CLEANUP_UNSETTLED = 'MCP OAuth cleanup did not settle'
 
-const CALLBACK_PAGE = (lines: readonly string[]): string => '<!doctype html><html><head><meta charset="utf-8">'
-  + '<meta name="viewport" content="width=device-width"><title>DSH</title>'
-  + '<style>body{font:15px/1.6 system-ui,sans-serif;max-width:32em;margin:20vh auto;padding:0 1em}</style></head><body>'
-  + lines.map(line => '<p>' + line + '</p>').join('') + '</body></html>'
-const CALLBACK_PAGES = {
-  received: CALLBACK_PAGE([
-    '已收到授权。可以关闭此页，回到 DSH 查看连接结果。',
-    'Authorization received. You can close this page and check the connection in DSH.',
-  ]),
-  incomplete: CALLBACK_PAGE([
-    '授权未完成。请回到 DSH 重试。',
-    'Authorization was not completed. Return to DSH to try again.',
-  ]),
+/** Escape one configured client name for insertion into the callback page. */
+function escapeHtml(value: string): string {
+  return value.replaceAll(/[&<>"']/gu, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[character] ?? character)
+}
+
+/** Callback state rendered by the browser-owned authorization endpoint. */
+type CallbackPageKind = 'received' | 'incomplete' | 'denied' | 'invalid' | 'expired'
+
+/** Locale chosen from the browser's Accept-Language for callback copy. */
+type CallbackLocale = 'en' | 'zh'
+
+/** Visual state of a callback page. */
+type CallbackTone = 'success' | 'warning' | 'error'
+
+/** Copy and presentation for one callback state. */
+interface CallbackPageCopy {
+  readonly heading: string
+  readonly message: string
+  readonly tone: CallbackTone
+  readonly glyph: string
+}
+
+/** Resolve the callback page locale from an Accept-Language header. */
+function callbackLocale(acceptLanguage: string | undefined): CallbackLocale {
+  return acceptLanguage !== undefined && /^\s*zh\b/iu.test(acceptLanguage) ? 'zh' : 'en'
+}
+
+/** Resolved dark and light styles for one callback tone. */
+const CALLBACK_TONE_STYLES: Record<CallbackTone, { readonly dark: string; readonly light: string }> = {
+  success: {
+    dark: 'background:#123328;color:#5eead4;border-color:#1f5a49',
+    light: 'background:#e8f8f3;color:#0f766e;border-color:#b7e6d8',
+  },
+  warning: {
+    dark: 'background:#332b12;color:#fbbf24;border-color:#5a4a1f',
+    light: 'background:#fff7e0;color:#b45309;border-color:#f5d58b',
+  },
+  error: {
+    dark: 'background:#331617;color:#f87171;border-color:#5a2729',
+    light: 'background:#fdecec;color:#b42318;border-color:#f5b8b4',
+  },
+}
+
+/** Build one styled callback page in the requested locale without scripts or external assets. */
+function callbackPage(clientName: string, kind: CallbackPageKind, locale: CallbackLocale): string {
+  const name = escapeHtml(clientName)
+  const copy: Record<CallbackLocale, Record<CallbackPageKind, CallbackPageCopy>> = {
+    en: {
+      received: {
+        heading: 'Authorization received',
+        message: `You can close this tab and return to ${clientName} to see the connection result.`,
+        tone: 'success',
+        glyph: '✓',
+      },
+      incomplete: {
+        heading: 'Authorization not completed',
+        message: `Authorization was not completed. Return to ${clientName} and try connecting again.`,
+        tone: 'warning',
+        glyph: '!',
+      },
+      denied: {
+        heading: 'Sign-in cancelled',
+        message: `Authorization was cancelled. Return to ${clientName} and try connecting again.`,
+        tone: 'warning',
+        glyph: '!',
+      },
+      invalid: {
+        heading: 'Sign-in link invalid',
+        message: `This sign-in link is invalid or has expired. Return to ${clientName} and start the connection again.`,
+        tone: 'error',
+        glyph: '!',
+      },
+      expired: {
+        heading: 'Sign-in expired',
+        message: `This sign-in attempt has expired. Return to ${clientName} and start the connection again.`,
+        tone: 'error',
+        glyph: '!',
+      },
+    },
+    zh: {
+      received: {
+        heading: '已收到授权',
+        message: `可以关闭此标签页，回到 ${clientName} 查看连接结果。`,
+        tone: 'success',
+        glyph: '✓',
+      },
+      incomplete: {
+        heading: '授权未完成',
+        message: `授权未完成。请回到 ${clientName} 重试连接。`,
+        tone: 'warning',
+        glyph: '!',
+      },
+      denied: {
+        heading: '已取消登录',
+        message: `已取消授权。请回到 ${clientName} 重试连接。`,
+        tone: 'warning',
+        glyph: '!',
+      },
+      invalid: {
+        heading: '登录链接无效',
+        message: `此登录链接无效或已过期。请回到 ${clientName} 重新连接。`,
+        tone: 'error',
+        glyph: '!',
+      },
+      expired: {
+        heading: '登录已过期',
+        message: `本次登录已过期。请回到 ${clientName} 重新连接。`,
+        tone: 'error',
+        glyph: '!',
+      },
+    },
+  }
+  const page = copy[locale][kind]
+  const tone = CALLBACK_TONE_STYLES[page.tone]
+  return '<!doctype html><html lang="' + (locale === 'zh' ? 'zh-CN' : 'en') + '"><head><meta charset="utf-8">'
+    + '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">'
+    + '<title>' + escapeHtml(page.heading) + ' · ' + name + '</title><style>'
+    + ':root{color-scheme:light dark;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}'
+    + '*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#0f1115;color:#f5f7fa}'
+    + '@media(prefers-color-scheme:light){body{background:#f6f7f9;color:#14171c}}'
+    + '.card{width:min(100%,420px);padding:32px;border-radius:20px;background:#171a21;border:1px solid #2a2f3a;box-shadow:0 24px 60px rgba(0,0,0,.35);text-align:center}'
+    + '@media(prefers-color-scheme:light){.card{background:#fff;border-color:#e4e7ec;box-shadow:0 24px 60px rgba(16,24,40,.08)}}'
+    + '.brand{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#9aa4b2;margin:0 0 24px}'
+    + '.icon{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;margin:0 auto 18px;font-size:28px;font-weight:700;border:1px solid transparent;' + tone.dark + '}'
+    + '@media(prefers-color-scheme:light){.icon{' + tone.light + '}}'
+    + 'h1{font-size:20px;line-height:1.3;margin:0 0 10px;font-weight:650;letter-spacing:-.01em}'
+    + 'p{margin:0;color:#9aa4b2;font-size:14px;line-height:1.6}'
+    + '@media(prefers-color-scheme:light){p{color:#667085}}'
+    + '</style></head><body><main class="card">'
+    + '<p class="brand">' + name + '</p>'
+    + '<div class="icon" aria-hidden="true">' + page.glyph + '</div>'
+    + '<h1>' + escapeHtml(page.heading) + '</h1>'
+    + '<p>' + escapeHtml(page.message) + '</p>'
+    + '</main></body></html>'
 }
 
 interface Attempt {
@@ -49,6 +173,11 @@ export class McpOAuthAuthorization {
   private readonly binding: McpTemplateBinding<StreamableHttpConfig & { oauth: McpOAuthConfig }>
   private attempt: Attempt | undefined
   private closed = false
+
+  /** Read the close flag without the stale narrowing an earlier await leaves behind. */
+  private closedNow(): boolean {
+    return this.closed
+  }
 
   constructor(
     private readonly ctx: Context,
@@ -80,8 +209,8 @@ export class McpOAuthAuthorization {
       if (['starting', 'waiting-browser', 'exchanging', 'committing'].includes(previous.view.phase)) return { ...previous.view }
       await withDeadline(previous.done, this.config.closeTimeoutMs, CLEANUP_UNSETTLED)
         .catch((error: unknown) => { throw safeOAuthError(error) })
-      // oxlint-disable-next-line typescript/no-unnecessary-condition -- Retirement can occur while previous cleanup is awaited.
-      if (this.closed) throw new McpLocalError('MCP OAuth authorization owner is closed', 'MCP_OAUTH_FAILED')
+      // Cleanup awaits, so read the flag again instead of trusting the earlier narrowing.
+      if (this.closedNow()) throw new McpLocalError('MCP OAuth authorization owner is closed', 'MCP_OAUTH_FAILED')
       if (this.attempt !== undefined && this.attempt !== previous) return { ...this.attempt.view }
     }
     const authorization = this.ctx.get('authorization')
@@ -196,12 +325,13 @@ export class McpOAuthAuthorization {
           try { received = new URL(req.url ?? '/', `${redirect.protocol}//${req.headers.host ?? ''}`) }
           catch { await next(); return }
           if (received.origin !== redirect.origin || received.pathname !== redirect.pathname) { await next(); return }
-          const reply = (status: number, page: keyof typeof CALLBACK_PAGES = 'incomplete'): void => {
+          const locale = callbackLocale(req.headers['accept-language'])
+          const reply = (status: number, kind: CallbackPageKind): void => {
             res.writeHead(status, {
               'cache-control': 'no-store',
               'content-type': 'text/html; charset=utf-8',
               'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'",
-            }).end(CALLBACK_PAGES[page])
+            }).end(callbackPage(this.config.oauth.clientName, kind, locale))
           }
           const parameters = received.searchParams
           const receivedState = parameters.get('state') ?? ''
@@ -211,23 +341,27 @@ export class McpOAuthAuthorization {
             || parameters.getAll('iss').length > 1 || parameters.getAll('code').length > 1
             || parameters.getAll('error').length > 1 || parameters.has('code') === parameters.has('error')
             || parameters.get('code') === '' || parameters.get('error') === '') {
-            reply(400); return
+            reply(400, 'invalid'); return
           }
-          if (signal.aborted || consumed || attempt.view.phase !== 'waiting-browser') { reply(410); return }
+          if (signal.aborted || consumed || attempt.view.phase !== 'waiting-browser') { reply(410, 'expired'); return }
           try {
             validateAuthorizationResponseIssuer({
               iss: parameters.get('iss') ?? undefined,
               expectedIssuer: discovery?.authorizationServerMetadata?.issuer,
               issParameterSupported: discovery?.authorizationServerMetadata?.authorization_response_iss_parameter_supported === true,
             })
-          } catch { reply(400); return }
+          } catch { reply(400, 'invalid'); return }
           consumed = true
           const authorizationCode = parameters.get('code')
           if (authorizationCode === null) {
-            if (parameters.get('error') === 'access_denied') attempt.controller.abort()
-            else if (parameters.get('error') === OAuthErrorCode.InvalidClient) code.reject(new OAuthError(OAuthErrorCode.InvalidClient, 'MCP OAuth client registration was rejected'))
+            if (parameters.get('error') === 'access_denied') {
+              attempt.controller.abort()
+              reply(200, 'denied')
+              return
+            }
+            if (parameters.get('error') === OAuthErrorCode.InvalidClient) code.reject(new OAuthError(OAuthErrorCode.InvalidClient, 'MCP OAuth client registration was rejected'))
             else code.reject(new McpLocalError('MCP OAuth authorization was rejected', 'MCP_OAUTH_FAILED'))
-            reply(200)
+            reply(200, 'incomplete')
             return
           }
           code.resolve({ code: authorizationCode, iss: parameters.get('iss') ?? undefined })
@@ -242,14 +376,29 @@ export class McpOAuthAuthorization {
       const resolved = await this.binding.resolve(signal)
       const serverUrl = new URL(resolved.url).href
       const fetch = oauthFetch(signal, this.config.oauth.requestTimeoutMs)
-      const challengeResponse = await fetch(serverUrl, { headers: { ...resolved.headers, Accept: 'application/json, text/event-stream' } })
+      let challengeResponse = await fetch(serverUrl, { headers: { ...resolved.headers, Accept: 'application/json, text/event-stream' } })
+      if (challengeResponse.status === 405) {
+        await challengeResponse.body?.cancel()
+        challengeResponse = await fetch(serverUrl, { method: 'POST',
+          headers: { ...resolved.headers, Accept: 'application/json, text/event-stream', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize',
+            params: { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: this.config.oauth.clientName, version: '1' } } }),
+        })
+      }
       const challenge = extractWWWAuthenticateParams(challengeResponse)
       await challengeResponse.body?.cancel()
       const issuerKey = (issuer: string) => this.credentials.clientKey(serverUrl, issuer, redirectUri)
+      const clientSecret = this.config.oauth.clientSecretRef === undefined ? undefined
+        : await resolveCredentialRef(this.ctx, credentialRef(this.config.oauth.clientSecretRef))
+      if (this.config.oauth.clientSecretRef !== undefined && (clientSecret === undefined || this.config.oauth.clientId === undefined)) {
+        throw new McpLocalError('Configure the registered OAuth client ID and its client-secret credential reference.', 'MCP_OAUTH_FAILED')
+      }
+      this.binding.remember(clientSecret)
       const provider: OAuthClientProvider = {
         redirectUrl: redirectUri,
-        clientMetadata: { client_name: 'DeepSeek Harness', redirect_uris: [redirectUri],
-          grant_types: ['authorization_code', 'refresh_token'], response_types: ['code'], token_endpoint_auth_method: 'none',
+        clientMetadata: { client_name: this.config.oauth.clientName, redirect_uris: [redirectUri],
+          grant_types: ['authorization_code', 'refresh_token'], response_types: ['code'],
+          token_endpoint_auth_method: clientSecret === undefined ? 'none' : 'client_secret_post',
           ...this.config.oauth.scope === undefined ? {} : { scope: this.config.oauth.scope },
         },
         state: () => state,
@@ -258,8 +407,9 @@ export class McpOAuthAuthorization {
           clientKey = issuerKey(context.issuer)
           information = await this.credentials.client(clientKey, context.issuer)
           this.binding.remember(information?.client_secret)
-          if (information === undefined && this.config.oauth.clientId !== undefined) {
-            information = { client_id: this.config.oauth.clientId, issuer: context.issuer }
+          if ((information === undefined || clientSecret !== undefined) && this.config.oauth.clientId !== undefined) {
+            information = { client_id: this.config.oauth.clientId, issuer: context.issuer,
+              ...clientSecret === undefined ? {} : { client_secret: clientSecret } }
             await this.credentials.saveClient(clientKey, context.issuer, information, signal)
           }
           return information
@@ -314,6 +464,7 @@ export class McpOAuthAuthorization {
         version: 1, type: 'mcp-oauth-grant', id: randomUUID(), serverUrl, issuer,
         clientKey: issuerKey(issuer), clientId: information.client_id,
         configuredClientId: this.config.oauth.clientId, configuredScope: this.config.oauth.scope,
+        configuredClientSecretRef: this.config.oauth.clientSecretRef,
         resource, metadata: discovery.authorizationServerMetadata, tokens,
         ...tokens.expires_in === undefined ? {} : { expiresAt: Date.now() + tokens.expires_in * 1000 },
       }

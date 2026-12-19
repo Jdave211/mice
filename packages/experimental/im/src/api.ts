@@ -1,17 +1,17 @@
 /**
- * Public contract of `@deepseek-ai/dsh-im`: the platform-neutral IM host. Platform output is never produced by the
+ * Public contract of `@mice-ai/mice-im`: the platform-neutral IM host. Platform output is never produced by the
  * core — sessions publish through output renderers (`ctx.im.outputs`) or tools; inbound messages are routed by
  * plugins listening to the `im/message` waterfall.
  */
-import { brandString, type Branded } from '@deepseek-ai/dsh-brand'
+import { brandString, type Branded } from '@mice-ai/mice-brand'
 import type {
   Bot, ButtonEvent, ChatRef, CheckEvent, Element, Fragment, InboundMessage, MembersPage, MessageHandle,
   MessageStream, RenderReport, SelectEvent, SendOptions, StreamOptions, UserRef,
-} from '@deepseek-ai/cordis-plugin-im-core'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { UserMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { ToolRestriction } from '@deepseek-ai/dsh-tools'
+} from '@mice-ai/cordis-plugin-im-core'
+import type { Agent } from '@mice-ai/mice-agent'
+import type { UserMessage } from '@mice-ai/mice-llm'
+import type { SessionId } from '@mice-ai/mice-session'
+import type { ToolRestriction } from '@mice-ai/mice-tools'
 
 // ---------------------------------------------------------------------------------------------------------------
 // Identities
@@ -215,7 +215,7 @@ export interface ImReactionEvent {
   readonly id?: string
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@mice-ai/cordis' {
   interface Events {
     /**
      * An admitted inbound message; listeners call `next()` to pass it on and the default outcome ignores it.
@@ -461,7 +461,7 @@ export interface ImConfig {
     maxMemberPages: number
     /**
      * Session-relative directory `im_read_file` writes a downloaded file into (default
-     * `.dsh/im`); the path a chat file is staged at stays inside the working directory so
+     * `.mice/im`); the path a chat file is staged at stays inside the working directory so
      * the model's own file tools and its subagents can read it.
      */
     fileDir: string

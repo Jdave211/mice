@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-11-11-forge-provider-command-rules.md
 /agent-note-forge-provider-command-rules:
-  en: 1b602c42430a77b4
-  zh: 8109a6a56901fb89
+  en: aaeec9da8b341e30
+  zh: 470f511b45c2e964
 /agent-note-forge-provider-command-rules/problem:
-  en: 29def264f0ee5401
-  zh: 829cdb87861757f5
+  en: 4cede7077bcab852
+  zh: e87cd93e4f3537a8
 /agent-note-forge-provider-command-rules/decision:
   en: 17e84e777b0d7380
   zh: 2cc4720c9437a839
@@ -15,5 +15,5 @@
   en: a5bdd96f8e814246
   zh: 29a4f0026cd9abaf
 /agent-note-forge-provider-command-rules/consequences:
-  en: 506047cfeb4645d3
-  zh: b587240a69b46b8a
+  en: e8c8e7ecbd7d36f8
+  zh: fa7ffca4496cdbff

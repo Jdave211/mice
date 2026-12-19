@@ -1,9 +1,9 @@
 /**
  * Installation-owned bundle lists and the plugin manager's protected and presented packages, kept apart from the code that applies them.
- * @module @deepseek-ai/dsh-official-bundles
+ * @module @mice-ai/mice-official-bundles
  */
 
-import type { DshBundleManifest, LocalizedText } from '@deepseek-ai/dsh-package-manifest'
+import type { MiceBundleManifest, LocalizedText } from '@mice-ai/mice-package-manifest'
 
 export {
   CONNECTOR_BUNDLES, DEFAULT_PROFILE_BUNDLES, INSTALLATION_OWNED_PROFILE_TUPLES, ON_DEMAND_BUNDLES, OPTIONAL_BUNDLES,
@@ -16,7 +16,7 @@ export interface OfficialBundleCatalogEntry {
   /** Exact npm package name accepted by the existing bundle installer. */
   readonly packageName: string
   /** Package-owned Host platform declaration, available before installation. */
-  readonly platforms?: DshBundleManifest['platforms']
+  readonly platforms?: MiceBundleManifest['platforms']
   /**
    * Package-owned title and description, each keyed by language id with an entry for every shipped language, and a
    * self-contained icon, embedded without provider code.

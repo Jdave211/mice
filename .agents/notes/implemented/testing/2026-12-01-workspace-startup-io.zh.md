@@ -6,7 +6,7 @@ Status: implemented
 
 ## 问题
 
-`dsh web` 只有在 `ctx.workspaceRegistry` 启动后才能提供 Session 列表，因为 Session 和 Workspace 控制器都注入它。注册表启动时通过 `sessionPersistence.list()` 列出每个已存 Session 的 header，并规范化每个 header 的 cwd。一份在约 730 个项目目录中保存 5,300 个 Session 的本地 DSH home 暴露了两处重复开销。在新建的 JSONL 后端上，根目录编码检查和首次列表各自读取一遍根目录、每个项目目录和每个 Session 目录。随后注册表对每个 header 依次等待 `realpath` 和 `stat`，而 Session 数量约为其目录数量的七倍。
+`mice web` 只有在 `ctx.workspaceRegistry` 启动后才能提供 Session 列表，因为 Session 和 Workspace 控制器都注入它。注册表启动时通过 `sessionPersistence.list()` 列出每个已存 Session 的 header，并规范化每个 header 的 cwd。一份在约 730 个项目目录中保存 5,300 个 Session 的本地 MICE home 暴露了两处重复开销。在新建的 JSONL 后端上，根目录编码检查和首次列表各自读取一遍根目录、每个项目目录和每个 Session 目录。随后注册表对每个 header 依次等待 `realpath` 和 `stat`，而 Session 数量约为其目录数量的七倍。
 
 ## 决定
 
@@ -36,6 +36,6 @@ Status: implemented
 
 ## 后果
 
-在 Apple M5 Pro 和 Node 26.5 上、负载均值为 17 到 40 的共享机器中，对门禁语料交替运行的五轮新进程测量显示：冷 `sessionPersistence.list()` 的中位数从 1,488 ms 降到 1,051 ms，注册表启动从 1,549 ms 降到 1,018 ms，启动进程 CPU 时间的中位数从 2,367 ms 降到 1,700 ms，峰值 RSS 的中位数在修复前后分别为 242.9 MB 和 242.4 MB。按整个进程统计，目录读取从 12,122 次降到 6,061 次，`realpath` 调用从 5,300 次降到 760 次，`stat` 调用从 10,570 次降到 6,030 次。端到端测量在一个合成 DSH home 上进行，其中 760 个 cwd 下有 5,300 个单轮 Session，30 个 cwd 已不存在；`dsh web` 从进程启动到浏览器首次收到返回全部 Session 的 `session.list` 响应，在 25 组交替样本中，中位数从 9,117 ms 降到 7,287 ms，修复后的构建在 17 组中更快，配对差值中位数为 1,978 ms。样本范围为 4.2 s 到 26.3 s，因此阶段计时和调用次数是更有力的证据。
+在 Apple M5 Pro 和 Node 26.5 上、负载均值为 17 到 40 的共享机器中，对门禁语料交替运行的五轮新进程测量显示：冷 `sessionPersistence.list()` 的中位数从 1,488 ms 降到 1,051 ms，注册表启动从 1,549 ms 降到 1,018 ms，启动进程 CPU 时间的中位数从 2,367 ms 降到 1,700 ms，峰值 RSS 的中位数在修复前后分别为 242.9 MB 和 242.4 MB。按整个进程统计，目录读取从 12,122 次降到 6,061 次，`realpath` 调用从 5,300 次降到 760 次，`stat` 调用从 10,570 次降到 6,030 次。端到端测量在一个合成 MICE home 上进行，其中 760 个 cwd 下有 5,300 个单轮 Session，30 个 cwd 已不存在；`mice web` 从进程启动到浏览器首次收到返回全部 Session 的 `session.list` 响应，在 25 组交替样本中，中位数从 9,117 ms 降到 7,287 ms，修复后的构建在 17 组中更快，配对差值中位数为 1,978 ms。样本范围为 4.2 s 到 26.3 s，因此阶段计时和调用次数是更有力的证据。
 
 注册表新增一个配置字段 `indexConcurrency`。排除项：文件系统缓存是热的，因此“冷”指新进程；Session 只有 header；不索引活动 Session；门禁约束调用次数和并发，不约束耗时。

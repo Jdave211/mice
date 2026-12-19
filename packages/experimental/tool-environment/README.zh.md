@@ -3,7 +3,7 @@ description: "让模型在已注册的执行环境之间切换其工具调用所
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-tool-environment
+# @mice-ai/mice-tool-environment
 
 [English](README.md) | 中文
 
@@ -30,15 +30,15 @@ kind: "package-reference"
 ```yaml
 - insert:
     - id: environment
-      name: '@deepseek-ai/dsh-environment'
+      name: '@mice-ai/mice-environment'
     - id: environment-ssh
-      name: '@deepseek-ai/dsh-environment-ssh'
+      name: '@mice-ai/mice-environment-ssh'
       config:
         handle: build
         displayName: Build machine
         host: build-box
     - id: tool-environment
-      name: '@deepseek-ai/dsh-tool-environment'
+      name: '@mice-ai/mice-tool-environment'
 ```
 
 在 PTC 根之上，插件在选中的主机上提供 `run_code`，每个程序的调用都继承其 `run_code` 调用的主机和目录。启用 `allowHostSwitch` 时，程序以 binding 形式调用 `change_host`，选择从下一次 `run_code` 调用起生效。`prefix` 风格搭配 PTC 根会在加载时失败，因为带前缀的 `run_code` 会失去程序入口的作用。卸载插件会移除该环境注册表，根的条目重新在本地运行。
@@ -48,10 +48,10 @@ kind: "package-reference"
 | `style` | `switch` | 模型选择主机的方式：`switch`（`change_host`）、`parameter`（支持环境的工具上的可选参数）或 `prefix`（支持环境的工具的带前缀副本） |
 | `parameter` | `host` | `parameter` 风格的参数名 |
 | `separator` | `_` | `prefix` 风格中主机与工具名之间的分隔符 |
-| `localAlias` | `local` | dsh 所在机器的主机名 |
+| `localAlias` | `local` | mice 所在机器的主机名 |
 | `allowHostSwitch` | `false` | 向模型提供 `change_host`，让它自行切换主机 |
 
-生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-tool-environment)是完整的字段参考。仅在启用 `allowHostSwitch` 时提供的 `change_host` 接受已注册的环境标识或 `localAlias`。可选的 `cwd` 选择该主机上解析相对路径的目录；相对的 `cwd` 基于该主机上次的目录解析。省略 `cwd` 时，重新选择本 Session 在该主机上次使用的目录，否则使用守护进程的工作目录。每次调用都针对一台主机和一个目录：`switch` 风格下是所选的主机和目录；`parameter` 和 `prefix` 风格下是指定的主机及其上次选中的目录，否则是该主机的默认目录。本地主机始终使用 Session 的工作目录。环境标识与 `localAlias` 相同时，每次 `change_host` 调用都以 `ENVIRONMENT_ALIAS_CONFLICT` 失败；`change_host` 的描述和 `prefix` 风格都不包含该环境。一旦 Session 的日志记录了 worktree 插件创建或进入 checkout，每次 `change_host` 调用都会在联系任何主机或更改选择之前以 `HOST_SWITCH_AFTER_WORKTREE` 失败，Session 离开该 checkout 或恢复之后、以及从 `run_code` 程序中调用时同样如此；仅安装 worktree 插件不会阻止切换。
+生成的[配置目录](../../../docs/config-catalog.zh.md#mice-aimice-tool-environment)是完整的字段参考。仅在启用 `allowHostSwitch` 时提供的 `change_host` 接受已注册的环境标识或 `localAlias`。可选的 `cwd` 选择该主机上解析相对路径的目录；相对的 `cwd` 基于该主机上次的目录解析。省略 `cwd` 时，重新选择本 Session 在该主机上次使用的目录，否则使用守护进程的工作目录。每次调用都针对一台主机和一个目录：`switch` 风格下是所选的主机和目录；`parameter` 和 `prefix` 风格下是指定的主机及其上次选中的目录，否则是该主机的默认目录。本地主机始终使用 Session 的工作目录。环境标识与 `localAlias` 相同时，每次 `change_host` 调用都以 `ENVIRONMENT_ALIAS_CONFLICT` 失败；`change_host` 的描述和 `prefix` 风格都不包含该环境。一旦 Session 的日志记录了 worktree 插件创建或进入 checkout，每次 `change_host` 调用都会在联系任何主机或更改选择之前以 `HOST_SWITCH_AFTER_WORKTREE` 失败，Session 离开该 checkout 或恢复之后、以及从 `run_code` 程序中调用时同样如此；仅安装 worktree 插件不会阻止切换。
 
 -----
 
@@ -98,7 +98,7 @@ kind: "package-reference"
 
 #### 模型可见内容
 
-在启用 `allowHostSwitch` 的 switch 风格下，模型看到 [`change_host` 工具 schema](../../../docs/tool-catalog.zh.md#deepseek-aidsh-tool-environment)，带有必填的 `host` 和可选的 `cwd`；未启用时该工具及其 schema 都不存在。描述以可用主机列表结尾，例如 `Available hosts: "local" (Local machine), "build" (Build machine).`，结果说明选中的主机和目录。
+在启用 `allowHostSwitch` 的 switch 风格下，模型看到 [`change_host` 工具 schema](../../../docs/tool-catalog.zh.md#mice-aimice-tool-environment)，带有必填的 `host` 和可选的 `cwd`；未启用时该工具及其 schema 都不存在。描述以可用主机列表结尾，例如 `Available hosts: "local" (Local machine), "build" (Build machine).`，结果说明选中的主机和目录。
 
 ##### 描述的原文
 
@@ -190,7 +190,7 @@ Tool calls run on host "<host>" (<display name>) in directory "<cwd>"; relative 
 - **只有部署允许时模型才切换主机**——没有 profile 或 bundle 设置 `allowHostSwitch`；环境 bundle 的新建会话选项通过 `ctx.toolEnvironments.set()` 选择主机，需要由模型切换的组合自行设置该标志。
 - **使用过 worktree 插件的 Session 停留在本机**——checkout 记录描述的是本地目录，因此在这样的 Session 中 `change_host` 拒绝切换主机；要使用其他主机，请开启新的 Session。`parameter` 和 `prefix` 风格不做此检查，因为它们的调用不记录选择。
 - **本地目录移动会让工具调用回到本机**——工作目录服务把宿主移动（例如进入 worktree）记录为不带 `environment` 的 `workspace-root/change`，这会选择本地主机；之后需要再次调用 `change_host`。
-- **卸载插件或在没有插件时恢复会让工具调用回到本机**——没有该插件时，没有风格绑定调用，即使 Session 最后一个 `workspace-root/change` 指向其他主机，调用也在本地运行；较旧的 dsh 或不含该插件的组合只读取其 `cwd`。选中主机的上下文随插件一起消失。
+- **卸载插件或在没有插件时恢复会让工具调用回到本机**——没有该插件时，没有风格绑定调用，即使 Session 最后一个 `workspace-root/change` 指向其他主机，调用也在本地运行；较旧的 mice 或不含该插件的组合只读取其 `cwd`。选中主机的上下文随插件一起消失。
 - **子 Agent 从本机开始**——subagent 和 workflow 的子级拥有各自的 Session，其选择从本地主机开始。
 - **选择主机会通知目录观察方**——`workspace-root/change` 的读取方（例如变更请求面板）会把每次选择当作 `cwd` 不变的事件接收，并可能重新检查本地 checkout。
 - **结果路径不标明主机**——结果中的 `path` 值是所选主机上的路径，没有标明是哪台主机。

@@ -45,7 +45,7 @@ const directories: string[] = []
 
 /** Create a temp directory under the platform temp area, removed after the test. */
 async function tempDir(): Promise<string> {
-  const created = await mkdtemp(join(tmpdir(), 'dsh-environment-sandbox-'))
+  const created = await mkdtemp(join(tmpdir(), 'mice-environment-sandbox-'))
   directories.push(created)
   return realpath(created)
 }
@@ -115,7 +115,7 @@ describe('execution environment worker loop', () => {
     await expect(run('(args) => __name(() => args, "named")()', 'kept')).resolves.toEqual({ value: 'kept' })
     await expect(run('(_args, env) => env.limits')).resolves.toEqual({ value: limits })
     await expect(run('(_args, env) => "ripgrep" in env')).resolves.toEqual({ value: false })
-    await expect(start(undefined, undefined, '/opt/dsh/rg').run('(_args, env) => env.ripgrep')).resolves.toEqual({ value: '/opt/dsh/rg' })
+    await expect(start(undefined, undefined, '/opt/mice/rg').run('(_args, env) => env.ripgrep')).resolves.toEqual({ value: '/opt/mice/rg' })
   })
 
   it('reports failures by name, message and string code', async () => {
@@ -168,7 +168,7 @@ describe('execution environment worker loop', () => {
   })
 
   it('ends the timers of AbortSignal.timeout with their run and keeps the rest of AbortSignal', async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dsh-environment-worker-'))
+    directory = await mkdtemp(join(tmpdir(), 'mice-environment-worker-'))
     const { run } = start()
     await expect(run(async () => {
       const fired = await new Promise((resolve) => {
@@ -242,7 +242,7 @@ describe('execution environment worker loop', () => {
   })
 
   it('aborts env.signal with the forwarded reason and refuses requests after cancellation or the end of the run', async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dsh-environment-worker-'))
+    directory = await mkdtemp(join(tmpdir(), 'mice-environment-worker-'))
     const { run, requests, send } = start(() => undefined)
     // A cancellation that reaches an idle worker changes nothing.
     send({ type: 'cancel', reason: { name: 'Error', message: 'nothing to cancel' } })
@@ -267,7 +267,7 @@ describe('execution environment worker loop', () => {
   })
 
   it('clears pending timers when a run ends and never starts timers for code that outlives its run', async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dsh-environment-worker-'))
+    directory = await mkdtemp(join(tmpdir(), 'mice-environment-worker-'))
     const { run } = start()
     const files = { marker: join(directory, 'marker'), late: join(directory, 'late'), pending: join(directory, 'pending') }
     await expect(run(async (paths: { marker: string; late: string; pending: string }, env) => {

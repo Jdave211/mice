@@ -3,24 +3,59 @@ title: "The Mice terminal"
 description: "Streaming output, live status, slash commands, task modes, and one-shot execution."
 ---
 
-Run `mice` in a project directory. The banner shows the selected model, context window, task mode, tool count, workspace, and session id.
+Run `mice` in a project directory. The banner shows the selected model, context window, task mode, tool count, compact workspace directory, generated session title, and session id. On narrow terminals the mouse mark and facts stack so long paths and titles never wrap over the artwork. The title is derived from the first prompt and announced once generated.
 
 ## During a turn
 
-- On a fresh prompt, Mice checks whether the selected local model is still loaded. If Ollama must wake it, the spinner shows `Waking qwen3.5:4b…` with elapsed seconds, then prints `✓ qwen3.5:4b awake in 4.2s` before switching to the `Thinking…` phase.
-- Once the model is awake and generating, the spinner shows the current step and elapsed seconds.
-- Tool calls print the tool name and compact arguments; results print a green check or red cross with a short preview.
-- Reasoning streams under a separate `thinking:` block when the model returns it and thinking is enabled.
+The prompt is branded `mice ›` so agent activity reads differently from an ordinary shell. Agent-originated lines keep the same `mice` marker:
+
+```text
+mice › summarize this repo
+  ✻ mice · Waking qwen3.5:4b… · 2s
+  ✓ qwen3.5:4b awake in 4.2s
+  ✻ mice · Thinking… · 1s
+  ▸ mice
+  This repository contains...
+  ⚙ mice · read package.json
+  ✓ mice · read {"name": "mice-local-app"}
+```
+
+- On a fresh prompt, Mice checks whether the selected local model is still loaded. If Ollama must wake it, the spinner shows `✻ mice · Waking qwen3.5:4b…` with elapsed seconds, then prints `✓ qwen3.5:4b awake in 4.2s` before switching to `✻ mice · Thinking…`.
+- Once the model is awake and generating, the spinner shows the current step and elapsed seconds; streamed assistant text starts under a `▸ mice` header, and reasoning streams under `▸ mice · thinking` when enabled. If streamed text ends while the turn is still running, the spinner resumes `✻ mice · Thinking…`; the `mice ›` prompt returns only after the turn actually finishes.
+- Tool calls print `⚙ mice · <tool>` with compact arguments; results print `✓ mice · <tool>` or `✗ mice · <tool>` with a short preview. MCP connector calls use the connector name instead of the raw tool id and keep a visible activity loop while communicating with that service:
+
+```text
+mice › what was my latest email received
+  ↺ recalled saved memory
+  ✓ qwen3.5:4b awake in 3.2s
+  ▸ mice
+  I'll check your latest email.
+  ⚙ mice · Gmail MCP · load tools {"tools":["search_emails"]}
+  ✻ mice · Loading Gmail MCP tools… · 0s
+  ✓ mice · Gmail MCP · load tools Loaded: mcp__gmail__search_emails.
+  ✻ mice · Thinking… (step 2) · 1s
+  ⚙ mice · Gmail MCP · search_emails query "newer_than:7d"
+  ✻ mice · Contacting Gmail MCP server (search_emails)… · 2s
+  ✓ mice · Gmail MCP · search_emails Latest email found
+```
+
+- As soon as a streamed tool-call name arrives, the spinner switches to the connector activity label (`Loading Gmail MCP tools…` or `Contacting Google Calendar MCP server (list_events)…`), so a pending connector call is never mistaken for an idle prompt.
+- Approval prompts are prefixed `! mice · needs approval — Allow <tool>?`.
 - Assistant Markdown is rendered into terminal styling: markers such as `**`, `###`, backticks, and table pipes are converted or removed.
-- `Ctrl-C` cancels the active turn.
+- `Ctrl-C` clears any partially typed input and cancels the active turn; `Ctrl-D` exits Mice even when input text is present and leaves a clean prompt line.
+- For deep codebase exploration, audits, and multi-angle work, a pre-step reminder and turn-stopping fallback steer the model to call `subagents` with 2-3 chosen roles even when the user does not mention subagents or specify a count; dynamic MCP/plugin tools outside the role allowlist are denied.
+- If the model announces an action in prose (for example "I'll start the subagents now") but ends its turn without calling a tool, a structural turn-stopping guard steers one corrective step so the action is actually performed instead of merely promised. The same guard forces workspace inspection when a question about the current project, folder, or files is answered without any tool call, requires a check/test/build/lint after code edits, requires `web_search`/`web_fetch` for current facts or external URLs, and requires an explicit explanation when a tool is blocked by permissions or policy.
+- Coding prompts receive a small task-focused `repo_map` notice on step one, including detected project languages and check commands; successful edits attach syntax/lint `edit feedback` (now including Go and Rust formatters), and failed test/build/lint commands or finished failed background `job_output` reads attach a structured failure summary. The six-rule small-model coding playbook is always present, the bundled `swe-coding` skill expands it on demand, and role playbooks add reproduce-first debugging, TDD, repo-map navigation, verification, and evidence-before-claims workflows for delegated children.
+- While background subagents are working after a parent turn ends, the prompt shows a live working indicator (for example `✻ mice · 2 subagents working (review, investigate) · 12s ›`) and still accepts new input; the running spinner also carries the active subagent count while the parent handles a completion notice. Each finished child prints its name and findings in the transcript, and active children plus recent completed findings are also kept in runtime context so results remain available after compaction or on later follow-up questions.
 
 ## Slash commands
 
 | Command | Effect |
 | --- | --- |
 | `/help` | Show the command list |
-| `/model [tag]` | Show or switch the session model |
-| `/models` | List installed local models |
+| `/model [tag\|use <tag>\|available [filter]]` | Switch to an installed model for this session; `/model use <tag>` downloads if missing and switches; `/model available [filter]` lists downloadable models and commands |
+| `/models [use\|pull\|delete <tag>\|recommend [task]\|guide]` | List installed models; `/models use <tag>` downloads if missing, switches the session, and saves the default; `/models pull <tag>` downloads only; `/models delete <tag>` removes an installed model and switches to another installed model if it was active; `/models recommend [task]` and `/models guide` show hardware-fit cards |
+| `/connect [id\|id off]` | List curated remote MCP connectors and status; `/connect <id>` connects a tool with token/OAuth prompts; `/connect <id> off` disconnects it |
 | `/profile` | Show model context, output cap, modalities, and thinking state |
 | `/tools` | List tools visible to the model in the current mode |
 | `/task [mode]` | Show or switch the deterministic tool mode (`coding`, `extract`, `search`, `docs`, `vision`) |
@@ -41,6 +76,8 @@ Run `mice` in a project directory. The banner shows the selected model, context 
 | `/exit`, `/quit` | Flush and leave |
 
 The full reference is in [Slash commands](/reference/slash-commands).
+
+Typing `/mice models use <tag>` inside the prompt is normalized to `/models use <tag>`, so shell-style model commands also work. Downloads show progress and can be cancelled with `Ctrl-C`.
 
 ## Task modes
 

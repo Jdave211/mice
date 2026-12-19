@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/feature/2026-11-06-chat-history-consumption.md
 /agent-note-chat-history-prefetch-and-safe-consumption:
-  en: b0bb85f8780edc41
-  zh: f3576c234a2f1a99
+  en: d9170b165ba25045
+  zh: 5993c6c38b7e8f67
 /agent-note-chat-history-prefetch-and-safe-consumption/problem:
   en: fbdf714be9ea6c90
   zh: d9b6c07347812fc1
 /agent-note-chat-history-prefetch-and-safe-consumption/proposal:
-  en: bda6c4b3dfff143e
-  zh: 4316f6dec6adaa50
+  en: be4d6c93e026c019
+  zh: 0719c9e4a8566108
 /agent-note-chat-history-prefetch-and-safe-consumption/proposal/manual-and-automatic-loading:
   en: 9f3707f7d6c3d98e
   zh: f8903e2d1d652535
@@ -18,8 +18,8 @@
   en: 33f2466b802f3957
   zh: 095227215a22b403
 /agent-note-chat-history-prefetch-and-safe-consumption/proposal/scope-and-retained-decisions:
-  en: dd4eeadd2fccab4b
-  zh: e05d53e63cc44ddf
+  en: fa4837cc58e1ec65
+  zh: 94e1f0ea6fc57ba3
 /agent-note-chat-history-prefetch-and-safe-consumption/alternatives-considered:
   en: 7c6d9d470c5b5c93
   zh: dc12846ee0f56aae
@@ -27,5 +27,5 @@
   en: f9efd25288474b8a
   zh: 9271fde45be71de6
 /agent-note-chat-history-prefetch-and-safe-consumption/risks:
-  en: ff3b2da49f5fb541
-  zh: b11afa7556f3f313
+  en: 006ebefaa78e8870
+  zh: 848020b900c88c75

@@ -1,0 +1,8 @@
+version: 1
+scenario: compat-all-deferred-tools
+profile: headless
+composition: compat-all-deferred-tools
+recording: authored
+header:
+  class: compat-all-deferred-tools
+  pin: true

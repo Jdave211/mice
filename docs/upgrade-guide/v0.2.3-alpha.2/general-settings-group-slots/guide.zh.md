@@ -21,7 +21,7 @@ description: "第三方替换通用设置内置行时，必须改为注册到该
 |---|---|
 | `permission`、`action-cards`、`transcript-view`、`developer-tools`、`performance-usage` | `settings.general.group.display.item` |
 | `composer-enter`、`shortcuts`、`link-opening` | `settings.general.group.interaction.item` |
-| `session-log-deepseek` | `settings.general.group.data.item` |
+| `session-log-compat` | `settings.general.group.data.item` |
 | `current-version`、`desktop-update-channel` | `settings.general.group.updates.item` |
 
 2. 将组件的 `PropsRuntime` 类型更新为所选设置行 slot。例如，`developer-tools` 替换项使用 `PropsRuntime<'settings.general.group.display.item'>`。通过 slot 名称选择分组，不要添加 `groupId` 属性。

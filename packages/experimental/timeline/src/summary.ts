@@ -1,13 +1,13 @@
-// Auxiliary-call mechanism adapted from kermanx/dsh-progress-check (MIT).
-import type { Context } from '@deepseek-ai/cordis'
-import { BlockAssembler } from '@deepseek-ai/dsh-llm'
+// Auxiliary-call mechanism adapted from kermanx/mice-progress-check (MIT).
+import type { Context } from '@mice-ai/cordis'
+import { BlockAssembler } from '@mice-ai/mice-llm'
 import { ZodError } from 'zod'
 import type { Config } from './config.ts'
 import type { IntervalReport, StoredRequest, Summary } from './records.ts'
 import { languageInstruction, outputLanguage } from './policy.ts'
 import { parseSummary, reportStyle } from './prompt.ts'
 
-declare module '@deepseek-ai/dsh-llm/types' {
+declare module '@mice-ai/mice-llm/types' {
   interface LlmRequestPurposeMap {
     'timeline-report': true
   }

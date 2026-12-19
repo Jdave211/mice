@@ -3,30 +3,30 @@
 # storage those scenarios exercise.
 
 - id: spill-local
-  name: '@deepseek-ai/dsh-spill-local'
+  name: '@mice-ai/mice-spill-local'
   config:
-    root: !!js process.env.DSH_SNAPSHOT_SPILL_ROOT ?? './.spill'
+    root: !!js process.env.MICE_SNAPSHOT_SPILL_ROOT ?? './.spill'
 
 - id: spill-policy
-  name: '@deepseek-ai/dsh-spill-policy'
+  name: '@mice-ai/mice-spill-policy'
   config:
-    maxInlineTokens: !!js process.env.DSH_SNAPSHOT && 200 || 12500
+    maxInlineTokens: !!js process.env.MICE_SNAPSHOT && 200 || 12500
 
 # Explicit session-query tool opt-in for the dedicated spill scenario. The
 # nested filesystem overlay supplies private spill storage and its byte limit.
 - insert:
     - id: tool-session-query
-      name: '@deepseek-ai/dsh-tool-session-query'
+      name: '@mice-ai/mice-tool-session-query'
 
 - id: timeout-policy
-  name: '@deepseek-ai/dsh-tool-call-timeout-policy'
+  name: '@mice-ai/mice-tool-call-timeout-policy'
 
 - insert:
     - id: snapshot-spill-locators
       name: ../../../scripts/snapshot-spill-locators.ts
       config:
-        root: !!js process.env.DSH_SNAPSHOT_SPILL_ROOT
-        locatorRoot: !!js process.env.DSH_SNAPSHOT_SPILL_LOCATOR_ROOT
+        root: !!js process.env.MICE_SNAPSHOT_SPILL_ROOT
+        locatorRoot: !!js process.env.MICE_SNAPSHOT_SPILL_LOCATOR_ROOT
 
 - insert:
     - id: query-spill-verification-path

@@ -1,6 +1,6 @@
 /** Ordered menu resolution with cancellation and contribution-owned action lifetimes. */
-import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+import type { ObservableSnapshot } from '@mice-ai/mice-client-store'
+import { createSnapshotStore } from '@mice-ai/mice-client-store'
 import type { MenuAction, MenuActionView, MenuContribution, MenuResolution, ContextMenuTarget, ContextMenuTargetMap } from './types.ts'
 
 interface Provider {

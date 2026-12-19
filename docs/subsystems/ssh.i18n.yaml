@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/ssh.md
 /ssh:
-  en: 847a37e7a77c8a3f
-  zh: 33f4de7837ec2faa
+  en: 7f18f94284d4f238
+  zh: 607ba782bf993168
 /ssh/execution-coordinates:
-  en: 6dca62a58ecbc1ff
-  zh: 1ebb7dbe79927701
+  en: cbf46f9c8bc8972b
+  zh: 7b4498cdac160d94
 /ssh/transport-and-trust:
-  en: e807ecd0222acb80
-  zh: b2077393b549a7fe
+  en: 677d6cbfb9751a4b
+  zh: 42f0d6e9d7c957a8
 /ssh/process-lifetime-and-cancellation:
   en: 3e29eb0f47ca4d21
   zh: 9d880e082d39577e
 /ssh/composition-scope:
-  en: 13a012fde5c31dae
-  zh: 52ee73d3be07cec8
+  en: 3a7022a04710814d
+  zh: 4e05f1f69851fc18
 /ssh/connection-api:
   en: eae91ed9211f563b
   zh: 78bebc76c4a82306

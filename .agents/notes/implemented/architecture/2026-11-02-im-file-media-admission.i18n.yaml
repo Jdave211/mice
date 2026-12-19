@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-02-im-file-media-admission.md
 /agent-note-im-media-admission-keeps-non-images-as-verbatim-files:
-  en: 717f477ade0b46d9
-  zh: a1be749bdfcef95e
+  en: 13279dbebaa40f3a
+  zh: 42689dd5057ebc7b
 /agent-note-im-media-admission-keeps-non-images-as-verbatim-files/problem:
-  en: 178f6a04fb7a0ed2
-  zh: fca0244178df74bf
+  en: 35977c3951822f87
+  zh: ee3602d7e6995350
 /agent-note-im-media-admission-keeps-non-images-as-verbatim-files/decision:
   en: ca514fc2df5ce15a
   zh: d23baa204ab5d0cc

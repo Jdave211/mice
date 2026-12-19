@@ -1,6 +1,6 @@
 {
-  "name": "@deepseek-ai/dsh-experimental-voice-input-bundle",
-  "description": "Experimental voice input with DeepSeek cloud recognition through a DeepSeek account or API key, and optional local SenseVoice",
+  "name": "@mice-ai/mice-experimental-voice-input-bundle",
+  "description": "Experimental voice input with Mice cloud recognition through a Mice account or API key, and optional local SenseVoice",
   "version": "0.2.3-alpha.4",
   "icon": "./icon.svg",
   "publishConfig": {
@@ -8,7 +8,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/experimental/voice-input-bundle"
   },
   "type": "module",
@@ -37,21 +37,21 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-experimental-speech-to-text": "workspace:*",
-    "@deepseek-ai/dsh-experimental-speech-to-text-sensevoice": "workspace:*",
-    "@deepseek-ai/dsh-speech-to-text-deepseek": "workspace:*",
-    "@deepseek-ai/dsh-experimental-api-speech-to-text": "workspace:*",
-    "@deepseek-ai/dsh-experimental-client-ui-voice-input": "workspace:*"
+    "@mice-ai/mice-experimental-speech-to-text": "workspace:*",
+    "@mice-ai/mice-experimental-speech-to-text-sensevoice": "workspace:*",
+    "@mice-ai/mice-speech-to-text-compat": "workspace:*",
+    "@mice-ai/mice-experimental-api-speech-to-text": "workspace:*",
+    "@mice-ai/mice-experimental-client-ui-voice-input": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/cordis-plugin-include": "workspace:~",
     "js-yaml": "^4.3.2"
   },
-  "dsh": {
+  "mice": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }

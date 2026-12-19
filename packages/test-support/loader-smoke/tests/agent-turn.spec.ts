@@ -1,5 +1,5 @@
-import { Context } from '@deepseek-ai/cordis'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
+import { Context } from '@mice-ai/cordis'
+import type { SessionEvent } from '@mice-ai/mice-session'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { runFixtureTurn } from '../src/agent-turn.ts'
 

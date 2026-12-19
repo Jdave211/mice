@@ -11,35 +11,35 @@ import { mkdtemp, realpath, rm } from 'node:fs/promises'
 import * as path from 'node:path'
 import { tmpdir } from 'node:os'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
+import { Context } from '@mice-ai/cordis'
+import { brandString } from '@mice-ai/mice-brand'
+import AgentRegistry, { type Agent } from '@mice-ai/mice-agent'
 import EnvironmentRegistry, {
   EnvironmentError, type EnvironmentCapabilities, type EnvironmentContext, type EnvironmentDefineOptions,
   type EnvironmentExecResult, type EnvironmentExecSandbox, type EnvironmentFunction, type EnvironmentHandlers,
   type EnvironmentHandle, type EnvironmentRunner, type EnvironmentSandbox, type EnvironmentValue,
-} from '@deepseek-ai/dsh-environment'
-import type { JobId } from '@deepseek-ai/dsh-jobs'
-import LocalJobRegistry from '@deepseek-ai/dsh-jobs-local'
-import { HarnessError, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import { LocalBashExecutor } from '@deepseek-ai/dsh-bash-local'
-import { ShellExecutor } from '@deepseek-ai/dsh-shell'
-import type { ShellExecRequest, ShellExecSpec, ShellExecution, ShellProcess } from '@deepseek-ai/dsh-shell'
-import { escalationHintMarker, type SandboxExecutionPolicy, type SandboxMode } from '@deepseek-ai/dsh-sandbox'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import * as BashEnvPlugin from '@deepseek-ai/dsh-shell-env'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { type ToolEnvironmentId } from '@deepseek-ai/dsh-tools'
-import { executeDefinitionFixture, executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import * as ToolJobs from '@deepseek-ai/dsh-tool-jobs'
-import ApprovalService, { type ApprovalOutcome } from '@deepseek-ai/dsh-user-approval'
-import { createLiveSession, MemorySessionDataService, provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import * as ToolBash from '@deepseek-ai/dsh-tool-bash'
+} from '@mice-ai/mice-environment'
+import type { JobId } from '@mice-ai/mice-jobs'
+import LocalJobRegistry from '@mice-ai/mice-jobs-local'
+import { HarnessError, type ToolCallId } from '@mice-ai/mice-llm'
+import { LocalBashExecutor } from '@mice-ai/mice-bash-local'
+import { ShellExecutor } from '@mice-ai/mice-shell'
+import type { ShellExecRequest, ShellExecSpec, ShellExecution, ShellProcess } from '@mice-ai/mice-shell'
+import { escalationHintMarker, type SandboxExecutionPolicy, type SandboxMode } from '@mice-ai/mice-sandbox'
+import SandboxPolicyService from '@mice-ai/mice-sandbox-policy'
+import type { SessionId } from '@mice-ai/mice-session'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import SessionStore from '@mice-ai/mice-session-store'
+import * as BashEnvPlugin from '@mice-ai/mice-shell-env'
+import LocalSubprocessRuntime from '@mice-ai/mice-subprocess-local'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import ToolRuntime, { type ToolEnvironmentId } from '@mice-ai/mice-tools'
+import { executeDefinitionFixture, executeToolFixture } from '@mice-ai/mice-tool-testkit'
+import * as NativeToolRegistry from '@mice-ai/mice-tool-registry-native'
+import * as ToolJobs from '@mice-ai/mice-tool-jobs'
+import ApprovalService, { type ApprovalOutcome } from '@mice-ai/mice-user-approval'
+import { createLiveSession, MemorySessionDataService, provideWorkingDirectoryFixture } from '@mice-ai/mice-agent-loop-testkit'
+import * as ToolBash from '@mice-ai/mice-tool-bash'
 import { withEscalationHint } from '../src/environment.ts'
 
 const buildHost = brandString<ToolEnvironmentId>('build-host')
@@ -369,7 +369,7 @@ async function settledOutput(context: Context, jobId: JobId): Promise<string> {
 }
 
 beforeEach(async () => {
-  dir = await realpath(await mkdtemp(path.join(tmpdir(), 'dsh-environment-sandbox-')))
+  dir = await realpath(await mkdtemp(path.join(tmpdir(), 'mice-environment-sandbox-')))
 })
 
 afterEach(async () => {

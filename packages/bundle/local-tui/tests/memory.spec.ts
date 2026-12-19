@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { LocalMemoryStore, createMemoryTools } from '../src/memory.ts'
+import { HARNESS_MEMORY_SEEDS } from '../src/model-guidance.ts'
 
 const cleanups: Array<() => Promise<void>> = []
 afterEach(async () => {
@@ -91,5 +92,28 @@ describe('LocalMemoryStore', () => {
     expect(tools[0]!.presentCall?.({ query: 'ninja', kind: 'fact', limit: 8 })?.title).toContain('memory_search')
     expect(tools[1]!.presentCall?.({ text: 'Use ninja build', kind: 'fact', scope: 'project', title: 'Build' })?.title).toContain('memory_save')
     expect(tools[2]!.presentCall?.({ id: 2 })?.title).toContain('memory_forget')
+  })
+  it('seeds built-in harness self-knowledge once and recalls it for harness prompts', async () => {
+    const store = await makeStore()
+    await store.save({ kind: 'profile', scope: 'user', title: 'Mice harness: identity', text: 'old identity' })
+    expect(await store.seedHarnessKnowledge()).toBe(HARNESS_MEMORY_SEEDS.length)
+    expect(await store.seedHarnessKnowledge()).toBe(0)
+    const entries = await store.recent({ limit: 20 })
+    expect(entries.find(entry => entry.title === 'Mice harness: identity')?.text).toContain('local-first terminal coding harness')
+    expect(entries.filter(entry => entry.title?.startsWith('Mice harness:')).length).toBe(HARNESS_MEMORY_SEEDS.length)
+    const modelRecall = await store.recallForPrompt('delete a model', '/work')
+    expect(modelRecall).toContain('local-first terminal coding harness')
+    expect(modelRecall).toContain('/models delete <tag>')
+    expect(modelRecall).toContain('never delete it via bash')
+    const connectRecall = await store.recallForPrompt('connect github', '/work')
+    expect(connectRecall).toContain('/connect <id>')
+    expect(connectRecall).toContain('GitHub uses Mice OAuth device flow, existing gh CLI login, or GITHUB_TOKEN')
+    const identityRecall = await store.recallForPrompt('what sort of harness are you?', '/work')
+    expect(identityRecall).toContain('You are Mice')
+    const projectRecall = await store.recallForPrompt('what is this project about?', '/work')
+    expect(projectRecall).toContain('explore nested folders')
+    expect(projectRecall).toContain('never guess from the folder name')
+    expect(await store.clear()).toBeGreaterThan(0)
+    expect(await store.seedHarnessKnowledge()).toBe(HARNESS_MEMORY_SEEDS.length)
   })
 })

@@ -1,10 +1,10 @@
 /** Shared Chat-slice and Session-event fixtures for Tool row tests. */
-import type { SessionLiveEventEntry } from '@deepseek-ai/dsh-api-session-controller/client'
-import { SessionSeq } from '@deepseek-ai/dsh-session/types'
-import { isJsonValue, type JsonValue } from '@deepseek-ai/dsh-util-values'
+import type { SessionLiveEventEntry } from '@mice-ai/mice-api-session-controller/client'
+import { SessionSeq } from '@mice-ai/mice-session/types'
+import { isJsonValue, type JsonValue } from '@mice-ai/mice-util-values'
 import type {
   ChatConversationViewNode, ChatSnapshot, ConversationNode, StartedToolCall, ToolResultNode,
-} from '@deepseek-ai/dsh-client-ui-chat/client'
+} from '@mice-ai/mice-client-ui-chat/client'
 
 function jsonFixture(value: unknown): JsonValue {
   if (!isJsonValue(value)) throw new Error('tool event fixture must be lossless JSON')

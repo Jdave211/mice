@@ -3,13 +3,13 @@
 - id: agent-instructions
   disabled: true
 
-- id: llm-deepseek
+- id: llm-compat
   config:
     models:
-      - id: deepseek-v4-flash
+      - id: compat-v4-flash
         contextWindow: 100000
         maxTokens: 1000
-      - id: deepseek-v4-pro
+      - id: compat-v4-pro
         contextWindow: 100000
         maxTokens: 1000
 

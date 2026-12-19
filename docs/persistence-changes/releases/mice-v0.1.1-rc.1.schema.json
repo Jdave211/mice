@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "roots": [
+    {"key":"event:permission/preset","kind":"event","event":"permission/preset","surface":false,"digest":"454a53a966b13b5d3aecfe089966e480f52e09291312c6058ee8c692eafc1a3d"}
+  ],
+  "types": [
+    {"digest":"ca1252cf2077ba59861add89026181aa1e54804c7d4e06b2777de112539e08cc","names":[],"sources":[]},
+    {"digest":"2ea7a3f3b8c510df610426b226097ea6cad84d6c164fbcc20cd2cea58d27514e","names":[],"sources":[]},
+    {"digest":"51960070aa95e98b73b290e950fa93934dabc77f9837f631582a58014afcf6d8","names":["packages/attachment/attachment/src/brand.ts#AttachmentId","packages/compaction/compaction/src/brand.ts#CompactionId","packages/core/session/src/types.ts#SessionId","packages/experimental/agent-team/src/types.ts#TeamId","packages/experimental/agent-team/src/types.ts#TeamMessageId","packages/experimental/agent-team/src/types.ts#TeamTaskId","packages/goal/goal/src/types.ts#GoalId","packages/host/apiproxy/src/api/rpc.ts#RpcId","packages/interaction/commands/src/brand.ts#CommandId","packages/interaction/user-approval/src/types.ts#ApprovalRequestId","packages/llm/llm-retry/src/brand.ts#RetryId","packages/llm/llm/src/brand.ts#CallId","packages/llm/llm/src/brand.ts#MessageId","packages/llm/llm/src/brand.ts#ProviderRequestId","packages/llm/llm/src/brand.ts#ReasoningEffortId","packages/schedule/schedule/src/types.ts#ScheduleId","packages/session/session-title/src/index.ts#SessionTitleProviderId","packages/workflow/workflow/src/types.ts#WorkflowRunId"],"sources":["packages/attachment/attachment/src/brand.ts","packages/compaction/compaction/src/brand.ts","packages/core/session/src/types.ts","packages/experimental/agent-team/src/types.ts","packages/goal/goal/src/types.ts","packages/host/apiproxy/src/api/rpc.ts","packages/interaction/commands/src/brand.ts","packages/interaction/user-approval/src/types.ts","packages/llm/llm-retry/src/brand.ts","packages/llm/llm/src/brand.ts","packages/schedule/schedule/src/types.ts","packages/session/session-title/src/index.ts","packages/workflow/workflow/src/types.ts"]},
+    {"digest":"b78f69a9f2cc6ff4b8e346b412a12750cd386f4808c00a04767cdf04bf5dc0d1","names":["event:permission/preset[0].data.origin"],"sources":[]},
+    {"digest":"454a53a966b13b5d3aecfe089966e480f52e09291312c6058ee8c692eafc1a3d","names":["event:permission/preset","event:permission/preset[0]"],"sources":["packages/core/session/src/types.ts"]},
+    {"digest":"7c39998b06c0ccde1f025a9ef0f74e965a1064086bd6b629070875b8b18c172d","names":[],"sources":[]},
+    {"digest":"f57cc1f80f069b11bc72c16bd7ee10fd6c3313e80499a5b58df02326a0078a3f","names":[],"sources":[]},
+    {"digest":"e11fe52e5c009725861c505dfa01f678e71c6e6289828321360a7d60ecad01e9","names":[],"sources":[]},
+    {"digest":"29d2ef67ec26ff8b7494300c810755864df07b86fcc2939f21766319e014d5a0","names":[],"sources":[]},
+    {"digest":"6c59956529bc8c500af2032a4151af34a2f1b0d45116aeaaedc7f55a5dbf8bf3","names":["event:permission/preset[0].data"],"sources":["packages/interaction/permission-presets/src/index.ts"]}
+  ],
+  "nodes": {
+    "29d2ef67ec26ff8b": {"kind":"literal","value":true},
+    "2ea7a3f3b8c510df": {"kind":"literal","value":"inferred"},
+    "454a53a966b13b5d": {"kind":"object","properties":[{"name":"data","type":"6c59956529bc8c50","optional":false},{"name":"ignorable","type":"29d2ef67ec26ff8b","optional":true},{"name":"seq","type":"ca1252cf2077ba59","optional":false},{"name":"time","type":"ca1252cf2077ba59","optional":false},{"name":"type","type":"f57cc1f80f069b11","optional":false}],"indices":[]},
+    "51960070aa95e98b": {"kind":"primitive","type":"string"},
+    "6c59956529bc8c50": {"kind":"object","properties":[{"name":"origin","type":"b78f69a9f2cc6ff4","optional":true},{"name":"preset","type":"51960070aa95e98b","optional":false}],"indices":[]},
+    "7c39998b06c0ccde": {"kind":"literal","value":"selection"},
+    "b78f69a9f2cc6ff4": {"kind":"union","types":["2ea7a3f3b8c510df","7c39998b06c0ccde","e11fe52e5c009725"]},
+    "ca1252cf2077ba59": {"kind":"primitive","type":"number"},
+    "e11fe52e5c009725": {"kind":"literal","value":"default"},
+    "f57cc1f80f069b11": {"kind":"literal","value":"permission/preset"}
+  }
+}

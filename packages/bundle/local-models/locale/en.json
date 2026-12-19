@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Local model manager",
+    "description": "Mice local Ollama model manager: list, download, switch, profile, guide, recommend, evaluate, and delete installed models."
+  }
+}

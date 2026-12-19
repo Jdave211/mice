@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ActionCardId } from '@deepseek-ai/dsh-action-cards/types'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { FoldedText } from '@deepseek-ai/dsh-client-ui-action-cards/src/client/Card.tsx'
-import type { ActionCardFields, ActionCardResult } from '@deepseek-ai/dsh-action-cards/types'
+import { brandString } from '@mice-ai/mice-brand'
+import type { ActionCardId } from '@mice-ai/mice-action-cards/types'
+import type { SessionId } from '@mice-ai/mice-session/types'
+import { createSnapshotStore } from '@mice-ai/mice-client-store'
+import { FoldedText } from '@mice-ai/mice-client-ui-action-cards/src/client/Card.tsx'
+import type { ActionCardFields, ActionCardResult } from '@mice-ai/mice-action-cards/types'
 import { PageCardBody, type PageCardProps } from '../src/client/Card.tsx'
-import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
+import { makeTranslate } from '@mice-ai/mice-client-test-runtime'
 import { en, zh } from '../src/client/locales.ts'
 
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
@@ -153,7 +153,7 @@ it.each([true, false])('explains cost and background creation without starting w
 })
 
 it('offers cancellation beside the location during generation, then waits for cleanup before retrying', async () => {
-  const value = props({ phase: 'creating', data: { slot: 'page', bundleName: '@dsh-local/view-fixture' } })
+  const value = props({ phase: 'creating', data: { slot: 'page', bundleName: '@mice-local/view-fixture' } })
   const pending = Promise.withResolvers<ActionCardResult | undefined>()
   value.act.mockImplementation(() => pending.promise)
   const { rerender } = render(<PageCardBody {...value} />)
@@ -199,7 +199,7 @@ it('offers only Undo, beside the location, on installed and earlier kept plugins
 })
 
 it('offers only Restore on a removed card, labels it while pending and explains missing page files', async () => {
-  const value = props({ phase: 'removed', data: { slot: 'page', bundleName: '@dsh-local/view-fixture', application: 'applied' } })
+  const value = props({ phase: 'removed', data: { slot: 'page', bundleName: '@mice-local/view-fixture', application: 'applied' } })
   const pending = Promise.withResolvers<ActionCardResult | undefined>()
   value.act.mockImplementation(() => pending.promise)
   render(<PageCardBody {...value} />)

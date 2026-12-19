@@ -3,32 +3,32 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-07-26-ci-failover-runbook.md
 /agent-note-ci-failover-runbook-hosted-pools-in-house-pool:
-  en: 677b522817e84e2f
-  zh: f8518a7033b0fd54
+  en: 8e5e2b086553ad6c
+  zh: 475d49677a170969
 /agent-note-ci-failover-runbook-hosted-pools-in-house-pool/problem:
-  en: 917b48046ca3e855
-  zh: cc83051f02f8bf0a
+  en: b0607b1dfbc2bd02
+  zh: 9879e59afe5964b5
 /agent-note-ci-failover-runbook-hosted-pools-in-house-pool/decision:
-  en: df4bfceae7d849da
-  zh: 671206b5928d7d5a
+  en: e40054f7a05628d3
+  zh: e5a85d8aabbacbc8
 /agent-note-ci-failover-runbook-hosted-pools-in-house-pool/decision/release-rehearsals-share-the-linux-switch:
-  en: 01e74068e0a96375
-  zh: aa811861ce30cb47
+  en: e5a22c8c1de39023
+  zh: c69d863ba9ef4231
 /agent-note-ci-failover-runbook-hosted-pools-in-house-pool/decision/what-the-in-house-pool-is:
   en: 00d8934ed30e838c
   zh: bdb5584fbaf27c7d
 /agent-note-ci-failover-runbook-hosted-pools-in-house-pool/decision/what-the-in-house-pool-is/windows-pool:
-  en: f395af725d1deaf1
-  zh: 896cedbb36c13758
+  en: bfaf96efd5f0e293
+  zh: 58faf6fb20740a1a
 /agent-note-ci-failover-runbook-hosted-pools-in-house-pool/decision/switch-any-repository-writer-1-minute-no-merge:
-  en: 6e2af51ec44fa58f
-  zh: 291a069831b0a961
+  en: e56e0368347b65ae
+  zh: 71d1a2eb19ff581b
 /agent-note-ci-failover-runbook-hosted-pools-in-house-pool/capacity-during-failover:
   en: acd7524d5ead1686
   zh: e7cfc563a67aadce
 /agent-note-ci-failover-runbook-hosted-pools-in-house-pool/capacity-during-failover/switch-back:
-  en: 63cf911019db8d2f
-  zh: 5eb3903b0ceb30db
+  en: bf2863ed14937056
+  zh: d01ca82aaae69f6f
 /agent-note-ci-failover-runbook-hosted-pools-in-house-pool/capacity-during-failover/trust-boundary:
   en: c05bc0ceba304ff0
   zh: 19ae9a2d70f25d33

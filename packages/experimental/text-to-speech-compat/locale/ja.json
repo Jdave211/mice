@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Mice クラウド合成",
+    "description": "Mice アカウントへのサインインまたは Mice API Key で、Mice クラウドサービスにより音声を合成します。"
+  }
+}

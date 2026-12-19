@@ -3,13 +3,13 @@ description: "ctx.web 的无头 Playwright 浏览器搜索提供方：无需 API
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-web-search-playwright
+# @mice-ai/mice-web-search-playwright
 
 [English](README.md) | 中文
 
 ## 概述
 
-`dsh-web-search-playwright` 在无头 Playwright Chromium 中渲染真实搜索引擎页面，并把清洗后的结果标题、片段、可见上下文、小组件与可引用链接返回给 `ctx.web`。它是 Mice 默认的网页搜索路径：默认使用 Startpage 获取干净的网页结果与片段，可选择 Yahoo 使用实时比分小组件；搜索引擎出现机器人校验时自动回退到 Bing 与 Brave；若未触发机器人校验也可选择 Google。无需 API key 或账号。
+`mice-web-search-playwright` 在无头 Playwright Chromium 中渲染真实搜索引擎页面，并把清洗后的结果标题、片段、可见上下文、小组件与可引用链接返回给 `ctx.web`。它是 Mice 默认的网页搜索路径：默认使用 Startpage 获取干净的网页结果与片段，可选择 Yahoo 使用实时比分小组件；搜索引擎出现机器人校验时自动回退到 Bing 与 Brave；若未触发机器人校验也可选择 Google。无需 API key 或账号。
 
 ## 目录
 
@@ -24,20 +24,20 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-本地 Mice profile 会自动挂载该提供方。要在其他组合中使用，请把它放在 `dsh-web` 与 `dsh-tool-web` 旁边：
+本地 Mice profile 会自动挂载该提供方。要在其他组合中使用，请把它放在 `mice-web` 与 `mice-tool-web` 旁边：
 
 ```yaml
-- name: '@deepseek-ai/dsh-web'
+- name: '@mice-ai/mice-web'
   config:
     fetchProvider: http
     searchProvider: playwright
-- name: '@deepseek-ai/dsh-web-fetch-http'
-- name: '@deepseek-ai/dsh-web-search-playwright'
+- name: '@mice-ai/mice-web-fetch-http'
+- name: '@mice-ai/mice-web-search-playwright'
   config:
     engine: startpage
     timeoutMs: 20000
     settleMs: 1000
-- name: '@deepseek-ai/dsh-tool-web'
+- name: '@mice-ai/mice-tool-web'
 ```
 
 | 字段 | 默认值 | 含义 |
@@ -61,11 +61,11 @@ kind: "package-reference"
 
 #### 模型看到什么
 
-该提供方不添加提示词或 schema。[`dsh-tool-web`](../tool-web/README.zh.md) 会把 `content` 作为搜索上下文渲染在来源列表之前；每个来源携带渲染后页面的标题与附近片段。上下文上限为 2,200 字符，每个来源摘要上限为 420 字符。
+该提供方不添加提示词或 schema。[`mice-tool-web`](../tool-web/README.zh.md) 会把 `content` 作为搜索上下文渲染在来源列表之前；每个来源携带渲染后页面的标题与附近片段。上下文上限为 2,200 字符，每个来源摘要上限为 420 字符。
 
 #### Token 影响
 
-在 `web_search` 运行前不消耗提示词 token。一次搜索最多增加 2,200 字符的渲染上下文与受 `dsh-tool-web` 上限约束的五个来源。
+在 `web_search` 运行前不消耗提示词 token。一次搜索最多增加 2,200 字符的渲染上下文与受 `mice-tool-web` 上限约束的五个来源。
 
 #### KV Cache 影响
 

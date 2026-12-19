@@ -20,7 +20,7 @@
 namespace hop {
 namespace {
 
-constexpr char kPipePrefix[] = "\\\\.\\pipe\\dsh-shared-texture-";
+constexpr char kPipePrefix[] = "\\\\.\\pipe\\mice-shared-texture-";
 /** Bound on waiting for Main to release the single pipe instance from a rejected client. */
 constexpr DWORD kBusyTimeoutMs = 2000;
 

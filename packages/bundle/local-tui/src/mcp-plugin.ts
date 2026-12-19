@@ -1,23 +1,23 @@
 /**
  * Paste-friendly MCP server registration for Mice. Accepts Claude/Cursor-style
  * `mcpServers` JSON, a single JSON server object, a shell command line, or an
- * HTTP URL, and inserts one `@deepseek-ai/dsh-mcp-client` row into the profile
+ * HTTP URL, and inserts one `@mice-ai/mice-mcp-client` row into the profile
  * patch through the config editor so the server's tools become available as
  * `mcp__<serverName>__<tool>`.
- * @module @deepseek-ai/dsh-local-tui/mcp-plugin
+ * @module @mice-ai/mice-local-tui/mcp-plugin
  */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { ToolArgsError, defineTool, type ToolDefinition } from '@deepseek-ai/dsh-tools'
+import { HarnessError } from '@mice-ai/mice-error'
+import { ToolArgsError, defineTool, type ToolDefinition } from '@mice-ai/mice-tools'
 
 /** Module specifier of the MCP client plugin registered for each server. */
-export const MCP_CLIENT_PLUGIN = '@deepseek-ai/dsh-mcp-client'
+export const MCP_CLIENT_PLUGIN = '@mice-ai/mice-mcp-client'
 
 /** One normalized MCP server connection configuration. */
 export interface McpServerConfig {
   /** Unique tool namespace, matching the mcp-client name rule. */
   readonly serverName: string
-  /** Connection transport supported by dsh-mcp-client. */
+  /** Connection transport supported by mice-mcp-client. */
   readonly transport: 'stdio' | 'streamable-http'
   /** Executable for a stdio server. */
   readonly command?: string
@@ -289,7 +289,7 @@ export async function registerMcpServers(editor: McpPluginEditor, configs: reado
         { cause: error },
       )
     }
-    messages.push(`Added MCP server "${config.serverName}" as profile plugin ${id} (${MCP_CLIENT_PLUGIN}); look for mcp__${config.serverName}__* tools in the next turn.`)
+    messages.push(`Added MCP server "${config.serverName}" as profile plugin ${id}; look for mcp__${config.serverName}__* tools in the next turn.`)
   }
   return messages
 }
@@ -401,7 +401,7 @@ const MCP_TOOL_OUTPUT = {
 export function createAddMcpServerTool(getEditor: () => McpPluginEditor | undefined): ToolDefinition {
   return defineTool({
     name: 'add_mcp_server',
-    description: 'Register an MCP server as a persistent Mice profile plugin using @deepseek-ai/dsh-mcp-client. Use this when the user pastes an MCP server configuration or setup instructions: extract serverName, transport, and either command/args/env/cwd (stdio) or url/headers (streamable-http), then call this tool. No package install or YAML edit is needed; the server tools appear as mcp__<serverName>__<tool> after the plugin starts.',
+    description: 'Register an MCP server as a persistent Mice profile plugin using the Mice MCP client plugin. Use this when the user pastes an MCP server configuration or setup instructions: extract serverName, transport, and either command/args/env/cwd (stdio) or url/headers (streamable-http), then call this tool. No package install or YAML edit is needed; the server tools appear as mcp__<serverName>__<tool> after the plugin starts.',
     parameters: {
       serverName: { type: 'string', required: true, description: 'Unique tool namespace matching [A-Za-z0-9_-]{1,32}, for example github.' },
       transport: { type: 'string', enum: ['stdio', 'streamable-http'] as const, description: 'Connection transport; inferred from command or url when omitted.' },

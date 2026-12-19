@@ -1,6 +1,6 @@
 /**
  * The `SessionStore` interface: the type of `ctx.sessions`.
- * @module @deepseek-ai/dsh-session/store
+ * @module @mice-ai/mice-session/store
  */
 
 import type { Session } from './session.ts'

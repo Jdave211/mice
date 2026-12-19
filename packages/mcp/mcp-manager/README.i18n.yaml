@@ -5,66 +5,66 @@
 /:
   en: 706845526cca8ee3
   zh: 8807cb31259da85a
-/deepseek-ai-dsh-mcp-manager:
-  en: 4aaba88431d337f0
-  zh: dbeb71a252aa7748
-/deepseek-ai-dsh-mcp-manager/summary:
-  en: 09c5be14ae731fc2
-  zh: 95a61d34358aca5d
-/deepseek-ai-dsh-mcp-manager/table-of-contents:
+/mice-ai-mice-mcp-manager:
+  en: cd1d46eb73e7c895
+  zh: e21e036679eda8e6
+/mice-ai-mice-mcp-manager/summary:
+  en: 1130cef963ab3e62
+  zh: 95653eebd18df58e
+/mice-ai-mice-mcp-manager/table-of-contents:
   en: d152484eb41ac6b4
   zh: f14f34fce35a8d90
-/deepseek-ai-dsh-mcp-manager/use-this-package:
-  en: d998aca6983c190e
-  zh: 4f2eac0bbd7ebecc
-/deepseek-ai-dsh-mcp-manager/use-this-package/when-to-choose-it:
-  en: c6a69efec6b5bd8c
-  zh: 63e39cf97578e09c
-/deepseek-ai-dsh-mcp-manager/use-this-package/minimal-configuration:
-  en: 1c7de82eda539390
-  zh: 73bfdffac41e5ae9
-/deepseek-ai-dsh-mcp-manager/use-this-package/declaring-a-server-as-its-own-row:
-  en: 83b461b78fcfe43a
-  zh: 9f8c48fe15c1a944
-/deepseek-ai-dsh-mcp-manager/use-this-package/managing-configured-servers:
-  en: 765209b5639c4be2
-  zh: 48211813d2d25afc
-/deepseek-ai-dsh-mcp-manager/use-this-package/registering-a-server-from-a-plugin:
+/mice-ai-mice-mcp-manager/use-this-package:
+  en: 75029e3441094a86
+  zh: 7dfd6dd03a0ae96c
+/mice-ai-mice-mcp-manager/use-this-package/when-to-choose-it:
+  en: 17f5b8e505b11f3e
+  zh: 86a702c829fdf4ff
+/mice-ai-mice-mcp-manager/use-this-package/minimal-configuration:
+  en: 1828c018830d8e7f
+  zh: a0dcc20ac8580d08
+/mice-ai-mice-mcp-manager/use-this-package/declaring-a-server-as-its-own-row:
+  en: dae950abc926430d
+  zh: 99d5f1a6ba1850a0
+/mice-ai-mice-mcp-manager/use-this-package/managing-configured-servers:
+  en: 4d9369f2345bf994
+  zh: 1ff332e1fa46744b
+/mice-ai-mice-mcp-manager/use-this-package/registering-a-server-from-a-plugin:
   en: f39381880e3be29b
   zh: bbf72968e33cac3b
-/deepseek-ai-dsh-mcp-manager/use-this-package/observing-and-recovering:
-  en: f51406fd29ec0f3e
-  zh: 95eef8e608d1857a
-/deepseek-ai-dsh-mcp-manager/use-this-package/oauth-authorization:
-  en: 86ad23ffe9337ec1
-  zh: 33671e9bacf7eb6e
-/deepseek-ai-dsh-mcp-manager/use-this-package/remote-operations:
-  en: 3a513b9b5fe24e7b
-  zh: fbf8f1ce992cec46
-/deepseek-ai-dsh-mcp-manager/understand-the-implementation:
+/mice-ai-mice-mcp-manager/use-this-package/observing-and-recovering:
+  en: 9d729f86a780c9ab
+  zh: ef720e4b5c57e1e2
+/mice-ai-mice-mcp-manager/use-this-package/oauth-authorization:
+  en: 3be813175572ab06
+  zh: c2cee3a47a13225a
+/mice-ai-mice-mcp-manager/use-this-package/remote-operations:
+  en: 4023b20634b8d3f5
+  zh: 35779b3011d43340
+/mice-ai-mice-mcp-manager/understand-the-implementation:
   en: 8a74186fa5bfe79d
   zh: c7c952876ca2992b
-/deepseek-ai-dsh-mcp-manager/understand-the-implementation/design-philosophy:
+/mice-ai-mice-mcp-manager/understand-the-implementation/design-philosophy:
   en: 11d1977fbb442b49
   zh: e11948571f3a1266
-/deepseek-ai-dsh-mcp-manager/understand-the-implementation/source-map:
+/mice-ai-mice-mcp-manager/understand-the-implementation/source-map:
   en: a3853c09381759f1
   zh: f1674ac80026d90f
-/deepseek-ai-dsh-mcp-manager/understand-the-implementation/lifecycle-notes:
+/mice-ai-mice-mcp-manager/understand-the-implementation/lifecycle-notes:
   en: ca31d0c252cc42ac
   zh: e9c4c537a6b10426
-/deepseek-ai-dsh-mcp-manager/further-exploration:
-  en: 644d052e6856c56e
-  zh: 95cabfc24eb8592f
-/deepseek-ai-dsh-mcp-manager/model-experience:
-  en: 622033747c4c0066
-  zh: 821213fd61a98105
-/deepseek-ai-dsh-mcp-manager/model-experience/kv-cache-effect:
+/mice-ai-mice-mcp-manager/further-exploration:
+  en: db90652efabd5ed8
+  zh: b74475852ababb09
+/mice-ai-mice-mcp-manager/model-experience:
+  en: 6938a31a070d90a5
+  zh: 45077e2f223acc78
+/mice-ai-mice-mcp-manager/model-experience/kv-cache-effect:
   en: 7a8d0bf11425040b
   zh: b39181f89ba4fbe8
-/deepseek-ai-dsh-mcp-manager/known-limitations-and-deferred-work:
-  en: 723fd17f70901f57
-  zh: a37ff8411e461520
-/deepseek-ai-dsh-mcp-manager/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-mcp-manager/known-limitations-and-deferred-work:
+  en: 18f83c219f31d88b
+  zh: 6748caf28d528494
+/mice-ai-mice-mcp-manager/known-limitations-and-deferred-work/dev-note:
   en: 22b977acde90c5b7
   zh: 756afde34c9bcd99

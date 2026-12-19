@@ -30,8 +30,8 @@ it('forwards the documented pnpm purge command through both package scripts to t
   for (const dependency of ['.bin', 'pnpm', 'tsx', 'semver']) {
     await symlink(join(root, 'node_modules', dependency), join(directory, 'node_modules', dependency), 'junction')
   }
-  await mkdir(join(directory, 'node_modules/@deepseek-ai'), { recursive: true })
-  const publisher = join(directory, 'node_modules/@deepseek-ai/dsh-desktop-publisher')
+  await mkdir(join(directory, 'node_modules/@mice-ai'), { recursive: true })
+  const publisher = join(directory, 'node_modules/@mice-ai/mice-desktop-publisher')
   await mkdir(publisher)
   await writeFile(join(publisher, 'package.json'), JSON.stringify({ type: 'module', exports: { './*': './*' } }))
   await copyFile(join(root, 'apps/desktop-publisher/src/desktop-auto-update-environment.mjs'), join(publisher, 'desktop-auto-update-environment.mjs'))
@@ -42,7 +42,7 @@ it('forwards the documented pnpm purge command through both package scripts to t
   }
   // Only command forwarding and parsing are under test; all external work fails closed.
   const stubs = {
-    'desktop-package-environment.mjs': "export const loadDesktopPackageEnvironment = () => ({ DSH_DESKTOP_AUTO_UPDATE_ENV: 'production' })",
+    'desktop-package-environment.mjs': "export const loadDesktopPackageEnvironment = () => ({ MICE_DESKTOP_AUTO_UPDATE_ENV: 'production' })",
     'desktop-upload-plan.ts': "export const createDesktopUploadPlan = () => { throw new Error('unexpected installer read') }",
     'desktop-upload-run.ts': "export const uploadDesktopRelease = () => { throw new Error('unexpected upload') }",
     'desktop-release-tag.ts': "export const desktopReleaseTag = () => { throw new Error('unexpected tag') }; export const tagDesktopRelease = desktopReleaseTag",
@@ -58,7 +58,7 @@ it('forwards the documented pnpm purge command through both package scripts to t
   }
   await Promise.all(Object.entries(stubs).map(([name, contents]) => writeFile(join(scripts, name), contents)))
   const env = Object.fromEntries(Object.entries(process.env).filter(([name]) =>
-    !/KEY|SECRET|TOKEN|PASSWORD|^NODE_OPTIONS$|^DSH_|^DOWNLOAD_|^PACKAGE_/iu.test(name)))
+    !/KEY|SECRET|TOKEN|PASSWORD|^NODE_OPTIONS$|^MICE_|^DOWNLOAD_|^PACKAGE_/iu.test(name)))
   const args = [join(root, 'node_modules/pnpm/bin/pnpm.mjs'), 'run', 'purge:latest', 'mac-arm64']
   const result = await execute(process.execPath, args, { cwd: directory, env, timeout: 30_000 }).catch((error: unknown) => {
     expect(error).not.toMatchObject({ killed: true })

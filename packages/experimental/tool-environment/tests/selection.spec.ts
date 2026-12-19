@@ -1,22 +1,22 @@
 /** Recovery of the per-Session selection from the `environment` of `workspace-root/change` events. */
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { buildForkSeed, SessionLogOffset, type Session, type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore, { appendPluginRecord } from '@deepseek-ai/dsh-session-store'
-import { createLiveSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type {} from '@deepseek-ai/dsh-experimental-worktree'
+import { Context } from '@mice-ai/cordis'
+import { brandString } from '@mice-ai/mice-brand'
+import { buildForkSeed, SessionLogOffset, type Session, type SessionId } from '@mice-ai/mice-session'
+import SessionStore, { appendPluginRecord } from '@mice-ai/mice-session-store'
+import { createLiveSession, MemorySessionDataService } from '@mice-ai/mice-agent-loop-testkit'
+import type {} from '@mice-ai/mice-experimental-worktree'
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@mice-ai/mice-session/types' {
   interface PluginRecordMap {
     /** A record of another plugin, which the selection ignores. */
     'plugin:tool-environment-test/other': { readonly note: string }
   }
 }
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import LocalFileSystem from '@mice-ai/mice-fs-local'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import WorkingDirectory from '@mice-ai/mice-working-directory'
 import { EnvironmentSelection } from '../src/selection.ts'
 
 async function setup(): Promise<{ ctx: Context; session: Session }> {

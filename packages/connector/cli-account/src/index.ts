@@ -2,16 +2,16 @@
  * Host Service of CLI app plugins: a plugin registers its third-party CLI, which owns the user's account, once. The
  * Service tells the model the CLI's absolute path in runtime context, runs the plugin's account operations one at a
  * time, and shows the account on the Plugins page. Each plugin keeps its own commands, parsing, and states.
- * @module @deepseek-ai/dsh-cli-account
+ * @module @mice-ai/mice-cli-account
  */
 
-import { Service, type Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type {} from '@deepseek-ai/dsh-client-ui-connector-account'
-import type { ConnectorAccountDisplay } from '@deepseek-ai/dsh-client-ui-connector-account/types'
-import type {} from '@deepseek-ai/dsh-subprocess'
-import type {} from '@deepseek-ai/dsh-system-prompt'
-import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
+import { Service, type Context } from '@mice-ai/cordis'
+import z from '@mice-ai/schemastery'
+import type {} from '@mice-ai/mice-client-ui-connector-account'
+import type { ConnectorAccountDisplay } from '@mice-ai/mice-client-ui-connector-account/types'
+import type {} from '@mice-ai/mice-subprocess'
+import type {} from '@mice-ai/mice-system-prompt'
+import { MAX_TIMER_DELAY_MS } from '@mice-ai/mice-timeout'
 import { registerCliPathContext } from './context.ts'
 import { CliCommandExecutor } from './executor.ts'
 import { CliAccountRuntime, failureDetails } from './runtime.ts'
@@ -22,7 +22,7 @@ export type { CliPathContext } from './context.ts'
 export type { CliCommandResult, CliRunOptions } from './executor.ts'
 export type * from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@mice-ai/cordis' {
   interface Context {
     /** The vendor CLIs and accounts CLI app plugins register. */
     cliAccounts: CliAccounts

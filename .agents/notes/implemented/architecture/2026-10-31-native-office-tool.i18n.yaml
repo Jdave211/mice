@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-31-native-office-tool.md
 /agent-note-on-demand-office-tools-for-rendering-conversion-and-recalculation:
-  en: ac1af3d918f27b6f
-  zh: 5822ce52c384fca3
+  en: c45e63a83a715119
+  zh: 2875076b7c4dabd0
 /agent-note-on-demand-office-tools-for-rendering-conversion-and-recalculation/problem:
-  en: 5b23962ecc835664
-  zh: c96ea8720ebc9419
+  en: 557656d3641db340
+  zh: 9f7512a9a42d7f3e
 /agent-note-on-demand-office-tools-for-rendering-conversion-and-recalculation/decision:
-  en: ae28f6574f8eb7b1
-  zh: 847b5dbb73fb79a9
+  en: c56d40fb3763d4e1
+  zh: 8876177d1241c9aa
 /agent-note-on-demand-office-tools-for-rendering-conversion-and-recalculation/alternatives-considered:
   en: bf3febecef30340c
   zh: f925d1d6bd976a7b

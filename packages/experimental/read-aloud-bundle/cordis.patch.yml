@@ -1,11 +1,11 @@
 - insert:
     - id: text-to-speech
-      name: '@deepseek-ai/dsh-text-to-speech'
+      name: '@mice-ai/mice-text-to-speech'
       config:
-        defaultProvider: deepseek-tts
-    - id: text-to-speech-deepseek
-      name: '@deepseek-ai/dsh-text-to-speech-deepseek'
+        defaultProvider: compat-tts
+    - id: text-to-speech-compat
+      name: '@mice-ai/mice-text-to-speech-compat'
     - id: read-aloud
-      name: '@deepseek-ai/dsh-read-aloud'
+      name: '@mice-ai/mice-read-aloud'
     - id: ui-read-aloud
-      name: '@deepseek-ai/dsh-client-ui-read-aloud'
+      name: '@mice-ai/mice-client-ui-read-aloud'

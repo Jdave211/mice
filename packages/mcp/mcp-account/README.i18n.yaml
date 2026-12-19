@@ -5,36 +5,36 @@
 /:
   en: 70a732877b62b2ce
   zh: 8b0603f007dcb53e
-/deepseek-ai-dsh-mcp-account:
-  en: 242b31ad72982f4c
-  zh: 28217fb48fbb80d6
-/deepseek-ai-dsh-mcp-account/summary:
-  en: e6d15981d2185957
-  zh: 21fb93bc5feee4c2
-/deepseek-ai-dsh-mcp-account/table-of-contents:
+/mice-ai-mice-mcp-account:
+  en: bbb29844805a27a4
+  zh: 1cd0dcf6c04adaa3
+/mice-ai-mice-mcp-account/summary:
+  en: 35c75d4e39849d3e
+  zh: 39995f9b5c8c32f0
+/mice-ai-mice-mcp-account/table-of-contents:
   en: d152484eb41ac6b4
   zh: 5b6bd00fce5371c3
-/deepseek-ai-dsh-mcp-account/use-this-package:
-  en: c81f20eaecbf94ae
-  zh: 37b3f44b9c4a3d31
-/deepseek-ai-dsh-mcp-account/use-this-package/what-the-section-shows:
-  en: 8e77264958c92b51
-  zh: bf63b1ec6d1dbf6a
-/deepseek-ai-dsh-mcp-account/understand-the-implementation:
+/mice-ai-mice-mcp-account/use-this-package:
+  en: f06571b66293420c
+  zh: 5726d7f3cd4ec0a5
+/mice-ai-mice-mcp-account/use-this-package/what-the-section-shows:
+  en: 72ea436d2e17b36d
+  zh: c1635f8b2cf270fa
+/mice-ai-mice-mcp-account/understand-the-implementation:
   en: 018642ea2f9b80fb
   zh: 4354a1bbbcc0c39f
-/deepseek-ai-dsh-mcp-account/further-exploration:
-  en: f5234aa65b221346
-  zh: bc864c87acee3562
-/deepseek-ai-dsh-mcp-account/model-experience:
+/mice-ai-mice-mcp-account/further-exploration:
+  en: d942d439910afa46
+  zh: 61904c9d2bbc9177
+/mice-ai-mice-mcp-account/model-experience:
   en: 6a165deca1c0ba7f
   zh: c39a92c3be7c7d0a
-/deepseek-ai-dsh-mcp-account/model-experience/kv-cache-effect:
+/mice-ai-mice-mcp-account/model-experience/kv-cache-effect:
   en: 6f892e97e5702f38
   zh: 8313f317ae847a4e
-/deepseek-ai-dsh-mcp-account/known-limitations-and-deferred-work:
+/mice-ai-mice-mcp-account/known-limitations-and-deferred-work:
   en: 317096eba7461d0e
   zh: f1e0b412fce3cc16
-/deepseek-ai-dsh-mcp-account/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-mcp-account/known-limitations-and-deferred-work/dev-note:
   en: df33b77a86b1d1cb
   zh: 6936bb9d4704a10b

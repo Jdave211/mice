@@ -1,7 +1,7 @@
 /** Session approval for explicit system input, shared by capable CUA providers. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { UserQuestionError } from '@deepseek-ai/dsh-user-questions'
+import type { Context } from '@mice-ai/cordis'
+import type { Agent } from '@mice-ai/mice-agent'
+import { UserQuestionError } from '@mice-ai/mice-user-questions'
 import { NativeError } from './native-client.ts'
 import { applicationAccessDisplay } from './locales.ts'
 import { systemInputControlPrompt } from './system-input-locales.ts'

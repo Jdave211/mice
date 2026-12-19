@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-19-im-session-strategies.md
 /agent-note-im-session-strategies:
-  en: c701e8fcc2c77418
-  zh: de6be36e59ef1ace
+  en: 30afe75e2123fd04
+  zh: 8d7c26328d6c150f
 /agent-note-im-session-strategies/problem:
   en: 5ce30763ab012b06
   zh: 39c831cb8f64b079
 /agent-note-im-session-strategies/decision:
-  en: 8fcd30654a68df4c
-  zh: 1f0d553e3f98ba17
+  en: 273514c74b15462a
+  zh: 1aba1b2e1e77e906
 /agent-note-im-session-strategies/alternatives-considered:
-  en: ebecd48e91907e6d
-  zh: 06231ece36e4ba33
+  en: e07eae687894dce3
+  zh: 7a75ce1b72fe2f4b
 /agent-note-im-session-strategies/consequences:
   en: 8264424d4f0c15c9
   zh: df733d9d987848ea

@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-07-26-dependencies-over-hand-rolling.md
 /agent-note-prefer-maintained-dependencies-over-hand-rolling:
-  en: 5cf63576459c1942
-  zh: c3f2dbc5e4656693
+  en: e10a09323574062a
+  zh: 1cb78bddc5c05774
 /agent-note-prefer-maintained-dependencies-over-hand-rolling/problem:
-  en: 5c13c4dd8707db61
-  zh: b788b35b54bec861
+  en: 6a43b5b78fc2a901
+  zh: 43238f6f77c91b33
 /agent-note-prefer-maintained-dependencies-over-hand-rolling/decision:
-  en: 2b8c6ea6c61732cd
-  zh: 946b2ef6142eaca3
+  en: d873cfdbe6c5bcde
+  zh: a3cd2a77a887685a
 /agent-note-prefer-maintained-dependencies-over-hand-rolling/alternatives-considered:
   en: c3575c5c8b4a6e51
   zh: f20aa07eefed8a3b
 /agent-note-prefer-maintained-dependencies-over-hand-rolling/consequences:
-  en: abac778b1b57b62a
-  zh: 7cd7b253d637726b
+  en: 0b6ae92c10b37e3a
+  zh: d665460ec970a8b9

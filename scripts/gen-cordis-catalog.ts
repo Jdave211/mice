@@ -26,8 +26,8 @@ import {
   renderPageRegion,
   REGION_BEGIN,
   REGION_END,
-} from '@deepseek-ai/dsh-typert-generator'
-import type { CordisCatalogPolicy } from '@deepseek-ai/dsh-typert-generator'
+} from '@mice-ai/mice-typert-generator'
+import type { CordisCatalogPolicy } from '@mice-ai/mice-typert-generator'
 import { renderCordisCoreApiPages } from './cordis-core-api.ts'
 import { contextKeyMap, contextMergeFiles, eventNameList } from './cordis-walk.ts'
 import {
@@ -100,14 +100,14 @@ export const SERVICE_PAGE: Record<string, string> = {
   compaction: 'compaction.md',
   cordisInspect: 'extensions.md',
   authorization: 'credentials.md',
-  deepseekAccount: 'account.md',
-  deepseekAuth: 'account.md',
+  compatAccount: 'account.md',
+  compatAuth: 'account.md',
   credentials: 'credentials.md',
   credentialsController: 'credentials.md',
   settingsController: 'settings.md',
   modelController: 'settings.md',
   directoryPicker: 'workspace.md',
-  deepseekLlmApiExtensions: 'llm-streaming.md',
+  compatLlmApiExtensions: 'llm-streaming.md',
   dynamicCordisRunner: 'extensions.md',
   fileUploads: 'attachment.md',
   fileReferences: 'session-reference.md',
@@ -132,7 +132,7 @@ export const SERVICE_PAGE: Record<string, string> = {
   sandboxPolicy: 'sandbox.md',
   ssh: 'ssh.md',
   sessionPersistence: 'persistence.md',
-  deepseekChatImport: 'persistence.md',
+  compatChatImport: 'persistence.md',
   sessionQuery: 'session-query.md',
   sessionAutoResume: 'session.md',
   sidechat: 'session.md',
@@ -152,7 +152,7 @@ export const SERVICE_PAGE: Record<string, string> = {
   sessionStatus: 'web-client.md',
   sessionSkillCatalog: 'skills.md',
   sessions: 'session.md',
-  sessionLogDeepSeek: 'session.md',
+  sessionLogMice: 'session.md',
   settings: 'settings.md',
   sessionTitle: 'session-title.md',
   skills: 'skills.md',
@@ -193,7 +193,7 @@ export const SERVICE_PAGE: Record<string, string> = {
 /**
  * Context keys declared in `interface Context` merges that the rendering
  * projection cannot see, each with the reason and its documentation owner.
- * The scan that enforces this list reads EVERY `declare module '@deepseek-ai/cordis'`
+ * The scan that enforces this list reads EVERY `declare module '@mice-ai/cordis'`
  * Context merge under `packages/x/x/src/**` — any depth, not only root
  * `index.ts` files with a same-named service class — so a new service can
  * never silently join this blind spot: it either enters {@link SERVICE_PAGE}
@@ -224,8 +224,8 @@ export const SERVICE_WALK_EXEMPTIONS: Record<string, string> = {
   cmdlineArgs: 'not a service: launcher-provided immutable app argument accessor — packages/boot/cmdline/README.md owns the launcher contract',
   configuredAgentIdentities: 'not a service: launcher-provided boot-context value (ConfiguredAgentIdentities | undefined) — packages/core/agent-loop/README.md owns this launcher contract',
   launcherSessionQueryPath: 'not a service: launcher-provided boot-context value (string | undefined) — packages/session-query/session-query-sqlite/README.md owns this launcher contract',
-  dshHomePath: 'not a service: boot-provided root accessor function (typeof dshHomePath | undefined) for Loader !!js config expressions — packages/boot/app-boot/README.md owns the boot contract',
-  dshPath: 'not a service: boot-provided root accessor function (typeof dshPath | undefined) for Loader !!js config expressions — packages/boot/app-boot/README.md owns the boot contract',
+  miceHomePath: 'not a service: boot-provided root accessor function (typeof miceHomePath | undefined) for Loader !!js config expressions — packages/boot/app-boot/README.md owns the boot contract',
+  micePath: 'not a service: boot-provided root accessor function (typeof micePath | undefined) for Loader !!js config expressions — packages/boot/app-boot/README.md owns the boot contract',
   launchEnvironment: 'not a service: launcher-provided root accessor value (LaunchEnvironmentSnapshot | undefined) — packages/util/launch-environment/README.md owns this launcher contract',
   pluginPackages: 'profile-boot-owned package resolver service used by optional consumers — packages/boot/app-boot/README.md owns this internal API',
   fileUpload: 'client-side browser upload service — packages/client/file-upload/README.md owns the API',
@@ -290,7 +290,7 @@ export const EVENT_SCOPE_PAGE: Record<string, string> = {
   'cordis': 'extensions.md',
   'authorization': 'credentials.md',
   'credentials': 'credentials.md',
-  'deepseek-account': 'account.md',
+  'compat-account': 'account.md',
   'domain': 'storage.md',
   'environments': 'environment.md',
   'forge': 'forge.md',
@@ -324,7 +324,7 @@ export const EVENT_SCOPE_PAGE: Record<string, string> = {
  * Event names declared in `interface Events` merges that the rendering
  * projection cannot see, each with the reason and its documentation owner.
  * The mirror of {@link SERVICE_WALK_EXEMPTIONS} for events: an independent
- * scan reads EVERY `declare module '@deepseek-ai/cordis'` Events merge under
+ * scan reads EVERY `declare module '@mice-ai/cordis'` Events merge under
  * `packages/x/x/src/**`, so a declared event either renders onto a subsystems
  * page (via {@link EVENT_SCOPE_PAGE}) or names itself here — never vanishes
  * silently. Keys are full event names rather than scopes, so a scope-level
@@ -564,12 +564,12 @@ export const LINK_MAP: Readonly<Record<string, string>> = {
   SettleReason: 'core.md',
   AdapterRegistrationHandle: 'llm-streaming.md',
   DirectoryRegistrationHandle: 'llm-streaming.md',
-  DeepSeekLlmApiExtensionMap: 'llm-streaming.md',
-  DeepSeekLlmApiExtensionProvider: 'llm-streaming.md',
-  DeepSeekLlmApiExtensionRequest: 'llm-streaming.md',
-  DeepSeekLlmApiHeaderMap: 'llm-streaming.md',
-  DeepSeekLlmApiHeaderProvider: 'llm-streaming.md',
-  DeepSeekLlmApiHeaderRequest: 'llm-streaming.md',
+  MiceLlmApiExtensionMap: 'llm-streaming.md',
+  MiceLlmApiExtensionProvider: 'llm-streaming.md',
+  MiceLlmApiExtensionRequest: 'llm-streaming.md',
+  MiceLlmApiHeaderMap: 'llm-streaming.md',
+  MiceLlmApiHeaderProvider: 'llm-streaming.md',
+  MiceLlmApiHeaderRequest: 'llm-streaming.md',
   LlmCallConfig: 'llm-streaming.md',
   PiAiRequestHeaderContext: 'llm-streaming.md',
   PiAiProviderProfile: 'llm-streaming.md',
@@ -710,7 +710,7 @@ export const LINK_MAP: Readonly<Record<string, string>> = {
   ShellPromotionOffer: 'shell.md',
   ShellRunResult: 'shell.md',
   SharedTextureClaim: 'shared-texture.md',
-  DshEnvironment: 'subprocess.md',
+  MiceEnvironment: 'subprocess.md',
   SubprocessHandle: 'subprocess.md',
   SubprocessOutcome: 'subprocess.md',
   SubprocessOutputRead: 'subprocess.md',
@@ -844,7 +844,7 @@ export const LINK_MAP: Readonly<Record<string, string>> = {
   LspQueryResult: 'lsp.md',
   LlmAdapter: 'llm-streaming.md',
   PreparedLlmCall: 'llm-streaming.md',
-  PreparedDeepSeekLlmApiExtensions: 'llm-streaming.md',
+  PreparedMiceLlmApiExtensions: 'llm-streaming.md',
   LlmRuntime: 'llm-streaming.md',
   StreamChunk: 'llm-streaming.md',
   SkillProviderControl: 'skills.md',
@@ -1101,15 +1101,15 @@ export const LINK_MAP: Readonly<Record<string, string>> = {
   AccountUserId: 'account.md',
   PlatformSession: 'account.md',
   SignInAttemptId: 'account.md',
-  DeepSeekApiKeyHeader: 'account.md',
-  DeepSeekAuthBilling: 'account.md',
-  DeepSeekAuthCandidate: 'account.md',
-  DeepSeekAuthConnection: 'account.md',
-  DeepSeekAuthDestination: 'account.md',
-  DeepSeekAuthKind: 'account.md',
-  DeepSeekAuthRequest: 'account.md',
-  DeepSeekAuthUnresolved: 'account.md',
-  DeepSeekAuthorization: 'account.md',
+  MiceApiKeyHeader: 'account.md',
+  MiceAuthBilling: 'account.md',
+  MiceAuthCandidate: 'account.md',
+  MiceAuthConnection: 'account.md',
+  MiceAuthDestination: 'account.md',
+  MiceAuthKind: 'account.md',
+  MiceAuthRequest: 'account.md',
+  MiceAuthUnresolved: 'account.md',
+  MiceAuthorization: 'account.md',
   AuthorizationPrompt: 'credentials.md',
   AuthorizationRequest: 'credentials.md',
   AuthorizationSession: 'credentials.md',
@@ -1265,7 +1265,7 @@ export const TYPE_LINK_EXEMPTIONS: Readonly<Record<string, string>> = {
   ToolEnvironmentHost: 'packages/experimental/tool-environment/README.md',
   ToolEnvironmentSelection: 'packages/experimental/tool-environment/README.md',
   RecommendationDetails: 'packages/extensions/plugin-recommendations/README.md',
-  DeepseekChatImportLimits: 'upload limits returned to the browser are owned by packages/experimental/deepseek-chat-import/src/types.ts',
+  MiceChatImportLimits: 'upload limits returned to the browser are owned by packages/experimental/compat-chat-import/src/types.ts',
   SidechatForkRequest: 'side conversation fork request is owned by packages/experimental/client-ui-sidechat/README.md and src/types.ts',
   SessionAutoResumeView: 'recovery card frames are owned by packages/experimental/session-auto-resume/src/types.ts',
   SessionAutoResumeDecision: 'recovery card decisions are owned by packages/experimental/session-auto-resume/src/types.ts',

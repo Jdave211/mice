@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-29-retained-ptc-interruption.md
 /agent-note-retained-ptc-interruption:
-  en: 482adc6f938bc494
-  zh: 2bcc4856df4fb39e
+  en: 969d492ee2cada94
+  zh: b5d6960212ba2cb7
 /agent-note-retained-ptc-interruption/problem:
-  en: 1d2ac1280f14aa80
-  zh: c5875c914cf23d73
+  en: 1cabec02d61dc171
+  zh: cff47e2df1c85711
 /agent-note-retained-ptc-interruption/decision:
   en: 77f44a7ce832934c
   zh: 4744934c60ca6f3d

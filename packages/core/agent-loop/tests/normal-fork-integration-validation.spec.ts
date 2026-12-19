@@ -1,16 +1,16 @@
 /** Fork creation stores the supplied seed without reading the parent through persistence. */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@mice-ai/cordis'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import { buildForkSeed } from '@deepseek-ai/dsh-session'
-import * as persistence from '@deepseek-ai/dsh-session-persistence-jsonl'
+import AgentLoop from '@mice-ai/mice-agent-loop'
+import { SessionId, SessionLogOffset, SessionSeq } from '@mice-ai/mice-session'
+import { buildForkSeed } from '@mice-ai/mice-session'
+import * as persistence from '@mice-ai/mice-session-persistence-jsonl'
 import {
   createLiveSession, createUnpublishedSession, MemorySessionDataService, mountAgentLoopTestDependencies,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
+} from '@mice-ai/mice-agent-loop-testkit'
 
 /** An isolated child of `ctx` whose Memory-backed `sessionData` serves unpublished fixtures; `ctx`'s own provider is untouched. */
 async function memoryFixtureContext(ctx: Context): Promise<Context> {
@@ -20,7 +20,7 @@ async function memoryFixtureContext(ctx: Context): Promise<Context> {
 }
 
 async function fixture(cold: boolean) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-fork-load-cancel-'))
+  const root = await mkdtemp(join(tmpdir(), 'mice-fork-load-cancel-'))
   const ctx = new Context()
   onTestFinished(async () => { try { await ctx.fiber.dispose() } finally { await rm(root, { recursive: true, force: true }) } })
   await mountAgentLoopTestDependencies(ctx)

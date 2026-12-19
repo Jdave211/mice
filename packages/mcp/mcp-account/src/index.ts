@@ -3,17 +3,17 @@
  * this service shows the server's account through `ctx.connectorAccounts`: the MCP manager's status and authorization
  * decide what the section shows, and the page's operations authorize, cancel, sign out, and restart through the manager
  * on the Host.
- * @module @deepseek-ai/dsh-mcp-account
+ * @module @mice-ai/mice-mcp-account
  */
-import { Service, type Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-client-ui-connector-account'
-import type {} from '@deepseek-ai/dsh-mcp-manager'
+import { Service, type Context } from '@mice-ai/cordis'
+import type {} from '@mice-ai/mice-client-ui-connector-account'
+import type {} from '@mice-ai/mice-mcp-manager'
 import { present, sectionCopy, ServerAccount } from './account.ts'
 import type { McpAccountRegistration } from './types.ts'
 
 export type * from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@mice-ai/cordis' {
   interface Context {
     /** MCP connector accounts on the Plugins page. */
     mcpAccounts: McpAccounts

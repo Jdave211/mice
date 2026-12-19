@@ -3,35 +3,35 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-29-web-provider-selection.md
 /agent-note-web-provider-selection-independent-menus-over-registered-providers:
-  en: 2a2fa1def8a81625
-  zh: 317d8b115f34e677
+  en: 369331c39cff1747
+  zh: f908d55418af48bb
 /agent-note-web-provider-selection-independent-menus-over-registered-providers/problem:
-  en: 3f5dacf86015cebb
-  zh: cf0d5bceb9941554
+  en: 878ea774e31f8c28
+  zh: fa7faa4e43e6c210
 /agent-note-web-provider-selection-independent-menus-over-registered-providers/decision:
-  en: e243a7d535022011
-  zh: fd1dd8634b9603cf
+  en: 902e09e73f07da78
+  zh: 7d6628f75070b0eb
 /agent-note-web-provider-selection-independent-menus-over-registered-providers/decision/registered-providers-are-observable-availability-is-not:
-  en: 38ce796dea91fa35
-  zh: d312a9cd29fd5cc9
+  en: f15e99138cd9cb7c
+  zh: cf49f51728d467c1
 /agent-note-web-provider-selection-independent-menus-over-registered-providers/decision/independent-selection:
-  en: 9d68ffca5c8be681
-  zh: 36bb661f98de0ebb
+  en: 386b0419f9ad6176
+  zh: 10d5d1c16e8638e0
 /agent-note-web-provider-selection-independent-menus-over-registered-providers/decision/credential-resolution:
-  en: dca56d7ced4e5294
-  zh: e984a7fddac3228f
+  en: ccea7817b8cb559b
+  zh: bf4e91d62265a046
 /agent-note-web-provider-selection-independent-menus-over-registered-providers/decision/defaults-and-stored-selections:
-  en: eba9b7ca32681406
-  zh: 7ab74b8054bea720
+  en: df370d6d5916bf45
+  zh: 29dc97de2cab9059
 /agent-note-web-provider-selection-independent-menus-over-registered-providers/decision/legacy-messages-search:
-  en: 8f3180e3dd327bfc
-  zh: 012b2ebe8d2f5aac
+  en: adfd3be6f4157698
+  zh: accf3f3f64767a3d
 /agent-note-web-provider-selection-independent-menus-over-registered-providers/alternatives-considered:
-  en: d72b359bb9ff9666
-  zh: 33c9a12488a81826
+  en: f12d7388c211a0ee
+  zh: 3f8c302fde8c2204
 /agent-note-web-provider-selection-independent-menus-over-registered-providers/consequences:
-  en: fe529b10fcbb2d0a
-  zh: ed3eabbce90ddb92
+  en: bb2645d12139b44b
+  zh: 6524728d0dfc7704
 /agent-note-web-provider-selection-independent-menus-over-registered-providers/verification:
-  en: a8f08dc7ec5845fd
-  zh: a491c4a93db41c3f
+  en: 625180662adcd238
+  zh: 6eb04727c1cad8b6

@@ -1,4 +1,4 @@
-/** Owner of the single tunnel worker process used by one DSH web process. */
+/** Owner of the single tunnel worker process used by one MICE web process. */
 
 import { randomUUID } from 'node:crypto'
 import { spawn, type ChildProcess } from 'node:child_process'
@@ -12,7 +12,7 @@ import {
   type TunnelShareSpec,
   type TunnelWorkerCommand,
   type TunnelWorkerEvent,
-} from '@deepseek-ai/dsh-experimental-liveshare-protocol'
+} from '@mice-ai/mice-experimental-liveshare-protocol'
 import {
   INITIAL_RETRY_BACKOFF,
   RESTART_BACKOFF_MAX_MS,

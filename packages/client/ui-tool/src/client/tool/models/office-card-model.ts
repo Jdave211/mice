@@ -1,6 +1,6 @@
 /** Pure Office row derivation from the tool name, frozen call slice, and settled result. @module */
-import type { LocaleKeysOf } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { abbreviateHomePath, isAbsoluteWorkspacePath, relativizeToCwd } from '@deepseek-ai/dsh-util-workspace-path'
+import type { LocaleKeysOf } from '@mice-ai/mice-client-ui-slots/client'
+import { abbreviateHomePath, isAbsoluteWorkspacePath, relativizeToCwd } from '@mice-ai/mice-util-workspace-path'
 import { recordedAbsolutePath } from './recorded-path.ts'
 import type { ToolCallBlock } from './tool-call-model.ts'
 

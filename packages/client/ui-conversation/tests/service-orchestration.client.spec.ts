@@ -3,16 +3,16 @@
 // TestSessions mints tagged scopes through the production createScope, so the
 // service's scopeOf/binding path runs against production resolution (no local
 // tag probe).
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { UserMessage } from '@deepseek-ai/dsh-llm/types'
-import type { MessageId } from '@deepseek-ai/dsh-llm/types'
-import { Context } from '@deepseek-ai/cordis'
+import { createSnapshotStore } from '@mice-ai/mice-client-store'
+import type { UserMessage } from '@mice-ai/mice-llm/types'
+import type { MessageId } from '@mice-ai/mice-llm/types'
+import { Context } from '@mice-ai/cordis'
 import { describe, expect, it, vi } from 'vitest'
-import { makeTranslate, RemoteError, SlotTestRuntime } from '@deepseek-ai/dsh-client-test-runtime'
+import { makeTranslate, RemoteError, SlotTestRuntime } from '@mice-ai/mice-client-test-runtime'
 import type {
   BeginSubmissionInput, PendingSubmissionRetirement,
-} from '@deepseek-ai/dsh-api-session-controller/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+} from '@mice-ai/mice-api-session-controller/client'
+import type { SessionId } from '@mice-ai/mice-session/types'
 import { ComposerBlockRegistry } from '../src/client/input/blocks.ts'
 import { InputHub } from '../src/client/input/hub.ts'
 import { reportMessageSubmission } from '../src/client/input/submission-analytics.ts'

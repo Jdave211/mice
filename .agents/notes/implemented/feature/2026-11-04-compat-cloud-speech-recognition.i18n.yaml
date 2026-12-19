@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for 2026-11-04-compat-cloud-speech-recognition.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-11-04-compat-cloud-speech-recognition.md
+/agent-note-mice-cloud-speech-recognition-with-automatic-selection:
+  en: 45d4e3a11e3c8c7b
+  zh: 0ce07a4dda714f3e
+/agent-note-mice-cloud-speech-recognition-with-automatic-selection/problem:
+  en: 9de27c05b58ef246
+  zh: 1c55a863a5719c71
+/agent-note-mice-cloud-speech-recognition-with-automatic-selection/decision:
+  en: abe0d97113900d08
+  zh: e7149b12a697c530
+/agent-note-mice-cloud-speech-recognition-with-automatic-selection/alternatives-considered:
+  en: f877629ebfda95bb
+  zh: 14eef6ae8e2f6f1c
+/agent-note-mice-cloud-speech-recognition-with-automatic-selection/consequences:
+  en: 9f06ee3bb4229d1e
+  zh: d769ee93d1652e67

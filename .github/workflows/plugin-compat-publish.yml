@@ -1,7 +1,7 @@
 name: plugin-compat-publish
 
 # Publishes each plugin-compat run's community and plugin index reports as pull request comments and
-# deletes expired preview refs daily. Each job is one call of the deepseek-harness-check plugin-compat
+# deletes expired preview refs daily. Each job is one call of the mice-check plugin-compat
 # action at master, which validates the analysis artifacts before any write
 # (packages/plugin-compat/README.md there). SECURITY: that repository's master runs with the publish
 # jobs' write token and with the internal job's secrets on persistent self-hosted runners.
@@ -17,9 +17,9 @@ permissions: {}
 
 env:
   PRIMARY_NODE_VERSION: '^24.22.3'
-  DSH_TELEMETRY_DISABLED: '1'
+  MICE_TELEMETRY_DISABLED: '1'
   # Experimental TypeScript compiler switch (docs/development.md#typescript-project-layout).
-  DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
+  MICE_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.MICE_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
 
 jobs:
   publish:
@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: deepseek-harness/deepseek-harness-check/plugin-compat@master
+      - uses: Jdave211/mice-check/plugin-compat@master
         with:
           command: publish
           node-version: ${{ env.PRIMARY_NODE_VERSION }}
@@ -61,7 +61,7 @@ jobs:
     runs-on: [self-hosted, linux, x64, vm-backup]
     timeout-minutes: 30
     steps:
-      - uses: deepseek-harness/deepseek-harness-check/plugin-compat@master
+      - uses: Jdave211/mice-check/plugin-compat@master
         with:
           command: internal
           node-version: ${{ env.PRIMARY_NODE_VERSION }}
@@ -84,7 +84,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: deepseek-harness/deepseek-harness-check/plugin-compat@master
+      - uses: Jdave211/mice-check/plugin-compat@master
         with:
           command: publish-internal
           node-version: ${{ env.PRIMARY_NODE_VERSION }}
@@ -98,7 +98,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: deepseek-harness/deepseek-harness-check/plugin-compat@master
+      - uses: Jdave211/mice-check/plugin-compat@master
         with:
           command: prune
           node-version: ${{ env.PRIMARY_NODE_VERSION }}

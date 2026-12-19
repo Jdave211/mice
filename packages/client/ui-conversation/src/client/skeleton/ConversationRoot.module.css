@@ -78,7 +78,7 @@
      controls, ui-layout AppFrame) when it is published; the header already
      pads 20px of it. Zero everywhere else (the fallback makes the max
      negative). */
-  padding-inline-start: max(0px, calc(var(--dsh-frame-leading-clearance, 0px) - 20px));
+  padding-inline-start: max(0px, calc(var(--mice-frame-leading-clearance, 0px) - 20px));
 }
 
 /* Header actions do not shrink, so on a narrow row they overflow the cluster.
@@ -246,13 +246,13 @@
    spans the text and reaches 1px past the tab box to sit over the header
    rule. */
 .tab {
-  --dsh-tab-hit-inline: 10px;
+  --mice-tab-hit-inline: 10px;
 
   position: relative;
   box-sizing: border-box;
   min-height: 35px;
-  margin: -10px calc(-1 * var(--dsh-tab-hit-inline)) 0;
-  padding: 10px var(--dsh-tab-hit-inline) 9px;
+  margin: -10px calc(-1 * var(--mice-tab-hit-inline)) 0;
+  padding: 10px var(--mice-tab-hit-inline) 9px;
   border: none;
   background: transparent;
   font-size: 13px;
@@ -265,9 +265,9 @@
 .tab::after {
   content: '';
   position: absolute;
-  right: var(--dsh-tab-hit-inline);
+  right: var(--mice-tab-hit-inline);
   bottom: -1px;
-  left: var(--dsh-tab-hit-inline);
+  left: var(--mice-tab-hit-inline);
   height: 2px;
   border-radius: 2px;
   background: transparent;
@@ -345,19 +345,19 @@
    on its own side: the start gutter loses that half and the end gutter
    gains it. */
 .widthHandle[data-side='left'] {
-  right: calc(50% + var(--dsh-chat-end-inset) / 2 + var(--dsh-chat-content-width) / 2 + 24px);
-  width: min(10px, calc((100% - var(--dsh-chat-end-inset) - var(--dsh-chat-content-width)) / 2 - 24px - 24px));
+  right: calc(50% + var(--mice-chat-end-inset) / 2 + var(--mice-chat-content-width) / 2 + 24px);
+  width: min(10px, calc((100% - var(--mice-chat-end-inset) - var(--mice-chat-content-width)) / 2 - 24px - 24px));
 }
 
 .widthHandle[data-side='right'] {
-  left: calc(50% - var(--dsh-chat-end-inset) / 2 + var(--dsh-chat-content-width) / 2 + 24px);
-  width: min(10px, calc((100% + var(--dsh-chat-end-inset) - var(--dsh-chat-content-width)) / 2 - 24px - 24px));
+  left: calc(50% - var(--mice-chat-end-inset) / 2 + var(--mice-chat-content-width) / 2 + 24px);
+  width: min(10px, calc((100% + var(--mice-chat-end-inset) - var(--mice-chat-content-width)) / 2 - 24px - 24px));
 }
 
 /* The glow: a short 2px bar following the captured pointer's Y, centered in the strip
    (29px from the content column), not a full-height rule — a 16px solid core
    centered on the pointer
-   (published during drag as --dsh-width-handle-pointer-y), fading to
+   (published during drag as --mice-width-handle-pointer-y), fading to
    transparent over 28px each side (72px total). A solid CORE, not a single
    solid stop: a lone peak washes out over the fade. The resting scrollbar
    tint keeps this secondary affordance quiet in both themes. Before the first
@@ -371,10 +371,10 @@
   border-radius: 2px;
   background: linear-gradient(
     to bottom,
-    transparent calc(var(--dsh-width-handle-pointer-y, 50%) - 36px),
-    var(--dsw-alias-scrollbar-bg-l1) calc(var(--dsh-width-handle-pointer-y, 50%) - 8px),
-    var(--dsw-alias-scrollbar-bg-l1) calc(var(--dsh-width-handle-pointer-y, 50%) + 8px),
-    transparent calc(var(--dsh-width-handle-pointer-y, 50%) + 36px)
+    transparent calc(var(--mice-width-handle-pointer-y, 50%) - 36px),
+    var(--dsw-alias-scrollbar-bg-l1) calc(var(--mice-width-handle-pointer-y, 50%) - 8px),
+    var(--dsw-alias-scrollbar-bg-l1) calc(var(--mice-width-handle-pointer-y, 50%) + 8px),
+    transparent calc(var(--mice-width-handle-pointer-y, 50%) + 36px)
   );
   opacity: 0;
   pointer-events: none;
@@ -409,11 +409,11 @@
 .composerStack {
   /* Horizontal geometry (card width, clearance, dock inset) rides the shared
      .root variables above so takeover siblings match the stack. */
-  --dsh-composer-stack-gap: 6px;
+  --mice-composer-stack-gap: 6px;
 
   display: flex;
   flex-direction: column;
-  gap: var(--dsh-composer-stack-gap);
+  gap: var(--mice-composer-stack-gap);
 }
 
 /* Common seat for the composer chain (fallback + elected overlay siblings). */
@@ -428,14 +428,14 @@
      the seat because it is the chain's only shared ancestor — fallback and
      elected overlay are siblings — and custom properties inherit down to
      whichever entry is mounted. */
-  --dsh-composer-text-max-height: 336px;
+  --mice-composer-text-max-height: 336px;
   /* Nothing in the composer reads the scrollport's published heights or the
      end inset, so the seat stops their inheritance here: a seat that grows or
      shrinks restyles the floating chrome that measures itself against it, and
      a docking request restyles the elements that move, not the composer. */
-  --dsh-composer-height: initial;
-  --dsh-conversation-viewport-height: initial;
-  --dsh-chat-end-inset: initial;
+  --mice-composer-height: initial;
+  --mice-conversation-viewport-height: initial;
+  --mice-chat-end-inset: initial;
 }
 
 /* Active phase: header is ordinary column chrome above the scrollport (not
@@ -456,13 +456,13 @@
    text that changes only when a resolved width does, and the end inset below,
    which changes only when a surface asks for room or the room it gets
    changes. */
-@property --dsh-conversation-column-width {
+@property --mice-conversation-column-width {
   syntax: '<length>';
   inherits: false;
   initial-value: 0px;
 }
 
-@property --dsh-conversation-viewport-width {
+@property --mice-conversation-viewport-width {
   syntax: '<length>';
   inherits: false;
   initial-value: 0px;
@@ -470,31 +470,31 @@
 
 /* Without an initial value an unset preference stays invalid, so the body
    falls back to the adaptive width. */
-@property --dsh-chat-user-width {
+@property --mice-chat-user-width {
   syntax: '*';
   inherits: false;
 }
 
-@property --dsh-chat-content-width-resolved {
+@property --mice-chat-content-width-resolved {
   syntax: '<length>';
   inherits: false;
   initial-value: 0px;
 }
 
-@property --dsh-chat-end-reserve-max {
+@property --mice-chat-end-reserve-max {
   syntax: '<length>';
   inherits: false;
   initial-value: 0px;
 }
 
 /* The request ui-session-panel sets on the body; only the body reads it. */
-@property --dsh-chat-end-reserve {
+@property --mice-chat-end-reserve {
   syntax: '<length>';
   inherits: false;
   initial-value: 0px;
 }
 
-@property --dsh-chat-end-inset-resolved {
+@property --mice-chat-end-inset-resolved {
   syntax: '<length>';
   inherits: false;
   initial-value: 0px;
@@ -507,7 +507,7 @@
    an alias of the resolved length: when Chromium 149 computed the inset
    expression on this inheriting property itself, every docking request
    restyled the whole body subtree, those resets included. */
-@property --dsh-chat-end-inset {
+@property --mice-chat-end-inset {
   syntax: '<length>';
   inherits: true;
   initial-value: 0px;
@@ -523,13 +523,13 @@
    universal syntax and no initial value: a viewport-relative initial value
    would become the inherited value of every element in the document, which
    each window resize would then restyle. */
-@property --dsh-composer-height {
+@property --mice-composer-height {
   syntax: '<length>';
   inherits: true;
   initial-value: 152px;
 }
 
-@property --dsh-conversation-viewport-height {
+@property --mice-conversation-viewport-height {
   syntax: '*';
   inherits: true;
 }
@@ -547,22 +547,22 @@
   /* Shared width axis for the transcript, dock cards, composer, and takeover
      cards. Main width controls publish the live body width and optional user
      preference; embedded occurrences override this adaptive axis below. */
-  --dsh-chat-content-width-resolved: var(
-    --dsh-chat-user-width,
-    clamp(680px, calc(var(--dsh-conversation-column-width) * 0.64), 880px)
+  --mice-chat-content-width-resolved: var(
+    --mice-chat-user-width,
+    clamp(680px, calc(var(--mice-conversation-column-width) * 0.64), 880px)
   );
-  --dsh-chat-content-width: var(--dsh-chat-content-width-resolved);
-  --dsh-composer-card-max-width: calc(var(--dsh-chat-content-width) + 32px);
-  --dsh-composer-side-clearance: 16px;
-  --dsh-composer-dock-inset: 8px;
+  --mice-chat-content-width: var(--mice-chat-content-width-resolved);
+  --mice-composer-card-max-width: calc(var(--mice-chat-content-width) + 32px);
+  --mice-composer-side-clearance: 16px;
+  --mice-composer-dock-inset: 8px;
 
   /* End reserve: room the body keeps free at its inline end for a surface
      that stays beside the transcript. A stylesheet asks for it by setting
-     --dsh-chat-end-reserve on this element. The scrollport then pads its end
-     by --dsh-chat-end-inset, twice the missing gutter, which moves the
+     --mice-chat-end-reserve on this element. The scrollport then pads its end
+     by --mice-chat-end-inset, twice the missing gutter, which moves the
      centered transcript column and the composer toward the start edge at
      their own widths until the space after the column equals the reserve.
-     --dsh-chat-end-reserve-max is the largest reserve the start gutter can
+     --mice-chat-end-reserve-max is the largest reserve the start gutter can
      give while the column keeps its width and its side inset; a larger one
      gets no inset at all. The maximum is not inherited: ui-session-panel's
      dock probe mirrors this expression locally, because a step published
@@ -571,30 +571,30 @@
      hold where a percentage would resolve against another box. An inset
      applies at once; a surface that wants its change animated declares the
      transition on the element that moves. */
-  --dsh-chat-end-reserve-max: calc(
-    var(--dsh-conversation-viewport-width) - var(--dsh-chat-content-width-resolved) - var(--dsh-composer-side-clearance) - 16px
+  --mice-chat-end-reserve-max: calc(
+    var(--mice-conversation-viewport-width) - var(--mice-chat-content-width-resolved) - var(--mice-composer-side-clearance) - 16px
   );
   /* The first term is 0 for a reserve above the maximum and at least 1000px, above any inset, otherwise: a
      step at the maximum, within a ten-thousandth of a pixel. */
-  --dsh-chat-end-inset-resolved: min(
-    max(0px, calc((var(--dsh-chat-end-reserve-max) - var(--dsh-chat-end-reserve, 0px)) * 10000000 + 1000px)),
+  --mice-chat-end-inset-resolved: min(
+    max(0px, calc((var(--mice-chat-end-reserve-max) - var(--mice-chat-end-reserve, 0px)) * 10000000 + 1000px)),
     calc(2 * max(
       0px,
-      var(--dsh-chat-end-reserve, 0px) - (var(--dsh-conversation-viewport-width) - var(--dsh-chat-content-width-resolved)) / 2
+      var(--mice-chat-end-reserve, 0px) - (var(--mice-conversation-viewport-width) - var(--mice-chat-content-width-resolved)) / 2
     ))
   );
-  --dsh-chat-end-inset: var(--dsh-chat-end-inset-resolved);
+  --mice-chat-end-inset: var(--mice-chat-end-inset-resolved);
 }
 
 /* An embedded occurrence makes no room: its column already follows its frame's width. */
 .embeddedBody {
   overflow: hidden;
-  --dsh-chat-content-width: min(calc(100% - 32px), 880px);
-  --dsh-composer-card-max-width: min(calc(100% - 16px), 912px);
-  --dsh-composer-side-clearance: 8px;
-  --dsh-composer-dock-inset: 8px;
-  --dsh-chat-end-reserve-max: 0px;
-  --dsh-chat-end-inset: 0px;
+  --mice-chat-content-width: min(calc(100% - 32px), 880px);
+  --mice-composer-card-max-width: min(calc(100% - 16px), 912px);
+  --mice-composer-side-clearance: 8px;
+  --mice-composer-dock-inset: 8px;
+  --mice-chat-end-reserve-max: 0px;
+  --mice-chat-end-inset: 0px;
 }
 
 .scrollBody {
@@ -607,7 +607,7 @@
      the column's edge instead of flush against it. */
   margin-right: 2px;
   /* The end reserve: 0 unless a surface beside the transcript asks for room. */
-  padding-inline-end: var(--dsh-chat-end-inset);
+  padding-inline-end: var(--mice-chat-end-inset);
   overflow-y: auto;
   /* Reserved unconditionally: the composer seat rides this box's content box in
      Chat and its padding box under a view's composer overlay, so an `auto`
@@ -724,12 +724,12 @@
   /* Chat's seat rides this box's content box, which its own scrolling shortens
      by the bar's width; the overlay seat is against the padding box, so it
      must give back the same width to keep the input card in place across
-     tabs. Reads ui-theme's --dsh-scrollbar-width, which mirrors the WebKit
+     tabs. Reads ui-theme's --mice-scrollbar-width, which mirrors the WebKit
      bar's layout width. Chat reserves the engine-resolved width, so on an
      engine where the resolved width differs from this fixed 8px the card
      drifts by half the difference — accepted residual risk, recorded in
      ([decision](../../../../../../.agents/notes/archived/bug-fix/2026-08-12-composer-overlay-seat-width-compensation.md)). */
-  right: var(--dsh-scrollbar-width);
+  right: var(--mice-scrollbar-width);
   bottom: 0;
   left: 0;
 }
@@ -747,7 +747,7 @@
   padding-bottom: 32px;
   /* Card cap + both clearances: the hero input card lands at exactly the same
      width as the docked composer at every viewport. */
-  width: min(calc(var(--dsh-composer-card-max-width) + 2 * var(--dsh-composer-side-clearance)), 100%);
+  width: min(calc(var(--mice-composer-card-max-width) + 2 * var(--mice-composer-side-clearance)), 100%);
   z-index: 1;
 }
 

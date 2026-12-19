@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Ollama 适配器",
+    "description": "Mice 的原生本地 Ollama 提供方适配器，支持动态发现已安装模型和模型管理辅助功能。"
+  }
+}

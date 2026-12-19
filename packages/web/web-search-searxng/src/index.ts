@@ -2,12 +2,12 @@
  * Register a self-hosted SearXNG JSON search provider in `ctx.web`. No API key
  * or credential reference is involved; a local or remote SearXNG instance
  * answers the configured `/search?format=json` endpoint.
- * @module @deepseek-ai/dsh-web-search-searxng
+ * @module @mice-ai/mice-web-search-searxng
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type {} from '@deepseek-ai/dsh-web'
+import type { Context } from '@mice-ai/cordis'
+import z from '@mice-ai/schemastery'
+import type {} from '@mice-ai/mice-web'
 import {
   SEARXNG_DEFAULT_BASE_URL,
   SEARXNG_DEFAULT_TIMEOUT_MS,
@@ -34,7 +34,7 @@ export const inject = ['web']
 
 /** Plugin config; every field is optional. */
 export interface Config {
-  /** SearXNG root including any path prefix; `/search` is appended. Defaults to `$DSH_SEARXNG_URL` or `http://127.0.0.1:8080`. */
+  /** SearXNG root including any path prefix; `/search` is appended. Defaults to `$MICE_SEARXNG_URL` or `http://127.0.0.1:8080`. */
   baseURL?: string
   /** Per-search timeout in milliseconds. Defaults to 15000. */
   timeoutMs?: number
@@ -53,7 +53,7 @@ export const Config: z<Config> = z.object({
 
 /** Register the SearXNG search provider with `ctx.web`. */
 export function apply(ctx: Context, config: Config): void {
-  const baseURL = config.baseURL ?? process.env.DSH_SEARXNG_URL ?? SEARXNG_DEFAULT_BASE_URL
+  const baseURL = config.baseURL ?? process.env.MICE_SEARXNG_URL ?? SEARXNG_DEFAULT_BASE_URL
   parseSearxngBaseURL(baseURL)
   const timeoutMs = config.timeoutMs ?? SEARXNG_DEFAULT_TIMEOUT_MS
   if (!Number.isInteger(timeoutMs) || timeoutMs <= 0) {

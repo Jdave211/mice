@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Mice API extensión",
+    "description": "Permita que otros complementos agreguen campos de extensión a Mice solicitudes de modelo."
+  }
+}

@@ -37,7 +37,7 @@ it('persists a Desktop channel from Settings and keeps external edits startup-on
           setChannel(channel: DesktopChannelState['channel']): Promise<DesktopChannelChangeResult>
           unlockNightly(): Promise<DesktopChannelChangeResult>
         }
-        Object.assign(globalThis, { dshDesktop: { protocolVersion: 1, updates: {
+        Object.assign(globalThis, { miceDesktop: { protocolVersion: 1, updates: {
           status: async () => ({ phase: 'idle' }), open: () => bridge.openUpdateDetails(), subscribe: () => () => {},
           channels: { get: () => bridge.readChannel(), set: (channel: DesktopChannelState['channel']) => bridge.setChannel(channel),
             unlockNightly: () => bridge.unlockNightly(),

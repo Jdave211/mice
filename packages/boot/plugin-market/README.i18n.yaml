@@ -5,42 +5,42 @@
 /:
   en: 043de7aa04105a53
   zh: b3d966c6029037e1
-/deepseek-ai-dsh-plugin-market:
-  en: ee5478f5717295df
-  zh: 75a03a6db791fc6b
-/deepseek-ai-dsh-plugin-market/summary:
-  en: 4def97be3ad32ece
-  zh: f855102a82dbb6ec
-/deepseek-ai-dsh-plugin-market/table-of-contents:
+/mice-ai-mice-plugin-market:
+  en: 54d698607493f26e
+  zh: e63d978de1df8cfc
+/mice-ai-mice-plugin-market/summary:
+  en: 9307cbef01e93c26
+  zh: 7661f6d5e734b93e
+/mice-ai-mice-plugin-market/table-of-contents:
   en: 76368b6b1da79c80
   zh: 52384aee991ac542
-/deepseek-ai-dsh-plugin-market/use-this-package:
-  en: 1b4074faca2694e2
-  zh: f2d0007652139f26
-/deepseek-ai-dsh-plugin-market/use-this-package/plugin-detail-documents:
-  en: 8a49fc923d4ebd95
-  zh: 44b9f020e8471458
-/deepseek-ai-dsh-plugin-market/understand-the-implementation:
-  en: f349c9da02b42ff4
-  zh: a34e6e788fa20564
-/deepseek-ai-dsh-plugin-market/model-experience:
+/mice-ai-mice-plugin-market/use-this-package:
+  en: f4d1703ffebd0f60
+  zh: ec9a2dbdb4bd8824
+/mice-ai-mice-plugin-market/use-this-package/plugin-detail-documents:
+  en: deda2e8be7518ca8
+  zh: 5336f727f40dbaa5
+/mice-ai-mice-plugin-market/understand-the-implementation:
+  en: 91fa2a7a99dfbd97
+  zh: 2e4b4c0a8912fa82
+/mice-ai-mice-plugin-market/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
-/deepseek-ai-dsh-plugin-market/model-experience/market-listing-tool:
+/mice-ai-mice-plugin-market/model-experience/market-listing-tool:
   en: b8183cb06f3e4ba9
   zh: 9a213e7a124f092d
-/deepseek-ai-dsh-plugin-market/model-experience/market-listing-tool/what-the-model-sees:
-  en: bcbe6e7d5c763159
-  zh: 28cc392bc8e574e4
-/deepseek-ai-dsh-plugin-market/model-experience/market-listing-tool/token-effect:
+/mice-ai-mice-plugin-market/model-experience/market-listing-tool/what-the-model-sees:
+  en: c8358471449a3142
+  zh: dcaa5dc0d2c53b2c
+/mice-ai-mice-plugin-market/model-experience/market-listing-tool/token-effect:
   en: 2589c52e6deb5e48
   zh: 9a71ca215165a8a5
-/deepseek-ai-dsh-plugin-market/model-experience/market-listing-tool/kv-cache-effect:
+/mice-ai-mice-plugin-market/model-experience/market-listing-tool/kv-cache-effect:
   en: 02cf6033092eb236
   zh: cb928bfa6d39a7f7
-/deepseek-ai-dsh-plugin-market/known-limitations-and-deferred-work:
+/mice-ai-mice-plugin-market/known-limitations-and-deferred-work:
   en: 14b60333cd684bf2
   zh: 7547d737eceb02ba
-/deepseek-ai-dsh-plugin-market/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-plugin-market/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

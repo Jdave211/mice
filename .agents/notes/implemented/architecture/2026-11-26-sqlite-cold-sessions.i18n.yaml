@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-26-sqlite-cold-sessions.md
 /agent-note-cold-sqlite-session-payloads:
-  en: 4dce2061ec2fdab0
-  zh: 8cad313db82e77f3
+  en: 5d24d75560bc4aa9
+  zh: 230066353dbb09d8
 /agent-note-cold-sqlite-session-payloads/problem:
-  en: 1064e44872447b3b
-  zh: 4fa9ba1708b49487
+  en: 4ea45837bafa264b
+  zh: 74078c7b271077d1
 /agent-note-cold-sqlite-session-payloads/decision:
-  en: 110d78f3afcc98aa
-  zh: ff649ce285af7ce3
+  en: 4c595322ec12efbc
+  zh: c58e9dbef11e7e68
 /agent-note-cold-sqlite-session-payloads/alternatives-considered:
-  en: 2395860ec5e02c8e
-  zh: 0b42ab41f434ceaa
+  en: 7db8cce123bedbf3
+  zh: d2c0847e99cd8732
 /agent-note-cold-sqlite-session-payloads/consequences:
-  en: 4c27fa1fea5ee2e6
-  zh: d989313aa8163ab8
+  en: a8b714776f92ea71
+  zh: 0c86562a28672deb

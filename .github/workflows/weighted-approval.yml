@@ -27,7 +27,7 @@ concurrency:
 
 env:
   # Experimental TypeScript compiler switch (docs/development.md#typescript-project-layout).
-  DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
+  MICE_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.MICE_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
 
 jobs:
   reconcile-delegations:
@@ -50,10 +50,10 @@ jobs:
         continue-on-error: true
         uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1
         with:
-          client-id: ${{ vars.DSH_APPROVAL_APP_CLIENT_ID }}
-          private-key: ${{ secrets.DSH_APPROVAL_APP_PRIVATE_KEY }}
-          owner: deepseek-harness
-          repositories: deepseek-harness
+          client-id: ${{ vars.MICE_APPROVAL_APP_CLIENT_ID }}
+          private-key: ${{ secrets.MICE_APPROVAL_APP_PRIVATE_KEY }}
+          owner: mice
+          repositories: mice
           permission-contents: read
           permission-pull-requests: read
       - name: Require read token
@@ -75,10 +75,10 @@ jobs:
         id: delegation-token
         uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1
         with:
-          client-id: ${{ vars.DSH_APPROVAL_APP_CLIENT_ID }}
-          private-key: ${{ secrets.DSH_APPROVAL_APP_PRIVATE_KEY }}
-          owner: deepseek-harness
-          repositories: deepseek-harness
+          client-id: ${{ vars.MICE_APPROVAL_APP_CLIENT_ID }}
+          private-key: ${{ secrets.MICE_APPROVAL_APP_PRIVATE_KEY }}
+          owner: mice
+          repositories: mice
           permission-pull-requests: write
       - name: Reconcile delegated reviews
         id: reconcile
@@ -97,5 +97,5 @@ jobs:
     # Forward only these names, never inherit. The called job's protected environment supplies the
     # PAT value; the App private key is the caller's repository secret.
     secrets:
-      DSH_APPROVAL_BOT_TOKEN: ${{ secrets.DSH_APPROVAL_BOT_TOKEN }}
-      DSH_APPROVAL_APP_PRIVATE_KEY: ${{ secrets.DSH_APPROVAL_APP_PRIVATE_KEY }}
+      MICE_APPROVAL_BOT_TOKEN: ${{ secrets.MICE_APPROVAL_BOT_TOKEN }}
+      MICE_APPROVAL_APP_PRIVATE_KEY: ${{ secrets.MICE_APPROVAL_APP_PRIVATE_KEY }}

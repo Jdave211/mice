@@ -8,4 +8,4 @@
   - option "reference-order-target-session {{cwd}} · {{age}}"
   - option "reference-source-session {{cwd}} · {{age}}"
   - text: Plugins
-  - option "dsh-web-scaffold-defaults"
+  - option "mice-web-scaffold-defaults"

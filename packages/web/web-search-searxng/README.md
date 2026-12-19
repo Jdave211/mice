@@ -3,13 +3,13 @@ description: "The self-hosted SearXNG search provider for ctx.web: how deploymen
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-web-search-searxng
+# @mice-ai/mice-web-search-searxng
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-With `dsh-web-search-searxng`, the harness searches the web through a self-hosted SearXNG instance's JSON API and needs no model API key. Choose it for local model profiles where search must stay on hardware the user controls. It registers the `searxng` search provider in `ctx.web`; one failed HTTP, timeout, or JSON response is a structured `WebError`, while valid responses yield deduplicated citeable sources and any SearXNG answers.
+With `mice-web-search-searxng`, the harness searches the web through a self-hosted SearXNG instance's JSON API and needs no model API key. Choose it for local model profiles where search must stay on hardware the user controls. It registers the `searxng` search provider in `ctx.web`; one failed HTTP, timeout, or JSON response is a structured `WebError`, while valid responses yield deduplicated citeable sources and any SearXNG answers.
 
 ## Table of Contents
 
@@ -24,32 +24,32 @@ With `dsh-web-search-searxng`, the harness searches the web through a self-hoste
 <a id="use-this-package"></a>
 ## Use this package
 
-Run a SearXNG instance with the JSON format enabled, then mount this provider beside `dsh-web` and `dsh-tool-web` (or use the shipped `local`, `local-tui`, and `local-web` profiles). Configure the endpoint with `baseURL` or `DSH_SEARXNG_URL`.
+Run a SearXNG instance with the JSON format enabled, then mount this provider beside `mice-web` and `mice-tool-web` (or use the shipped `local`, `local-tui`, and `local-web` profiles). Configure the endpoint with `baseURL` or `MICE_SEARXNG_URL`.
 
 ```sh
 # Enable `json` in SearXNG's search.formats setting, then:
-export DSH_SEARXNG_URL=http://127.0.0.1:8080
-dsh --profile local "search for recent releases of Node.js"
+export MICE_SEARXNG_URL=http://127.0.0.1:8080
+mice --profile local "search for recent releases of Node.js"
 ```
 
 ```yaml
-- name: '@deepseek-ai/dsh-web'
+- name: '@mice-ai/mice-web'
   config:
     fetchProvider: http
     searchProvider: searxng
-- name: '@deepseek-ai/dsh-web-fetch-http'
-- name: '@deepseek-ai/dsh-web-search-searxng'
+- name: '@mice-ai/mice-web-fetch-http'
+- name: '@mice-ai/mice-web-search-searxng'
   config:
     baseURL: http://127.0.0.1:8080
     timeoutMs: 15000
     language: en
     safesearch: 0
-- name: '@deepseek-ai/dsh-tool-web'
+- name: '@mice-ai/mice-tool-web'
 ```
 
 | Field | Default | Meaning |
 |---|---|---|
-| `baseURL` | `$DSH_SEARXNG_URL` or `http://127.0.0.1:8080` | SearXNG root, including any path prefix; `/search` is appended. Must be http or https |
+| `baseURL` | `$MICE_SEARXNG_URL` or `http://127.0.0.1:8080` | SearXNG root, including any path prefix; `/search` is appended. Must be http or https |
 | `timeoutMs` | `15000` | Positive per-search timeout in milliseconds |
 | `language` | omitted | Optional SearXNG language filter, such as `en` or `en-US` |
 | `safesearch` | omitted | Optional SearXNG safe-search level: `0` off, `1` moderate, `2` strict |
@@ -70,11 +70,11 @@ Each search builds `${baseURL}/search` with `q`, `format=json`, and the optional
 
 #### What the model sees
 
-This provider adds no prompt or schema. [`dsh-tool-web`](../tool-web/README.md) renders returned sources into `web_search` results; a provider failure becomes a `WebError` surfaced as a structured error tool result. The provider description appears only in provider-selection surfaces, not in model requests.
+This provider adds no prompt or schema. [`mice-tool-web`](../tool-web/README.md) renders returned sources into `web_search` results; a provider failure becomes a `WebError` surfaced as a structured error tool result. The provider description appears only in provider-selection surfaces, not in model requests.
 
 #### Token effect
 
-Zero prompt tokens. A search adds only the formatted search result within `dsh-tool-web`'s configured source and summary caps.
+Zero prompt tokens. A search adds only the formatted search result within `mice-tool-web`'s configured source and summary caps.
 
 #### KV Cache effect
 
@@ -84,7 +84,7 @@ Independent of the model request prefix; a search result appends to conversation
 
 - **SearXNG must enable JSON output.** A default SearXNG installation that disables `json` in `search.formats` returns a non-JSON response and fails the search with `WEB_PROVIDER_ERROR`.
 - **No availability probe.** `available()` is configuration-only, so an unreachable instance surfaces at call time rather than hiding the tool.
-- **Single query per request.** The provider executes one query per `search()` call; multi-query batching and de-duplication belong to `dsh-tool-web`.
+- **Single query per request.** The provider executes one query per `search()` call; multi-query batching and de-duplication belong to `mice-tool-web`.
 
 <a id="dev-note"></a>
 ### Dev Note

@@ -1,14 +1,14 @@
 /**
  * Session data: one Session's header, inherited cut, and event log, and the
  * service that creates and opens it.
- * @module @deepseek-ai/dsh-session-data
+ * @module @mice-ai/mice-session-data
  */
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import { buildForkSeed, buildSessionHeader, SessionForkError, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionHeader, SessionHeaderMeta, SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
+import { Context, Service } from '@mice-ai/cordis'
+import { buildForkSeed, buildSessionHeader, SessionForkError, SessionLogOffset } from '@mice-ai/mice-session'
+import type { SessionEvent, SessionHeader, SessionHeaderMeta, SessionId, SessionSeq } from '@mice-ai/mice-session'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@mice-ai/cordis' {
   interface Context {
     sessionData: SessionDataService
   }
@@ -295,7 +295,7 @@ export abstract class SessionDataService extends Service {
    * @param id - stored Session identity.
    * @param options - access mode and cancellation.
    * @returns writable data owned by the caller.
-   * @throws `SessionPersistenceNotFoundError` from `@deepseek-ai/dsh-session-persistence` when no stored
+   * @throws `SessionPersistenceNotFoundError` from `@mice-ai/mice-session-persistence` when no stored
    *   Session has `id` or no persistence backend is mounted; other storage and validation errors unchanged.
    */
   abstract open(id: SessionId, options: SessionDataWriteOptions): Promise<SessionData>

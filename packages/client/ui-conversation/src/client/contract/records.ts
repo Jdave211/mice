@@ -2,14 +2,14 @@
 // substructure references. Stable node and location stores make old snapshots
 // live readers rather than time-point views.
 
-import type { CommandId } from '@deepseek-ai/dsh-commands/types'
-import type { MessageId } from '@deepseek-ai/dsh-llm/types'
-import type { ContentBlock } from '@deepseek-ai/dsh-llm/types'
-import type { ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
-import type { LlmRetryEventData } from '@deepseek-ai/dsh-llm-retry/types'
-import type { TodoItem } from '@deepseek-ai/dsh-tool-todo/client'
+import type { CommandId } from '@mice-ai/mice-commands/types'
+import type { MessageId } from '@mice-ai/mice-llm/types'
+import type { ContentBlock } from '@mice-ai/mice-llm/types'
+import type { ImageAttachmentRef } from '@mice-ai/mice-attachment'
+import type { LlmRetryEventData } from '@mice-ai/mice-llm-retry/types'
+import type { TodoItem } from '@mice-ai/mice-tool-todo/client'
 import type { ContextProducerView, KnownContextForm } from './context-producer.ts'
-import type { PartialArguments } from '@deepseek-ai/dsh-util-values'
+import type { PartialArguments } from '@mice-ai/mice-util-values'
 export type { TodoItem }
 
 /** Request configuration recorded for one provider call. */
@@ -127,7 +127,7 @@ export type ModelRetryNode = LlmRetryEventData & {
 
 /**
  * Durable terminal notice for a turn that ended with an error, a sign-out
- * cancellation, or an interruption by a DSH stop; the turn's settled retry
+ * cancellation, or an interruption by a MICE stop; the turn's settled retry
  * chain renders separately and never replaces this node.
  */
 export interface TurnErrorNode {
@@ -143,7 +143,7 @@ export interface TurnErrorNode {
   /**
    * Stable provider failure code when recorded, or a Client display code:
    * `ACCOUNT_SIGNED_OUT` for a sign-out cancellation, `INTERRUPTED` for a
-   * turn closed after DSH stopped.
+   * turn closed after MICE stopped.
    */
   code?: string
 }

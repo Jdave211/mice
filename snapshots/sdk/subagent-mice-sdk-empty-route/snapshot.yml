@@ -1,0 +1,9 @@
+version: 1
+scenario: subagent-mice-sdk-empty-route
+profile: sdk
+composition: sdk-mice-sdk-dynamic-route
+recording: authored
+header:
+  class: sdk-mice-sdk-dynamic-route
+  childSystemPrompts: [1]
+  childToolSchemas: [1]

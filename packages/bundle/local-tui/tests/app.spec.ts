@@ -3,9 +3,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent, AgentHandle, AssistantStreamFrame, ModelSelection } from '@deepseek-ai/dsh-agent'
-import { brandNumber, brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@mice-ai/cordis'
+import type { Agent, AgentHandle, AssistantStreamFrame, ModelSelection } from '@mice-ai/mice-agent'
+import { brandNumber, brandString } from '@mice-ai/mice-brand'
+import type { SessionTitleProviderId } from '@mice-ai/mice-session-title'
+import type { SubagentRunEndInfo, SubagentRunId, SubagentRunInfo } from '@mice-ai/mice-subagent'
+import type { PromptContext } from '@mice-ai/mice-system-prompt'
 import {
   createAssistantMessage,
   createToolResultMessage,
@@ -17,10 +20,10 @@ import {
   type LlmResolvedModelInfo,
   type TokenUsage,
   type UserMessage,
-} from '@deepseek-ai/dsh-llm'
-import type { Session, SessionEvent, SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import { createInboxStub, createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { TuiApp, type LineInput, type MemoryStoreControl, type ModelCatalog, type ModelWakeProbe, type PermissionControl, type PluginControl, type TaskMode, type ToolControl, type TraceRecorder, type TraceSpan } from '../src/index.ts'
+} from '@mice-ai/mice-llm'
+import type { Session, SessionEvent, SessionId, SessionSeq } from '@mice-ai/mice-session'
+import { createInboxStub, createUnpublishedSession, MemorySessionDataService } from '@mice-ai/mice-agent-loop-testkit'
+import { TuiApp, type ConnectorConnectCallbacks, type ConnectorControl, type LineInput, type MemoryStoreControl, type ModelCatalog, type ModelWakeProbe, type PermissionControl, type PluginControl, type TaskMode, type ToolControl, type TraceRecorder, type TraceSpan } from '../src/index.ts'
 import { createPalette } from '../src/render.ts'
 
 /** Scripted line input with direct event triggers for deterministic tests. */
@@ -30,6 +33,7 @@ class FakeLineInput implements LineInput {
   private readonly closeHandlers = new Set<() => void>()
   promptText = ''
   prompts = 0
+  clearInputs = 0
   closed = false
 
   onLine(handler: (line: string) => void): () => void {
@@ -55,6 +59,10 @@ class FakeLineInput implements LineInput {
     this.prompts += 1
   }
 
+  clearInput(): void {
+    this.clearInputs += 1
+  }
+
   close(): void {
     if (this.closed) return
     this.closed = true
@@ -77,6 +85,7 @@ interface Harness {
   input: FakeLineInput
   agent: Agent
   messages: UserMessage[]
+  injected: UserMessage[]
   selections: ModelSelection[]
   disposedCount(): number
   exits: number[]
@@ -103,6 +112,7 @@ async function makeSession(ctx: Context, id: string, history?: readonly SessionE
 interface AgentState {
   agent: Agent
   messages: UserMessage[]
+  injected: UserMessage[]
   selections: ModelSelection[]
   setHandler(handler: (message: UserMessage, agent: Agent) => void | Promise<void>): void
 }
@@ -113,6 +123,7 @@ function makeAgent(
   onFollowup: () => (message: UserMessage, agent: Agent) => void | Promise<void>,
 ): AgentState {
   const messages: UserMessage[] = []
+  const injected: UserMessage[] = []
   const selections: ModelSelection[] = [{ provider: 'local', model: 'qwen3.5:4b' }]
   let handler = onFollowup()
   let idle = Promise.resolve()
@@ -139,12 +150,13 @@ function makeAgent(
       }).finally(() => { running = false })
     },
     steer: () => {},
-    inject: () => {},
+    inject: (message) => { injected.push(message) },
     whenIdle: async () => { await idle },
   }
   return {
     agent,
     messages,
+    injected,
     selections,
     setHandler: (next) => { handler = next },
   }
@@ -169,12 +181,18 @@ async function harness(options: {
   traceRecorder?: TraceRecorder
   modelWake?: ModelWakeProbe
   wakePollMs?: number
+  persistModelSelection?: (model: string) => Promise<void>
+  connectors?: ConnectorControl
+  sessionTitle?: { get(session: Session): { readonly title: string } | undefined }
+  columns?: number
+  systemPrompt?: (context: PromptContext) => void
 } = {}): Promise<Harness> {
   const ctx = new Context()
   contexts.push(ctx)
   await ctx.plugin(MemorySessionDataService)
   const output = new PassThrough()
   if (options.tty === true) Object.defineProperty(output, 'isTTY', { value: true })
+  if (options.columns !== undefined) Object.defineProperty(output, 'columns', { value: options.columns })
   output.setEncoding('utf8')
   let text = ''
   output.on('data', (chunk: string) => { text += chunk })
@@ -193,6 +211,15 @@ async function harness(options: {
       agent: state.agent,
       dispose: async () => { disposed += 1 },
     }
+  }
+  if (options.systemPrompt !== undefined) {
+    ctx.provide('systemPrompt', {
+      getContextOrder: () => 1000,
+      context: (definition: PromptContext) => {
+        options.systemPrompt?.(definition)
+        return () => {}
+      },
+    } as never)
   }
   const app = new TuiApp({
     ctx,
@@ -217,6 +244,9 @@ async function harness(options: {
     traceRecorder: options.traceRecorder,
     modelWake: options.modelWake,
     wakePollMs: options.wakePollMs,
+    persistModelSelection: options.persistModelSelection,
+    connectors: options.connectors,
+    sessionTitle: options.sessionTitle,
     exit: (code) => { exits.push(code) },
   })
   const emit = (frame: AssistantStreamFrame): void => {
@@ -233,6 +263,7 @@ async function harness(options: {
     input,
     agent: state.agent,
     messages: state.messages,
+    injected: state.injected,
     selections: state.selections,
     disposedCount: () => disposed,
     exits,
@@ -324,11 +355,13 @@ describe('TuiApp', () => {
     h.input.type('do the thing')
     await vi.waitFor(() => { expect(h.messages).toHaveLength(1) })
     expect(h.messages[0]?.content[0]?.type).toBe('text')
-    expect(h.messages[0]?.content[0]?.type === 'text' ? h.messages[0].content[0].text : '').toContain('do the thing')
-    expect(h.messages[0]?.content[0]?.type === 'text' ? h.messages[0].content[0].text : '').toContain('<working_memory>')
+    expect(h.messages[0]?.content[0]?.type === 'text' ? h.messages[0].content[0].text : '').toBe('do the thing')
+    expect(h.injected).toHaveLength(1)
+    expect(h.injected[0]?.content[0]?.type === 'text' ? h.injected[0].content[0].text : '').toContain('<working_memory>')
+    expect(h.injected[0]?.source.kind).toBe('mice-context-ram')
     await vi.waitFor(() => { expect(h.text()).toContain('Hello world') })
-    await vi.waitFor(() => { expect(h.text()).toContain('⚙ read a.txt') })
-    await vi.waitFor(() => { expect(h.text()).toContain('✓ read file contents') })
+    await vi.waitFor(() => { expect(h.text()).toContain('⚙ mice · read a.txt') })
+    await vi.waitFor(() => { expect(h.text()).toContain('✓ mice · read file contents') })
     await vi.waitFor(() => { expect(h.input.prompts).toBe(2) })
     expect(h.flushed()).toBe(h.agent.session)
     h.input.type('/exit')
@@ -336,6 +369,272 @@ describe('TuiApp', () => {
     await h.run
     expect(h.disposedCount()).toBe(1)
     expect(h.input.closed).toBe(true)
+  })
+
+  it('shows active subagents in the prompt and prints their findings', async () => {
+    const h = await harness()
+    await vi.waitFor(() => { expect(h.input.prompts).toBe(1) })
+    const childId = brandString<SessionId>('child-review-1')
+    const info: SubagentRunInfo = {
+      runId: brandString<SubagentRunId>('run-review-1'),
+      provider: 'spawn',
+      parentSessionId: h.agent.session.id,
+      id: childId,
+      local: true,
+    }
+    h.ctx.emit('subagent/start', { ...info, parentSessionId: brandString<SessionId>('other') })
+    expect(h.input.promptText).not.toContain('subagent working')
+    h.ctx.emit('subagent/start', info)
+    await vi.waitFor(() => { expect(h.input.promptText).toContain('1 subagent working') })
+    expect(h.input.promptText).toContain('child-review-1')
+    await new Promise(resolve => setTimeout(resolve, 300))
+    expect(h.input.promptText).toContain('1 subagent working')
+    h.append(event('subagent/catalog', {
+      version: 3,
+      childId,
+      childCreatedAt: 1,
+      mode: 'continuable',
+      label: 'Investigate: review parser',
+      name: 'review-1',
+    }))
+    expect(h.input.promptText).toContain('review-1')
+    h.ctx.emit('subagent/end', {
+      ...info,
+      stopReason: 'completed',
+      lastAssistantMessage: [{ type: 'text', text: 'Missing parser tests and error handling.' }],
+    } satisfies SubagentRunEndInfo)
+    expect(h.text()).toContain('✓ mice · subagent review-1 finished (completed)')
+    expect(h.text()).toContain('Missing parser tests and error handling.')
+    expect(h.input.promptText).not.toContain('subagent working')
+
+    const second: SubagentRunInfo = {
+      ...info,
+      runId: brandString<SubagentRunId>('run-review-2'),
+      id: brandString<SessionId>('child-review-2'),
+    }
+    h.ctx.emit('subagent/start', second)
+    h.ctx.emit('subagent/end', { ...second, stopReason: 'error' } satisfies SubagentRunEndInfo)
+    expect(h.text()).toContain('! mice · subagent child-review-2 finished (error)')
+    expect(h.input.promptText).not.toContain('subagent working')
+    h.input.type('/exit')
+    await h.run
+  })
+
+  it('keeps subagent activity visible in the running spinner while the parent works', async () => {
+    let release: (() => void) | undefined
+    const h = await harness({
+      tty: true,
+      followup: async () => {
+        await new Promise<void>((resolve) => { release = resolve })
+      },
+    })
+    await vi.waitFor(() => { expect(h.input.prompts).toBe(1) })
+    const childId = brandString<SessionId>('child-running-1')
+    const firstRun = {
+      runId: brandString<SubagentRunId>('run-running-1'),
+      provider: 'spawn',
+      parentSessionId: h.agent.session.id,
+      id: childId,
+      local: true,
+    } satisfies SubagentRunInfo
+    h.ctx.emit('subagent/start', firstRun)
+    await vi.waitFor(() => { expect(h.input.promptText).toContain('1 subagent working') })
+    await new Promise(resolve => setTimeout(resolve, 300))
+    h.input.type('keep working')
+    await vi.waitFor(() => { expect(h.messages).toHaveLength(1) })
+    await vi.waitFor(() => {
+      expect(h.text()).toContain('Thinking… · 1 subagent working (child-running-1)')
+    })
+    await new Promise(resolve => setTimeout(resolve, 300))
+    const secondRun = {
+      ...firstRun,
+      runId: brandString<SubagentRunId>('run-running-2'),
+      id: brandString<SessionId>('child-running-2'),
+    } satisfies SubagentRunInfo
+    h.ctx.emit('subagent/start', secondRun)
+    await vi.waitFor(() => {
+      expect(h.text()).toContain('Thinking… · 2 subagents working (child-running-1, child-running-2)')
+    })
+    h.ctx.emit('subagent/end', {
+      ...firstRun,
+      stopReason: 'completed',
+    } satisfies SubagentRunEndInfo)
+    await vi.waitFor(() => { expect(h.text()).toContain('subagent child-running-1 finished (completed)') })
+    h.ctx.emit('subagent/end', {
+      ...secondRun,
+      stopReason: 'completed',
+    } satisfies SubagentRunEndInfo)
+    await vi.waitFor(() => { expect(h.text()).toContain('subagent child-running-2 finished (completed)') })
+    const promptsBefore = h.input.prompts
+    release?.()
+    await vi.waitFor(() => { expect(h.input.prompts).toBeGreaterThan(promptsBefore) })
+    h.input.type('/exit')
+    await h.run
+  })
+
+  it('keeps the working prompt after a parent turn while two subagents run', async () => {
+    let release: (() => void) | undefined
+    const h = await harness({
+      followup: async () => {
+        await new Promise<void>((resolve) => { release = resolve })
+      },
+    })
+    await vi.waitFor(() => { expect(h.input.prompts).toBe(1) })
+    const firstId = brandString<SessionId>('child-turn-1')
+    const secondId = brandString<SessionId>('child-turn-2')
+    const runs = [
+      { runId: brandString<SubagentRunId>('run-turn-1'), id: firstId },
+      { runId: brandString<SubagentRunId>('run-turn-2'), id: secondId },
+    ]
+    for (const run of runs) {
+      h.ctx.emit('subagent/start', {
+        ...run,
+        provider: 'spawn',
+        parentSessionId: h.agent.session.id,
+        local: true,
+      } satisfies SubagentRunInfo)
+    }
+    h.input.type('work while children run')
+    await vi.waitFor(() => { expect(h.messages).toHaveLength(1) })
+    h.append(event('subagent/catalog', {
+      version: 3,
+      childId: firstId,
+      childCreatedAt: 1,
+      mode: 'continuable',
+      label: 'Review parser',
+      name: 'review-alpha',
+    }))
+    h.append(event('subagent/catalog', {
+      version: 3,
+      childId: secondId,
+      childCreatedAt: 1,
+      mode: 'continuable',
+      label: 'Review lexer',
+      name: 'review-beta',
+    }))
+    release?.()
+    await vi.waitFor(() => { expect(h.input.promptText).toContain('review-alpha') })
+    expect(h.input.promptText).toContain('2 subagents working')
+    expect(h.input.promptText).toContain('review-beta')
+    for (const run of runs) {
+      h.ctx.emit('subagent/end', {
+        ...run,
+        provider: 'spawn',
+        parentSessionId: h.agent.session.id,
+        local: true,
+        stopReason: 'completed',
+      } satisfies SubagentRunEndInfo)
+    }
+    await vi.waitFor(() => { expect(h.input.promptText).not.toContain('subagent working') })
+    h.input.type('/exit')
+    await h.run
+  })
+
+  it('keeps active and completed subagent results in the runtime context', async () => {
+    let registered: PromptContext | undefined
+    const h = await harness({
+      systemPrompt: (definition) => { registered = definition },
+    })
+    await vi.waitFor(() => { expect(registered).toBeDefined() })
+    const definition = registered!
+    expect(definition.name).toBe('mice:subagent-findings')
+    expect(definition.order).toBe(1010)
+    expect(definition.interpolate).toBe(false)
+    const render = typeof definition.text === 'function' ? definition.text : () => definition.text
+    expect(render({})).toBe('')
+    expect(render({ session: h.agent.session })).toBe('')
+    const childId = brandString<SessionId>('child-context-1')
+    h.ctx.emit('subagent/start', {
+      runId: brandString<SubagentRunId>('run-context-1'),
+      provider: 'spawn',
+      parentSessionId: h.agent.session.id,
+      id: childId,
+      local: true,
+    } satisfies SubagentRunInfo)
+    expect(render({ session: h.agent.session })).toContain('Active background subagents')
+    expect(render({ session: h.agent.session })).toContain('child-context-1')
+    h.append(event('subagent/catalog', {
+      version: 3,
+      childId,
+      childCreatedAt: 1,
+      mode: 'continuable',
+      label: 'Investigate: parser gap',
+      name: 'context-review',
+    }))
+    expect(render({ session: h.agent.session })).toContain('context-review')
+    const other = await makeSession(h.ctx, 'other-session')
+    expect(render({ session: other })).toBe('')
+    h.append(event('user/message', {
+      content: [{ type: 'text', text: 'plain user message' }],
+      source: { kind: 'user' },
+    } as never))
+    h.append(event('user/message', {
+      content: [
+        { type: 'text', text: 'Background subagent context-review finished and will do no further work unless you send it more.' },
+        { type: 'text', text: 'Its closing message:' },
+        { type: 'text', text: 'Found a parser gap in src/parser.ts.' },
+      ],
+      source: { kind: 'subagent-settled' },
+    } as never))
+    expect(render({ session: h.agent.session })).toContain('Found a parser gap in src/parser.ts.')
+    h.ctx.emit('subagent/end', {
+      runId: brandString<SubagentRunId>('run-context-1'),
+      provider: 'spawn',
+      parentSessionId: h.agent.session.id,
+      id: childId,
+      local: true,
+      stopReason: 'completed',
+      lastAssistantMessage: [{ type: 'text', text: 'Found a parser gap in src/parser.ts.' }],
+    } satisfies SubagentRunEndInfo)
+    const after = render({ session: h.agent.session })
+    expect(after).not.toContain('Active background subagents')
+    expect(after).toContain('Found a parser gap in src/parser.ts.')
+    h.input.type('/exit')
+    await h.run
+  })
+
+  it('renders a generated session title in the banner and announces later title updates without widths wrapping', async () => {
+    const resumed = await harness({
+      resume: true,
+      columns: 76,
+      sessionTitle: { get: () => ({ title: 'CFA Study Planner' }) },
+      followup: async (_message, agent) => {
+        agent.ctx.emit('agent/assistant-stream', { agent, frame: frame(agent, 'start') })
+        agent.ctx.emit('agent/assistant-stream', { agent, frame: frame(agent, 'chunk', { type: 'text-delta', index: 0, text: 'Ready.' }) })
+        agent.ctx.emit('agent/assistant-stream', { agent, frame: frame(agent, 'end') })
+      },
+    })
+    await vi.waitFor(() => { expect(resumed.input.prompts).toBe(1) })
+    expect(resumed.text()).toContain('session CFA Study Planner')
+    expect(resumed.text()).toContain('(resumed)')
+    for (const line of resumed.text().split('\n')) expect(line.length).toBeLessThanOrEqual(76)
+    resumed.input.type('continue')
+    await vi.waitFor(() => { expect(resumed.text()).toContain('Ready.') })
+    expect(resumed.text().match(/session CFA Study Planner/gu)).toHaveLength(1)
+    resumed.input.type('/exit')
+    await resumed.run
+
+    const fresh = await harness({
+      sessionTitle: { get: () => undefined },
+      followup: async (_message, agent) => {
+        agent.ctx.emit('session/event', agent.session, event('session/title', {
+          title: 'Fallback words', messageSeqs: [], source: { kind: 'fallback' },
+        }))
+        agent.ctx.emit('session/event', agent.session, event('session/title', {
+          title: 'Rock Paper Scissors Review', messageSeqs: [], source: { kind: 'provider', provider: brandString<SessionTitleProviderId>('test-title') },
+        }))
+        agent.ctx.emit('agent/assistant-stream', { agent, frame: frame(agent, 'start') })
+        agent.ctx.emit('agent/assistant-stream', { agent, frame: frame(agent, 'chunk', { type: 'text-delta', index: 0, text: 'Done.' }) })
+        agent.ctx.emit('agent/assistant-stream', { agent, frame: frame(agent, 'end') })
+      },
+    })
+    await vi.waitFor(() => { expect(fresh.input.prompts).toBe(1) })
+    expect(fresh.text()).toContain('session new session')
+    fresh.input.type('review the game')
+    await vi.waitFor(() => { expect(fresh.text()).toContain('Rock Paper Scissors Review') })
+    expect(fresh.text()).not.toContain('session Fallback words')
+    fresh.input.type('/exit')
+    await fresh.run
   })
 
   it('handles empty input, running hints, fallback messages, errors, and Ctrl-C', async () => {
@@ -353,6 +652,7 @@ describe('TuiApp', () => {
     h.input.type('ignored while running')
     await vi.waitFor(() => { expect(h.text()).toContain('agent is running — Ctrl-C cancels') })
     h.input.interrupt()
+    expect(h.input.clearInputs).toBe(1)
     expect(h.agent.cancel).toHaveBeenCalledWith({ kind: 'user' })
     expect(h.text()).toContain('^C cancelling')
     release?.()
@@ -396,13 +696,13 @@ describe('TuiApp', () => {
     h.input.type('go')
     await vi.waitFor(() => { expect(h.text()).toContain('thinking about it') })
     await vi.waitFor(() => { expect(h.text()).toContain('answer') })
-    await vi.waitFor(() => { expect(h.text()).toContain('⚙ bash false') })
-    await vi.waitFor(() => { expect(h.text()).toContain('✗ bash') })
+    await vi.waitFor(() => { expect(h.text()).toContain('⚙ mice · bash false') })
+    await vi.waitFor(() => { expect(h.text()).toContain('✗ mice · bash') })
     await vi.waitFor(() => { expect(h.text()).toContain('provider failed') })
     h.input.type('/trace off')
     await vi.waitFor(() => { expect(h.text()).toContain('trace off') })
     h.append(event('tool/call', { turn: 1, step: 1, callId: brandString<ToolCallId>('c2'), name: 'read', arguments: '{"path":"x"}' }))
-    expect(h.text()).not.toContain('⚙ read')
+    expect(h.text()).not.toContain('⚙ mice · read')
     h.input.type('/trace')
     await vi.waitFor(() => { expect(h.text()).toContain('trace on') })
     h.input.type('/trace maybe')
@@ -444,7 +744,7 @@ describe('TuiApp', () => {
     })
     h.input.type('inspect')
     await vi.waitFor(() => { expect(h.text()).toContain('Use bold and code') })
-    expect(h.text()).toContain('thinking:')
+    expect(h.text()).toContain('· thinking')
     expect(h.text()).toContain('checking the repo')
     expect(h.text()).not.toContain('**bold**')
     h.input.type('/profile')
@@ -519,6 +819,50 @@ describe('TuiApp', () => {
     await h.run
   })
 
+  it('lists downloadable models and download commands from /model available', async () => {
+    const llm: ModelCatalog = {
+      listModels: async () => [{ provider: 'local', id: 'qwen3.5:4b', name: 'qwen3.5:4b' }],
+      resolveModelInfo: async (provider, model): Promise<LlmResolvedModelInfo> => ({
+        provider,
+        id: model,
+        name: model,
+        context: { contextWindow: 16384 },
+        defaultMaxTokens: 4096,
+        inputModalities: ['text', 'image'],
+      }),
+    }
+    const h = await harness({ llm })
+    const plain = (): string => h.text().replace(/\x1b\[[0-9;?]*[A-Za-z]/gu, '')
+    h.input.type('/model')
+    await vi.waitFor(() => { expect(plain()).toContain('/model available [filter]') })
+    const initial = plain().length
+    h.input.type('/model available')
+    await vi.waitFor(() => { expect(plain().slice(initial)).toContain('downloadable local models') })
+    const listed = plain().slice(initial)
+    expect(listed).toContain('qwen3.5:4b')
+    expect(listed).toContain('gemma4:12b')
+    expect(listed).toContain('qwen4:35b-a3b')
+    expect(listed).toContain('/models use <tag>')
+    expect(listed).toContain('mice models use <tag>')
+    expect(listed).toContain('/models pull <tag>')
+    expect(listed).toContain('mice models pull <tag>')
+    expect(listed).toContain('/models use qwen3.5:4b')
+    const beforeFilter = plain().length
+    h.input.type('/model available gemma')
+    await vi.waitFor(() => { expect(plain().slice(beforeFilter)).toContain('gemma4:26b') })
+    const filtered = plain().slice(beforeFilter)
+    expect(filtered).toContain('gemma4:12b')
+    expect(filtered).not.toContain('  qwen3.5:4b')
+    const beforeMissing = plain().length
+    h.input.type('/model available nonexistent-model')
+    await vi.waitFor(() => { expect(plain().slice(beforeMissing)).toContain('no downloadable models match') })
+    h.input.type('/model missing')
+    await vi.waitFor(() => { expect(plain()).toContain('Download and switch with: /models use missing') })
+    expect(plain()).toContain('mice models use missing')
+    h.input.type('/exit')
+    await h.run
+  })
+
   it('reports missing catalog and permission services, empty catalogs, and unset models', async () => {
     const h = await harness()
     h.input.type('/models')
@@ -541,6 +885,7 @@ describe('TuiApp', () => {
     } })
     empty.input.type('/models')
     await vi.waitFor(() => { expect(empty.text()).toContain('no models installed for provider local') })
+    expect(empty.text()).toContain('/model available')
     empty.input.type('/exit')
     await empty.run
     const unavailable = await harness({
@@ -604,7 +949,7 @@ describe('TuiApp', () => {
     })
     await vi.waitFor(() => { expect(h.messages).toHaveLength(1) })
     await vi.waitFor(() => { expect(h.text()).toContain('done') })
-    expect(h.text()).not.toContain('⚙ read')
+    expect(h.text()).not.toContain('⚙ mice · read')
     h.input.type('/exit')
     await h.run
   })
@@ -695,10 +1040,112 @@ describe('TuiApp', () => {
     await h.run
   })
 
+  it('shows still-running and connector-aware activity after streamed text and while calling MCP tools', async () => {
+    let release: (() => void) | undefined
+    const h = await harness({
+      tty: true,
+      followup: async (_message, agent) => {
+        const emit = (value: AssistantStreamFrame): void => { agent.ctx.emit('agent/assistant-stream', { agent, frame: value }) }
+        const append = (value: SessionEvent): void => { agent.ctx.emit('session/event', agent.session, value) }
+        emit(frame(agent, 'start'))
+        emit(frame(agent, 'chunk', { type: 'text-delta', index: 0, text: "I'll use the Gmail MCP server." }))
+        emit(frame(agent, 'end'))
+        await new Promise<void>((resolve) => { release = resolve })
+        append(event('tool/call', {
+          turn: 1, step: 1, callId: brandString<ToolCallId>('gmail-load'), name: 'mcp__gmail__load_tools',
+          arguments: '{"tools":["search_emails"]}',
+        }))
+        append(event('tool/result', {
+          turn: 1,
+          step: 1,
+          message: createToolResultMessage({
+            callId: brandString<ToolCallId>('gmail-load'),
+            content: [{ type: 'text', text: 'Loaded: mcp__gmail__search_emails.' }],
+            isError: false,
+          }),
+        }, { surfaceOp: 'append' }))
+        append(event('tool/call', {
+          turn: 1, step: 1, callId: brandString<ToolCallId>('gmail-search'), name: 'mcp__gmail__search_emails',
+          arguments: '{"query":"from:someone@example.com"}',
+        }))
+        append(event('tool/result', {
+          turn: 1,
+          step: 1,
+          message: createToolResultMessage({
+            callId: brandString<ToolCallId>('gmail-search'),
+            content: [{ type: 'text', text: 'Latest email found.' }],
+            isError: false,
+          }),
+        }, { surfaceOp: 'append' }))
+      },
+    })
+    h.input.type('what was my latest email received')
+    await vi.waitFor(() => { expect(h.text()).toContain("I'll use the Gmail MCP server.") })
+    await vi.waitFor(() => { expect(h.text()).toContain('Thinking…') })
+    expect(h.text()).toContain('  ✻')
+    release?.()
+    await vi.waitFor(() => { expect(h.text()).toContain('⚙ mice · Gmail MCP · load tools') })
+    expect(h.text()).toContain('Loading Gmail MCP tools…')
+    await vi.waitFor(() => { expect(h.text()).toContain('✓ mice · Gmail MCP · load tools') })
+    await vi.waitFor(() => { expect(h.text()).toContain('⚙ mice · Gmail MCP · search_emails') })
+    expect(h.text()).toContain('Contacting Gmail MCP server (search_emails)…')
+    await vi.waitFor(() => { expect(h.text()).toContain('✓ mice · Gmail MCP · search_emails') })
+    await vi.waitFor(() => { expect(h.input.prompts).toBe(2) })
+    h.input.type('/exit')
+    await h.run
+  })
+
+  it('starts connector activity as soon as a streamed tool-call name arrives', async () => {
+    let release: (() => void) | undefined
+    const h = await harness({
+      tty: true,
+      followup: async (_message, agent) => {
+        const emit = (value: AssistantStreamFrame): void => { agent.ctx.emit('agent/assistant-stream', { agent, frame: value }) }
+        emit(frame(agent, 'start'))
+        emit(frame(agent, 'chunk', { type: 'text-delta', index: 0, text: 'Checking your calendar.' }))
+        emit(frame(agent, 'chunk', {
+          type: 'tool-call-delta', index: 1, id: brandString<ToolCallId>('calendar-call'),
+          name: 'mcp__google-calendar__list_events', argumentsDelta: '{"calendarId":"primary"}',
+        }))
+        emit(frame(agent, 'chunk', {
+          type: 'tool-call-delta', index: 1, id: brandString<ToolCallId>('calendar-call'),
+          name: 'mcp__google-calendar__list_events', argumentsDelta: '{}',
+        }))
+        emit(frame(agent, 'chunk', {
+          type: 'tool-call-delta', index: 2, id: brandString<ToolCallId>('custom-call'),
+          name: 'mcp__notes__search', argumentsDelta: '{}',
+        }))
+        emit(frame(agent, 'end'))
+        await new Promise<void>((resolve) => { release = resolve })
+      },
+    })
+    h.input.type('check my calendar')
+    await vi.waitFor(() => { expect(h.text()).toContain('Contacting Google Calendar MCP server (list_events)…') })
+    expect(h.text()).toContain('Checking your calendar.')
+    expect(h.text()).toContain('Contacting notes MCP server (search)…')
+    expect(h.text()).not.toContain('mcp__notes__search')
+    release?.()
+    await vi.waitFor(() => { expect(h.input.prompts).toBe(2) })
+    h.input.type('/exit')
+    await h.run
+  })
+
+  it('tracks background turns started while idle and restores the prompt', async () => {
+    const h = await harness()
+    const prompts = h.input.prompts
+    h.append(event('turn/start', { turn: 2 }))
+    expect(h.text()).toContain('Thinking…')
+    await vi.waitFor(() => { expect(h.input.prompts).toBe(prompts + 1) })
+    expect(h.flushed()).toBe(h.agent.session)
+    h.input.type('/exit')
+    await vi.waitFor(() => { expect(h.exits).toEqual([0]) })
+    await h.run
+  })
+
   it('lists and manages profile bundles through /plugin', async () => {
     const bundles = [
-      { name: '@deepseek-ai/dsh-local', version: '0.2.0', enabled: true, installed: true, optional: false, description: 'Local profile' },
-      { name: '@deepseek-ai/dsh-extra', version: '1.0.0', enabled: false, installed: false, optional: true },
+      { name: '@mice-ai/mice-local', version: '0.2.0', enabled: true, installed: true, optional: false, description: 'Local profile' },
+      { name: '@mice-ai/mice-extra', version: '1.0.0', enabled: false, installed: false, optional: true },
     ]
     const installBundle = vi.fn(async (spec: string) => ({
       changed: true, application: 'restart-required', bundle: spec, target: spec, version: '1.2.3',
@@ -719,9 +1166,9 @@ describe('TuiApp', () => {
       removeBundle,
       setBundleEnabled,
       listPlugins: async () => [
-        { entryId: 'tool-skill', moduleName: '@deepseek-ai/dsh-tool-skill', enabled: true },
-        { entryId: 'tool-subagent', moduleName: '@deepseek-ai/dsh-tool-subagent', enabled: false },
-        { entryId: 'raw-row', moduleName: '@deepseek-ai/dsh-raw', enabled: true, readOnlyReason: 'unaddressable' },
+        { entryId: 'tool-skill', moduleName: '@mice-ai/mice-tool-skill', enabled: true },
+        { entryId: 'tool-subagent', moduleName: '@mice-ai/mice-tool-subagent', enabled: false },
+        { entryId: 'raw-row', moduleName: '@mice-ai/mice-raw', enabled: true, readOnlyReason: 'unaddressable' },
       ],
       setPluginEnabled,
     }
@@ -729,10 +1176,10 @@ describe('TuiApp', () => {
     const plain = (): string => h.text().replace(/\x1b\[[0-9;?]*[A-Za-z]/gu, '')
     h.input.type('/plugin')
     await vi.waitFor(() => { expect(plain()).toContain('Plugins (1)') })
-    expect(plain()).toContain('[x] @deepseek-ai/dsh-local 0.2.0  Local profile')
+    expect(plain()).toContain('[x] @mice-ai/mice-local 0.2.0  Local profile')
     h.input.type('/plugin rows subagent')
     await vi.waitFor(() => { expect(plain()).toContain('Plugin rows (1)') })
-    expect(plain()).toContain('[ ] tool-subagent  @deepseek-ai/dsh-tool-subagent')
+    expect(plain()).toContain('[ ] tool-subagent  @mice-ai/mice-tool-subagent')
     h.input.type('/plugin rows raw')
     await vi.waitFor(() => { expect(plain()).toContain('(unaddressable)') })
     h.input.type('/plugin toggle subagent')
@@ -748,14 +1195,14 @@ describe('TuiApp', () => {
     await vi.waitFor(() => { expect(plain()).toContain('✓ plugin @scope/extra@1.2.3 (restart-required)') })
     expect(plain()).toContain('restart Mice to load this change')
     expect(installBundle).toHaveBeenCalledWith('@scope/extra')
-    h.input.type('/plugin remove @deepseek-ai/dsh-core')
+    h.input.type('/plugin remove @mice-ai/mice-core')
     await vi.waitFor(() => { expect(plain()).toContain('✗ plugin not-removable: built in') })
     expect(plain()).toContain('pending build scripts: esbuild')
-    h.input.type('/plugin enable @deepseek-ai/dsh-extra')
-    await vi.waitFor(() => { expect(plain()).toContain('✓ plugin @deepseek-ai/dsh-extra@1.0.0 (applied)') })
-    expect(setBundleEnabled).toHaveBeenCalledWith('@deepseek-ai/dsh-extra', true)
-    h.input.type('/plugin disable @deepseek-ai/dsh-extra')
-    await vi.waitFor(() => { expect(setBundleEnabled).toHaveBeenLastCalledWith('@deepseek-ai/dsh-extra', false) })
+    h.input.type('/plugin enable @mice-ai/mice-extra')
+    await vi.waitFor(() => { expect(plain()).toContain('✓ plugin @mice-ai/mice-extra@1.0.0 (applied)') })
+    expect(setBundleEnabled).toHaveBeenCalledWith('@mice-ai/mice-extra', true)
+    h.input.type('/plugin disable @mice-ai/mice-extra')
+    await vi.waitFor(() => { expect(setBundleEnabled).toHaveBeenLastCalledWith('@mice-ai/mice-extra', false) })
     h.input.type('/plugin add')
     await vi.waitFor(() => { expect(plain()).toContain('usage: /plugin add <package-or-path>') })
     h.input.type('/plugin remove')
@@ -849,7 +1296,8 @@ describe('TuiApp', () => {
     h.input.type('which package manager do I prefer?')
     await vi.waitFor(() => { expect(plain()).toContain('↺ recalled saved memory') })
     await vi.waitFor(() => { expect(h.messages).toHaveLength(1) })
-    const content = h.messages[0]?.content[0]
+    expect(h.messages[0]?.content[0]?.type === 'text' ? h.messages[0].content[0].text : '').toBe('which package manager do I prefer?')
+    const content = h.injected[0]?.content[0]
     expect(content?.type === 'text' ? content.text : '').toContain('Prefers pnpm')
     h.input.type('/remember Prefers pnpm')
     await vi.waitFor(() => { expect(plain()).toContain('✓ remembered #7: Prefers pnpm') })
@@ -916,7 +1364,7 @@ describe('TuiApp', () => {
     h.input.type('/memory consolidate')
     await vi.waitFor(() => { expect(plain()).toContain('consolidated 1 episode(s): +1 added') })
     h.input.type('/search json')
-    await vi.waitFor(() => { expect(plain()).toContain('@deepseek-ai/dsh-web-search-searxng') })
+    await vi.waitFor(() => { expect(plain()).toContain('MICE_SEARXNG_URL=http://127.0.0.1:8080 mice') })
     h.input.type('/search status')
     await vi.waitFor(() => { expect(plain()).toContain('playwright headless Chromium') })
     h.input.type('/trace spans')
@@ -1120,4 +1568,229 @@ describe('TuiApp', () => {
     h.input.type('/exit')
     await h.run
   })
+  it('downloads and switches models from slash commands and /mice alias', async () => {
+    const installed = new Set(['qwen3.5:4b'])
+    const pulls: string[] = []
+    const persisted: string[] = []
+    const llm: ModelCatalog = {
+      listModels: async () => [...installed].map(id => ({ provider: 'local', id, name: id })),
+      resolveModelInfo: async (provider, model): Promise<LlmResolvedModelInfo> => ({
+        provider,
+        id: model,
+        name: model,
+        context: { contextWindow: 16384 },
+      }),
+      pullModel: async (model, onProgress, signal) => {
+        pulls.push(model)
+        onProgress({ status: 'pulling manifest' })
+        onProgress({ status: 'pulling layer', completed: 512_000_000, total: 1_024_000_000 })
+        if (signal?.aborted === true) throw new DOMException('aborted', 'AbortError')
+        installed.add(model)
+      },
+    }
+    const h = await harness({
+      llm,
+      persistModelSelection: async (model) => { persisted.push(model) },
+    })
+    const plain = (): string => h.text().replace(/\x1b\[[0-9;?]*[A-Za-z]/gu, '')
+    h.input.type('/models use nemotron-3-nano:4b')
+    await vi.waitFor(() => { expect(plain()).toContain('using nemotron-3-nano:4b in this session') })
+    expect(pulls).toEqual(['nemotron-3-nano:4b'])
+    expect(persisted).toEqual(['nemotron-3-nano:4b'])
+    expect(h.selections.at(-1)).toEqual({ provider: 'local', model: 'nemotron-3-nano:4b' })
+    expect(plain()).toContain('downloaded nemotron-3-nano:4b')
+    const pullCount = pulls.length
+    h.input.type('/models pull lfm3:1.7b')
+    await vi.waitFor(() => { expect(plain()).toContain('lfm3:1.7b is installed') })
+    expect(pulls).toEqual(['nemotron-3-nano:4b', 'lfm3:1.7b'])
+    expect(h.selections.at(-1)).toEqual({ provider: 'local', model: 'nemotron-3-nano:4b' })
+    h.input.type('/mice models use lfm3:1.7b')
+    await vi.waitFor(() => { expect(plain()).toContain('using lfm3:1.7b in this session') })
+    expect(pulls).toHaveLength(pullCount + 1)
+    expect(persisted).toEqual(['nemotron-3-nano:4b', 'lfm3:1.7b'])
+    const beforePullExisting = pulls.length
+    h.input.type('/models pull lfm3:1.7b')
+    await vi.waitFor(() => { expect(plain()).toContain('lfm3:1.7b is already installed') })
+    expect(pulls).toHaveLength(beforePullExisting)
+    h.input.type('/model use lfm3:1.7b')
+    await vi.waitFor(() => { expect(plain()).toContain('using lfm3:1.7b in this session') })
+    expect(persisted).toEqual(['nemotron-3-nano:4b', 'lfm3:1.7b'])
+    h.input.type('/model missing')
+    await vi.waitFor(() => { expect(plain()).toContain('Download and switch with: /models use missing') })
+    h.input.type('/mice bogus')
+    await vi.waitFor(() => { expect(plain()).toContain('inside Mice use slash commands') })
+    h.input.type('/models bogus')
+    await vi.waitFor(() => { expect(plain()).toContain('unknown action "bogus"') })
+    h.input.type('/models use')
+    await vi.waitFor(() => { expect(plain()).toContain('usage: /models use <tag>') })
+    h.input.type('/exit')
+    await h.run
+  })
+
+  it('shows progress and cancels an in-flight model download with Ctrl-C', async () => {
+    let aborted = false
+    const llm: ModelCatalog = {
+      listModels: async () => [{ provider: 'local', id: 'qwen3.5:4b', name: 'qwen3.5:4b' }],
+      resolveModelInfo: async (provider, model): Promise<LlmResolvedModelInfo> => ({
+        provider,
+        id: model,
+        name: model,
+        context: { contextWindow: 16384 },
+      }),
+      pullModel: async (_model, onProgress, signal) => {
+        onProgress({ status: 'pulling layer', completed: 256_000_000, total: 1_024_000_000 })
+        await new Promise<void>((_resolve, reject) => {
+          signal?.addEventListener('abort', () => {
+            aborted = true
+            reject(new DOMException('aborted', 'AbortError'))
+          }, { once: true })
+        })
+      },
+    }
+    const h = await harness({ llm })
+    const plain = (): string => h.text().replace(/\x1b\[[0-9;?]*[A-Za-z]/gu, '')
+    h.input.type('/models use nemotron-3-nano:4b')
+    await vi.waitFor(() => { expect(plain()).toContain('Downloading nemotron-3-nano:4b') })
+    h.input.type('typed while downloading')
+    await vi.waitFor(() => { expect(plain()).toContain('downloading model — Ctrl-C cancels') })
+    h.input.interrupt()
+    await vi.waitFor(() => { expect(plain()).toContain('download cancelled') })
+    expect(aborted).toBe(true)
+    expect(h.selections).toEqual([{ provider: 'local', model: 'qwen3.5:4b' }])
+    h.input.type('/exit')
+    await h.run
+  })
+
+  it('lists and connects tools through /connect with prompts and disconnect commands', async () => {
+    const connect = vi.fn(async (id: string, callbacks: ConnectorConnectCallbacks) => {
+      callbacks.notice(`  Connecting ${id}`)
+      callbacks.progress(`Waiting for ${id}…`)
+      if (id === 'github') {
+        const answer = await callbacks.ask('  GitHub token › ')
+        return { message: `GitHub connected with ${answer}` }
+      }
+      return { message: `${id} connected` }
+    })
+    const disconnect = vi.fn(async (id: string) => ({ message: `${id} disconnected.` }))
+    const connectors: ConnectorControl = {
+      list: async () => [
+        { id: 'github', state: 'available', detail: 'token needed (GITHUB_TOKEN)' },
+        { id: 'linear', state: 'connected', toolCount: 7 },
+        { id: 'slack', state: 'needs-setup', detail: 'Slack app setup needed' },
+      ],
+      connect,
+      disconnect,
+    }
+    const h = await harness({ connectors })
+    const plain = (): string => h.text().replace(/\x1b\[[0-9;?]*[A-Za-z]/gu, '')
+    h.input.type('/connect')
+    await vi.waitFor(() => { expect(plain()).toContain('mice · connectors') })
+    expect(plain()).toContain('GitHub')
+    expect(plain()).toContain('token needed (GITHUB_TOKEN)')
+    expect(plain()).toContain('connected · 7 tools')
+    expect(plain()).toContain('/connect github')
+    h.input.type('/connect github')
+    await vi.waitFor(() => { expect(plain()).toContain('GitHub token ›') })
+    expect(plain()).toContain('Connecting github')
+    h.input.type('ghp_secret')
+    await vi.waitFor(() => { expect(plain()).toContain('GitHub connected with ghp_secret') })
+    expect(connect).toHaveBeenCalledWith('github', expect.any(Object), expect.any(AbortSignal))
+    h.input.type('/connect linear off')
+    await vi.waitFor(() => { expect(plain()).toContain('linear disconnected.') })
+    expect(disconnect).toHaveBeenCalledWith('linear')
+    h.input.type('/connect off linear')
+    await vi.waitFor(() => { expect(disconnect).toHaveBeenCalledTimes(2) })
+    h.input.type('/connect')
+    await vi.waitFor(() => { expect(h.input.prompts).toBeGreaterThanOrEqual(5) })
+    h.input.type('/exit')
+    await h.run
+  })
+
+  it('reports unavailable connectors and cancels a connector wait with Ctrl-C', async () => {
+    const empty = await harness()
+    empty.input.type('/connect')
+    await vi.waitFor(() => { expect(empty.text()).toContain('connectors are unavailable') })
+    empty.input.type('/exit')
+    await empty.run
+
+    let capturedSignal: AbortSignal | undefined
+    const connectors: ConnectorControl = {
+      list: async () => [],
+      connect: async (_id, callbacks, signal) => {
+        capturedSignal = signal
+        callbacks.progress('Waiting for browser sign-in…')
+        await new Promise<void>((_resolve, reject) => {
+          signal?.addEventListener('abort', () => { reject(new Error('aborted')) }, { once: true })
+        })
+        return { message: 'unreachable' }
+      },
+      disconnect: async () => ({ message: 'disconnected' }),
+    }
+    const h = await harness({ connectors })
+    const plain = (): string => h.text().replace(/\x1b\[[0-9;?]*[A-Za-z]/gu, '')
+    h.input.type('/connect linear')
+    await vi.waitFor(() => { expect(plain()).toContain('Waiting for browser sign-in') })
+    h.input.type('input while connecting')
+    await vi.waitFor(() => { expect(plain()).toContain('connecting tool — Ctrl-C cancels') })
+    h.input.interrupt()
+    await vi.waitFor(() => { expect(plain()).toContain('connection cancelled') })
+    expect(capturedSignal?.aborted).toBe(true)
+    await vi.waitFor(() => { expect(h.input.prompts).toBe(2) })
+    h.input.type('/exit')
+    await h.run
+  })
+
+  it('renders model recommendations and guide and deletes installed models', async () => {
+    const installed = new Set(['qwen3.5:4b', 'mimo-v2.6:9b'])
+    const deleted: string[] = []
+    const persisted: string[] = []
+    const llm: ModelCatalog = {
+      listModels: async () => [...installed].map(id => ({ provider: 'local', id, name: id })),
+      resolveModelInfo: async (provider, model): Promise<LlmResolvedModelInfo> => ({
+        provider,
+        id: model,
+        name: model,
+        context: { contextWindow: 16384 },
+      }),
+      deleteModel: async (model, signal) => {
+        if (signal?.aborted === true) throw new DOMException('aborted', 'AbortError')
+        deleted.push(model)
+        installed.delete(model)
+      },
+    }
+    const h = await harness({
+      llm,
+      persistModelSelection: async (model) => { persisted.push(model) },
+    })
+    const plain = (): string => h.text().replace(/\x1b\[[0-9;?]*[A-Za-z]/gu, '')
+    h.input.type('/models recommend coding')
+    await vi.waitFor(() => { expect(plain()).toContain('model recommendations') })
+    expect(plain()).toContain('filter coding')
+    expect(plain()).toContain('mimo-v2.6:9b')
+    expect(plain()).toContain('/models use mimo-v2.6:9b')
+    const beforeGuide = plain().length
+    h.input.type('/models guide')
+    await vi.waitFor(() => { expect(plain().slice(beforeGuide)).toContain('local model guide') })
+    expect(plain().slice(beforeGuide)).toContain('qwen3.5:4b')
+    h.input.type('/models recommend nonexistent')
+    await vi.waitFor(() => { expect(plain()).toContain('no curated model fits') })
+    const beforeDelete = plain().length
+    h.input.type('/models delete qwen3.5:4b')
+    await vi.waitFor(() => { expect(plain().slice(beforeDelete)).toContain('deleted qwen3.5:4b · switched to mimo-v2.6:9b') })
+    expect(deleted).toEqual(['qwen3.5:4b'])
+    expect(persisted).toEqual(['mimo-v2.6:9b'])
+    expect(h.selections.at(-1)).toEqual({ provider: 'local', model: 'mimo-v2.6:9b' })
+    const beforeSecondDelete = plain().length
+    h.input.type('/models rm mimo-v2.6:9b')
+    await vi.waitFor(() => { expect(plain().slice(beforeSecondDelete)).toContain('deleted mimo-v2.6:9b · no models installed') })
+    expect(deleted).toEqual(['qwen3.5:4b', 'mimo-v2.6:9b'])
+    expect(persisted).toEqual(['mimo-v2.6:9b', ''])
+    h.input.type('/models delete qwen3.5:4b')
+    await vi.waitFor(() => { expect(plain()).toContain('model "qwen3.5:4b" is not installed') })
+    h.input.type('/models delete')
+    await vi.waitFor(() => { expect(plain()).toContain('usage: /models delete <tag>') })
+    h.input.type('/exit')
+    await h.run
+  })
+
 })

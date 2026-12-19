@@ -5,8 +5,8 @@
  * @module
  */
 
-import z from '@deepseek-ai/schemastery'
-import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
+import z from '@mice-ai/schemastery'
+import { MAX_TIMER_DELAY_MS } from '@mice-ai/mice-timeout'
 import { DEFAULT_MAX_INSTRUCTION_BYTES, RECONNECT_DEFAULTS } from './connection.ts'
 import type { ReconnectConfig } from './connection.ts'
 import { OAuthSchema } from './oauth-options.ts'
@@ -20,7 +20,7 @@ const DEFAULT_TOOL_CALL_TIMEOUT_MS = 60_000
 const DEFAULT_CLOSE_TIMEOUT_MS = 5_000
 
 /** Default cap on each tool summary in an on-demand server's prompt catalog. */
-const DEFAULT_CATALOG_DESCRIPTION_MAX_LENGTH = 160
+const DEFAULT_CATALOG_DESCRIPTION_MAX_LENGTH = 60
 
 /** Valid `serverName`, kept below the public tool-name budget. */
 export const SERVER_NAME_PATTERN = /^[A-Za-z0-9_-]{1,32}$/

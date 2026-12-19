@@ -1,28 +1,28 @@
 - id: sandbox-policy
   config:
-    mode: !!js process.env.DSH_PERMISSION_MODE
+    mode: !!js process.env.MICE_PERMISSION_MODE
     workspaceRoot: !!js process.cwd()
 - id: fs-sandbox
   config:
     cwd: !!js process.cwd()
 - id: session-persistence-jsonl
   config:
-    root: !!js dshHomePath('sessions')
+    root: !!js miceHomePath('sessions')
     compression: none
 - id: session-title-llm
   disabled: true
 - id: typert-loader
   disabled: true
-- id: llm-deepseek
+- id: llm-compat
   disabled: true
-- id: plugin-package-inventory-deepseek
+- id: plugin-package-inventory-compat
   disabled: true
 - id: tool-web
   config:
     search: false
 - id: storage-json
   config:
-    root: !!js dshHomePath('source-confinement-storage')
+    root: !!js miceHomePath('source-confinement-storage')
 - id: storage-domain
   config:
     backend: json

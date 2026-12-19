@@ -1,18 +1,18 @@
 // @vitest-environment jsdom
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type { PropsRenderSlots, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { Context } from '@mice-ai/cordis'
+import type {} from '@mice-ai/mice-client-ui-renderer/client'
+import type { PropsRenderSlots, PropsRuntime } from '@mice-ai/mice-client-ui-slots/client'
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterAll, beforeAll, expect, vi } from 'vitest'
 import {
   ClientRoster, createClientTest, webApp, type TestClient,
-} from '@deepseek-ai/dsh-client-test-runtime/src/assembly/index.ts'
-import { ok } from '@deepseek-ai/dsh-remote-mock'
-import { LOCALE_SETTINGS_NAMESPACE, LocaleSettingsSchema } from '@deepseek-ai/dsh-client-locale/src/locale-settings.ts'
-import type { SettingsNamespaceView } from '@deepseek-ai/dsh-settings/types'
-import type { SettingsGeneralItemOwnerProps } from '@deepseek-ai/dsh-client-ui-settings/client'
+} from '@mice-ai/mice-client-test-runtime/src/assembly/index.ts'
+import { ok } from '@mice-ai/mice-remote-mock'
+import { LOCALE_SETTINGS_NAMESPACE, LocaleSettingsSchema } from '@mice-ai/mice-client-locale/src/locale-settings.ts'
+import type { SettingsNamespaceView } from '@mice-ai/mice-settings/types'
+import type { SettingsGeneralItemOwnerProps } from '@mice-ai/mice-client-ui-settings/client'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@mice-ai/mice-client-ui-slots/client' {
   interface SlotMap {
     'settings.general.group.custom.item': { kind: 'list'; scope: 'root'; owner: SettingsGeneralItemOwnerProps }
   }

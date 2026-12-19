@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-10-12-agent-terminal-panel.md
 /agent-note-agent-terminals-in-the-web-sidebar:
-  en: 8848102fb82b68ca
-  zh: 833c922944a24e26
+  en: 310486332afe6584
+  zh: 8d62815c2032ecbd
 /agent-note-agent-terminals-in-the-web-sidebar/problem:
-  en: 82f0228676e804f1
-  zh: b4f2e309f0570cfa
+  en: 318ee99a9691437f
+  zh: e6ac037055dea5ae
 /agent-note-agent-terminals-in-the-web-sidebar/decision:
-  en: 9b82bdaf681bad16
-  zh: f245c74d84f26d14
+  en: 87214422ffd6f697
+  zh: 8b6af05e841b4138
 /agent-note-agent-terminals-in-the-web-sidebar/decision/ownership-by-creator:
   en: 06adc75d5ec6b509
   zh: fb3272ef1d8a3985
 /agent-note-agent-terminals-in-the-web-sidebar/decision/permissions:
-  en: cabac18c98fe9931
-  zh: 4edc9e88c27689c3
+  en: 75e42b6b0bd55e3d
+  zh: cb12b082af59bdb7
 /agent-note-agent-terminals-in-the-web-sidebar/decision/readiness-and-reads:
   en: 326e3fead9936f32
   zh: 8e45a00cf61307f1

@@ -3,71 +3,71 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/bundle/headless/README.md
 /:
-  en: 68ff17b596cbc6aa
-  zh: 8c6f3d309403ba81
-/deepseek-ai-dsh-headless:
-  en: 605b67ee9f21d085
-  zh: df2687a69f362493
-/deepseek-ai-dsh-headless/summary:
-  en: 2c31f2cf129ed020
-  zh: 2b34e3640b011475
-/deepseek-ai-dsh-headless/table-of-contents:
+  en: 4b30e65e9feba4b1
+  zh: 5eebabb8153a6aaf
+/mice-ai-mice-headless:
+  en: 0f886cd9c7bf5a92
+  zh: eb587a1bb68576a3
+/mice-ai-mice-headless/summary:
+  en: 59b40d1d4fd911a0
+  zh: 2ce9304c7cf55612
+/mice-ai-mice-headless/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-headless/use-this-package:
+/mice-ai-mice-headless/use-this-package:
   en: 4447012f4c84100d
   zh: faf579ae9f04c096
-/deepseek-ai-dsh-headless/use-this-package/running-a-one-shot-task:
-  en: b3d0ddfb56a1ac7f
-  zh: c1762158e49a4851
-/deepseek-ai-dsh-headless/use-this-package/credentials:
-  en: bf02dd1c6888da25
-  zh: 83dca9600cd7e8ff
-/deepseek-ai-dsh-headless/use-this-package/choosing-the-session-identity:
+/mice-ai-mice-headless/use-this-package/running-a-one-shot-task:
+  en: 68751733b1e1d646
+  zh: 32f99cf0ed4fe90d
+/mice-ai-mice-headless/use-this-package/credentials:
+  en: 53b26f08778e5d36
+  zh: 0d1da4389c8a3dad
+/mice-ai-mice-headless/use-this-package/choosing-the-session-identity:
   en: b92e8a863f332910
   zh: 6e9a18b919f742f8
-/deepseek-ai-dsh-headless/use-this-package/supervising-implementation-tasks:
-  en: b10dee3026e8d999
-  zh: 63eda004e228a48a
-/deepseek-ai-dsh-headless/use-this-package/experimental-auto-review:
-  en: ac060bf78cf157b6
-  zh: 5e099abb8c10b96b
-/deepseek-ai-dsh-headless/use-this-package/machine-readable-output:
-  en: c8a90b16023eb04a
-  zh: 58eec3550ea70f34
-/deepseek-ai-dsh-headless/use-this-package/when-to-use-it:
-  en: 5262b93dcef0d489
-  zh: 1638965b2aabcd38
-/deepseek-ai-dsh-headless/use-this-package/help-and-task-errors:
-  en: ecd381558cf7b0e7
-  zh: a351efbf4a1a2ac5
-/deepseek-ai-dsh-headless/understand-the-implementation:
+/mice-ai-mice-headless/use-this-package/supervising-implementation-tasks:
+  en: 1a8e6c88dfd63abe
+  zh: 896ae79210f56fd2
+/mice-ai-mice-headless/use-this-package/experimental-auto-review:
+  en: 92e82ff3e14bf0b3
+  zh: 6584fd6f4a7af85c
+/mice-ai-mice-headless/use-this-package/machine-readable-output:
+  en: 4043a6b6cda62d9a
+  zh: a5f7fc56bcb45640
+/mice-ai-mice-headless/use-this-package/when-to-use-it:
+  en: ca30f2ef52afb3dd
+  zh: a7d3dcb185c3a5d7
+/mice-ai-mice-headless/use-this-package/help-and-task-errors:
+  en: 60cec7c44c66e4d7
+  zh: eb43c572a27a372f
+/mice-ai-mice-headless/understand-the-implementation:
   en: be1b73a6d0ee3902
   zh: bdba099685d68b27
-/deepseek-ai-dsh-headless/understand-the-implementation/run-flow:
-  en: 68df6f50104ae2a2
-  zh: 77cc51967910415c
-/deepseek-ai-dsh-headless/understand-the-implementation/patch-surface-over-base:
-  en: 481ed8a3f6351d85
-  zh: bf91e61c6a076715
-/deepseek-ai-dsh-headless/understand-the-implementation/exit-mapping:
-  en: c2466d3d8a26177a
-  zh: b75743bfa2e7723a
-/deepseek-ai-dsh-headless/understand-the-implementation/source-map:
-  en: fbda2df5fd109682
-  zh: 3a92aec4d9dfd9c8
-/deepseek-ai-dsh-headless/further-exploration:
-  en: 65aebf0f8ab3047c
-  zh: 85616d3859073c4b
-/deepseek-ai-dsh-headless/model-experience:
+/mice-ai-mice-headless/understand-the-implementation/run-flow:
+  en: 515121f9da73023e
+  zh: f75916b3a179b0bd
+/mice-ai-mice-headless/understand-the-implementation/patch-surface-over-base:
+  en: 975291eec4e6a282
+  zh: 270b97624173f770
+/mice-ai-mice-headless/understand-the-implementation/exit-mapping:
+  en: 210936e656e8bca4
+  zh: 2ff0024670f08a6c
+/mice-ai-mice-headless/understand-the-implementation/source-map:
+  en: d26f56335bc12309
+  zh: baaa40d858dfa4a4
+/mice-ai-mice-headless/further-exploration:
+  en: 8ec7af9ea96bc2b5
+  zh: f0d83efa97bd8bb1
+/mice-ai-mice-headless/model-experience:
   en: c5a0991833f64dd7
   zh: 46f9feb255778f11
-/deepseek-ai-dsh-headless/model-experience/kv-cache-effect:
+/mice-ai-mice-headless/model-experience/kv-cache-effect:
   en: 0b0f74b412c7c6d8
   zh: 6e8f918d0c4bf342
-/deepseek-ai-dsh-headless/known-limitations-and-deferred-work:
-  en: 153b94fc8fa99524
-  zh: b652da55af3e2fbc
-/deepseek-ai-dsh-headless/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-headless/known-limitations-and-deferred-work:
+  en: d78cbda30b5edde0
+  zh: 10b20a6554171ba2
+/mice-ai-mice-headless/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/defensive-patterns/general.md
 /defensive-patterns:
-  en: 324de84cf5239e89
-  zh: b3bdfb17d01e5a6c
+  en: bc3a7d54a5990267
+  zh: b2cfd9f8bf2ba25a
 /defensive-patterns/report-orthogonal-outcomes-independently:
   en: c16f636f8f522db4
   zh: 94c523b536df786d
@@ -21,8 +21,8 @@
   en: 243e275fee74f54e
   zh: a58e04b6e3ac0e7a
 /defensive-patterns/one-value-states-one-fact:
-  en: 598d9041ccfaba7c
-  zh: 2ac9f98c97015f66
+  en: 437a19dfde7ef037
+  zh: 610dc6ad12dceddd
 /defensive-patterns/a-new-active-current-singleton-is-refused:
   en: 8bf36acf96fa4c33
   zh: bb6db31a63bcf383
@@ -30,11 +30,11 @@
   en: 053e2c485eec2613
   zh: 637cb8ed0e6bf664
 /defensive-patterns/plugins-do-not-read-the-cordis-root-context:
-  en: d2f44e9b066149e5
-  zh: 975eebb43cbdf4f1
+  en: f7cdbdd76cb4ab8a
+  zh: 2ab09a4a29a298b2
 /defensive-patterns/a-business-capability-owns-itself:
-  en: f74f2467e507455f
-  zh: fe1bae04be5ad63a
+  en: f4f7e99aab50b7ef
+  zh: 0df059de47ad7d8a
 /defensive-patterns/changes-carry-performance-evidence:
   en: ed9da54674e60a52
   zh: e7d155cd17651ff9
@@ -45,8 +45,8 @@
   en: d487ad57fdb16472
   zh: eb5efe8b079b9521
 /defensive-patterns/contain-callback-exceptions-in-the-dispatcher:
-  en: ae2332afa54cb253
-  zh: db51fedb070d9a83
+  en: 032e3cf0b4546771
+  zh: d03ada2dcb9c411d
 /defensive-patterns/never-hand-untrusted-output-the-ambient-environment-or-predictable-paths:
   en: 6fb7938f5197f520
   zh: 01eb670a852f24e6

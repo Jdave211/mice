@@ -31,12 +31,12 @@ def main():
         capabilities = helper.call('getCapabilities', {})
         if capabilities['sessionLocked'] is not False or capabilities['permissions']['accessibility'] is not True:
             raise RuntimeError('An unlocked Mac with an Accessibility grant is required')
-        with tempfile.TemporaryDirectory(prefix='dsh-dock-obscured-') as directory:
+        with tempfile.TemporaryDirectory(prefix='mice-dock-obscured-') as directory:
             root = Path(directory)
             contents = root / 'DockFixture.app/Contents'
             (contents / 'MacOS').mkdir(parents=True)
             (contents / 'Info.plist').write_bytes(plistlib.dumps({
-                'CFBundleIdentifier': 'org.deepseek-harness.' + root.name,
+                'CFBundleIdentifier': 'org.mice.' + root.name,
                 'CFBundleExecutable': 'fixture', 'CFBundleName': 'Dock fixture', 'CFBundlePackageType': 'APPL',
             }))
             binary = contents / 'MacOS/fixture'

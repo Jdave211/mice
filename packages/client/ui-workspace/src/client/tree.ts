@@ -5,16 +5,16 @@
  */
 import {
   type SessionListState, type SessionSearchResultItem, type SessionSummary,
-} from '@deepseek-ai/dsh-api-session-controller/client'
-import { selectSessionDirectory } from '@deepseek-ai/dsh-api-session-controller/client/directories'
-import type { WorkspaceId, WorkspaceView } from '@deepseek-ai/dsh-api-workspace-controller/client'
+} from '@mice-ai/mice-api-session-controller/client'
+import { selectSessionDirectory } from '@mice-ai/mice-api-session-controller/client/directories'
+import type { WorkspaceId, WorkspaceView } from '@mice-ai/mice-api-workspace-controller/client'
 import type {
   SessionStatusSnapshot,
-} from '@deepseek-ai/dsh-client-ui-session-status/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { TextSearchIndex, type SearchKeys } from '@deepseek-ai/dsh-util-text-search'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
-import { workspaceTitleOf } from '@deepseek-ai/dsh-util-workspace-path'
+} from '@mice-ai/mice-client-ui-session-status/client'
+import type { SessionId } from '@mice-ai/mice-session/types'
+import { TextSearchIndex, type SearchKeys } from '@mice-ai/mice-util-text-search'
+import { assertNever } from '@mice-ai/mice-util-values'
+import { workspaceTitleOf } from '@mice-ai/mice-util-workspace-path'
 
 /** Group key for Sessions outside every Workspace. */
 export const UNGROUPED_KEY = ''

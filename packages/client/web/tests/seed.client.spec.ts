@@ -1,18 +1,18 @@
-import * as Cordis from '@deepseek-ai/cordis'
-import type { ClientBundleRequire, DshClientModuleManifest } from '@deepseek-ai/dsh-package-manifest'
+import * as Cordis from '@mice-ai/cordis'
+import type { ClientBundleRequire, MiceClientModuleManifest } from '@mice-ai/mice-package-manifest'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as Zod from 'zod'
 import { PLATFORM_MODULES, STATIC_MODULE_MANIFEST_EXPORT } from '../src/platform.ts'
 
-const STORE = '@deepseek-ai/dsh-client-store'
+const STORE = '@mice-ai/mice-client-store'
 /** What the mocked client-store exports as its `staticLinked` manifest; a source import carries none. */
 const store = vi.hoisted((): { manifest: unknown } => ({ manifest: undefined }))
 
-vi.mock('@deepseek-ai/dsh-client-store', () => ({ get [STATIC_MODULE_MANIFEST_EXPORT]() { return store.manifest } }))
+vi.mock('@mice-ai/mice-client-store', () => ({ get [STATIC_MODULE_MANIFEST_EXPORT]() { return store.manifest } }))
 
 afterEach(() => { vi.resetModules() })
 
-async function seed(manifest: unknown): Promise<readonly DshClientModuleManifest[]> {
+async function seed(manifest: unknown): Promise<readonly MiceClientModuleManifest[]> {
   store.manifest = manifest
   const { getStaticModules } = await import('../src/seed.ts')
   return getStaticModules()
@@ -20,9 +20,9 @@ async function seed(manifest: unknown): Promise<readonly DshClientModuleManifest
 
 describe('Web shell seed', () => {
   it('registers Cordis, Zod, and the client-store manifest, and no id of the React row', async () => {
-    const manifest: DshClientModuleManifest = { id: STORE, factory: () => ({}) }
+    const manifest: MiceClientModuleManifest = { id: STORE, factory: () => ({}) }
     const seeded = await seed(manifest)
-    expect(seeded.map(module => module.id)).toEqual(['@deepseek-ai/cordis', 'zod', STORE])
+    expect(seeded.map(module => module.id)).toEqual(['@mice-ai/cordis', 'zod', STORE])
     const require: ClientBundleRequire = Object.assign(
       (specifier: string): unknown => { throw new Error(`a shell seed requires no module, got ${specifier}`) },
       {

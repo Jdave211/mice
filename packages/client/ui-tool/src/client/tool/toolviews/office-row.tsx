@@ -1,9 +1,9 @@
 // Office toolview links target the input, not the temporary output. Rows show the
 // result's text blocks; rendered page images reach the model but are not displayed.
 
-import { extractTextContent } from '@deepseek-ai/dsh-llm/message'
-import { IconBrowseOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { Context } from '@deepseek-ai/cordis'
+import { extractTextContent } from '@mice-ai/mice-llm/message'
+import { IconBrowseOutlineRegular } from '@mice-ai/mice-client-ui-primitives/client'
+import type { Context } from '@mice-ai/cordis'
 import { toolFileInject } from '../file-menu.ts'
 import { officeRowModel } from '../models/office-card-model.ts'
 import { toolRowModel } from '../models/tool-call-model.ts'

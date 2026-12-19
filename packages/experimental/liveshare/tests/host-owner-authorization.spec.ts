@@ -18,7 +18,7 @@ function store(ttlMs = 5 * 60 * 1000) {
 }
 
 /** The bindings one environment states when a completion arrives. */
-const bound = { relay: 'https://relay.example', instanceKey: 'instance-one', origin: 'https://dsh.example.test' }
+const bound = { relay: 'https://relay.example', instanceKey: 'instance-one', origin: 'https://mice.example.test' }
 
 /** The Relay and instance in force when a collected code completes a transaction. */
 const completion = { relay: bound.relay, instanceKey: bound.instanceKey }
@@ -78,9 +78,9 @@ describe('owner authorization transactions', () => {
       state: 'state-one',
       challenge: 'challenge-one',
       instanceKey: 'instance-one',
-      origin: 'https://dsh.example.test',
+      origin: 'https://mice.example.test',
     })).toBe('https://relay.example/__liveshare/owner-authorize?state=state-one&code_challenge=challenge-one'
-      + '&instance=instance-one&origin=https%3A%2F%2Fdsh.example.test&mode=poll')
+      + '&instance=instance-one&origin=https%3A%2F%2Fmice.example.test&mode=poll')
   })
 
   it('gives a transaction the production lifetime and clock when the host passes neither', () => {

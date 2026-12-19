@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.3/computer-use-helper-permissions/guide.md
 /:
-  en: 23336f139ca68e47
-  zh: 20ef9419a53642d5
+  en: 7f0835dae8ccc93b
+  zh: 4bf76d0e50dafd88
 /authorize-the-computer-use-helper:
-  en: f8335f2dca7a15cf
-  zh: 469a0a753fea2a93
+  en: 554b99d640fe5300
+  zh: d3b13b32727dcac9
 /authorize-the-computer-use-helper/change:
-  en: 1552866718133b10
-  zh: 1c760c5c2d5cfc0b
+  en: 187dbb96d5e1a19a
+  zh: 533b306b9e177d43
 /authorize-the-computer-use-helper/migration:
-  en: 2a28385e24468734
-  zh: 725c1856a604bc0c
+  en: 06aef7e1e503fe34
+  zh: a777e664d434f9a2

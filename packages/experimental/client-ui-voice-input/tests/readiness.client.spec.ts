@@ -1,9 +1,9 @@
 /** All voice views share one readiness subscription, including reconnect and terminal failure. */
-import { Context } from '@deepseek-ai/cordis'
-import type { RemoteStreamOptions } from '@deepseek-ai/dsh-api-gateway/client'
-import { RemoteStreamCarrierError } from '@deepseek-ai/dsh-api-gateway/client'
-import type { SpeechProviderId } from '@deepseek-ai/dsh-experimental-speech-to-text/types'
-import type { SpeechCatalog } from '@deepseek-ai/dsh-experimental-api-speech-to-text/types'
+import { Context } from '@mice-ai/cordis'
+import type { RemoteStreamOptions } from '@mice-ai/mice-api-gateway/client'
+import { RemoteStreamCarrierError } from '@mice-ai/mice-api-gateway/client'
+import type { SpeechProviderId } from '@mice-ai/mice-experimental-speech-to-text/types'
+import type { SpeechCatalog } from '@mice-ai/mice-experimental-api-speech-to-text/types'
 import { expect, it, vi, onTestFinished } from 'vitest'
 import { observeReadiness } from '../src/client/readiness.ts'
 

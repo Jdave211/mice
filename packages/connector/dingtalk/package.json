@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-dingtalk",
+  "name": "@mice-ai/mice-dingtalk",
   "description": "DingTalk plugin: the official dws CLI with its skills, and sign-in from the Plugins page",
   "version": "0.2.3-alpha.4",
   "icon": "./icon.svg",
@@ -8,7 +8,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/connector/dingtalk"
   },
   "type": "module",
@@ -37,35 +37,35 @@
     "src"
   ],
   "license": "MIT",
-  "dsh": {
+  "mice": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
   },
   "dependencies": {
-    "@deepseek-ai/dsh-home-paths": "workspace:*",
-    "@deepseek-ai/dsh-skill-filesystem": "workspace:*",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@mice-ai/mice-home-paths": "workspace:*",
+    "@mice-ai/mice-skill-filesystem": "workspace:*",
+    "@mice-ai/mice-timeout": "workspace:*",
+    "@mice-ai/mice-util-values": "workspace:*",
+    "@mice-ai/schemastery": "workspace:~",
     "fflate": "^0.8.3",
     "tar": "^7.5.22",
     "zod": "4.6.6"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-cli-account": "workspace:*",
-    "@deepseek-ai/dsh-skill": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-cli-account": "workspace:*",
+    "@mice-ai/mice-skill": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-app-boot": "workspace:*",
-    "@deepseek-ai/dsh-cli-account": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-connector-account": "workspace:*",
-    "@deepseek-ai/dsh-skill": "workspace:*",
-    "@deepseek-ai/dsh-subprocess": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-session-data-persisted": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-app-boot": "workspace:*",
+    "@mice-ai/mice-cli-account": "workspace:*",
+    "@mice-ai/mice-client-ui-connector-account": "workspace:*",
+    "@mice-ai/mice-skill": "workspace:*",
+    "@mice-ai/mice-subprocess": "workspace:*",
+    "@mice-ai/mice-session-projection": "workspace:*",
+    "@mice-ai/mice-system-prompt": "workspace:*",
+    "@mice-ai/mice-session-data-persisted": "workspace:*"
   }
 }

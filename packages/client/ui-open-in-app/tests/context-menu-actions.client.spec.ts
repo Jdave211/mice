@@ -1,21 +1,21 @@
 // @vitest-environment jsdom
 /** Original-byte actions and feedback survive the menu that initiated them. */
 import { Blob as NodeBlob } from 'node:buffer'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@mice-ai/cordis'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { MenuRegistry } from '@deepseek-ai/dsh-client-ui-context-menu/src/client/registry.ts'
-import type { ContextMenus, ContextMenuTarget } from '@deepseek-ai/dsh-client-ui-context-menu/client'
-import type { RemoteResult } from '@deepseek-ai/dsh-api-remotes/client'
-import type { NativeFileApplication } from '@deepseek-ai/dsh-api-remotes/client'
-import type { FileActionSource, FileSaveResult } from '@deepseek-ai/dsh-client-ui-file-actions/client'
+import { createSnapshotStore } from '@mice-ai/mice-client-store'
+import type { SessionId } from '@mice-ai/mice-session'
+import { MenuRegistry } from '@mice-ai/mice-client-ui-context-menu/src/client/registry.ts'
+import type { ContextMenus, ContextMenuTarget } from '@mice-ai/mice-client-ui-context-menu/client'
+import type { RemoteResult } from '@mice-ai/mice-api-remotes/client'
+import type { NativeFileApplication } from '@mice-ai/mice-api-remotes/client'
+import type { FileActionSource, FileSaveResult } from '@mice-ai/mice-client-ui-file-actions/client'
 import { OpenInAppPathController } from '../src/client/open-path.ts'
 import { OpenInAppController } from '../src/client/controller.ts'
-import { registerFileMenus } from '@deepseek-ai/dsh-client-ui-file-actions/src/client/context-menus.tsx'
+import { registerFileMenus } from '@mice-ai/mice-client-ui-file-actions/src/client/context-menus.tsx'
 import { registerContextMenus } from '../src/client/context-menus.tsx'
 import type { OpenInAppToastSource } from '../src/client/open-toast.tsx'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
 const sessionId = brandString<SessionId>('menu-actions')
 type Applications = readonly NativeFileApplication[]

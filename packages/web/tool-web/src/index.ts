@@ -6,19 +6,19 @@
  * only while `ctx.web.searchReady()` or `ctx.web.fetchReady()` reports that the selected provider
  * can authenticate for the Agent's chat route; the plugin checks again when the route, a
  * credential, or the registered Web providers change.
- * @module @deepseek-ai/dsh-tool-web
+ * @module @mice-ai/mice-tool-web
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { AgentToolRegistry } from '@deepseek-ai/dsh-tools/pipeline'
-import z from '@deepseek-ai/schemastery'
-import type {} from '@deepseek-ai/dsh-web'
+import type { Context } from '@mice-ai/cordis'
+import type { AgentToolRegistry } from '@mice-ai/mice-tools/pipeline'
+import z from '@mice-ai/schemastery'
+import type {} from '@mice-ai/mice-web'
 import { applyWebSearchTool, WEB_SEARCH_MAX_QUERIES, WEB_SEARCH_MAX_RESULTS, WEB_SEARCH_SUMMARY_MAX_CHARS } from './search.ts'
-import { applyWebFetchTool } from './fetch.ts'
+import { applyWebFetchTool, DEFAULT_FETCH_MAX_INPUT_CHARS } from './fetch.ts'
 
 export { WEB_SEARCH_MAX_QUERIES, WEB_SEARCH_MAX_RESULTS, applyWebSearchTool, formatSearchOutput, presentSearchCall, presentSearchResult, searchMetaFromValue, searchMetaFromResult } from './search.ts'
 export type { WebSearchMeta } from './search.ts'
-export { applyWebFetchTool, formatFetchOutput, parseFetchArgs, presentFetchCall, presentFetchResult, fetchMetaFromValue, fetchMetaFromResult } from './fetch.ts'
+export { applyWebFetchTool, DEFAULT_FETCH_MAX_INPUT_CHARS, formatFetchOutput, parseFetchArgs, presentFetchCall, presentFetchResult, fetchMetaFromValue, fetchMetaFromResult } from './fetch.ts'
 export type { WebFetchMeta } from './fetch.ts'
 
 /** Cordis plugin name used by loader diagnostics. */
@@ -31,9 +31,9 @@ export const inject = ['tools', 'web', 'systemPrompt', 'agents']
 export const DEFAULT_WEB_TOOL_TIMEOUT_MS = 30_000
 
 /**
- * Default cap on one `web_fetch` output and on source characters converted
- * synchronously. This leaves headroom above the local provider's default
- * 100,000-character body cap while bounding custom providers and rendered output.
+ * Default cap on one `web_fetch` output. HTML conversion and source
+ * processing are bounded separately by `fetchMaxInputChars`, so a small output
+ * cap cannot cut a script-heavy page before its readable content.
  */
 export const DEFAULT_FETCH_MAX_OUTPUT_CHARS = 200_000
 
@@ -53,7 +53,9 @@ export interface Config {
   fetchTimeoutMs?: number
   /** Cooperative timeout budget (ms) for `web_search`. Defaults to 30000. */
   searchTimeoutMs?: number
-  /** Cap on source characters converted and complete `web_fetch` output characters. Defaults to 200000. */
+  /** Cap on source characters converted by `web_fetch` before output bounding, in characters. Defaults to 1000000. */
+  fetchMaxInputChars?: number
+  /** Cap on the complete `web_fetch` output in characters. Defaults to 200000. */
   fetchMaxOutputChars?: number
 }
 
@@ -65,6 +67,7 @@ export const Config: z<Config> = z.object({
   searchSummaryMaxChars: z.number().default(WEB_SEARCH_SUMMARY_MAX_CHARS),
   fetchTimeoutMs: z.number().default(DEFAULT_WEB_TOOL_TIMEOUT_MS),
   searchTimeoutMs: z.number().default(DEFAULT_WEB_TOOL_TIMEOUT_MS),
+  fetchMaxInputChars: z.number().default(DEFAULT_FETCH_MAX_INPUT_CHARS),
   fetchMaxOutputChars: z.number().default(DEFAULT_FETCH_MAX_OUTPUT_CHARS),
 })
 
@@ -83,7 +86,7 @@ function assertPositiveInteger(name: string, value: number): void {
  * that wants only one disables the other in config. Each tool's cooperative
  * timeout budget (`fetchTimeoutMs`/`searchTimeoutMs`, default 30000) is resolved
  * here and attached to the tool as `ToolDefinition.timeoutMs` for
- * `@deepseek-ai/dsh-tool-call-timeout-policy` to enforce. The tools' disposers are
+ * `@mice-ai/mice-tool-call-timeout-policy` to enforce. The tools' disposers are
  * fiber-scoped (the effect-based registries clean up on dispose), so no manual
  * teardown is needed.
  */
@@ -95,6 +98,7 @@ export function apply(ctx: Context, config: Config): void {
   assertPositiveInteger('searchSummaryMaxChars', resolved.searchSummaryMaxChars)
   assertPositiveInteger('fetchTimeoutMs', resolved.fetchTimeoutMs)
   assertPositiveInteger('searchTimeoutMs', resolved.searchTimeoutMs)
+  assertPositiveInteger('fetchMaxInputChars', resolved.fetchMaxInputChars)
   assertPositiveInteger('fetchMaxOutputChars', resolved.fetchMaxOutputChars)
   // Search registers first so the declared tool order stays search, then fetch.
   let fetchTools: AgentToolRegistry | undefined
@@ -104,5 +108,9 @@ export function apply(ctx: Context, config: Config): void {
       scope => fetchTools?.get('web_fetch', scope) !== undefined,
     )
   }
-  if (resolved.fetch) fetchTools = applyWebFetchTool(ctx, resolved.fetchTimeoutMs, resolved.fetchMaxOutputChars)
+  if (resolved.fetch) {
+    fetchTools = applyWebFetchTool(
+      ctx, resolved.fetchTimeoutMs, resolved.fetchMaxOutputChars, resolved.fetchMaxInputChars,
+    )
+  }
 }

@@ -1,6 +1,6 @@
 // Real-composition acceptance for cloud dictation. The scaffold boots the shipped Web Loader tree with the voice
-// bundle; one loopback double plays the DeepSeek Platform for sign-in and the account deployment's `/v1/tools/asr`,
-// so the real account service, DeepSeek authentication, speech service, cloud recognizer, Remote and browser UI run
+// bundle; one loopback double plays the Mice Platform for sign-in and the account deployment's `/v1/tools/asr`,
+// so the real account service, Mice authentication, speech service, cloud recognizer, Remote and browser UI run
 // end to end.
 import { createServer, type Server } from 'node:http'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
@@ -17,7 +17,7 @@ const BUNDLE = fileURLToPath(new URL('../../../packages/experimental/voice-input
 const SIGN_IN_EXPECTED = fileURLToPath(new URL('./expected/voice-input-cloud/sign-in.expected.md', import.meta.url))
 const RECORDING_EXPECTED = fileURLToPath(new URL('./expected/voice-input-cloud/recording.expected.md', import.meta.url))
 const MODE = webSnapshotMode()
-const TOKEN = 'dsh_web_cloud_dictation_test'
+const TOKEN = 'mice_web_cloud_dictation_test'
 const CODE = 'cloud-dictation-code'
 const TEXT = 'Summarize the latest pull request'
 
@@ -47,40 +47,40 @@ async function mockServices() {
           res.writeHead(200, { 'content-type': 'application/json' })
           res.end(JSON.stringify({ code, msg: '', data: code === 0 ? { biz_code: 0, biz_msg: '', biz_data: payload } : null }))
         }
-        if (url.pathname === '/dsh/authorize') {
+        if (url.pathname === '/mice/authorize') {
           const callback = new URL(redirectUri ?? '/')
           callback.searchParams.set('code', CODE)
           callback.searchParams.set('state', state ?? '')
           res.writeHead(302, { location: callback.href }).end()
           return
         }
-        if (url.pathname === '/dsh/authorized') { res.writeHead(200, { 'content-type': 'text/html' }).end('<title>Authorized</title>'); return }
-        if (req.method === 'POST' && url.pathname === '/auth-api/v0/dsh/auth_init') {
+        if (url.pathname === '/mice/authorized') { res.writeHead(200, { 'content-type': 'text/html' }).end('<title>Authorized</title>'); return }
+        if (req.method === 'POST' && url.pathname === '/auth-api/v0/mice/auth_init') {
           const payload = JSON.parse(body.toString('utf8')) as Record<string, unknown>
           state = String(payload.state)
           redirectUri = String(payload.redirect_uri)
-          reply({ authorize_url: `${origin}/dsh/authorize?authorize_id=cloud`, authorize_id: 'cloud', expires_in: 300 })
+          reply({ authorize_url: `${origin}/mice/authorize?authorize_id=cloud`, authorize_id: 'cloud', expires_in: 300 })
           return
         }
-        if (req.method === 'POST' && url.pathname === '/auth-api/v0/dsh/auth_exchange') {
-          reply({ token: TOKEN, authorized_url: `${origin}/dsh/authorized` })
+        if (req.method === 'POST' && url.pathname === '/auth-api/v0/mice/auth_exchange') {
+          reply({ token: TOKEN, authorized_url: `${origin}/mice/authorized` })
           return
         }
         if (req.method === 'POST' && url.pathname === '/v1/tools/asr') {
           const form = await new Response(body, { headers: { 'content-type': req.headers['content-type'] ?? '' } }).formData()
           const file = form.get('file')
           const audio = file instanceof File ? Buffer.from(await file.arrayBuffer()) : Buffer.alloc(0)
-          const token = req.headers['x-dsh-auth-token']
+          const token = req.headers['x-mice-auth-token']
           recognitions.push({ token: typeof token === 'string' ? token : undefined, authorization: req.headers.authorization,
             fields: [...form.keys()], header: audio.toString('ascii', 0, 4), bytes: audio.length })
           res.writeHead(control.rejectNext ? 401 : 200, { 'content-type': 'application/json' })
           if (control.rejectNext) {
             control.rejectNext = false
-            res.end(JSON.stringify({ error: { message: 'Authentication Fails (invalid dsh token)', type: 'authentication_error' } }))
+            res.end(JSON.stringify({ error: { message: 'Authentication Fails (invalid mice token)', type: 'authentication_error' } }))
           } else res.end(JSON.stringify({ request_id: 'cloud', text: TEXT, duration_ms: 300 }))
           return
         }
-        if (req.headers['x-dsh-auth-token'] !== TOKEN) { res.writeHead(401).end(); return }
+        if (req.headers['x-mice-auth-token'] !== TOKEN) { res.writeHead(401).end(); return }
         if (url.pathname === '/auth-api/v0/users/current') { reply({ id: 'cloud-user', email: '', id_profile: { name: 'Cloud User' } }); return }
         if (url.pathname === '/api/v0/users/get_user_summary') { reply({ normal_wallets: [{ currency: 'CNY', balance: '1.00' }], bonus_wallets: [] }); return }
         if (url.pathname === '/api/v0/users/notifications/list') { reply({ notifications: [], next_poll_after: 600 }); return }
@@ -98,14 +98,14 @@ async function mockServices() {
   }
 }
 
-describe.skipIf(MODE === 'record')('web e2e: cloud dictation after DeepSeek sign-in', () => {
+describe.skipIf(MODE === 'record')('web e2e: cloud dictation after Mice sign-in', () => {
   let root: string | undefined
   let scaffold: WebScaffold
   let browser: Browser
   let services: Awaited<ReturnType<typeof mockServices>>
   beforeAll(async () => {
     services = await mockServices()
-    root = await mkdtemp(join(tmpdir(), 'dsh-web-voice-cloud-'))
+    root = await mkdtemp(join(tmpdir(), 'mice-web-voice-cloud-'))
     const overlay = join(root, 'voice-cloud.overlay.yml')
     await writeFile(overlay, (await readFile(OVERLAY_TEMPLATE, 'utf8')).replaceAll('{{origin}}', services.origin))
     scaffold = await launchWebScaffold({ profile: { packages: [{ dir: BUNDLE, enabled: true }] }, extraOverlayPath: overlay })
@@ -129,13 +129,13 @@ describe.skipIf(MODE === 'record')('web e2e: cloud dictation after DeepSeek sign
     const input = page.locator('[data-composer-input]')
 
     await page.getByRole('button', { name: 'Open voice input setup', exact: true }).click()
-    const prompt = page.getByRole('dialog', { name: 'Cloud recognition requires a DeepSeek account or API key', exact: true })
+    const prompt = page.getByRole('dialog', { name: 'Cloud recognition requires a Mice account or API key', exact: true })
     await prompt.waitFor()
     await compareOrRefreshGolden(SIGN_IN_EXPECTED, await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd), MODE)
     const tab = context.waitForEvent('page')
-    await prompt.getByRole('button', { name: 'Sign in to DeepSeek', exact: true }).click()
+    await prompt.getByRole('button', { name: 'Sign in to Mice', exact: true }).click()
     const authorization = await tab
-    await authorization.waitForURL(url => url.pathname === '/dsh/authorized', { timeout: 30_000 })
+    await authorization.waitForURL(url => url.pathname === '/mice/authorized', { timeout: 30_000 })
     await page.bringToFront()
     expect(await prompt.count()).toBe(0)
 
@@ -162,8 +162,8 @@ describe.skipIf(MODE === 'record')('web e2e: cloud dictation after DeepSeek sign
     await stop.waitFor()
     await page.waitForTimeout(300)
     await stop.click()
-    await page.getByText('Your DeepSeek sign-in has expired. Sign in again.', { exact: true }).waitFor({ timeout: 30_000 })
-    await page.getByRole('button', { name: 'Sign in to DeepSeek', exact: true }).waitFor()
+    await page.getByText('Your Mice sign-in has expired. Sign in again.', { exact: true }).waitFor({ timeout: 30_000 })
+    await page.getByRole('button', { name: 'Sign in to Mice', exact: true }).waitFor()
     expect(services.recognitions).toHaveLength(2)
     expect(await input.innerText()).toBe(TEXT)
     await page.getByRole('button', { name: 'Cancel', exact: true }).click()

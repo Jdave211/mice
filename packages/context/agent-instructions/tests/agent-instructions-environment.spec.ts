@@ -7,16 +7,16 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import * as AgentInstructions from '@deepseek-ai/dsh-agent-instructions'
-import { agentEvents, type Agent } from '@deepseek-ai/dsh-agent'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import EnvironmentRegistry, { type EnvironmentTransport } from '@deepseek-ai/dsh-environment'
-import { serveConnection } from '@deepseek-ai/dsh-environment/src/daemon.ts'
-import { createUserMessage, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { SessionId, UserMessage } from '@deepseek-ai/dsh-session'
-import type { ToolEnvironmentId, ToolExecution, ToolExecutionToken } from '@deepseek-ai/dsh-tools'
+import { Context } from '@mice-ai/cordis'
+import * as AgentInstructions from '@mice-ai/mice-agent-instructions'
+import { agentEvents, type Agent } from '@mice-ai/mice-agent'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@mice-ai/mice-agent-loop-testkit'
+import { brandString } from '@mice-ai/mice-brand'
+import EnvironmentRegistry, { type EnvironmentTransport } from '@mice-ai/mice-environment'
+import { serveConnection } from '@mice-ai/mice-environment/src/daemon.ts'
+import { createUserMessage, type ToolCallId } from '@mice-ai/mice-llm'
+import type { SessionId, UserMessage } from '@mice-ai/mice-session'
+import type { ToolEnvironmentId, ToolExecution, ToolExecutionToken } from '@mice-ai/mice-tools'
 
 /** Every temp dir created by this file, removed after each test. */
 const tempDirs: string[] = []
@@ -32,14 +32,14 @@ async function write(path: string, content: string): Promise<void> {
 
 /** A host home and two checkouts whose instruction chains differ. */
 async function checkouts(): Promise<{ local: string; remote: string }> {
-  const dir = await realpath(await mkdtemp(join(tmpdir(), 'dsh-instructions-environment-')))
+  const dir = await realpath(await mkdtemp(join(tmpdir(), 'mice-instructions-environment-')))
   tempDirs.push(dir)
   const home = join(dir, 'home')
   const local = join(dir, 'local')
   const remote = join(dir, 'remote')
   await write(join(home, 'AGENTS.md'), 'user-global rule')
-  vi.stubEnv('DSH_HOME', home)
-  vi.stubEnv('DSH_AGENTS_HOME', join(dir, 'agents-home'))
+  vi.stubEnv('MICE_HOME', home)
+  vi.stubEnv('MICE_AGENTS_HOME', join(dir, 'agents-home'))
   await mkdir(join(local, '.git'), { recursive: true })
   await write(join(local, 'AGENTS.md'), 'local checkout rule')
   await mkdir(join(remote, '.git'), { recursive: true })

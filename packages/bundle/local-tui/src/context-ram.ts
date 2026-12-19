@@ -3,10 +3,10 @@
  * task, current plan, verified checks, recent tool activity, recalled memory,
  * and recent chat snippets in bounded sections that can be injected before a
  * turn and inspected with `/context`.
- * @module @deepseek-ai/dsh-local-tui/context-ram
+ * @module @mice-ai/mice-local-tui/context-ram
  */
 
-import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
+import type { Session, SessionEvent } from '@mice-ai/mice-session'
 
 /** Character budgets applied per working-memory slot. */
 export interface ContextRamBudgets {
@@ -16,6 +16,8 @@ export interface ContextRamBudgets {
   readonly plan: number
   /** Verified tool/test outcomes. */
   readonly verified: number
+  /** Completed subagent findings summaries. */
+  readonly subagents: number
   /** Recent active file/command/tool actions. */
   readonly active: number
   /** Recalled durable memory block. */
@@ -31,16 +33,18 @@ export const DEFAULT_CONTEXT_RAM_BUDGETS: ContextRamBudgets = {
   task: 180,
   plan: 280,
   verified: 220,
+  subagents: 800,
   active: 260,
-  memory: 430,
+  memory: 900,
   recent: 240,
-  total: 1400,
+  total: 2300,
 }
 
 interface WorkingMemoryState {
   task: string
   plan: string[]
   verified: string[]
+  subagents: string[]
   active: string[]
   memory: string
   recent: string[]
@@ -54,6 +58,8 @@ export interface ContextRamSnapshot {
   readonly plan: readonly string[]
   /** Verified check notes. */
   readonly verified: readonly string[]
+  /** Completed subagent findings summaries. */
+  readonly subagents: readonly string[]
   /** Recent active tool actions. */
   readonly active: readonly string[]
   /** Recalled memory block. */
@@ -122,7 +128,7 @@ function todoLines(value: unknown): string[] | undefined {
 /** Context RAM state machine for one live Mice session. */
 export class ContextRam {
   private readonly budgets: ContextRamBudgets
-  private state: WorkingMemoryState = { task: '', plan: [], verified: [], active: [], memory: '', recent: [] }
+  private state: WorkingMemoryState = { task: '', plan: [], verified: [], subagents: [], active: [], memory: '', recent: [] }
 
   constructor(budgets: Partial<ContextRamBudgets> = {}) {
     this.budgets = { ...DEFAULT_CONTEXT_RAM_BUDGETS, ...budgets }
@@ -191,6 +197,17 @@ export class ContextRam {
   }
 
   /**
+   * Record one completed subagent notice so its findings survive later compaction.
+   * @param content - model-visible settlement notice text.
+   */
+  noteSubagentSettled(content: string): void {
+    const normalized = content.trim()
+    if (normalized === '') return
+    const line = `subagent: ${compact(normalized, 220)}`
+    this.state.subagents = boundedLines([...this.state.subagents, line].slice(-3), this.budgets.subagents)
+  }
+
+  /**
    * Rebuild recent history, plan, active actions, and checks from Session events.
    * @param session - live or resumed Session.
    */
@@ -199,12 +216,15 @@ export class ContextRam {
     const recent: string[] = []
     const active: string[] = []
     const verified: string[] = []
+    this.state.subagents = []
     let plan: string[] = []
     const calls = new Map<string, { name: string; arguments: string }>()
     for (const event of events) {
       if (event.type === 'user/message') {
         const content = event.data.content.filter(block => block.type === 'text').map(block => block.type === 'text' ? block.text : '').join(' ')
-        if (content.trim() !== '') recent.push(`user: ${compact(content, 120)}`)
+        if (event.data.source.kind === 'subagent-settled') {
+          this.noteSubagentSettled(content)
+        } else if (content.trim() !== '') recent.push(`user: ${compact(content, 120)}`)
       } else if (event.type === 'assistant/message') {
         const content = event.data.message.content.filter(block => block.type === 'text').map(block => block.type === 'text' ? block.text : '').join(' ')
         if (content.trim() !== '') recent.push(`assistant: ${compact(content, 120)}`)
@@ -236,7 +256,7 @@ export class ContextRam {
 
   /** Clear all slots for a fresh session. */
   reset(): void {
-    this.state = { task: '', plan: [], verified: [], active: [], memory: '', recent: [] }
+    this.state = { task: '', plan: [], verified: [], subagents: [], active: [], memory: '', recent: [] }
     this.lastCommand = ''
   }
 
@@ -249,6 +269,7 @@ export class ContextRam {
       task: this.state.task,
       plan: [...this.state.plan],
       verified: [...this.state.verified],
+      subagents: [...this.state.subagents],
       active: [...this.state.active],
       memory: this.state.memory,
       recent: [...this.state.recent],
@@ -265,6 +286,7 @@ export class ContextRam {
       { label: 'plan', lines: this.state.plan },
       { label: 'active', lines: this.state.active },
       { label: 'verified', lines: this.state.verified },
+      { label: 'subagents', lines: this.state.subagents },
       { label: 'memory', lines: this.state.memory === '' ? [] : [this.state.memory], inline: this.state.memory },
       { label: 'recent', lines: this.state.recent },
     ]
@@ -305,6 +327,7 @@ export class ContextRam {
     rows.push(`plan: ${snap.plan.length === 0 ? '(none)' : ''}${snap.plan.length === 0 ? '' : `\n${snap.plan.map(item => `  ${item}`).join('\n')}`}`)
     rows.push(`verified: ${snap.verified.length === 0 ? '(none)' : ''}${snap.verified.length === 0 ? '' : `\n${snap.verified.map(item => `  ${item}`).join('\n')}`}`)
     rows.push(`active: ${snap.active.length === 0 ? '(none)' : ''}${snap.active.length === 0 ? '' : `\n${snap.active.map(item => `  ${item}`).join('\n')}`}`)
+    rows.push(`subagents: ${snap.subagents.length === 0 ? '(none)' : ''}${snap.subagents.length === 0 ? '' : `\n${snap.subagents.map(item => `  ${item}`).join('\n')}`}`)
     rows.push(`memory: ${snap.memory === '' ? '(none)' : snap.memory}`)
     rows.push(`recent: ${snap.recent.length === 0 ? '(none)' : ''}${snap.recent.length === 0 ? '' : `\n${snap.recent.map(item => `  ${item}`).join('\n')}`}`)
     return `${rows.join('\n')}\n`

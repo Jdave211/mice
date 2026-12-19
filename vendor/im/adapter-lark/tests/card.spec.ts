@@ -9,11 +9,11 @@
  */
 
 import { afterEach, describe, expect, it } from 'vitest'
-import * as Markdown from '@deepseek-ai/cordis-plugin-im-markdown'
-import { type Fragment, h } from '@deepseek-ai/satori-element'
+import * as Markdown from '@mice-ai/cordis-plugin-im-markdown'
+import { type Fragment, h } from '@mice-ai/satori-element'
 import {
   expectGolden, mountFakeAdapter, payloadText, renderContent, renderCorpus, runConformance,
-} from '@deepseek-ai/cordis-plugin-im-core/src/testing.ts'
+} from '@mice-ai/cordis-plugin-im-core/src/testing.ts'
 import {
   CARD_ELEMENT_LIMIT, cardRequestBody, countCardElements, createCardMode, type CardDraft, type CardJson,
   type CardModeConfig, type CardPayload,
@@ -100,8 +100,8 @@ describe('card markdown escaping', () => {
   })
 
   it('gives < and an entity-looking & the entity the platform documents', () => {
-    expect(escapeCardText('/home/agent/.dsh/skills/<name>/SKILL.md')).toBe(
-      '/home/agent/.dsh/skills/&#60;name>/SKILL.md')
+    expect(escapeCardText('/home/agent/.mice/skills/<name>/SKILL.md')).toBe(
+      '/home/agent/.mice/skills/&#60;name>/SKILL.md')
     expect(escapeCardText('<at id=all></at> <font color=red>x</font> a<b')).toBe(
       '&#60;at id=all>&#60;/at> &#60;font color=red>x&#60;/font> a&#60;b')
     expect(escapeCardText('a & b &amp; &#60; &x')).toBe('a & b &#38;amp; &#38;#60; &#38;x')
@@ -180,10 +180,10 @@ describe('card markdown escaping', () => {
 describe('card structure', () => {
   it('never shows an action id as the label of a blank button', async () => {
     const { payloads } = await render(h('button-group',
-      h('button', { type: 'action', id: 'dsh:card:x:blank' }, '\u3000'),
-      h('button', { type: 'action', id: 'dsh:card:x:empty' })))
+      h('button', { type: 'action', id: 'mice:card:x:blank' }, '\u3000'),
+      h('button', { type: 'action', id: 'mice:card:x:empty' })))
     const json = JSON.stringify(payloads[0])
-    expect(json).not.toMatch(/"content":"dsh:card/)
+    expect(json).not.toMatch(/"content":"mice:card/)
     expect(json).toContain('"content":"\u3000"')
   })
 

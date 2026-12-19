@@ -1,9 +1,9 @@
 /**
  * Service Definition for the Host `ctx.sharedTexture` capability seam: an exclusive claim that submits GPU-backed
  * frames from a Host process to its presentation host.
- * @module @deepseek-ai/dsh-shared-texture
+ * @module @mice-ai/mice-shared-texture
  */
-import { Context, Service } from '@deepseek-ai/cordis'
+import { Context, Service } from '@mice-ai/cordis'
 
 /** Whether the presentation host presents shared textures; a reason accompanies `false`. */
 export interface SharedTextureCapabilities {
@@ -13,7 +13,7 @@ export interface SharedTextureCapabilities {
 
 /**
  * Opaque native object through which a native addon in the Host process submits frames to the presentation host;
- * JavaScript only passes it to that addon. It points to the `dsh_shared_texture_sink_v2` function table, whose
+ * JavaScript only passes it to that addon. It points to the `mice_shared_texture_sink_v2` function table, whose
  * contract `apps/desktop/native/shared-texture/shared-texture-sink.h` states. A frame carries a Host-local
  * `IOSurfaceRef` or NT handle that its owner keeps valid until the frame settles. Each frame that left the Host gets
  * one delivery result and then one settlement: released, after which the texture may be written again, or invalidated,
@@ -40,8 +40,8 @@ export interface SharedTextureService {
   /**
    * Connect if needed and return the native object of the current connection, through which a native addon in this
    * process submits frames. The connection is reused until it is lost. The object belongs to that connection: once the
-   * connection is lost every submission through it returns `DSH_SHARED_TEXTURE_PRESENT_DISCONNECTED`, and the caller
-   * requests a new one; a submission refused with `DSH_SHARED_TEXTURE_PRESENT_REJECTED` leaves it usable. When the
+   * connection is lost every submission through it returns `MICE_SHARED_TEXTURE_PRESENT_DISCONNECTED`, and the caller
+   * requests a new one; a submission refused with `MICE_SHARED_TEXTURE_PRESENT_REJECTED` leaves it usable. When the
    * claim ends, the provider closes a connection whose object it handed out, invalidating that connection's unsettled
    * frames.
    * @param timeoutMs - Deadline in milliseconds for the capability reply.
@@ -69,7 +69,7 @@ export interface SharedTextureClaim extends SharedTextureService {
   release(): void
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@mice-ai/cordis' {
   interface Context {
     /** Absolute path to the receiver addon preinstalled by Desktop for this Host. */
     desktopFrameReceiver: { readonly path: string }

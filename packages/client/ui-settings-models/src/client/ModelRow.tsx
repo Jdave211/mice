@@ -11,8 +11,8 @@ import type { DragEvent, ReactNode } from 'react'
 import {
   IconChevronDownOutlineRegular, IconChevronRightOutlineRegular, IconDragDotsFillRegular, IconTrashOutlineRegular,
   useRowDragPreview,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { DeepSeekModelDraft, ModelFailureField } from './DeepSeekModelsEditor.tsx'
+} from '@mice-ai/mice-client-ui-primitives/client'
+import type { MiceModelDraft, ModelFailureField } from './MiceModelsEditor.tsx'
 import type { ModelsKey } from './locales.ts'
 import { ModelInputTypes } from './ModelInputTypes.tsx'
 import { ModelReasoningEfforts } from './ModelReasoningEfforts.tsx'
@@ -29,7 +29,7 @@ interface CapacityInput {
 
 /** Adapter-owned data and actions for one model row. */
 interface ModelRowProps {
-  model: DeepSeekModelDraft
+  model: MiceModelDraft
   rowKey: number
   position: number
   order: ModelRowOrder
@@ -49,7 +49,7 @@ interface ModelRowProps {
   maxTokens: CapacityInput
   onFieldChange: (field: 'id' | 'name', value: string | undefined) => void
   onIdBlur?: (value: string) => void
-  onChange: (model: DeepSeekModelDraft) => void
+  onChange: (model: MiceModelDraft) => void
   onToggle: () => void
   onRemove: () => void
 }
@@ -60,7 +60,7 @@ function rowHalf(event: DragEvent<HTMLElement>): 'before' | 'after' {
 }
 
 /** A row's text field, or the empty string while unset or not a string. */
-function textOf(model: DeepSeekModelDraft, field: 'id' | 'name'): string {
+function textOf(model: MiceModelDraft, field: 'id' | 'name'): string {
   const value = model[field]
   return typeof value === 'string' ? value : ''
 }
@@ -118,7 +118,7 @@ export function ModelRow(props: ModelRowProps): ReactNode {
       onDragStart={draggable
         ? (event) => {
           event.dataTransfer.effectAllowed = 'move'
-          event.dataTransfer.setData('application/x-dsh-model-order', String(position))
+          event.dataTransfer.setData('application/x-mice-model-order', String(position))
           props.order.onStart()
           preview.start(event)
         }

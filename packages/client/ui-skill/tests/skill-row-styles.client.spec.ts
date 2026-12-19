@@ -15,8 +15,8 @@ function declarations(selector: string): string[] {
 describe('SkillRow.module.css summary line', () => {
   it('uses the shared ToolCall secondary font-size axis', () => {
     expect(declarations('.summary')).toEqual(expect.arrayContaining([
-      'font-size: var(--dsh-content-font-size-secondary, 13px)',
-      'line-height: calc(24px + var(--dsh-content-font-delta, 0px))',
+      'font-size: var(--mice-content-font-size-secondary, 13px)',
+      'line-height: calc(24px + var(--mice-content-font-delta, 0px))',
     ]))
   })
 })

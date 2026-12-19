@@ -169,7 +169,7 @@ describe('execution environment daemon', () => {
   })
 
   it('runs shipped source with fs, path, exec and host calls in a fresh context', async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dsh-remote-daemon-'))
+    directory = await mkdtemp(join(tmpdir(), 'mice-remote-daemon-'))
     const calls: unknown[] = []
     const { peer } = await daemon(async (method, params) => {
       calls.push([method, params])
@@ -211,9 +211,9 @@ describe('execution environment daemon', () => {
     const script = "process.stdout.write(String(require('node:fs').fstatSync(0).isCharacterDevice()))"
     await expect(run(plain.peer, async (args: { node: string; script: string }, env) => (await env.exec([args.node, '-e', args.script])).stdout, { node, script }))
       .resolves.toBe('true')
-    const searching = connection(undefined, bounds, { ripgrep: '/opt/dsh/rg' })
+    const searching = connection(undefined, bounds, { ripgrep: '/opt/mice/rg' })
     await searching.peer.request('auth', authRequest(searching.limits))
-    await expect(run(searching.peer, (_args: null, env) => env.ripgrep)).resolves.toBe('/opt/dsh/rg')
+    await expect(run(searching.peer, (_args: null, env) => env.ripgrep)).resolves.toBe('/opt/mice/rg')
   })
 
   it('keeps shipped definitions by hash for later runs of the connection and refuses unknown or mismatched hashes', async () => {
@@ -279,7 +279,7 @@ describe('execution environment daemon', () => {
   })
 
   it('clears the timers a run leaves pending when it ends', async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dsh-remote-daemon-'))
+    directory = await mkdtemp(join(tmpdir(), 'mice-remote-daemon-'))
     const { peer } = await daemon()
     const late = join(directory, 'late')
     await expect(run(peer, (file: string, env) => {
@@ -332,7 +332,7 @@ describe('execution environment daemon', () => {
   })
 
   it('ends the exec process groups of a run whose worker is terminated or dies', async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dsh-remote-daemon-'))
+    directory = await mkdtemp(join(tmpdir(), 'mice-remote-daemon-'))
     const started = Promise.withResolvers<undefined>()
     const { peer, input } = await daemon(async () => { started.resolve(undefined) }, bounds, 400)
     const script = (file: string) => [
@@ -465,7 +465,7 @@ describe('execution environment daemon', () => {
   it('rejects empty argv and spawn failures', async () => {
     const { peer } = await daemon()
     await expect(run(peer, (_args: null, env) => env.exec([]))).rejects.toThrow('exec requires a command')
-    await expect(run(peer, (_args: null, env) => env.exec(['/nonexistent/dsh-environment']))).rejects.toThrow('ENOENT')
+    await expect(run(peer, (_args: null, env) => env.exec(['/nonexistent/mice-environment']))).rejects.toThrow('ENOENT')
   })
 
   it('runs a command whose output outgrows the message limit to its exit, returning the last bytes of each stream', async () => {
@@ -473,8 +473,8 @@ describe('execution environment daemon', () => {
     const kept = Math.floor((maxMessageBytes - 4096) / 4)
     const { peer } = await daemon(undefined, { maxFrameBytes: 1024, maxMessageBytes })
     // Each stream ends in a character outside Latin-1, so its retained text travels in its largest encoding, UTF-16.
-    const marker = 'dsh final marker ✓'
-    const warning = 'dsh final warning ✓'
+    const marker = 'mice final marker ✓'
+    const warning = 'mice final warning ✓'
     const script = [
       "process.stdout.write('a'.repeat(200000))",
       `process.stderr.write('b'.repeat(200000) + ${JSON.stringify(warning)})`,
@@ -526,7 +526,7 @@ describe('execution environment daemon', () => {
     const typed = run(peer, () => { throw Object.assign(new TypeError('remote failure'), { code: 'E_REMOTE' }) })
     await expect(typed).rejects.toBeInstanceOf(RemoteRequestError)
     await expect(typed).rejects.toMatchObject({ name: 'TypeError', message: 'remote failure', code: 'E_REMOTE' })
-    await expect(run(peer, async (_args: null, env) => await env.fs.readFile('/nonexistent/dsh-environment-daemon')))
+    await expect(run(peer, async (_args: null, env) => await env.fs.readFile('/nonexistent/mice-environment-daemon')))
       .rejects.toMatchObject({ name: 'Error', code: 'ENOENT' })
   })
 
@@ -538,7 +538,7 @@ describe('execution environment daemon', () => {
         return { name, message, code }
       }
       return {
-        exec: await env.exec(['/nonexistent/dsh-environment']).then(() => null, fields),
+        exec: await env.exec(['/nonexistent/mice-environment']).then(() => null, fields),
         origin: await env.origin.check!().then(() => null, fields),
       }
     }, null, undefined, ['check'])).resolves.toEqual({
@@ -555,7 +555,7 @@ describe('execution environment daemon', () => {
   })
 
   it('answers a run that returns only once the processes it left running have ended', async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dsh-remote-daemon-'))
+    directory = await mkdtemp(join(tmpdir(), 'mice-remote-daemon-'))
     const pidFile = join(directory, 'pid')
     const { peer } = await daemon()
     const pid = Number(await run(peer, async ({ node, file }: { node: string; file: string }, env) => {
@@ -571,7 +571,7 @@ describe('execution environment daemon', () => {
   })
 
   it('answers a cancelled run only once the process group it started has ended, after the SIGKILL escalation', async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dsh-remote-daemon-'))
+    directory = await mkdtemp(join(tmpdir(), 'mice-remote-daemon-'))
     const pidFile = join(directory, 'pid')
     const killGraceMs = 300
     const started = Promise.withResolvers<undefined>()
@@ -617,7 +617,7 @@ describe('execution environment daemon', () => {
   })
 
   it('kills the process group of an exec that ignores SIGTERM after the run returns', async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dsh-remote-daemon-'))
+    directory = await mkdtemp(join(tmpdir(), 'mice-remote-daemon-'))
     const pidFile = join(directory, 'pids')
     const script = [
       "process.on('SIGTERM', () => {})",
@@ -664,7 +664,7 @@ describe('execution environment daemon', () => {
   })
 
   it('waits for busy runs to stop when the host disconnects, terminating one that does not', async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dsh-remote-daemon-'))
+    directory = await mkdtemp(join(tmpdir(), 'mice-remote-daemon-'))
     const { peer, input, closed } = await daemon(undefined, bounds, 400)
     const file = (name: string): string => join(directory!, name)
     // The functions report through files, so the host writes nothing that could follow the end of its stream.
@@ -706,7 +706,7 @@ describe('execution environment sandbox', () => {
   })
 
   it('runs a confined policy where no runner is usable, fencing its writes and refusing its commands', async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dsh-environment-sandbox-'))
+    directory = await mkdtemp(join(tmpdir(), 'mice-environment-sandbox-'))
     const inside = join(directory, 'inside.txt')
     // Outside every writable root, including the temp areas `workspace-write` grants; the guard refuses before writing.
     const outside = join('/', `${basename(directory)}-outside.txt`)
@@ -741,7 +741,7 @@ describe('execution environment sandbox', () => {
     })).rejects.toThrow(/additionalWritableRoots must be absolute/)
     // A policy the wire admits keeps its extra roots through parsing, and the run sees them.
     // An extra root names a physical directory; a symlinked spelling is the wire's to refuse.
-    directory = await realpath(await mkdtemp(join(tmpdir(), 'dsh-environment-sandbox-')))
+    directory = await realpath(await mkdtemp(join(tmpdir(), 'mice-environment-sandbox-')))
     const roots = async (_args: null, env: EnvironmentContext) => env.sandbox.additionalWritableRoots
     await expect(peer.request('run', {
       ...request, ...shipped(roots.toString(), []),
@@ -750,10 +750,10 @@ describe('execution environment sandbox', () => {
   })
 
   it.skipIf(!bwrapUsable)('runs a confined command wrapped, reporting its denial and its enforcement', async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dsh-environment-sandbox-'))
+    directory = await mkdtemp(join(tmpdir(), 'mice-environment-sandbox-'))
     // `writableRoots` grants `/tmp` by name and the platform temp dir from `os.tmpdir()`; a runner whose `TMPDIR` points
     // elsewhere still grants `/tmp`, so the area the guard must allow is named here rather than inferred.
-    const outside = await mkdtemp(join('/tmp', 'dsh-environment-outside-'))
+    const outside = await mkdtemp(join('/tmp', 'mice-environment-outside-'))
     const opened = connection(undefined, bounds, { sandbox: confining })
     await opened.peer.request('auth', authRequest(opened.limits))
     const { peer } = opened
@@ -775,7 +775,7 @@ describe('execution environment sandbox', () => {
     }
     const allowed = join(directory, 'inside.txt')
     // The workspace's parent exists inside the profile and stays read-only, so writing there is a policy denial.
-    const readOnly = join(directory, '..', 'dsh-environment-denied.txt')
+    const readOnly = join(directory, '..', 'mice-environment-denied.txt')
     await expect(peer.request('run', {
       run: 7, ...shipped(source.toString(), []), args: { denied: readOnly, allowed, temp: join(outside, 'outside.txt') },
       sandbox: { mode: 'workspace-write', workspaceRoot: directory },
@@ -790,7 +790,7 @@ describe('execution environment sandbox', () => {
   })
 
   it.skipIf(bwrapUsable)('never runs a confined command unconfined when the runner cannot start', async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dsh-environment-sandbox-'))
+    directory = await mkdtemp(join(tmpdir(), 'mice-environment-sandbox-'))
     const opened = connection(undefined, bounds, { sandbox: confining })
     await opened.peer.request('auth', authRequest(opened.limits))
     const source = async (marker: string, env: EnvironmentContext) => env.exec(['sh', '-c', 'touch "$0"', marker])

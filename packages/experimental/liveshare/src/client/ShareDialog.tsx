@@ -4,9 +4,9 @@ import { useCallback, useEffect, useState, type ChangeEvent, type FocusEvent, ty
 import {
   Button, IconCloseOutlineRegular, IconQuestionOutlineRegular, Input, Modal,
   Tooltip, writeClipboard,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+} from '@mice-ai/mice-client-ui-primitives/client'
+import type { PropsLocale } from '@mice-ai/mice-client-ui-slots/client'
+import type { SessionId } from '@mice-ai/mice-session/types'
 import type { CreatedShare } from '../share-api-types.ts'
 import type { NS } from './locales.ts'
 import type { OwnerShares } from './owner-shares.ts'

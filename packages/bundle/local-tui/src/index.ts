@@ -1,34 +1,47 @@
 /**
- * @deepseek-ai/dsh-local-tui — interactive terminal coding-agent runner over
- * dsh-local. It mounts one live core Agent for the process, streams assistant
+ * @mice-ai/mice-local-tui — interactive terminal coding-agent runner over
+ * mice-local. It mounts one live core Agent for the process, streams assistant
  * text and tool trace into the terminal, prompts for approvals, handles slash
  * commands, and persists or resumes Sessions through the ordinary registry.
- * @module @deepseek-ai/dsh-local-tui
+ * @module @mice-ai/mice-local-tui
  */
 
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { Agent, AgentHandle, ModelSelection } from '@deepseek-ai/dsh-agent'
-import { installModelSelection } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-agent-default-model'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
-import type {} from '@deepseek-ai/dsh-cmdline'
-import type {} from '@deepseek-ai/cordis-plugin-loader'
-import type {} from '@deepseek-ai/dsh-fs'
-import type {} from '@deepseek-ai/dsh-permission-presets'
-import type {} from '@deepseek-ai/dsh-session-query'
-import { SessionQueryError } from '@deepseek-ai/dsh-session-query'
-import type { SessionId, SessionOrigin } from '@deepseek-ai/dsh-session'
+import type { Context } from '@mice-ai/cordis'
+import z from '@mice-ai/schemastery'
+import { brandString } from '@mice-ai/mice-brand'
+import type { Agent, AgentHandle, ModelSelection } from '@mice-ai/mice-agent'
+import { installModelSelection } from '@mice-ai/mice-agent'
+import type {} from '@mice-ai/mice-agent-default-model'
+import type {} from '@mice-ai/mice-agent-preset-registry'
+import type {} from '@mice-ai/mice-cmdline'
+import type {} from '@mice-ai/cordis-plugin-loader'
+import type {} from '@mice-ai/mice-fs'
+import type {} from '@mice-ai/mice-permission-presets'
+import type {} from '@mice-ai/mice-session-query'
+import type {} from '@mice-ai/mice-session-title'
+import type {} from '@mice-ai/mice-tools'
+import type {} from '@mice-ai/mice-subagent'
+import { SessionQueryError } from '@mice-ai/mice-session-query'
+import { OllamaClient, writeLocalModelSelection } from '@mice-ai/mice-llm-ollama'
+import type { SessionId, SessionOrigin } from '@mice-ai/mice-session'
 import { TuiApp, type ModelCatalog, type PermissionControl, type PluginControl } from './app.ts'
+import { createConnectorControl } from './connector-control.ts'
+import { AUTOMATION_GUIDANCE_SECTION, automationGuidance, CONNECTOR_GUIDANCE_SECTION, connectorUsageGuidance, HARNESS_SELF_SECTION, harnessSelfGuidance, OFFICE_GUIDANCE_SECTION, officeUsageGuidance } from './model-guidance.ts'
+import { MICE_GITHUB_OAUTH_CLIENT_ID } from './connectors.ts'
 import { createAddMcpServerTool, addMcpFromText, type McpPluginEditor } from './mcp-plugin.ts'
-import { dshHomePath } from '@deepseek-ai/dsh-home-paths'
+import { miceHomePath } from '@mice-ai/mice-home-paths'
 import { createServeHttpTool } from './serve-http.ts'
-import { createDocumentTool } from './documents.ts'
+import { createDocumentTool, createReadDocumentTool } from './documents.ts'
 import { createModelWakeFromEnv } from './model-wake.ts'
-import { LocalMemoryStore, createMemoryTools, type MemoryStoreControl } from './memory.ts'
+import { createSubagentsTool } from './subagents.ts'
+import { RoleProcedureStore } from './role-procedures.ts'
+import { RoleTraceRecorder } from './role-trace-recorder.ts'
+import { ProjectIndex, createProjectIndexTool } from './project-index.ts'
+import { installSessionTitleProvider } from './session-title.ts'
+import { LocalScheduleSessionController } from './schedule-host.ts'
+import { LocalMemoryStore, createMemoryTools } from './memory.ts'
 import { createEmbeddingFromEnv } from './embedding.ts'
 import { createDistillerFromEnv } from './distiller.ts'
 import { LocalTraceRecorder, type TraceRecorder } from './trace.ts'
@@ -36,10 +49,17 @@ import { createBrowserSession, createBrowserTools, type BrowserControl } from '.
 import { DEFAULT_TASK_MODE, TASK_MODES, isTaskMode } from './modes.ts'
 import { createReadlineInput, type TuiInput, type TuiOutput } from './line-input.ts'
 import { createPalette, errorMessage } from './render.ts'
+import type {} from '@mice-ai/mice-config-editor'
+import type {} from '@mice-ai/mice-credentials'
+import type {} from '@mice-ai/mice-mcp-manager'
+import type {} from '@mice-ai/mice-host-webserver'
+import type {} from '@mice-ai/mice-system-prompt'
 import { internals } from './runner-internals.ts'
 
 export { TuiApp } from './app.ts'
-export type { McpControl, ModelCatalog, PermissionControl, PluginBundleRow, PluginChange, PluginControl, PluginRow, TuiAppOptions, ToolControl } from './app.ts'
+export type { McpControl, ModelCatalog, ModelPullProgress, PermissionControl, PluginBundleRow, PluginChange, PluginControl, PluginRow, TuiAppOptions, ToolControl } from './app.ts'
+export type { ConnectorAuth, ConnectorCategory, ConnectorConnectCallbacks, ConnectorControl, ConnectorOutcome, ConnectorSpec, ConnectorState, ConnectorStatus, OAuthConnectorAuth, StdioConnectorAuth, TokenConnectorAuth } from './connectors.ts'
+export type { ConnectorControlServices, ConnectorCredentialsStore, ConnectorEditor, ConnectorEditorRow, ConnectorManager, ConnectorManagerAuthorization, ConnectorManagerStatus, ConnectorManagerView } from './connector-control.ts'
 export { DEFAULT_TASK_MODE, TASK_MODES, TASK_MODE_DESCRIPTIONS, isTaskMode, taskModeDeniedTools } from './modes.ts'
 export type { TaskMode } from './modes.ts'
 export { createReadlineInput } from './line-input.ts'
@@ -50,11 +70,23 @@ export { SERVE_HTTP_DEFAULT_PORT, SERVE_HTTP_HOST, createServeHttpTool, runServe
 export { MCP_CLIENT_PLUGIN, addMcpFromText, createAddMcpServerTool, extractMcpPaste, normalizeMcpServer, parseMcpInput, registerMcpServers } from './mcp-plugin.ts'
 export type { McpPluginEditor, McpServerConfig } from './mcp-plugin.ts'
 export { LocalMemoryStore, createMemoryTools } from './memory.ts'
+export { RoleProcedureStore, BUILTIN_ROLE_PROCEDURES, renderRoleProcedures } from './role-procedures.ts'
+export type { RoleProcedure, RoleProcedureEvaluation, RoleProcedureInput, RoleProcedureStatus, RoleProcedureStoreOptions, RoleTraceInput } from './role-procedures.ts'
+export { RoleTraceRecorder } from './role-trace-recorder.ts'
+export { ProjectIndex, createProjectIndexTool } from './project-index.ts'
+export type { ProjectIndexOptions, ProjectSearchHit } from './project-index.ts'
+export { RepoMap, createRepoMapTool } from './repo-map.ts'
+export type { RepoMapFile, RepoMapOptions, RepoMapResult, RepoMapSymbol } from './repo-map.ts'
+export { checkEditedFile, checkEditedFileSyntax, formatEditFeedback, installEditFeedback } from './edit-feedback.ts'
+export type { EditDiagnostic, EditFeedbackOptions } from './edit-feedback.ts'
+export { installTestFeedback, isVerificationCommand, summarizeCheckFailure } from './test-feedback.ts'
+export { collectWorkspaceFiles, looksLikeWorkspaceText } from './workspace-files.ts'
+export type { CollectWorkspaceFilesOptions, WorkspaceFile } from './workspace-files.ts'
 export type { MemoryConsolidationResult, MemoryEntry, LocalMemoryOptions, MemoryKind, MemorySaveInput, MemoryScope, MemorySearchOptions, MemorySource, MemoryStatus, MemoryStoreControl } from './memory.ts'
 export { BROWSER_PLAYWRIGHT_PACKAGE, createBrowserSession, createBrowserTools } from './browser-plugin.ts'
 export type { BrowserControl, BrowserSession } from './browser-plugin.ts'
 export type { ServeHttpAction, ServeHttpRecord, ServeHttpStoreOptions, ServeHttpToolOptions } from './serve-http.ts'
-export { convertDocument, createDocumentTool, markdownToHtml } from './documents.ts'
+export { convertDocument, createDocumentTool, createReadDocumentTool, describeTextCoverage, markdownToHtml } from './documents.ts'
 export type { ConvertDocumentInput, ConvertDocumentResult, DocumentFormat } from './documents.ts'
 export { createModelWakeFromEnv, createOllamaModelWake, ollamaModelMatches } from './model-wake.ts'
 export type { ModelWakeProbe, ModelWakeState, OllamaModelWakeOptions } from './model-wake.ts'
@@ -116,7 +148,7 @@ interface AdoptableHeader {
 function requirePresets(ctx: Context): Context['agentPresets'] {
   const presets = ctx.get('agentPresets')
   if (presets === undefined) {
-    throw new Error('mice --resume requires the agentPresets service; dsh-base provides it')
+    throw new Error('mice --resume requires the agentPresets service; the Mice base bundle provides it')
   }
   return presets
 }
@@ -134,6 +166,11 @@ function assertAdoptable(header: AdoptableHeader, preset: string | null, session
   if (header.cwd !== cwd) {
     throw new Error(`session "${sessionId}" was recorded in "${header.cwd}", not "${cwd}"`)
   }
+}
+
+function configRecord(value: unknown): Record<string, unknown> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return {}
+  return Object.fromEntries(Object.entries(value))
 }
 
 interface RunnerIo {
@@ -154,7 +191,7 @@ async function run(
   config: Config,
   exit: (code: number) => void,
   io: RunnerIo,
-  memory: MemoryStoreControl,
+  memory: LocalMemoryStore,
   browser: BrowserControl | undefined,
   traceRecorder: TraceRecorder | undefined,
   modelWake: ReturnType<typeof createModelWakeFromEnv>,
@@ -165,6 +202,11 @@ async function run(
   const sessions = ctx.get('sessions')
   const llm = ctx.get('llm')
   if (agents === undefined || defaultModel === undefined || sessions === undefined) return
+  try {
+    await memory.seedHarnessKnowledge()
+  } catch (error: unknown) {
+    ctx.logger.warn('local-tui: harness memory seed failed: %s', errorMessage(error))
+  }
 
   if (config.resumeSessionId !== undefined && config.resumeSessionId.trim() === '') {
     throw new Error('local-tui: resumeSessionId must not be blank')
@@ -224,7 +266,7 @@ async function run(
     }
     const query = ctx.get('sessionQuery')
     if (query === undefined) {
-      throw new Error('mice --resume requires the sessionQuery service; dsh-base provides it')
+      throw new Error('mice --resume requires the sessionQuery service; the Mice base bundle provides it')
     }
     const presets = requirePresets(ctx)
     if (agents.get(sessionId) !== undefined) {
@@ -257,11 +299,21 @@ async function run(
   const color = config.color !== false && io.stdout.isTTY === true && process.env.NO_COLOR === undefined
   const palette = createPalette(color)
   const input = createReadlineInput(io.stdin, io.stdout)
+  const ollamaBaseURL = process.env.MICE_OLLAMA_URL
+    ?? process.env.MICE_LOCAL_BASE_URL
+    ?? 'http://127.0.0.1:11434'
+  const ollamaClient = new OllamaClient(ollamaBaseURL)
   const llmCatalog: ModelCatalog | undefined = llm === undefined
     ? undefined
     : {
       listModels: provider => llm.listModels(provider),
       resolveModelInfo: (provider, model, signal) => llm.resolveModelInfo(provider, model, signal),
+      pullModel: async (model, onProgress, signal) => {
+        for await (const progress of ollamaClient.pull(model, signal)) onProgress(progress)
+      },
+      deleteModel: async (model, signal) => {
+        await ollamaClient.deleteModel(model, signal)
+      },
     }
   const permissionControl: PermissionControl | undefined = permissions === undefined
     ? undefined
@@ -286,6 +338,55 @@ async function run(
       listPlugins: () => rawPlugins.listPlugins(),
       setPluginEnabled: (id, enabled) => rawPlugins.setPluginEnabled(id, enabled),
     }
+  const configEditor = ctx.get('configEditor')
+  const credentialStore = ctx.get('credentials')
+  const mcpManager = ctx.get('mcpManager')
+  const webServer = ctx.get('webServer')
+  const connectorControl = createConnectorControl({
+    editor: configEditor === undefined ? undefined : {
+      rows: () => configEditor.configuration().map(row => ({
+        id: row.entry.options.id,
+        name: row.entry.options.name,
+        config: configRecord(row.entry.options.config),
+        inserted: row.inserted,
+      })),
+      insert: row => configEditor.insert(row),
+      update: async (id, config) => {
+        const row = configEditor.configuration().find(candidate => candidate.entry.options.id === id)
+        if (row === undefined) throw new Error(`profile row "${id}" was not found`)
+        await configEditor.editRow(row.entry, () => config)
+      },
+      remove: async (id) => {
+        const row = configEditor.configuration().find(candidate => candidate.entry.options.id === id)
+        if (row === undefined) throw new Error(`profile row "${id}" was not found`)
+        await configEditor.remove(row.entry)
+      },
+    },
+    credentials: credentialStore === undefined ? undefined : {
+      describe: async (ref) => {
+        const info = await credentialStore.describe(ref)
+        return info.source === undefined ? { configured: info.configured } : { configured: info.configured, source: info.source }
+      },
+      resolve: async (ref) => {
+        const value = await credentialStore.resolve(ref)
+        return value === undefined ? undefined : { value: value.value }
+      },
+      set: (ref, value) => credentialStore.set(ref, value),
+      unset: ref => credentialStore.unset(ref),
+    },
+    sharedGitHubClientId: MICE_GITHUB_OAUTH_CLIENT_ID,
+    manager: mcpManager === undefined ? undefined : {
+      list: () => mcpManager.list().map(view => ({
+        name: view.name,
+        status: view.status,
+        ...(view.authorization === undefined ? {} : { authorization: view.authorization }),
+      })),
+      startAuthorization: name => mcpManager.startAuthorization(name),
+      cancelAuthorization: (name, id) => mcpManager.cancelAuthorization(name, id),
+      signOut: name => mcpManager.signOut(name),
+    },
+    ...(webServer === undefined ? {} : { webServer: { getOrigin: () => webServer.getOrigin() } }),
+  })
   const app = new TuiApp({
     ctx,
     input,
@@ -293,6 +394,11 @@ async function run(
     palette,
     sessions,
     llm: llmCatalog,
+    ...(ctx.get('sessionTitle') === undefined ? {} : { sessionTitle: ctx.get('sessionTitle') }),
+    persistModelSelection: async (model) => {
+      await writeLocalModelSelection(miceHomePath('local-model.json'), model)
+    },
+    connectors: connectorControl,
     permissionPresets: permissionControl,
     plugins,
     mcp,
@@ -322,25 +428,75 @@ export function apply(ctx: Context, config: Config): void {
   }
   let selectedModel: string | undefined
   try {
-    selectedModel = persistedLocalModel(dshHomePath('local-model.json'))
+    selectedModel = persistedLocalModel(miceHomePath('local-model.json'))
   } catch (_noSelectedModel) {
     // No persisted model selection yet; env overrides still configure enrichment models.
   }
   const embedding = createEmbeddingFromEnv(process.env)
   const distiller = createDistillerFromEnv(process.env, selectedModel)
-  const memory = new LocalMemoryStore(process.env.DSH_MICE_MEMORY_DB ?? dshHomePath('mice-memory.db'), {
+  const memory = new LocalMemoryStore(process.env.MICE_MEMORY_DB ?? miceHomePath('mice-memory.db'), {
     ...(embedding === undefined ? {} : { embedding }),
     ...(distiller === undefined ? {} : { distiller }),
   })
-  const traceRecorder = new LocalTraceRecorder({ directory: dshHomePath('traces') })
+  const roleProcedures = new RoleProcedureStore(process.env.MICE_ROLE_PROCEDURES_DB ?? miceHomePath('mice-role-procedures.db'))
+  const roleTraceRecorder = new RoleTraceRecorder(roleProcedures, (error) => {
+    ctx.logger.warn('local-tui: role trace distillation failed: %s', errorMessage(error))
+  })
+  ctx.on('subagent/start', (info) => { roleTraceRecorder.start(String(info.id)) })
+  ctx.on('session/event', (session, event) => { roleTraceRecorder.observe(String(session.id), event) })
+  ctx.on('subagent/end', (info) => { void roleTraceRecorder.end(info) })
+  const projectIndex = new ProjectIndex(process.env.MICE_PROJECT_INDEX_DIR ?? miceHomePath('project-index'), {
+    ...(embedding === undefined ? {} : { embedding }),
+  })
+  const traceRecorder = new LocalTraceRecorder({ directory: miceHomePath('traces') })
+  ctx.plugin(LocalScheduleSessionController)
+  installSessionTitleProvider(ctx)
   const modelWake = createModelWakeFromEnv(process.env)
   const browser = createBrowserSession()
+  ctx.inject(['systemPrompt'], (inner) => {
+    inner.systemPrompt.section({
+      name: HARNESS_SELF_SECTION,
+      order: inner.systemPrompt.getSectionOrder('MCP_SERVERS') - 200,
+      text: harnessSelfGuidance(),
+      retirement: 'Mice harness self-knowledge no longer applies.',
+    })
+    inner.systemPrompt.section({
+      name: AUTOMATION_GUIDANCE_SECTION,
+      order: inner.systemPrompt.getSectionOrder('TOOL_SCHEDULE') + 5,
+      text: automationGuidance(),
+      retirement: 'Mice automation guidance no longer applies.',
+    })
+    inner.systemPrompt.section({
+      name: CONNECTOR_GUIDANCE_SECTION,
+      order: inner.systemPrompt.getSectionOrder('MCP_SERVERS') - 100,
+      text: () => {
+        const manager = inner.get('mcpManager')
+        const connected = manager?.list().filter(view => view.status.state === 'connected').map(view => view.name) ?? []
+        return connectorUsageGuidance(connected)
+      },
+      retirement: 'Connector and MCP tool guidance no longer applies.',
+    })
+    inner.systemPrompt.section({
+      name: OFFICE_GUIDANCE_SECTION,
+      order: inner.systemPrompt.getSectionOrder('TOOL_JOBS') + 10,
+      text: officeUsageGuidance(),
+      retirement: 'Local Office and PDF tool guidance no longer applies.',
+    })
+  })
   ctx.inject(['tools'], (child) => {
     child.tools.register(createServeHttpTool())
+    child.tools.register(createReadDocumentTool())
     child.tools.register(createDocumentTool())
-    child.tools.register(createAddMcpServerTool(() => ctx.get('configEditor') as McpPluginEditor | undefined))
+    child.tools.register(createProjectIndexTool(projectIndex))
+    child.tools.register(createAddMcpServerTool(() => ctx.get('configEditor')))
     for (const tool of createMemoryTools(memory)) child.tools.register(tool)
     for (const tool of createBrowserTools(browser)) child.tools.register(tool)
+  })
+  ctx.inject(['tools', 'subagents'], (child) => {
+    child.tools.register(createSubagentsTool(child.subagents, {
+      procedures: roleProcedures,
+      knownToolNames: parent => child.tools.getAll(parent).map(tool => tool.name),
+    }))
   })
   const io: RunnerIo = { stdin: internals.stdin, stdout: internals.stdout, stderr: internals.stderr }
   void run(ctx, config, exit, io, memory, browser, traceRecorder, modelWake).catch((error: unknown) => {

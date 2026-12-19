@@ -1,7 +1,7 @@
 /**
  * Process stream substitutions used by the interactive terminal runner; tests
  * replace these with in-memory streams without touching the real terminal.
- * @module @deepseek-ai/dsh-local-tui/runner-internals
+ * @module @mice-ai/mice-local-tui/runner-internals
  */
 
 import type { TuiInput, TuiOutput } from './line-input.ts'

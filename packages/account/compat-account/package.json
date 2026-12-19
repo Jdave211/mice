@@ -1,0 +1,79 @@
+{
+  "name": "@mice-ai/mice-compat-account",
+  "description": "Sign in to Mice and manage account credentials and notifications",
+  "version": "0.2.3-alpha.4",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jdave211/mice.git",
+    "directory": "packages/account/compat-account"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./types": {
+      "types": "./lib/types/types.d.ts",
+      "default": "./lib/types/types.js"
+    },
+    "./client-metadata": {
+      "types": "./lib/types/client-metadata.d.ts",
+      "default": "./lib/types/client-metadata.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./typert": {
+      "types": "./lib/typert.host.d.ts",
+      "default": "./lib/typert.host.js"
+    },
+    "./remote": {
+      "types": "./lib/typert.remote-client.d.ts",
+      "default": "./lib/typert.remote-client.js"
+    }
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/types/**/*.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "lib/typert.host.js",
+    "lib/typert.host.d.ts",
+    "lib/typert.remote-client.js",
+    "lib/typert.remote-client.d.ts",
+    "lib/typert.remote-client.d.ts.map",
+    "src"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-brand": "workspace:*",
+    "@mice-ai/mice-util-values": "workspace:*",
+    "@mice-ai/mice-authorization": "workspace:*",
+    "@mice-ai/mice-credentials": "workspace:*",
+    "@mice-ai/mice-host-webserver": "workspace:*",
+    "@mice-ai/mice-typert-protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-client-connection": "workspace:*",
+    "@mice-ai/mice-brand": "workspace:*",
+    "@mice-ai/mice-util-values": "workspace:*",
+    "@mice-ai/mice-authorization": "workspace:*",
+    "@mice-ai/mice-credentials": "workspace:*",
+    "@mice-ai/mice-host-webserver": "workspace:*",
+    "@mice-ai/mice-typert-protocol": "workspace:*"
+  },
+  "dependencies": {
+    "@mice-ai/schemastery": "workspace:~",
+    "zod": "4.6.6"
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-im-connector-qq",
+  "name": "@mice-ai/mice-im-connector-qq",
   "description": "QQ official bots for the IM connector: the qq platform, QR-code bot binding and credential checks",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/experimental/im-connector-qq"
   },
   "type": "module",
@@ -32,25 +32,25 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-http": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-adapter-qq": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-core": "workspace:~",
-    "@deepseek-ai/dsh-im-connector": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/cordis-plugin-http": "workspace:~",
+    "@mice-ai/cordis-plugin-im-adapter-qq": "workspace:~",
+    "@mice-ai/cordis-plugin-im-core": "workspace:~",
+    "@mice-ai/mice-im-connector": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-http": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-adapter-qq": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-core": "workspace:~",
-    "@deepseek-ai/dsh-authorization": "workspace:*",
-    "@deepseek-ai/dsh-credentials": "workspace:*",
-    "@deepseek-ai/dsh-im": "workspace:*",
-    "@deepseek-ai/dsh-im-connector": "workspace:*",
-    "@deepseek-ai/dsh-storage-domain": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/cordis-plugin-http": "workspace:~",
+    "@mice-ai/cordis-plugin-im-adapter-qq": "workspace:~",
+    "@mice-ai/cordis-plugin-im-core": "workspace:~",
+    "@mice-ai/mice-authorization": "workspace:*",
+    "@mice-ai/mice-credentials": "workspace:*",
+    "@mice-ai/mice-im": "workspace:*",
+    "@mice-ai/mice-im-connector": "workspace:*",
+    "@mice-ai/mice-storage-domain": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@mice-ai/schemastery": "workspace:~",
     "zod": "4.6.6"
   }
 }

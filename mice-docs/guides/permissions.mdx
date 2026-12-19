@@ -1,46 +1,66 @@
 ---
 title: "Permissions"
-description: "Permission presets, workspace sandboxing, approvals, and loop guardrails."
+description: "Default file access, permission presets, workspace roots, approvals, and loop guardrails."
 ---
 
-## Presets
+## Default file access
 
-The sandbox policy runs in `workspace-write` by default. Switch presets per invocation or per session:
+The interactive Mice terminal starts unrestricted in `danger-full-access` with approvals disabled. The model can explore nested folders, open and read files, and create or edit files anywhere accessible without a sandbox prompt. The persona still requires reading a file before editing it, using workspace-relative paths, and changing files only when the request or task needs it.
+
+Reads are never confined in any preset: `read`, `glob`, and `grep` can inspect accessible files under nested folders and parent directories. Writes and edits (`write`, `edit`) are what the presets control:
+
+| Preset | Reads | Writes and edits | Approvals |
+| --- | --- | --- | --- |
+| `danger-full-access` | Any accessible path | Any accessible path | None |
+| `workspace-write` | Any accessible path | Workspace root, added roots, and temp areas | Prompt for wider operations |
+| `read-only` | Any accessible path | Denied by the sandbox | Prompt where applicable |
+
+## Switch permissions
+
+Change the initial preset for one invocation, or switch per session with `/permission`:
 
 ```sh
 mice --permission-mode read-only
-mice --add-dir /path/to/shared-repo
+mice --permission-mode workspace-write --add-dir /path/to/shared-repo
+MICE_PERMISSION_MODE=workspace-write mice
 ```
 
 ```text
 › /permission
-permission workspace-write
-available read-only, workspace-write
+permission danger-full-access
+available read-only, workspace-write, danger-full-access
+
+› /permission workspace-write
+✓ permission set to workspace-write
 
 › /permission read-only
 ✓ permission set to read-only
 ```
 
-Writes outside allowed workspace roots are rejected by the sandbox. Additional writable roots must be physical absolute directories passed with `--add-dir`.
+The selected preset is recorded in the Session, so a resumed Session keeps its permission choice even though new Sessions start unrestricted. `workspace-write` treats the Session working directory as the workspace root and includes every nested folder automatically; `--add-dir` grants additional physical absolute directories for that run.
 
 ## Approvals
 
-When an operation requires approval, the terminal prompts:
+Under `workspace-write` and `read-only`, operations that request wider access prompt in the terminal:
 
 ```text
 ! Allow bash? reason [y/N]
 ```
 
-`y`/`yes` allows that request once; anything else rejects it. `Ctrl-C` cancels a pending prompt. Standing permission changes go through `/permission`.
+`y`/`yes` allows that request once; anything else rejects it. `Ctrl-C` cancels a pending prompt. Standing permission changes go through `/permission` or `--permission-mode`. `danger-full-access` never prompts because no wider mode exists.
 
 ## Loop and tool guardrails
 
 | Guard | Behavior |
 | --- | --- |
-| Tool call budget | Local profile caps tool calls per turn (`maxCallsPerTurn: 32` by default; override with `MICE_MAX_TOOL_CALLS_PER_TURN`, `0` = unlimited); the final allowed call receives a finish notice and later calls get `TOOL_BUDGET_EXCEEDED` |
+| Exploration before answering | For project, repository, code, document, or folder questions the model inspects nested files with `glob`, `grep`, and `read` before answering instead of guessing from the directory name |
+| Read before write | `fs-observation-policy` requires a prior read before overwriting or editing a file in every permission preset |
+| Tool call budget | Local profile caps tool calls per turn (`maxCallsPerTurn: 64` by default; override with `MICE_MAX_TOOL_CALLS_PER_TURN`, `0` = unlimited); the final allowed call receives a finish notice and later calls get `TOOL_BUDGET_EXCEEDED` |
 | Repeat-tool reminder | Reminds at 2, 3, and 5 identical calls; structured repeated calls can be denied |
 | Serial execution | `maxParallelToolCalls: 1` |
-| Read before write | `fs-observation-policy` requires a prior read before overwriting/editing |
 | Bounded output | Read, grep, glob, and tool-result pruner limits keep observations small |
+| Edit feedback | Successful writes/edits immediately run fast syntax checks (TS/JS, JSON, Python, Go, Rust, shell) and, when available, a local linter; diagnostics are attached as bounded `edit feedback`; failed verification commands and finished failed `job_output` reads attach structured failure feedback |
+| Test failure feedback | Failed verification commands attach a bounded structured summary of failing tests/assertions/lines for the next fix step |
+| Repository map | Coding prompts receive a bounded task-focused `repo_map` notice on step one in both `local` and `local-tui`; `repo_map` is read-only and returns file paths, symbols, line numbers, and a project profile of observed languages and inferred check commands within a token budget |
 | Background promotion | Timed-out foreground shell commands can promote to managed background jobs instead of being killed blindly |
 | Web fetch caution | Persona requires copying URLs verbatim from search results and forbids inventing URLs |

@@ -5,84 +5,84 @@
 /:
   en: 51d99b2500db958f
   zh: 91f2b113ba7989fd
-/deepseek-ai-dsh-system-prompt:
-  en: e1cfb1611662e8ab
-  zh: 5476f22f8ffe923a
-/deepseek-ai-dsh-system-prompt/summary:
-  en: 9534c24925ff0568
-  zh: 7ea6594dfcc2fb8d
-/deepseek-ai-dsh-system-prompt/table-of-contents:
+/mice-ai-mice-system-prompt:
+  en: 17c2a08ede693375
+  zh: 95c0b3b36a7ad8db
+/mice-ai-mice-system-prompt/summary:
+  en: 3171990e14d44e5e
+  zh: 4674e97a5718622d
+/mice-ai-mice-system-prompt/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-system-prompt/use-this-package:
-  en: 0d20e2eb48aa3d68
-  zh: a7c2fa714ba1011d
-/deepseek-ai-dsh-system-prompt/use-this-package/configure-the-prompt:
-  en: 15318b9d0f616c20
-  zh: c97d37ccbfab168a
-/deepseek-ai-dsh-system-prompt/use-this-package/contribute-a-prompt-section:
-  en: 76f5847f39ea66aa
-  zh: 88e73c4d744e9b04
-/deepseek-ai-dsh-system-prompt/use-this-package/contribute-a-prompt-variable:
-  en: b3e4c9b4ced59488
-  zh: d80c791e72bd5821
-/deepseek-ai-dsh-system-prompt/use-this-package/contribute-tool-schemas:
+/mice-ai-mice-system-prompt/use-this-package:
+  en: 7e14797339054785
+  zh: a716725e646aea73
+/mice-ai-mice-system-prompt/use-this-package/configure-the-prompt:
+  en: ae33708dabb436c6
+  zh: bf6587c7aa3ceeb9
+/mice-ai-mice-system-prompt/use-this-package/contribute-a-prompt-section:
+  en: 041a2a161ac1e804
+  zh: 1acf032b36a9d475
+/mice-ai-mice-system-prompt/use-this-package/contribute-a-prompt-variable:
+  en: 4c31cd23c770aaba
+  zh: 869a7d05900adbb8
+/mice-ai-mice-system-prompt/use-this-package/contribute-tool-schemas:
   en: 009ef267dac2f270
   zh: e79c24bff5cd836f
-/deepseek-ai-dsh-system-prompt/use-this-package/suppress-runtime-context:
+/mice-ai-mice-system-prompt/use-this-package/suppress-runtime-context:
   en: a664608a3b37f8d7
   zh: d6dd60772f4d72b8
-/deepseek-ai-dsh-system-prompt/understand-the-implementation:
+/mice-ai-mice-system-prompt/understand-the-implementation:
   en: ce7e776e9d516bdb
   zh: 59d2751743db7795
-/deepseek-ai-dsh-system-prompt/understand-the-implementation/design-concept:
+/mice-ai-mice-system-prompt/understand-the-implementation/design-concept:
   en: c91963b89a866fed
   zh: ef9ef4940145778f
-/deepseek-ai-dsh-system-prompt/understand-the-implementation/source-map:
+/mice-ai-mice-system-prompt/understand-the-implementation/source-map:
   en: b6137db955fa60b1
   zh: fe9aa6ce2caa3461
-/deepseek-ai-dsh-system-prompt/understand-the-implementation/assembly-and-rendering:
-  en: a2042ef08e45337e
-  zh: 0e5dc1118ed3f5b6
-/deepseek-ai-dsh-system-prompt/understand-the-implementation/scoping:
+/mice-ai-mice-system-prompt/understand-the-implementation/assembly-and-rendering:
+  en: 75cad87eda1fc837
+  zh: 3d670ec134c57548
+/mice-ai-mice-system-prompt/understand-the-implementation/scoping:
   en: 0a06d7f96d3098cb
   zh: d34698ba2d95542b
-/deepseek-ai-dsh-system-prompt/further-exploration:
-  en: 108d1b4cca466bc7
-  zh: e1275966f83c14f9
-/deepseek-ai-dsh-system-prompt/model-experience:
+/mice-ai-mice-system-prompt/further-exploration:
+  en: 9cd92bb0704ce45c
+  zh: 853955b6a10ac690
+/mice-ai-mice-system-prompt/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
-/deepseek-ai-dsh-system-prompt/model-experience/system-prompt:
+/mice-ai-mice-system-prompt/model-experience/system-prompt:
   en: cf78b9dd5596495f
   zh: bd44560f8c2435e8
-/deepseek-ai-dsh-system-prompt/model-experience/system-prompt/what-the-model-sees:
+/mice-ai-mice-system-prompt/model-experience/system-prompt/what-the-model-sees:
   en: c49684e6e91eabc4
   zh: 422b359f07067803
-/deepseek-ai-dsh-system-prompt/model-experience/system-prompt/what-the-model-sees/harness-identity:
+/mice-ai-mice-system-prompt/model-experience/system-prompt/what-the-model-sees/harness-identity:
   en: 40effd71cb503319
   zh: 9969356237a4f398
-/deepseek-ai-dsh-system-prompt/model-experience/system-prompt/token-effect:
+/mice-ai-mice-system-prompt/model-experience/system-prompt/token-effect:
   en: 3ac0b13bbde8a090
   zh: 3036d6d3495d1270
-/deepseek-ai-dsh-system-prompt/model-experience/system-prompt/kv-cache-effect:
+/mice-ai-mice-system-prompt/model-experience/system-prompt/kv-cache-effect:
   en: 4a3825cd79d6c834
   zh: df427d4ead72fb59
-/deepseek-ai-dsh-system-prompt/model-experience/tool-schemas:
+/mice-ai-mice-system-prompt/model-experience/tool-schemas:
   en: 3039bc5e7a796b21
   zh: 6b7a9eaf69c9ea53
-/deepseek-ai-dsh-system-prompt/model-experience/tool-schemas/what-the-model-sees:
-  en: cfe6bdc75ba9aa7d
-  zh: 086dc7b1fbe164c4
-/deepseek-ai-dsh-system-prompt/model-experience/tool-schemas/token-effect:
+/mice-ai-mice-system-prompt/model-experience/tool-schemas/what-the-model-sees:
+  en: 8b81dd4bf58b0d51
+  zh: c742cd34f4b289a0
+/mice-ai-mice-system-prompt/model-experience/tool-schemas/token-effect:
   en: f3a7d374c55e1720
   zh: 0ee48af678cb875f
-/deepseek-ai-dsh-system-prompt/model-experience/tool-schemas/kv-cache-effect:
+/mice-ai-mice-system-prompt/model-experience/tool-schemas/kv-cache-effect:
   en: ebd329e360f0d143
   zh: 9d67fe503a6a095a
-/deepseek-ai-dsh-system-prompt/known-limitations-and-deferred-work:
+/mice-ai-mice-system-prompt/known-limitations-and-deferred-work:
   en: ff3aad2a7ca161fc
   zh: c055ba905d9a6995
-/deepseek-ai-dsh-system-prompt/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-system-prompt/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

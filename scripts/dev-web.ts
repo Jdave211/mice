@@ -1,15 +1,15 @@
 /**
- * The Web development loop: build once, serve through `dsh web`, and keep every
+ * The Web development loop: build once, serve through `mice web`, and keep every
  * browser-side artifact rebuilt on source edits, in one terminal.
  *
  * Stages, in order: `pnpm run build:artifacts` (skipped by `--skip-build`), three
- * long-lived watchers, then `dsh web` (skipped by `--no-serve`). The watchers
+ * long-lived watchers, then `mice web` (skipped by `--no-serve`). The watchers
  * exist because the compile shell links built lib products rather than
  * sources: the [selected compiler](./typescript-compiler.ts) watching
  * `tsconfig.client.json` emits `lib/types` (the tsdown
  * lib entries are that emit, not `src`), tsdown watch bundles `lib/index.js`
  * and `lib/client.js`, and `vite build --watch` rewrites `apps/web/dist`, which
- * `dsh web` serves. A missing watcher does not fail — it silently shows the
+ * `mice web` serves. A missing watcher does not fail — it silently shows the
  * previous artifact, so an edit appears to do nothing; any stage exiting on its
  * own therefore stops the loop with exit code 1.
  *
@@ -20,16 +20,16 @@
  * MUST NOT run beside `pnpm run build` or `build:artifacts`: they write the same `lib/` and
  * `apps/web/dist/` trees. The build stage here finishes before any watcher starts.
  *
- * Usage: `pnpm run dev:web [--skip-build] [--no-serve] [--poll[=ms]] [--isolate <entry-id>[:mode]]... [dsh web arguments]`.
+ * Usage: `pnpm run dev:web [--skip-build] [--no-serve] [--poll[=ms]] [--isolate <entry-id>[:mode]]... [mice web arguments]`.
  * Each `--isolate` sets `__unstable_enable_client_isolation` on one Loader entry (`script` by default,
- * `style`, or `scriptandstyle`). Its temporary overlay is the last `--patch` passed to `dsh web`,
+ * `style`, or `scriptandstyle`). Its temporary overlay is the last `--patch` passed to `mice web`,
  * so it wins over the profile and every forwarded overlay.
  * An entry id absent from the composed profile only produces the Loader's `patch: entry "<id>" not found`
  * warning naming that overlay; the server still starts with the entry unisolated.
  * `--skip-build` requires the artifact tree from a prior `build` or `build:artifacts`: every
  * watcher is incremental over the previous stage's output and none of them
  * bootstraps a missing tree. `--no-serve` keeps only the watchers, for a
- * `dsh web` started elsewhere. `--poll` switches the source watchers to polling
+ * `mice web` started elsewhere. `--poll` switches the source watchers to polling
  * (default 500ms): network mounts (weka) deliver no inotify events, so native
  * watching sees the initial build only and never a source change. Polling has
  * to reach the compiler too — a natively watching compiler never re-emits
@@ -50,7 +50,7 @@ import { globSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import type { ClientIsolation } from '@deepseek-ai/dsh-client-modules'
+import type { ClientIsolation } from '@mice-ai/mice-client-modules'
 import { execa } from 'execa'
 import { build } from 'tsdown'
 import type { TsdownBundle } from 'tsdown'
@@ -68,8 +68,8 @@ const repoRoot = fileURLToPath(new URL('..', import.meta.url))
 /** Client-face type emit feeding every tsdown lib entry in the watch set. */
 const CLIENT_TYPE_PROGRAM = 'tsconfig.client.json'
 
-/** Compile-shell workspace whose dist `dsh web` serves. */
-const SHELL_PACKAGE = '@deepseek-ai/dsh-web-frontend'
+/** Compile-shell workspace whose dist `mice web` serves. */
+const SHELL_PACKAGE = '@mice-ai/mice-web-frontend'
 
 /**
  * Test infrastructure builds through the client preset but never enters the
@@ -90,15 +90,15 @@ export function devWebBuildEnvironment(
   return clientBuildProcessEnvironment(environment, repositoryClientBuildEnvironment(root, environment))
 }
 
-/** Resolved `dev-web` command line: the script's own flags plus the arguments forwarded to `dsh web`. */
+/** Resolved `dev-web` command line: the script's own flags plus the arguments forwarded to `mice web`. */
 export interface DevWebArguments {
   /** Skip the `pnpm run build:artifacts` that otherwise precedes the watchers. */
   readonly skipBuild: boolean
-  /** Start `dsh web`; false keeps only the rebuild watchers beside an already running server. */
+  /** Start `mice web`; false keeps only the rebuild watchers beside an already running server. */
   readonly serve: boolean
   /** Source-watcher polling interval in milliseconds; undefined selects native watching. */
   readonly pollInterval: number | undefined
-  /** Arguments forwarded verbatim to `dsh web`, in order. */
+  /** Arguments forwarded verbatim to `mice web`, in order. */
   readonly appArgs: readonly string[]
   /** Loader entries forced into Client isolation, in command-line order; each entry id appears once. */
   readonly isolate: readonly DevWebIsolation[]
@@ -135,7 +135,7 @@ function parseIsolation(value: string): DevWebIsolation {
 /**
  * Render the overlay that applies the requested isolation to existing Loader entries.
  * @param isolate - parsed `--isolate` requests.
- * @returns a `dsh --patch` overlay document with one entry patch per request.
+ * @returns a `mice --patch` overlay document with one entry patch per request.
  */
 export function renderIsolationOverlay(isolate: readonly DevWebIsolation[]): string {
   const lines = ['# Generated by scripts/dev-web.ts --isolate; removed when dev-web exits.']
@@ -158,12 +158,12 @@ export function typeStageArguments(compiler: TypeScriptCompiler, poll: boolean):
 /**
  * Parse the script's command line. `--skip-build`, `--no-serve`, `--poll[=ms]`, and
  * `--isolate <entry-id>[:mode]` (repeatable, also accepts `=`) belong to this script; a bare `--` is
- * dropped; every other token is forwarded to `dsh web`.
+ * dropped; every other token is forwarded to `mice web`.
  * @param argv - arguments after the script path.
  * @returns the resolved flags and forwarded arguments.
  * @throws Error when `--poll` carries a non-positive or non-integer interval, when
  * `--isolate` is malformed or repeats an entry id, or when `--no-serve` leaves
- * forwarded arguments or isolation requests without a `dsh web` process.
+ * forwarded arguments or isolation requests without a `mice web` process.
  */
 export function parseDevWebArguments(argv: readonly string[]): DevWebArguments {
   let skipBuild = false
@@ -189,17 +189,17 @@ export function parseDevWebArguments(argv: readonly string[]): DevWebArguments {
     } else appArgs.push(arg)
   }
   if (!serve && appArgs.length > 0) {
-    throw new Error(`dev-web: --no-serve leaves no dsh web process for ${appArgs[0] ?? ''}`)
+    throw new Error(`dev-web: --no-serve leaves no mice web process for ${appArgs[0] ?? ''}`)
   }
   if (!serve && isolate.length > 0) {
-    throw new Error('dev-web: --no-serve leaves no dsh web process for --isolate')
+    throw new Error('dev-web: --no-serve leaves no mice web process for --isolate')
   }
   return { skipBuild, serve, pollInterval, appArgs, isolate }
 }
 
 /**
  * Discover the watch workspace by declaration: every packages/<group>/<name>
- * whose package.json carries `dsh.client` with platform "web" is a client
+ * whose package.json carries `mice.client` with platform "web" is a client
  * plugin bundle emitter. Scanned once at startup — a package added while
  * watching means restarting this script.
  * @param root - repository root containing the grouped package directories.
@@ -209,9 +209,9 @@ export function discoverPluginDirs(root = repoRoot): string[] {
   const dirs: string[] = []
   for (const manifestPath of globSync('packages/*/*/package.json', { cwd: root }).sort()) {
     const manifest = JSON.parse(readFileSync(join(root, manifestPath), 'utf8')) as {
-      dsh?: { client?: { platform?: unknown } }
+      mice?: { client?: { platform?: unknown } }
     }
-    if (manifest.dsh?.client?.platform === 'web') dirs.push(dirname(manifestPath).split(sep).join('/'))
+    if (manifest.mice?.client?.platform === 'web') dirs.push(dirname(manifestPath).split(sep).join('/'))
   }
   return dirs
 }
@@ -219,7 +219,7 @@ export function discoverPluginDirs(root = repoRoot): string[] {
 /**
  * Discover the statically linked library packages: the other half of the same
  * partition {@link discoverPluginDirs} takes. A package that builds through the
- * client preset without declaring `dsh.client` has no loader-delivered browser
+ * client preset without declaring `mice.client` has no loader-delivered browser
  * half, so the compile shell links its `lib/index.js` instead — and an edit to
  * its source reaches the browser only once that bundle is rewritten. Deriving
  * the set from the build preset rather than a hand list keeps it correct when
@@ -235,9 +235,9 @@ export function discoverLibraryDirs(root = repoRoot): string[] {
     if (dir.startsWith(TEST_INFRASTRUCTURE_PREFIX)) continue
     if (!readFileSync(join(root, configPath), 'utf8').includes('tsdown.client.ts')) continue
     const manifest = JSON.parse(readFileSync(join(root, dir, 'package.json'), 'utf8')) as {
-      dsh?: { client?: unknown }
+      mice?: { client?: unknown }
     }
-    if (manifest.dsh?.client === undefined) dirs.push(dir)
+    if (manifest.mice?.client === undefined) dirs.push(dir)
   }
   return dirs
 }
@@ -357,7 +357,7 @@ export class StageSupervisor {
 }
 
 /**
- * Grace period per escalation step. `dsh web` gives its plugin tree five seconds
+ * Grace period per escalation step. `mice web` gives its plugin tree five seconds
  * to dispose after the first signal; escalating earlier would turn the graceful
  * drain into a forced exit.
  */
@@ -411,7 +411,7 @@ if (isMain) {
     options = parseDevWebArguments(process.argv.slice(2))
   } catch (error) {
     console.error(error instanceof Error ? error.message : error)
-    console.error('dev-web: usage: pnpm run dev:web [--skip-build] [--no-serve] [--poll[=ms]] [--isolate <entry-id>[:mode]]... [dsh web arguments]')
+    console.error('dev-web: usage: pnpm run dev:web [--skip-build] [--no-serve] [--poll[=ms]] [--isolate <entry-id>[:mode]]... [mice web arguments]')
     process.exit(1)
   }
   // Resolved once: the type stage starts this compiler, and the build stage inherits its name.
@@ -449,18 +449,18 @@ if (isMain) {
 
   const buildEnvironment = devWebBuildEnvironment(repoRoot, process.env)
   for (const name of Object.keys(process.env)) {
-    if (name === CLIENT_BUILD_PROFILE_SELECTOR || name.startsWith('DSH_CLIENT_')) {
+    if (name === CLIENT_BUILD_PROFILE_SELECTOR || name.startsWith('MICE_CLIENT_')) {
       Reflect.deleteProperty(process.env, name)
     }
   }
   for (const [name, value] of Object.entries(buildEnvironment)) {
-    if (name.startsWith('DSH_CLIENT_') && value !== undefined) process.env[name] = value
+    if (name.startsWith('MICE_CLIENT_') && value !== undefined) process.env[name] = value
   }
 
   const pluginDirs = discoverPluginDirs()
   const libraryDirs = discoverLibraryDirs()
   if (pluginDirs.length === 0) {
-    console.error('dev-web: no dsh.client (platform "web") packages found under packages/')
+    console.error('dev-web: no mice.client (platform "web") packages found under packages/')
     process.exit(1)
   }
   if (libraryDirs.length === 0) {
@@ -486,29 +486,29 @@ if (isMain) {
     // repository-root dependency, and the vite root is its working directory,
     // from which it resolves `public/` and `dist/`.
     spawnStage(supervisor, 'vite build --watch', 'pnpm', ['--filter', SHELL_PACKAGE, 'run', 'watch'], false)
-    // The same launch vector as the root `dsh` script, so the served Host runs
-    // from source exactly as `pnpm dsh web` would.
+    // The same launch vector as the root `mice` script, so the served Host runs
+    // from source exactly as `pnpm mice web` would.
     if (options.serve) {
       const isolationArgs: string[] = []
       if (options.isolate.length > 0) {
-        const isolationDir = mkdtempSync(join(tmpdir(), 'dsh-dev-web-isolation-'))
+        const isolationDir = mkdtempSync(join(tmpdir(), 'mice-dev-web-isolation-'))
         process.once('exit', () => { rmSync(isolationDir, { recursive: true, force: true }) })
         const overlay = join(isolationDir, 'client-isolation.overlay.yml')
         writeFileSync(overlay, renderIsolationOverlay(options.isolate))
         isolationArgs.push('--patch', overlay)
         console.log(`dev-web: client isolation ${options.isolate.map(({ entryId, mode }) => `${entryId}=${mode}`).join(', ')} through ${overlay}`)
       }
-      spawnStage(supervisor, 'dsh web', process.execPath, [
+      spawnStage(supervisor, 'mice web', process.execPath, [
         '--heapsnapshot-near-heap-limit=1', '--report-on-fatalerror',
         '--import', 'tsx/esm', 'apps/cli/src/bin.ts', 'web', ...options.appArgs, ...isolationArgs,
       ], false)
     }
     console.log(
-      `dev-web: watching ${String(pluginDirs.length)} dsh.client plugin packages`
+      `dev-web: watching ${String(pluginDirs.length)} mice.client plugin packages`
       + ` and ${String(libraryDirs.length)} statically linked library packages`
       + (options.pollInterval !== undefined ? ` (polling ${String(options.pollInterval)}ms)` : '')
       + `, plus ${typeProgram} and the ${SHELL_PACKAGE} dist build`
-      + (options.serve ? ', serving through dsh web' : '')
+      + (options.serve ? ', serving through mice web' : '')
       + ':\n  '
       + [...pluginDirs, ...libraryDirs].join('\n  '),
     )

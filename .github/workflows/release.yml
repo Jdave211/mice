@@ -1,11 +1,11 @@
-# Pack the dsh release sequence: every package under packages/ plus the apps/
+# Pack the mice release sequence: every package under packages/ plus the apps/
 # entries, all on one version. The vendored framework and the native packages are
 # separate sequences with their own workflows and version lines.
 #
 # Pack and dependency-layout verification run without credentials on every pull
 # request and master push. Publication is a manual workflow_dispatch of
-# release-publish.yml from a dsh-v* tag.
-name: Release (dsh)
+# release-publish.yml from a mice-v* tag.
+name: Release (mice)
 
 on:
   pull_request:
@@ -23,18 +23,18 @@ concurrency:
 
 env:
   PRIMARY_NODE_VERSION: '^24.22.3'
-  DSH_TELEMETRY_DISABLED: '1'
+  MICE_TELEMETRY_DISABLED: '1'
   # Experimental TypeScript compiler switch (docs/development.md#typescript-project-layout).
-  DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
+  MICE_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.MICE_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
 
 jobs:
   dependencies:
     name: Dependency layout
     # Persistent runners accept only trusted, credential-free rehearsals.
     runs-on: >-
-      ${{ vars.DSH_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-4vcpu-ubuntu-2404'
-        || vars.DSH_CI_FAILOVER_LINUX == 'selfhosted'
-        && github.repository == 'deepseek-harness/deepseek-harness'
+      ${{ vars.MICE_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-4vcpu-ubuntu-2404'
+        || vars.MICE_CI_FAILOVER_LINUX == 'selfhosted'
+        && github.repository == 'Jdave211/mice'
         && github.actor != 'dependabot[bot]'
         && ((github.event_name == 'push' && github.ref == 'refs/heads/master')
           || (github.event_name == 'pull_request'
@@ -102,8 +102,8 @@ jobs:
     name: Pack npm tarballs
     # Persistent runners accept only trusted, credential-free rehearsals.
     runs-on: >-
-      ${{ vars.DSH_CI_FAILOVER_LINUX == 'selfhosted'
-        && github.repository == 'deepseek-harness/deepseek-harness'
+      ${{ vars.MICE_CI_FAILOVER_LINUX == 'selfhosted'
+        && github.repository == 'Jdave211/mice'
         && github.actor != 'dependabot[bot]'
         && ((github.event_name == 'push' && github.ref == 'refs/heads/master')
           || (github.event_name == 'pull_request'
@@ -155,17 +155,17 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Verify release version
-        run: pnpm run release:verify --family dsh
+        run: pnpm run release:verify --family mice
 
-      # Both lanes stage the @deepseek-ai/dsh documentation tree the tarball publishes;
+      # Both lanes stage the @mice-ai/mice documentation tree the tarball publishes;
       # release:pack refuses to run without it.
       - name: Build
-        run: ${{ github.event_name == 'pull_request' && 'pnpm run build:artifacts --profile official --stage-dsh-docs' || 'pnpm run build:official' }}
+        run: ${{ github.event_name == 'pull_request' && 'pnpm run build:artifacts --profile official --stage-mice-docs' || 'pnpm run build:official' }}
 
       # Concurrency bounds pnpm's scheduler; the recorded publish order, not the
       # packing order, drives publication.
       - name: Pack release tarballs
-        run: pnpm run release:pack --family dsh --out dist/npm --concurrency 8
+        run: pnpm run release:pack --family mice --out dist/npm --concurrency 8
 
       # The harness packages declare the vendored framework as a peer, and this
       # verification must not depend on the registry already carrying matching
@@ -175,7 +175,7 @@ jobs:
       - name: Pack the vendored framework for verification
         run: pnpm run release:pack --family vendor --out dist/npm-vendor --concurrency 8
 
-      # dsh-sandbox-local declares the Landlock entry as a runtime dependency, so
+      # mice-sandbox-local declares the Landlock entry as a runtime dependency, so
       # the verification needs its tarball. Its platform packages stay out: they
       # are optional, and building them needs a musl toolchain per architecture.
       - name: Pack the Landlock entry for verification
@@ -184,11 +184,11 @@ jobs:
           pnpm --dir native/system/packages/entry pack --pack-destination "$PWD/dist/npm-landlock"
 
       - name: Verify packed install
-        run: pnpm run release:verify-packed-install --family dsh --from dist/npm --from dist/npm-vendor --from dist/npm-landlock
+        run: pnpm run release:verify-packed-install --family mice --from dist/npm --from dist/npm-vendor --from dist/npm-landlock
 
       - uses: actions/upload-artifact@v7.0.1
         with:
-          name: dsh-npm-tarballs
+          name: mice-npm-tarballs
           path: dist/npm/*
           if-no-files-found: error
           retention-days: 7

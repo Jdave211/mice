@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/simplification/2026-09-19-prune-stream-visibility-helpers.md
 /agent-note-prune-unused-stream-visibility-helpers:
-  en: 5d82ce82cac8a687
-  zh: 4cfc68fceb215e35
+  en: 016e26fa32f956ee
+  zh: a9e75aa6bd6e40e1
 /agent-note-prune-unused-stream-visibility-helpers/problem:
-  en: 0665c67fb7460f1f
-  zh: 28215a7a02e9262b
+  en: 94d460f70d4f416f
+  zh: 038a620c4d41d427
 /agent-note-prune-unused-stream-visibility-helpers/proposal:
-  en: b3f72cf66541614f
-  zh: cc214a5dc75ae6b7
+  en: 61390035f5b4181b
+  zh: 0e3d607eb177a930
 /agent-note-prune-unused-stream-visibility-helpers/alternatives-considered:
   en: 1a190cf86a9f7ec9
   zh: 2a30aa235c69bdc7

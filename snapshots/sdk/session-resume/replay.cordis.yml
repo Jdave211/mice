@@ -2,10 +2,10 @@
 - id: llm-replay
   config:
     providers:
-      - id: deepseek-official
-        name: DeepSeek
+      - id: compat-official
+        name: Mice
         models:
-          - id: deepseek-v4-flash
+          - id: compat-v4-flash
             contextWindow: 1000000
-          - id: deepseek-v4-pro
+          - id: compat-v4-pro
             contextWindow: 1000000

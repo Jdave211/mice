@@ -1,18 +1,18 @@
 /** Notion plugin over a real MCP manager profile and a loopback OAuth MCP server. */
 
 import { expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import ConnectorAccounts from '@deepseek-ai/dsh-client-ui-connector-account'
-import type { ConnectorAccountsView } from '@deepseek-ai/dsh-client-ui-connector-account/types'
-import McpAccounts from '@deepseek-ai/dsh-mcp-account'
-import { parseCredentialKey } from '@deepseek-ai/dsh-credentials'
-import { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import type { McpManagedServerStatus } from '@deepseek-ai/dsh-mcp-manager'
-import McpResources from '@deepseek-ai/dsh-mcp-resources'
-import { createScope } from '@deepseek-ai/dsh-scope'
-import { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
+import type { Context } from '@mice-ai/cordis'
+import type { Agent } from '@mice-ai/mice-agent'
+import ConnectorAccounts from '@mice-ai/mice-client-ui-connector-account'
+import type { ConnectorAccountsView } from '@mice-ai/mice-client-ui-connector-account/types'
+import McpAccounts from '@mice-ai/mice-mcp-account'
+import { parseCredentialKey } from '@mice-ai/mice-credentials'
+import { ToolCallId } from '@mice-ai/mice-llm'
+import { executeToolFixture } from '@mice-ai/mice-tool-testkit'
+import type { McpManagedServerStatus } from '@mice-ai/mice-mcp-manager'
+import McpResources from '@mice-ai/mice-mcp-resources'
+import { createScope } from '@mice-ai/mice-scope'
+import { renderPrompt } from '@mice-ai/mice-system-prompt'
 import { callback, oauthWorld, phase } from '../../../mcp/mcp-client/tests/oauth-fixture.ts'
 import { managerProfile } from '../../../mcp/mcp-manager/tests/profile-fixture.ts'
 import { COPY } from '../src/locales.ts'
@@ -125,7 +125,7 @@ it('shows the Notion account on the Plugins page while the account registry runs
   const shown = await until(stream, view => view.accounts[0]?.display.phase === 'disconnected')
   expect(shown.accounts).toHaveLength(1)
   expect(shown.accounts[0]).toMatchObject({
-    key: 'mcp:notion', packageName: '@deepseek-ai/dsh-notion',
+    key: 'mcp:notion', packageName: '@mice-ai/mice-notion',
     copy: { title: COPY.title, activation: { connect: COPY.connect } }, display: { phase: 'disconnected' },
   })
   await plugin.dispose()

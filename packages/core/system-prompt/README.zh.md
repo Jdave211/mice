@@ -3,13 +3,13 @@ description: "面向用户与维护者的系统提示词组装说明，用于添
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-system-prompt
+# @mice-ai/mice-system-prompt
 
 [English](README.md) | 中文
 
 ## 概述
 
-`dsh-system-prompt` 组装有序提示词段、运行时事实、变量和工具 schema。每个 Session 只接收新增或变化的系统文本；未变指令保留在历史中。Cordis 生命周期决定已注册来源是否活跃。同名注册支持作用域覆盖。无效的完整提示词组合和未解析变量会使组装失败。
+`mice-system-prompt` 组装有序提示词段、运行时事实、变量和工具 schema。每个 Session 只接收新增或变化的系统文本；未变指令保留在历史中。Cordis 生命周期决定已注册来源是否活跃。同名注册支持作用域覆盖。无效的完整提示词组合和未解析变量会使组装失败。
 
 ## 目录
 
@@ -25,7 +25,7 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-在任何运行 agent 的地方挂载 `dsh-system-prompt`：它提供 `ctx.systemPrompt`，即每个提示词贡献所落入的注册表。通过 `agent.ctx` 注册只向该 agent 贡献内容。同名段以最近的作用域为准；同一作用域中，最后一个活跃注册优先。兄弟作用域互不影响。
+在任何运行 agent 的地方挂载 `mice-system-prompt`：它提供 `ctx.systemPrompt`，即每个提示词贡献所落入的注册表。通过 `agent.ctx` 注册只向该 agent 贡献内容。同名段以最近的作用域为准；同一作用域中，最后一个活跃注册优先。兄弟作用域互不影响。
 
 <a id="configure-the-prompt"></a>
 ### 配置提示词
@@ -35,7 +35,7 @@ kind: "package-reference"
 配置拥有固定开场白、runtime 上下文、部署 persona 前缀与后缀与工具顺序；其余一切来自已注册的贡献。
 
 ```yaml
-- name: '@deepseek-ai/dsh-system-prompt'
+- name: '@mice-ai/mice-system-prompt'
   config:
     includeHarnessIdentity: true
     includeRuntimeContext: true
@@ -45,13 +45,13 @@ kind: "package-reference"
 
 | 字段 | 默认值 | 含义 |
 |---|---|---|
-| `includeHarnessIdentity` | `true` | 是否包含顺序为 −1000 的第一方固定开场白 `You are an AI agent powered by DeepSeek Harness.`。仅当兼容性部署拥有完整系统提示词时设为 false。 |
+| `includeHarnessIdentity` | `true` | 是否包含顺序为 −1000 的第一方固定开场白 `You are an AI agent powered by Mice.`。仅当兼容性部署拥有完整系统提示词时设为 false。 |
 | `includeRuntimeContext` | `true` | 是否在组装中包含可选的有序动态 runtime 上下文 |
 | `personaPrefix` | `''` | 全局 persona 前缀模板，顺序为 `0`，位于第一方指导之前 |
 | `personaSuffix` | `''` | 全局 `deployment:persona-suffix` 模板，顺序为 `10200`，位于第一方指导之后 |
 | `toolOrder` | — | 显式面向模型工具顺序，含一个 `'<unlisted-tools>'` 其余项标记 |
 
-生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-system-prompt)是每个受支持字段的穷尽式真源。没有恰好一个其余项或存在重复项的 `toolOrder` 列表会在加载时失败。执行 `assemble()` 时，列出的每个名称都必须由正在组装的作用域自身或继承的注册与引入提供，或由该作用域的根注册表声明；其他名称会使该次组装被拒绝，因此没有任何注册的名称会使每次组装都被拒绝。`run_code` 只由 PTC 根注册表声明，因此列出它会使原生根注册表下的组装被拒绝。作用域未声明的已知名称（因为限制隐藏了它，或 PTC 根注册表在程序中绑定它）不会出现在该作用域的顺序中。
+生成的[配置目录](../../../docs/config-catalog.zh.md#mice-aimice-system-prompt)是每个受支持字段的穷尽式真源。没有恰好一个其余项或存在重复项的 `toolOrder` 列表会在加载时失败。执行 `assemble()` 时，列出的每个名称都必须由正在组装的作用域自身或继承的注册与引入提供，或由该作用域的根注册表声明；其他名称会使该次组装被拒绝，因此没有任何注册的名称会使每次组装都被拒绝。`run_code` 只由 PTC 根注册表声明，因此列出它会使原生根注册表下的组装被拒绝。作用域未声明的已知名称（因为限制隐藏了它，或 PTC 根注册表在程序中绑定它）不会出现在该作用域的顺序中。
 
 ### 贡献提示词段
 
@@ -173,7 +173,7 @@ ctx.systemPrompt.variable('response_language', () => 'English')
 ##### harness 身份
 
 ```markdown
-You are an AI agent powered by DeepSeek Harness.
+You are an AI agent powered by Mice.
 ```
 
 #### Token 影响
@@ -188,7 +188,7 @@ You are an AI agent powered by DeepSeek Harness.
 
 #### 模型看到什么
 
-对于已交付工具，模型会收到 Agent 的根注册表为该步骤声明的条目：在原生根注册表下，是[生成工具 schema](../../../docs/tool-catalog.zh.md#deepseek-aidsh-tool-registry-ptc)中对每个 agent 可见的子集，在应用限制并加入提供方按 Agent 添加的工具后，按配置或字典序排列；在 [PTC 根注册表](../tool-registry-ptc/README.zh.md)下，只有 `run_code`。扩展可以通过同一注册表贡献其他定义。段与 schema 提供方是独立的组装输入。工具的 `guidance` 段具有该工具的作用域和生命周期，并且只有当该 Agent 可以调用该工具时才渲染，因此限制会同时移除 schema 和该段。
+对于已交付工具，模型会收到 Agent 的根注册表为该步骤声明的条目：在原生根注册表下，是[生成工具 schema](../../../docs/tool-catalog.zh.md#mice-aimice-tool-registry-ptc)中对每个 agent 可见的子集，在应用限制并加入提供方按 Agent 添加的工具后，按配置或字典序排列；在 [PTC 根注册表](../tool-registry-ptc/README.zh.md)下，只有 `run_code`。扩展可以通过同一注册表贡献其他定义。段与 schema 提供方是独立的组装输入。工具的 `guidance` 段具有该工具的作用域和生命周期，并且只有当该 Agent 可以调用该工具时才渲染，因此限制会同时移除 schema 和该段。
 
 #### Token 影响
 

@@ -12,7 +12,7 @@
 #include <xlocale.h>
 #endif
 
-namespace dsh_frame_forwarding {
+namespace mice_frame_forwarding {
 namespace desktop_bridge {
 namespace {
 
@@ -315,12 +315,12 @@ std::string error_text(const char* source, const std::string& request_id, const 
     + ",\"error\":" + json_string(error) + "}";
 }
 
-AttachedSink::AttachedSink(dsh_shared_texture_sink_v2* sink, const std::string& rx, uint32_t timeout_ms)
+AttachedSink::AttachedSink(mice_shared_texture_sink_v2* sink, const std::string& rx, uint32_t timeout_ms)
     : sink(sink), rx_json(json_string(rx)), timeout_ms(timeout_ms) {
   sink->retain(sink->ctx);
 }
 
-void Bridge::attach(dsh_shared_texture_sink_v2* sink, const std::string& rx, uint32_t timeout_ms, std::weak_ptr<void> owner) {
+void Bridge::attach(mice_shared_texture_sink_v2* sink, const std::string& rx, uint32_t timeout_ms, std::weak_ptr<void> owner) {
   auto attached = std::make_shared<const AttachedSink>(sink, rx, timeout_ms);
   {
     std::lock_guard<std::mutex> lock(mutex_);
@@ -347,7 +347,7 @@ bool Bridge::lease(Lease& lease) {
   return true;
 }
 
-void Bridge::detach(const dsh_shared_texture_sink_v2* sink) {
+void Bridge::detach(const mice_shared_texture_sink_v2* sink) {
   std::shared_ptr<const AttachedSink> detached;
   {
     std::lock_guard<std::mutex> lock(mutex_);
@@ -374,8 +374,8 @@ napi_value attach(napi_env env, const napi_value* args, Bridge& bridge, std::wea
   void* data = nullptr;
   if (napi_typeof(env, args[1], &type) != napi_ok || type != napi_external || napi_get_value_external(env, args[1], &data) != napi_ok || !data)
     return throw_error(env, "Expected a Desktop shared-texture sink external");
-  auto sink = static_cast<dsh_shared_texture_sink_v2*>(data);
-  if (sink->magic != DSH_SHARED_TEXTURE_SINK_MAGIC || sink->version != DSH_SHARED_TEXTURE_SINK_VERSION)
+  auto sink = static_cast<mice_shared_texture_sink_v2*>(data);
+  if (sink->magic != MICE_SHARED_TEXTURE_SINK_MAGIC || sink->version != MICE_SHARED_TEXTURE_SINK_VERSION)
     return throw_error(env, "Unsupported Desktop shared-texture sink ABI");
   double timeout = 0;
   if (!integer(env, args[2], 1, kMaxTimeoutMs, timeout)) return throw_error(env, "Expected a presentation timeout of 1 to 30000 ms");
@@ -401,4 +401,4 @@ napi_value set_deliverable(napi_env env, napi_value state, Bridge& bridge) {
 }
 
 }  // namespace desktop_bridge
-}  // namespace dsh_frame_forwarding
+}  // namespace mice_frame_forwarding

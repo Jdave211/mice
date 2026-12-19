@@ -1,8 +1,8 @@
 /** Test double for `ctx.uiSession.sessionStatus` that scripts the status table and reading readiness. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { SessionStatusSnapshot } from '@deepseek-ai/dsh-client-ui-session-status/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { Context } from '@mice-ai/cordis'
+import type { SessionStatusSnapshot } from '@mice-ai/mice-client-ui-session-status/client'
+import { createSnapshotStore } from '@mice-ai/mice-client-store'
+import type { SessionId } from '@mice-ai/mice-session/types'
 import { vi } from 'vitest'
 
 /**

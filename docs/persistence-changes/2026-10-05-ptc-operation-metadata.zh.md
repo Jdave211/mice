@@ -28,7 +28,7 @@ baseline: false
 changes:
   - root: "event:tool/ptc-dispatch"
     previous: "2026-09-16-session-format-v4"
-    after: "d66e11dddf5dfa3c71547e2cbd7b0608824cd8d6243fc16f532017ff28e8fba5"
+    after: "4d3bf76a1ab19b811137b8dd1039a6c1a7a940a7ca9ca5b46979a9441afdfb2d"
     decision: same-version
 ```
 

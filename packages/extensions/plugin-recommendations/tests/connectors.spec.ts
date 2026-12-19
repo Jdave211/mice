@@ -1,18 +1,18 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { getDshRuntimeVersion } from '@deepseek-ai/dsh-app-boot'
-import type { ActionCardFields } from '@deepseek-ai/dsh-action-cards'
-import type { BundleInfo, ChangeResult, PluginInstallFailureKind } from '@deepseek-ai/dsh-plugin-manager/types'
-import { HIDDEN_BUNDLES, OFFICIAL_CONNECTOR_CATALOG } from '@deepseek-ai/dsh-official-bundles'
+import { getMiceRuntimeVersion } from '@mice-ai/mice-app-boot'
+import type { ActionCardFields } from '@mice-ai/mice-action-cards'
+import type { BundleInfo, ChangeResult, PluginInstallFailureKind } from '@mice-ai/mice-plugin-manager/types'
+import { HIDDEN_BUNDLES, OFFICIAL_CONNECTOR_CATALOG } from '@mice-ai/mice-official-bundles'
 import { CONNECTORS_TAB_BUNDLE } from '../src/connectors.ts'
 import * as PluginRecommendations from '../src/index.ts'
 import { ACTION, bundle, cardId, fixture } from './fixture.ts'
 
-const FEISHU = '@deepseek-ai/dsh-feishu'
-const NOTION = '@deepseek-ai/dsh-notion'
-const LINEAR = '@deepseek-ai/dsh-linear'
+const FEISHU = '@mice-ai/mice-feishu'
+const NOTION = '@mice-ai/mice-notion'
+const LINEAR = '@mice-ai/mice-linear'
 const BUILDS = ['@larksuite/cli@1.0.97']
-const version = getDshRuntimeVersion()
+const version = getMiceRuntimeVersion()
 const install = { saveExact: true, expected: { name: FEISHU, version } }
 /** An installed connector as the plugin manager lists it: a profile dependency, neither official nor optional. */
 const feishu: BundleInfo = {
@@ -55,9 +55,9 @@ describe('official connector cards', () => {
     const packages: string[] = []
     for (const entry of await readdir(root, { withFileTypes: true })) {
       if (!entry.isDirectory()) continue
-      const manifest = JSON.parse(await readFile(new URL(`${entry.name}/package.json`, root), 'utf8')) as { name: string; dsh?: { bundle?: object } }
+      const manifest = JSON.parse(await readFile(new URL(`${entry.name}/package.json`, root), 'utf8')) as { name: string; mice?: { bundle?: object } }
       // The account and skill helpers beside the connectors declare no bundle.
-      if (manifest.dsh?.bundle !== undefined) packages.push(manifest.name)
+      if (manifest.mice?.bundle !== undefined) packages.push(manifest.name)
     }
     expect(OFFICIAL_CONNECTOR_CATALOG.map(entry => entry.packageName).toSorted()).toEqual(packages.toSorted())
   })
@@ -84,7 +84,7 @@ describe('official connector cards', () => {
     const catalog = JSON.parse(skill!.content.split('## Official plugins\n\n')[1]!) as { name: string }[]
     const connectors = new Set(OFFICIAL_CONNECTOR_CATALOG.map(entry => entry.packageName))
     expect(catalog.map(entry => entry.name).filter(name => !connectors.has(name))).toEqual([bundle.name])
-    const card = f.propose('card-hidden', { title: 'Environment', brief: 'Run tool calls elsewhere.', details: { name: '@deepseek-ai/dsh-client-ui-environment' } })
+    const card = f.propose('card-hidden', { title: 'Environment', brief: 'Run tool calls elsewhere.', details: { name: '@mice-ai/mice-client-ui-environment' } })
     expect(await f.ctx.pluginRecommendations.describe(f.agent, card)).toEqual({ status: 'refused', reason: 'unavailable' })
   })
 
@@ -128,7 +128,7 @@ describe('official connector cards', () => {
     }
   })
 
-  it('installs a connector the profile does not hold at the DSH version and records it enabled', async () => {
+  it('installs a connector the profile does not hold at the MICE version and records it enabled', async () => {
     const f = await connectorCard()
     expect(await f.act('enable')).toEqual(decision('enabled'))
     expect(await f.act('enable')).toEqual(decision('enabled'))

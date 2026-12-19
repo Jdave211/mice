@@ -3,8 +3,8 @@ import { officeLease } from './office-lease.client.ts'
 import { readFileSync } from 'node:fs'
 import { act, render } from '@testing-library/react'
 import { vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { FrameRxId } from '@deepseek-ai/dsh-frame-forwarding/types'
+import { brandString } from '@mice-ai/mice-brand'
+import type { FrameRxId } from '@mice-ai/mice-frame-forwarding/types'
 import type { OfficeDocumentId, OfficeOpenedDocument, OfficePaintRequest, OfficePagePreviewRequest } from '../../src/types.ts'
 import { OfficeConnection, type OfficePreviewRemote } from '../../src/client/connection.ts'
 import { OfficeView, type Props } from '../../src/client/View.tsx'
@@ -89,7 +89,7 @@ export function officeViewFixture(kind: 'text' | 'spreadsheet' | 'presentation' 
   let tab: ReturnType<Props['useTabInfo']> = {
     sidebar: { expanded: true, fullscreen: false }, panel: { id: brandString<ReturnType<Props['useTabInfo']>['panel']['id']>('pane'), isFloating: !docked },
     tab: { id: brandString<ReturnType<Props['useTabInfo']>['tab']['id']>('tab'), title: 'file.docx', kind: 'office-editor',
-      contentId: 'dsh-resource://file/session/fixture/file.docx', visible: true, signal: controller.signal,
+      contentId: 'mice-resource://file/session/fixture/file.docx', visible: true, signal: controller.signal,
       navigation: { address: 'document-address', params: undefined, revision: 1 },
       actions: { bindCommands: (commands) => { refresh = commands.refresh; return () => {} },
         openResource: () => {}, openTab: () => {}, close: () => {} } },

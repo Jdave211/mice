@@ -3,7 +3,7 @@
  * file/streamed text reads, atomic guarded writes (createIfAbsent /
  * replaceIfVersion), version-guarded literal edits, concurrency races, symlink
  * identity, and HMR/disposal. Read WINDOWING is policy and lives in
- * `dsh-fs-observation-policy`, so it is not exercised here.
+ * `mice-fs-observation-policy`, so it is not exercised here.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -12,11 +12,11 @@ import { mkdir, mkdtemp, readFile, realpath, rm, stat, symlink, unlink, utimes, 
 import { tmpdir } from 'node:os'
 import { join, parse, relative } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
-import { LocalFileSystem } from '@deepseek-ai/dsh-fs-local'
-import type { FsVersion } from '@deepseek-ai/dsh-fs'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { FsTarget } from '@deepseek-ai/dsh-fs'
+import { Context } from '@mice-ai/cordis'
+import { LocalFileSystem } from '@mice-ai/mice-fs-local'
+import type { FsVersion } from '@mice-ai/mice-fs'
+import { brandString } from '@mice-ai/mice-brand'
+import type { FsTarget } from '@mice-ai/mice-fs'
 
 let dir: string
 let ctx: Context
@@ -24,7 +24,7 @@ let fs: LocalFileSystem
 let fiber: Awaited<ReturnType<Context['plugin']>>
 
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'dsh-fs-'))
+  dir = await mkdtemp(join(tmpdir(), 'mice-fs-'))
   ctx = new Context()
   fiber = await ctx.plugin(LocalFileSystem, { cwd: dir })
   fs = ctx.fs as LocalFileSystem
@@ -90,7 +90,7 @@ describe('resolve', () => {
   it('resolves a relative path against opts.cwd, not config.cwd', async () => {
     // config.cwd is `dir`; a call supplying a DIFFERENT cwd bases the relative
     // path there (the per-session workspace mapping — mirrors tool-bash workdir).
-    const other = await mkdtemp(join(tmpdir(), 'dsh-fs-other-'))
+    const other = await mkdtemp(join(tmpdir(), 'mice-fs-other-'))
     try {
       await writeFile(join(other, 'x.txt'), 'in other')
       const viaOther = await fs.resolve('x.txt', { cwd: other })
@@ -139,7 +139,7 @@ describe('resolve', () => {
 describe('home prefix', () => {
   let home: string
   beforeEach(async () => {
-    home = await mkdtemp(join(tmpdir(), 'dsh-fs-home-'))
+    home = await mkdtemp(join(tmpdir(), 'mice-fs-home-'))
     vi.stubEnv('HOME', home)
     vi.stubEnv('USERPROFILE', home)
     await writeFile(join(home, 'note.txt'), 'home note')
@@ -235,7 +235,7 @@ describe('lstat', () => {
   })
 
   it('resolves relative paths against opts.cwd and honors a pre-aborted signal', async () => {
-    const other = await mkdtemp(join(tmpdir(), 'dsh-fs-other-'))
+    const other = await mkdtemp(join(tmpdir(), 'mice-fs-other-'))
     try {
       await writeFile(join(other, 'x.txt'), 'in other')
       expect((await fs.lstat('x.txt', { cwd: other }))?.type).toBe('file')
@@ -762,9 +762,9 @@ describe('writeBytes', () => {
   })
 
   it('creates missing parent directories', async () => {
-    const outcome = await fs.writeBytes(await fs.resolve('.dsh/im/12.2-report.pdf'), BINARY)
+    const outcome = await fs.writeBytes(await fs.resolve('.mice/im/12.2-report.pdf'), BINARY)
     expect(outcome.operation).toBe('create')
-    expect(new Uint8Array(await readFile(join(dir, '.dsh/im/12.2-report.pdf')))).toEqual(BINARY)
+    expect(new Uint8Array(await readFile(join(dir, '.mice/im/12.2-report.pdf')))).toEqual(BINARY)
   })
 
   it('overwrites an existing file and reports its post-write version', async () => {

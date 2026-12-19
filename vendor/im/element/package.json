@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/satori-element",
+  "name": "@mice-ai/satori-element",
   "description": "Element Manipulation",
   "version": "4.0.1-alpha.3",
   "type": "module",
@@ -29,7 +29,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "vendor/im/element"
   },
   "bugs": {
@@ -45,8 +45,8 @@
     "utilities"
   ],
   "dependencies": {
-    "@deepseek-ai/cordis-element": "workspace:~",
-    "@deepseek-ai/cosmokit": "workspace:~"
+    "@mice-ai/cordis-element": "workspace:~",
+    "@mice-ai/cosmokit": "workspace:~"
   },
   "publishConfig": {
     "access": "public"

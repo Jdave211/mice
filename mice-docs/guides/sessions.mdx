@@ -3,7 +3,7 @@ title: "Sessions and traces"
 description: "Persisted conversations, resume by id, JSONL export, and structured local trace spans."
 ---
 
-Every Mice turn is persisted as a Session under `$MICE_HOME/sessions`.
+Every Mice turn is persisted as a Session under `$MICE_HOME/sessions`. Each new Session gets a concise title derived from its first human prompt (for example "Project overview" or "Build a stylish game"); the title is stored in the Session log, shown in the banner and announced when generated, and reused when the Session is resumed.
 
 ## Resume and switch sessions
 

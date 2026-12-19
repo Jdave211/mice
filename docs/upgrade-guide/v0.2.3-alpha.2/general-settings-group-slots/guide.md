@@ -21,7 +21,7 @@ Additive `settings.general.item` contributions remain supported. Language, appea
 |---|---|
 | `permission`, `action-cards`, `transcript-view`, `developer-tools`, `performance-usage` | `settings.general.group.display.item` |
 | `composer-enter`, `shortcuts`, `link-opening` | `settings.general.group.interaction.item` |
-| `session-log-deepseek` | `settings.general.group.data.item` |
+| `session-log-compat` | `settings.general.group.data.item` |
 | `current-version`, `desktop-update-channel` | `settings.general.group.updates.item` |
 
 2. Update your component’s `PropsRuntime` type to the chosen item slot. For example, a `developer-tools` replacement uses `PropsRuntime<'settings.general.group.display.item'>`. Select the group through the slot name; do not add a `groupId` property.

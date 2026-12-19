@@ -27,7 +27,7 @@
 namespace ingress {
 namespace {
 
-constexpr char kPipePrefix[] = "\\\\.\\pipe\\dsh-shared-texture-";
+constexpr char kPipePrefix[] = "\\\\.\\pipe\\mice-shared-texture-";
 constexpr DWORD kPipeBufferBytes = 64 * 1024;
 
 /** `FILE_PIPE_LOCAL_INFORMATION` of the Windows Driver Kit, which the desktop SDK headers do not declare. */

@@ -1,5 +1,5 @@
 /**
- * Native hand-off of received frames to Desktop's `shared-texture-hop.node` through its `dsh_shared_texture_sink_v2`
+ * Native hand-off of received frames to Desktop's `shared-texture-hop.node` through its `mice_shared_texture_sink_v2`
  * (declared below with the field order and types of Desktop's `shared-texture-sink.h`; a sink of another ABI version
  * is refused). While a sink is attached, every frame event of the receiver is presented from the thread that produced
  * it, and Desktop's callbacks return the frame's credit, so steady-state frames never reach JavaScript; without a sink,
@@ -13,7 +13,7 @@
  * `maxGeneration` releases the delivery silently; otherwise the frame is presented with the producer fields plus `rx`,
  * `connectionId`, `frameId`, `width`, and `height` as metadata. When `present` returns nonzero, the bridge releases the
  * delivery and emits `presentation-error` with source `presentation`. When it returns
- * `DSH_SHARED_TEXTURE_PRESENT_REJECTED`, Desktop refused only that frame (its presentation limit, invalid frame fields,
+ * `MICE_SHARED_TEXTURE_PRESENT_REJECTED`, Desktop refused only that frame (its presentation limit, invalid frame fields,
  * a send timeout), so the sink stays attached and presents later frames; any other nonzero result means the sink lost
  * its connection, and the bridge detaches that sink when it is still attached, so later frames reach JavaScript until
  * it attaches a sink again. A failed delivery emits `presentation-error`; a released
@@ -38,8 +38,8 @@
  * connection thread, so destroying the receiver there joins no thread. Callbacks run code of this addon, which Node
  * keeps loaded for the life of the process.
  */
-#ifndef DSH_FRAME_FORWARDING_DESKTOP_BRIDGE_H
-#define DSH_FRAME_FORWARDING_DESKTOP_BRIDGE_H
+#ifndef MICE_FRAME_FORWARDING_DESKTOP_BRIDGE_H
+#define MICE_FRAME_FORWARDING_DESKTOP_BRIDGE_H
 
 #include <node_api.h>
 #include <cstddef>
@@ -49,18 +49,18 @@
 #include <string>
 
 extern "C" {
-#define DSH_SHARED_TEXTURE_SINK_MAGIC 0x44535453u
-#define DSH_SHARED_TEXTURE_SINK_VERSION 2u
+#define MICE_SHARED_TEXTURE_SINK_MAGIC 0x44535453u
+#define MICE_SHARED_TEXTURE_SINK_VERSION 2u
 /** `present` results: the request left the Host; Desktop refused only this frame; the sink lost its connection. */
-#define DSH_SHARED_TEXTURE_PRESENT_OK 0
-#define DSH_SHARED_TEXTURE_PRESENT_REJECTED 1
-#define DSH_SHARED_TEXTURE_PRESENT_DISCONNECTED 2
-typedef struct dsh_shared_texture_callbacks_v2 {
+#define MICE_SHARED_TEXTURE_PRESENT_OK 0
+#define MICE_SHARED_TEXTURE_PRESENT_REJECTED 1
+#define MICE_SHARED_TEXTURE_PRESENT_DISCONNECTED 2
+typedef struct mice_shared_texture_callbacks_v2 {
   void* user_data;
   void (*on_delivered)(void* user_data, const char* error);
   void (*on_settled)(void* user_data, int invalidated);
-} dsh_shared_texture_callbacks_v2;
-typedef struct dsh_shared_texture_frame_v2 {
+} mice_shared_texture_callbacks_v2;
+typedef struct mice_shared_texture_frame_v2 {
   uintptr_t handle;
   uint32_t width;
   uint32_t height;
@@ -68,19 +68,19 @@ typedef struct dsh_shared_texture_frame_v2 {
   uint8_t pixel_format;
   const char* metadata_json;
   size_t metadata_len;
-} dsh_shared_texture_frame_v2;
-typedef struct dsh_shared_texture_sink_v2 {
+} mice_shared_texture_frame_v2;
+typedef struct mice_shared_texture_sink_v2 {
   uint32_t magic;
   uint32_t version;
   void* ctx;
   void (*retain)(void* ctx);
   void (*release)(void* ctx);
-  int (*present)(void* ctx, const dsh_shared_texture_frame_v2* frame, const dsh_shared_texture_callbacks_v2* cb,
+  int (*present)(void* ctx, const mice_shared_texture_frame_v2* frame, const mice_shared_texture_callbacks_v2* cb,
                  char* err_buf, size_t err_cap);
-} dsh_shared_texture_sink_v2;
+} mice_shared_texture_sink_v2;
 }
 
-namespace dsh_frame_forwarding {
+namespace mice_frame_forwarding {
 namespace desktop_bridge {
 
 /** Frames JavaScript lets the bridge present: those of `connection` up to `max_generation` while `visible`. */
@@ -109,12 +109,12 @@ std::string error_text(const char* source, const std::string& request_id, const 
 
 /** One attach: a sink reference and the attach parameters, which never change; releases the reference when destroyed. */
 struct AttachedSink {
-  dsh_shared_texture_sink_v2* sink;
+  mice_shared_texture_sink_v2* sink;
   /** `rx` as a JSON string literal. */
   std::string rx_json;
   uint32_t timeout_ms;
   /** Retain `sink`. */
-  AttachedSink(dsh_shared_texture_sink_v2* sink, const std::string& rx, uint32_t timeout_ms);
+  AttachedSink(mice_shared_texture_sink_v2* sink, const std::string& rx, uint32_t timeout_ms);
   AttachedSink(const AttachedSink&) = delete;
   AttachedSink& operator=(const AttachedSink&) = delete;
   ~AttachedSink() { if (sink) sink->release(sink->ctx); }
@@ -135,13 +135,13 @@ class Bridge {
   Bridge(const Bridge&) = delete;
   Bridge& operator=(const Bridge&) = delete;
   /** Retain `sink` and attach it, releasing a previously attached one once no frame being presented shares it. */
-  void attach(dsh_shared_texture_sink_v2* sink, const std::string& rx, uint32_t timeout_ms, std::weak_ptr<void> owner);
+  void attach(mice_shared_texture_sink_v2* sink, const std::string& rx, uint32_t timeout_ms, std::weak_ptr<void> owner);
   /** Replace the presentation gate; null closes it. */
   void set_deliverable(const Deliverable* state);
   /** @returns False when no sink is attached or the receiver is gone; otherwise `lease` shares the attached sink. */
   bool lease(Lease& lease);
   /** Detach `sink` when it is still the attached sink; its reference is released once no frame shares it. */
-  void detach(const dsh_shared_texture_sink_v2* sink);
+  void detach(const mice_shared_texture_sink_v2* sink);
 
  private:
   std::mutex mutex_;
@@ -269,19 +269,19 @@ template <class Receiver, class Event> bool take_frame(Receiver& receiver, Bridg
     + ",\"revision\":" + std::to_string(producer.revision) + ",\"rx\":" + attached.rx_json + ",\"connectionId\":"
     + std::to_string(connection) + ",\"frameId\":" + std::to_string(packet.frame_id) + ",\"width\":"
     + std::to_string(packet.width) + ",\"height\":" + std::to_string(packet.height) + "}";
-  const dsh_shared_texture_frame_v2 texture{frame->resource, packet.width, packet.height, attached.timeout_ms, 0,
+  const mice_shared_texture_frame_v2 texture{frame->resource, packet.width, packet.height, attached.timeout_ms, 0,
     metadata.data(), metadata.size()};
   auto request = new Request<Receiver, Event>{std::static_pointer_cast<Receiver>(lease.owner), delivery, connection, producer.request_id, adapters,
     frame->source};
-  const dsh_shared_texture_callbacks_v2 callbacks{request, on_delivered<Receiver, Event>, on_settled<Receiver, Event>};
+  const mice_shared_texture_callbacks_v2 callbacks{request, on_delivered<Receiver, Event>, on_settled<Receiver, Event>};
   char reason[512] = {};
   const int status = attached.sink->present(attached.sink->ctx, &texture, &callbacks, reason, sizeof(reason));
-  if (status == DSH_SHARED_TEXTURE_PRESENT_OK) return true;
+  if (status == MICE_SHARED_TEXTURE_PRESENT_OK) return true;
   delete request;
   receiver.release(delivery);
   // A rejected frame leaves the sink usable. Any other failure means it lost its connection: the sink is detached, and
   // this frame's share of it dropped, before the error is reported.
-  if (status != DSH_SHARED_TEXTURE_PRESENT_REJECTED) {
+  if (status != MICE_SHARED_TEXTURE_PRESENT_REJECTED) {
     bridge.detach(attached.sink);
     lease.attached.reset();
   }
@@ -291,6 +291,6 @@ template <class Receiver, class Event> bool take_frame(Receiver& receiver, Bridg
 }
 
 }  // namespace desktop_bridge
-}  // namespace dsh_frame_forwarding
+}  // namespace mice_frame_forwarding
 
-#endif  // DSH_FRAME_FORWARDING_DESKTOP_BRIDGE_H
+#endif  // MICE_FRAME_FORWARDING_DESKTOP_BRIDGE_H

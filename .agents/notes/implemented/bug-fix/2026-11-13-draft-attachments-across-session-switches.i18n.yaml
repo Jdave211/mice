@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-11-13-draft-attachments-across-session-switches.md
 /agent-note-draft-attachments-across-session-switches:
-  en: 2a1645c8c80d6dff
-  zh: 59277c3754231479
+  en: 583cd47e7d5a6030
+  zh: 843d52914a4c4229
 /agent-note-draft-attachments-across-session-switches/problem:
   en: 3f4030763e1f0105
   zh: c8a0bc5641d7bed4
 /agent-note-draft-attachments-across-session-switches/decision:
-  en: 3b2603721398054c
-  zh: 7d2e5f3be236f1d3
+  en: 55643906f3f5f0d0
+  zh: b9d8955624363822
 /agent-note-draft-attachments-across-session-switches/alternatives-considered:
   en: 01a406120acfc8b9
   zh: 17a3fd9be7a303fb

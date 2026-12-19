@@ -4,12 +4,12 @@
  * One global switch opens every installed plugin's offered methods, closes them all, or follows the
  * per-plugin list. Each plugin is then closed, open for every offered method, or a subset. A full
  * selection is stored as `all`; a subset stores its explicit endpoints.
- * @module @deepseek-ai/dsh-experimental-liveshare/src/client/ShareCapabilitiesPicker
+ * @module @mice-ai/mice-experimental-liveshare/src/client/ShareCapabilitiesPicker
  */
 
 import { useCallback, type ReactNode } from 'react'
-import { Checkbox, SegmentedControl, type SegmentedControlOption } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { Checkbox, SegmentedControl, type SegmentedControlOption } from '@mice-ai/mice-client-ui-primitives/client'
+import type { PropsLocale } from '@mice-ai/mice-client-ui-slots/client'
 import type { NS } from './locales.ts'
 import type { OfferedPlugin, ViewerPluginPolicy } from './share-types.ts'
 import css from './ShareDialog.module.css'
@@ -38,7 +38,7 @@ function humanize(value: string): string {
   /* v8 ignore next -- split returns at least one element, so pop() always yields a segment. */
   const segment = value.split('/').pop() ?? value
   const words = segment
-    .replace(/^dsh-/, '')
+    .replace(/^mice-/, '')
     .replace(/^experimental-/, '')
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
     .replace(/[-_]+/g, ' ')
@@ -62,7 +62,7 @@ export function pluginDisplayName(group: OfferedPlugin, language: string): strin
   if (localized !== undefined && localized !== '') return localized
   const english = titles?.en
   const packageSegment = group.package?.split('/').pop()
-  const packageWords = packageSegment?.replace(/^(dsh|experimental)-/, '')
+  const packageWords = packageSegment?.replace(/^(mice|experimental)-/, '')
   if (english !== undefined && english !== '' && english !== packageSegment && english !== packageWords) {
     return english
   }

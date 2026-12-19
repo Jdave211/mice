@@ -28,19 +28,19 @@ baseline: false
 changes:
   - root: "event:agent/inbox/spliced"
     previous: "2026-10-27-retry-control-input"
-    after: "f5d843edb0eeef61c9f5328599d5f92b61112b7710b0310b043196b15b390d64"
+    after: "f15779a421e3ffffe84b55672e746e488329ea5bd1cbf6484998c5722f491c8e"
     decision: same-version
   - root: "event:developer/message"
     previous: "2026-10-27-retry-control-input"
-    after: "7ee5a828196d9e4b1672f94f977e68f37125da4297c23029dd682823c09e12fd"
+    after: "fa2cc8ffb06e4b2a4bbde61aef46c504d4ac9fbde00df6af33cb84e4500c36c8"
     decision: same-version
   - root: "event:session/title-llm-request"
     previous: "2026-10-27-retry-control-input"
-    after: "4ee17e4219bd5fab6148ec0a8b3ec0fb939edb8f211374cf779bc8135ef9bed2"
+    after: "f1065d77f25d4cc9a8e6c4fea2d722dcb97be041d9bf80fc486d355d342aa809"
     decision: same-version
   - root: "event:user/message"
     previous: "2026-10-27-retry-control-input"
-    after: "fb6a6e338625067ac582f55dde412a583040cd738bb8fc6820cb0b941c59f05a"
+    after: "19071532831f95c5ca6f14de734d833706b858c62d7f7f9e43a3101a3311b96e"
     decision: same-version
 ```
 

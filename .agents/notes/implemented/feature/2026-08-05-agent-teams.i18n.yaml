@@ -3,38 +3,38 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-08-05-agent-teams.md
 /agent-note-durable-agent-teams-over-continuable-children:
-  en: c914d8148bfc4bf9
-  zh: a8115f87c0ac6cae
+  en: 30e86cf6464d68aa
+  zh: a43322a07cea5951
 /agent-note-durable-agent-teams-over-continuable-children/problem:
-  en: 567b68ab8eb4b5b2
-  zh: 31a40aa22821d63a
+  en: 30b9626293ed2fba
+  zh: 6c135273ea6b94bf
 /agent-note-durable-agent-teams-over-continuable-children/decision:
-  en: affeddb8788ea73b
-  zh: 73615d3ccbd71871
+  en: dc7ade35f94db55a
+  zh: cdb3af1a34c8b838
 /agent-note-durable-agent-teams-over-continuable-children/profile-delegation:
-  en: f4c8d8760c7ebcf4
-  zh: 32ccca202a7769ac
+  en: 03eb908a9e2792bb
+  zh: 7a8b1948d41d1260
 /agent-note-durable-agent-teams-over-continuable-children/team-identity:
-  en: d79f4425f2c1929f
-  zh: 6586410db4a02cd1
+  en: 71b641eb9b219f02
+  zh: 9771625d4362e52c
 /agent-note-durable-agent-teams-over-continuable-children/provisioning-and-recovery:
-  en: 624e9d42af1af859
-  zh: 020dcbb26211ea67
+  en: c0a42128c1451a82
+  zh: 0ed85999467f3fd7
 /agent-note-durable-agent-teams-over-continuable-children/mailbox-and-task-transactions:
-  en: bfa07b5bc6354360
-  zh: c82119c0a5ea7f01
+  en: de0a69f7d47eff9a
+  zh: aaf1994c0fee2ff3
 /agent-note-durable-agent-teams-over-continuable-children/shared-checkout-boundary:
-  en: 384f75638b0f1fb6
-  zh: b7ab1191784d3d27
+  en: 7f3bb4ef522962a6
+  zh: d4c7200877a0ffc6
 /agent-note-durable-agent-teams-over-continuable-children/web-projection:
   en: 1dc1386f5033e83b
   zh: 533803da51f3716f
 /agent-note-durable-agent-teams-over-continuable-children/alternatives-considered:
-  en: 087ffae4744a129b
-  zh: 842dc1ded7f8d9c3
+  en: 46964519c220b08a
+  zh: 0bf9a6a7714f4f39
 /agent-note-durable-agent-teams-over-continuable-children/testing:
-  en: 2ff7adaaaa65fad7
-  zh: 9c7dd682abe988d1
+  en: 3347fbf8e3b72b5b
+  zh: ccc6a0dfb7b359a8
 /agent-note-durable-agent-teams-over-continuable-children/consequences:
   en: c071fa2ccdb911b5
   zh: 3b8cf0d3303a4d40

@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-alpha.3/office-kit-package/guide.md
 /:
-  en: 0e3fae218b0fe86f
-  zh: 31fa1f4ac5cfffe6
-/deepseek-ai-dsh-office-kit-replaces-deepseek-ai-dsh-office-to-pdf:
-  en: e9c8bf48217b3e1c
-  zh: 710a0cd0489a65b7
-/deepseek-ai-dsh-office-kit-replaces-deepseek-ai-dsh-office-to-pdf/change:
-  en: 885088211bc994ac
-  zh: ee8192f950f2597b
-/deepseek-ai-dsh-office-kit-replaces-deepseek-ai-dsh-office-to-pdf/migration:
-  en: 9871a035772e8bbd
-  zh: 53f05c66de3ceb0e
+  en: 5bfba7d955108308
+  zh: c3aa327f9bb1d5f0
+/mice-ai-mice-office-kit-replaces-mice-ai-mice-office-to-pdf:
+  en: 7634686b43b00be4
+  zh: a0b8c55e2f6ae062
+/mice-ai-mice-office-kit-replaces-mice-ai-mice-office-to-pdf/change:
+  en: af0d6b84e207dcce
+  zh: 6b7f588b2d1b3e04
+/mice-ai-mice-office-kit-replaces-mice-ai-mice-office-to-pdf/migration:
+  en: 93d3ece08b881f15
+  zh: a29ebff910a93d3a

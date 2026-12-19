@@ -5,33 +5,33 @@
 /:
   en: 887c38cd3455317c
   zh: 838eaef05fb7666d
-/deepseek-ai-dsh-host-authentication-token:
-  en: debb5f97934d02dc
-  zh: f9360a99b39be788
-/deepseek-ai-dsh-host-authentication-token/summary:
+/mice-ai-mice-host-authentication-token:
+  en: b18b377f8a2fec82
+  zh: 46de389fc97af664
+/mice-ai-mice-host-authentication-token/summary:
   en: ad43733f78bfc6b1
   zh: 1d963c3c2666b7a8
-/deepseek-ai-dsh-host-authentication-token/table-of-contents:
+/mice-ai-mice-host-authentication-token/table-of-contents:
   en: d152484eb41ac6b4
   zh: 6e85873f6f5f222a
-/deepseek-ai-dsh-host-authentication-token/use-this-package:
-  en: 380390d48b2a753d
-  zh: cd77322ae033f4e8
-/deepseek-ai-dsh-host-authentication-token/understand-the-implementation:
+/mice-ai-mice-host-authentication-token/use-this-package:
+  en: 6473119ecec94b5c
+  zh: f880a87214d5b7d2
+/mice-ai-mice-host-authentication-token/understand-the-implementation:
   en: 6a5250377ab73cd3
   zh: b1c6a2f94f19efa0
-/deepseek-ai-dsh-host-authentication-token/further-exploration:
-  en: 51496d45cfab2cb5
-  zh: bd7a00185da780af
-/deepseek-ai-dsh-host-authentication-token/model-experience:
+/mice-ai-mice-host-authentication-token/further-exploration:
+  en: b485229670b09c72
+  zh: d2314872a5d15df9
+/mice-ai-mice-host-authentication-token/model-experience:
   en: 203cd258d4e8a181
   zh: 740c4f6410ae6919
-/deepseek-ai-dsh-host-authentication-token/model-experience/kv-cache-effect:
+/mice-ai-mice-host-authentication-token/model-experience/kv-cache-effect:
   en: bc510c5c25c0204f
   zh: 55366b46ba23f1eb
-/deepseek-ai-dsh-host-authentication-token/known-limitations-and-deferred-work:
+/mice-ai-mice-host-authentication-token/known-limitations-and-deferred-work:
   en: 5a62f0fb6027d148
   zh: f410098162e94f2e
-/deepseek-ai-dsh-host-authentication-token/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-host-authentication-token/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 8ec3e73528ddb1a6

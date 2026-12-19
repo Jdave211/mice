@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-local-models",
+  "name": "@mice-ai/mice-local-models",
   "description": "Mice local Ollama model manager: list, download, switch, profile, guide, recommend, evaluate, and delete installed models",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -20,9 +20,11 @@
     },
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./src/*": "./src/*",
+    "./locale/*.json": "./locale/*.json",
     "./package.json": "./package.json"
   },
   "files": [
+    "locale/*.json",
     "lib/index.js",
     "cordis.patch.yml",
     "lib/types/**/*.d.ts",
@@ -31,20 +33,20 @@
     "src"
   ],
   "license": "MIT",
-  "dsh": {
+  "mice": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
   },
   "dependencies": {
-    "@deepseek-ai/dsh-cmdline": "workspace:*",
-    "@deepseek-ai/dsh-llm-ollama": "workspace:*",
+    "@mice-ai/mice-cmdline": "workspace:*",
+    "@mice-ai/mice-llm-ollama": "workspace:*",
     "commander": "^15.0.0"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/cordis": "workspace:~"
   }
 }

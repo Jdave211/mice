@@ -1,14 +1,14 @@
-/** Verbatim content-addressed local file storage. @module @deepseek-ai/dsh-attachment-local/file-store */
+/** Verbatim content-addressed local file storage. @module @mice-ai/mice-attachment-local/file-store */
 
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { join } from 'node:path'
-import { AttachmentError } from '@deepseek-ai/dsh-attachment'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { AttachmentError } from '@mice-ai/mice-attachment'
+import type { AttachmentId } from '@mice-ai/mice-attachment/types'
+import { brandString } from '@mice-ai/mice-brand'
 import type {
   FileAttachmentRef, SaveFileAttachment, SaveFileStreamAttachment,
-} from '@deepseek-ai/dsh-attachment'
+} from '@mice-ai/mice-attachment'
 import {
   publishImmutableAlias, publishImmutableObject, publishImmutableObjectStream,
 } from './store.ts'
@@ -69,7 +69,7 @@ function ensureFileReference(ref: FileAttachmentRef): string {
  * Derive the absolute immutable-object path for one stored file. The digest
  * names a directory so the sanitized display name stays the stored leaf name,
  * giving models and users a path that ends in the real filename.
- * @param root - absolute `DSH_HOME/attachments/v1` root.
+ * @param root - absolute `MICE_HOME/attachments/v1` root.
  * @param ref - durable file reference from the session log or an upload receipt.
  * @returns provider-local path without reading the object.
  * @throws an AttachmentError when the reference digest or name is invalid.
@@ -86,7 +86,7 @@ function storedFileObjectPath(root: string, sha256: string): string {
 
 /**
  * Commit one file byte-for-byte below a versioned attachment root.
- * @param root - absolute `DSH_HOME/attachments/v1` root.
+ * @param root - absolute `MICE_HOME/attachments/v1` root.
  * @param input - exact bytes and optional display name.
  * @returns the durable content-addressed file reference.
  */
@@ -108,7 +108,7 @@ export async function saveFileVerbatim(
 
 /**
  * Commit one file byte-for-byte from bounded chunks below a versioned attachment root.
- * @param root - absolute `DSH_HOME/attachments/v1` root.
+ * @param root - absolute `MICE_HOME/attachments/v1` root.
  * @param input - ordered exact bytes, optional cancellation, and display name.
  * @returns the durable content-addressed file reference.
  */
@@ -141,7 +141,7 @@ export async function saveFileStreamVerbatim(
 
 /**
  * Read one stored file in bounded chunks and verify its byte count and digest.
- * @param root - absolute `DSH_HOME/attachments/v1` root.
+ * @param root - absolute `MICE_HOME/attachments/v1` root.
  * @param ref - durable file reference from the session log.
  * @param signal - optional cancellation for filesystem reads.
  * @returns exact stored bytes in order; integrity failures reject after the final chunk.

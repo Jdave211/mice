@@ -3,29 +3,29 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/README.md
 /:
-  en: b2be0c61aa2780eb
-  zh: c308e935e481f211
+  en: 19e2d06f39fd1a10
+  zh: f4a173da55c2fa2f
 /packages:
-  en: 9f8cdc7bf95bed2b
-  zh: 9e25684a309f580a
+  en: f7e7bab43e186f71
+  zh: 275ec47490eb524c
 /packages/summary:
-  en: 299fb58abec76411
-  zh: e9fdd53d39b755de
+  en: 43c19c7980c16a28
+  zh: 95400b903c5f0a24
 /packages/table-of-contents:
   en: ffc55792d6e922e1
   zh: 83bd759638857e2d
 /packages/package-groups:
-  en: bb77cfc44d013c92
-  zh: 92b5e70b338816fe
+  en: 3a4822fedbfd2018
+  zh: 782c987216228d75
 /packages/release-expectations:
-  en: 236081c1659b25ab
-  zh: 809110adf003802e
+  en: 806b1eb50634da34
+  zh: 265f4aa6f1532d68
 /packages/dependencies:
-  en: 9576e7c486bf123f
-  zh: fedd18da3e27ad00
+  en: e55d6082050166ab
+  zh: 81a394e9dd2bbd75
 /packages/package-readme-contracts:
-  en: 9f35ef77d1b4c388
-  zh: 39cdc988e87a96c2
+  en: cbc120b9536fbb2d
+  zh: 60d1ff4b2f917726
 /packages/dev-note:
   en: 5de1d6304e00c58f
   zh: 8d8225361cfa29e5

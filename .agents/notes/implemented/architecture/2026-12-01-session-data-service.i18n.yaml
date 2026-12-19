@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-12-01-session-data-service.md
 /agent-note-session-data-is-a-service-and-request-state-is-defined-over-it:
-  en: c57837ad0a3404b2
-  zh: 8d5baff3773859db
+  en: 7f56ac96d38cd4c6
+  zh: 0cf0678b9b612cfe
 /agent-note-session-data-is-a-service-and-request-state-is-defined-over-it/problem:
-  en: 2f4f0812d68694e7
-  zh: e48eba6e179cd1b9
+  en: 9d44d3ab4ef15cfc
+  zh: daf2f88e57584894
 /agent-note-session-data-is-a-service-and-request-state-is-defined-over-it/decision:
-  en: eb6af3945a7ce985
-  zh: 1e5c2e7b7d7f5e88
+  en: a40696228ae43a99
+  zh: d5dbfc0cddfb172d
 /agent-note-session-data-is-a-service-and-request-state-is-defined-over-it/decision/session-data-objects:
   en: afb54891fbbd5293
   zh: 4ca71f28bab53e14
@@ -21,8 +21,8 @@
   en: 62a0931b15fff80c
   zh: 0dabd1f8ff1dd006
 /agent-note-session-data-is-a-service-and-request-state-is-defined-over-it/decision/members-contributed-by-module-augmentation:
-  en: 3bc89f341f3587fc
-  zh: ab5cf9993014973a
+  en: 6d58e73753ba2b4f
+  zh: 4b7c439dfd9b58ac
 /agent-note-session-data-is-a-service-and-request-state-is-defined-over-it/decision/request-state-as-definitions:
   en: 407e69d60ff9a324
   zh: dba35e0c310fd60b
@@ -30,11 +30,11 @@
   en: 2e8f9cd6f1d859a7
   zh: f44ec256b8bc5f6e
 /agent-note-session-data-is-a-service-and-request-state-is-defined-over-it/alternatives-considered:
-  en: 841647b84d00f437
-  zh: 573b93e390a4c968
+  en: abc864e9d80ccd66
+  zh: 84c331387f71837b
 /agent-note-session-data-is-a-service-and-request-state-is-defined-over-it/consequences:
-  en: d3f49a7103c40861
-  zh: e860fc62479e16d5
+  en: 960d4e1302194ebc
+  zh: 5799189ed590819d
 /agent-note-session-data-is-a-service-and-request-state-is-defined-over-it/related:
-  en: cc87632e0c657199
-  zh: 348e6f26cfeca9dd
+  en: 66c2f49398b704a6
+  zh: ed946079bc0cc9f4

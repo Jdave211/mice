@@ -1,6 +1,6 @@
 /**
  * The escalation vocabulary and choreography shared by every sandbox-enforcing
- * tool family (`@deepseek-ai/dsh-tool-bash`, `@deepseek-ai/dsh-tool-fs`): the
+ * tool family (`@mice-ai/mice-tool-bash`, `@mice-ai/mice-tool-fs`): the
  * widening ladder, the argument-pairing validation, the model-facing
  * denial/hint markers, and {@link approveEscalation} — the ordered fail-closed
  * sequence that resolves a `sandbox_permissions` request through a
@@ -13,11 +13,11 @@
  * hands the closure down, so this package never depends on the approval or
  * agent packages.
  *
- * @module dsh-sandbox/escalation
+ * @module mice-sandbox/escalation
  */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+import { HarnessError } from '@mice-ai/mice-error'
+import { assertNever } from '@mice-ai/mice-util-values'
 import { escalationDisplayReason } from './locales.ts'
 import type { SandboxMode } from './index.ts'
 

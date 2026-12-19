@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { internals as cmdlineInternals, provideCmdline } from '@deepseek-ai/dsh-cmdline'
+import { Context } from '@mice-ai/cordis'
+import { internals as cmdlineInternals, provideCmdline } from '@mice-ai/mice-cmdline'
 import { apply, TUI_STARTUP_SERVICE, type TuiStartupValues } from '../src/startup.ts'
 
 const originalOut = cmdlineInternals.stdout

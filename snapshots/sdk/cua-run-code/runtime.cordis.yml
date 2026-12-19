@@ -2,15 +2,15 @@
 - id: llm-replay
   config:
     providers:
-      - id: deepseek-official
-        name: DeepSeek
+      - id: compat-official
+        name: Mice
         models:
-          - id: deepseek-v4-flash-vision-exp
+          - id: compat-v4-flash-vision-exp
             inputModalities: [text, image]
 
 - insert:
     - id: computer-use
-      name: '@deepseek-ai/dsh-computer-use'
+      name: '@mice-ai/mice-computer-use'
     - id: cua-run-code-fixture
       name: '../../session/cua-run-code/provider.mjs'
       config:

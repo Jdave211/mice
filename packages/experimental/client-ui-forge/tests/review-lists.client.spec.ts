@@ -3,10 +3,10 @@
  * scopes the lists name, item hints and tones, pasted links, description Markdown, and the page's choices.
  */
 import { describe, expect, it } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ChangeRequestSummary } from '@deepseek-ai/dsh-experimental-forge/types'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { TextSearchIndex } from '@deepseek-ai/dsh-util-text-search'
+import { brandString } from '@mice-ai/mice-brand'
+import type { ChangeRequestSummary } from '@mice-ai/mice-experimental-forge/types'
+import type { SessionId } from '@mice-ai/mice-session/types'
+import { TextSearchIndex } from '@mice-ai/mice-util-text-search'
 import {
   descriptionMarkdown, mergeRepositories, pastedUrl, REVIEW_FILTERS, reviewFailures, reviewHint, reviewListsComplete, reviewRepositories,
   reviewSearchKeys, reviewSections, sameScope, scopeRepository, summaryTone,

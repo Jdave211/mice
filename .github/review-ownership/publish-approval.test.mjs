@@ -111,7 +111,7 @@ function pilotApis({
 
 test('pins the approval App, workflow, and machine identities and their record markers', () => {
   assert.equal(APPROVAL_BOT_USER_ID, 345_756_341)
-  assert.equal(APPROVAL_BOT_LOGIN, 'dsh-weighted-approval[bot]')
+  assert.equal(APPROVAL_BOT_LOGIN, 'mice-weighted-approval[bot]')
   assert.equal(APPROVAL_BOT.id, APPROVAL_BOT_USER_ID)
   assert.equal(APPROVAL_BOT.login, APPROVAL_BOT_LOGIN)
   assert.equal(ACTIONS_BOT.id, 41_898_282)
@@ -217,7 +217,7 @@ test('submits the approving review and removes a stale status comment', async ()
   assert.match(submitted.body.body, /- @turtle2099: 2 points/u)
   assert.deepEqual(reviewCalls.map(call => `${call.method} ${call.path}`), [
     'GET /user',
-    'POST /repos/deepseek-harness/deepseek-harness/pulls/42/reviews',
+    'POST /repos/Jdave211/mice/pulls/42/reviews',
   ])
   assert.ok(!commentCalls.some(call => call.path.endsWith('/issues/42/comments') && call.method === 'POST'))
 })
@@ -254,8 +254,8 @@ test('fails without publishing when evaluation fails', async () => {
     },
   }), /reviews unavailable; retracting the previous weighted approval also failed: reviews unavailable/u)
   assert.deepEqual(calls.map(call => call.path), [
-    '/repos/deepseek-harness/deepseek-harness/pulls/42/reviews?per_page=100&page=1',
-    '/repos/deepseek-harness/deepseek-harness/pulls/42/reviews?per_page=100&page=1',
+    '/repos/Jdave211/mice/pulls/42/reviews?per_page=100&page=1',
+    '/repos/Jdave211/mice/pulls/42/reviews?per_page=100&page=1',
   ])
 })
 
@@ -348,7 +348,7 @@ test('does not retract when the publisher identity is unverified', async () => {
     readApi,
     reviewApi,
     write: () => {},
-  }), /not the @deepseek-ai-harness machine user/u)
+  }), /not the @mice-ai-harness machine user/u)
   assert.deepEqual(reviewCalls.map(call => call.path), ['/user'])
 })
 
@@ -496,7 +496,7 @@ test('verifies the pinned machine user before any review write', async () => {
       commentApi,
       reviewApi,
       write: () => {},
-    }), /not the @deepseek-ai-harness machine user/u)
+    }), /not the @mice-ai-harness machine user/u)
     assert.deepEqual(reviewCalls.map(call => call.path), ['/user'])
     assert.ok(!readCalls.some(call => call.method !== 'GET'))
     assert.ok(!readCalls.some(call => call.path.endsWith('/issues/comments/90')))
@@ -562,7 +562,7 @@ test('reuses one status comment and updates it when the score changes', async ()
   })
   assert.equal(result.state, 'pending')
   assert.deepEqual(commentCalls.map(call => `${call.method} ${call.path}`), [
-    'PATCH /repos/deepseek-harness/deepseek-harness/issues/comments/90',
+    'PATCH /repos/Jdave211/mice/issues/comments/90',
   ])
   const update = commentCalls[0]
   assert.match(update.body.body, /1\/2 points/u)
@@ -648,7 +648,7 @@ test('ignores marked comments from the Actions bot and the machine user', async 
     write: () => {},
   })
   assert.deepEqual(commentCalls.map(call => `${call.method} ${call.path}`), [
-    'PATCH /repos/deepseek-harness/deepseek-harness/issues/comments/90',
+    'PATCH /repos/Jdave211/mice/issues/comments/90',
   ])
   assert.ok(!commentCalls.some(call => call.path.endsWith('/issues/comments/80')))
   assert.ok(!commentCalls.some(call => call.path.endsWith('/issues/comments/81')))
@@ -665,7 +665,7 @@ test('rejects a status comment that another account created', async () => {
       readApi,
       commentApi,
       write: () => {},
-    }), /was not created by the @dsh-weighted-approval\[bot\] App account/u)
+    }), /was not created by the @mice-weighted-approval\[bot\] App account/u)
     assert.deepEqual(reviewCalls, [])
     assert.equal(commentCalls.filter(call => call.method === 'POST').length, 1)
   }
@@ -743,7 +743,7 @@ test('retracts its approval and removes the comment on a draft', async () => {
   })
   assert.ok(reviewCalls.some(call => call.method === 'PUT' && call.path.endsWith('/reviews/77/dismissals')))
   assert.deepEqual(commentCalls.map(call => `${call.method} ${call.path}`), [
-    'DELETE /repos/deepseek-harness/deepseek-harness/issues/comments/90',
+    'DELETE /repos/Jdave211/mice/issues/comments/90',
   ])
   assert.equal(comments.length, 0)
 })
@@ -813,7 +813,7 @@ test('requires the comment token before creating, updating, or deleting a status
     getOwnership: noOwnership,
     readApi: pending.readApi,
     write: () => {},
-  }), /COMMENT_TOKEN is not set or COMMENT_APP_SLUG does not identify the @dsh-weighted-approval\[bot\] App/u)
+  }), /COMMENT_TOKEN is not set or COMMENT_APP_SLUG does not identify the @mice-weighted-approval\[bot\] App/u)
   assert.deepEqual(pending.commentCalls, [])
 
   const update = pilotApis({ reviews: [review('writer', 'APPROVED')], comments: [statusComment()] })
@@ -979,7 +979,7 @@ test('uses the read token for reads and the machine PAT only for review writes',
   assert.ok(!reviewCalls.some(call => call.path.endsWith('/pulls/42')))
   assert.deepEqual(reviewCalls.map(call => `${call.method} ${call.path}`), [
     'GET /user',
-    'POST /repos/deepseek-harness/deepseek-harness/pulls/42/reviews',
+    'POST /repos/Jdave211/mice/pulls/42/reviews',
   ])
   assert.deepEqual(commentCalls, [])
 })
@@ -1029,7 +1029,7 @@ test('publishes without dismissing delegated human reviews or requesting reviewe
   assert.deepEqual(result.delegations[0].reviewIds, [10])
   assert.deepEqual(reviewCalls.map(call => `${call.method} ${call.path}`), [
     'GET /user',
-    'POST /repos/deepseek-harness/deepseek-harness/pulls/42/reviews',
+    'POST /repos/Jdave211/mice/pulls/42/reviews',
   ])
   assert.deepEqual(commentCalls, [])
   assert.ok(!readCalls.some(call => call.path.endsWith('/dismissals')))
@@ -1047,7 +1047,7 @@ test('manual dispatch resolves only a canonical number to the live PR', async ()
   let calls = 0
   const resolved = await approvalEventFromWorkflowDispatch({ event, readApi: async path => {
     calls++
-    assert.equal(path, '/repos/deepseek-harness/deepseek-harness/pulls/42')
+    assert.equal(path, '/repos/Jdave211/mice/pulls/42')
     return pullRequestEvent().pull_request
   } })
   assert.equal(resolved.pull_request.number, 42)

@@ -46,7 +46,7 @@ test('the first displayed generation gates selection until a video frame is subm
   await using f = officeViewFixture('text', true); f.display(false)
   await f.flush()
   expect(screen.queryByRole('alert')?.textContent).toBeUndefined()
-  expect(f.view.baseElement.querySelector('[data-office-surface]')?.getAttribute('data-dsh-frame-mount')).toBe('video')
+  expect(f.view.baseElement.querySelector('[data-office-surface]')?.getAttribute('data-mice-frame-mount')).toBe('video')
   await f.emit({ kind: 'callback', type: 2, payload: '150,300,900,450' })
   const overlay = f.view.baseElement.querySelector<HTMLElement>('[data-office-interaction-overlay]')!
   expect(overlay.style.opacity).toBe('0')
@@ -135,7 +135,7 @@ test('video presentation errors that never show a new image repaint with backoff
   await f.flush()
   f.display(false)
   const session = f.connection.frameForwardingSession(f.opened.documentId)!, painted = f.paint.mock.calls.length
-  expect(f.view.baseElement.querySelector('[data-office-surface]')?.getAttribute('data-dsh-frame-mount')).toBe('video')
+  expect(f.view.baseElement.querySelector('[data-office-surface]')?.getAttribute('data-mice-frame-mount')).toBe('video')
   for (let failure = 0; failure < 8; failure++) {
     await act(async () => { f.wire.fail(session.rx.rx, 'Desktop dropped a frame during presentation', 'presentation') })
     // Longer than every backoff, so each repaint the renderer schedules runs before the next failure.
@@ -209,7 +209,7 @@ test('losing the slideshow before its first viewport returns to native document 
   expect(old.submittedWindow).toBeDefined()
   // Enter fullscreen and mount the video without running the next animation frame.
   await act(async () => { f.presentation()!.play() })
-  const surface = () => f.view.baseElement.querySelector('[data-office-surface]')?.getAttribute('data-dsh-frame-mount')
+  const surface = () => f.view.baseElement.querySelector('[data-office-surface]')?.getAttribute('data-mice-frame-mount')
   expect(surface()).toBe('video')
   expect(screen.getByRole('toolbar', { name: en.playbackControls })).toBeDefined()
   expect(old.viewport?.visible).toBe(false)

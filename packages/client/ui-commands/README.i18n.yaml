@@ -5,42 +5,42 @@
 /:
   en: e85ec1ccd1b80d98
   zh: 1272b2ae6abeabdc
-/deepseek-ai-dsh-client-ui-commands:
-  en: 095001426d586338
-  zh: 80dec4efefd726f7
-/deepseek-ai-dsh-client-ui-commands/summary:
+/mice-ai-mice-client-ui-commands:
+  en: 480b1255b5e5b2d5
+  zh: 4f961f829582eb23
+/mice-ai-mice-client-ui-commands/summary:
   en: 770b1f492ac735e7
   zh: 5602493729149219
-/deepseek-ai-dsh-client-ui-commands/table-of-contents:
+/mice-ai-mice-client-ui-commands/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-client-ui-commands/use-this-package:
-  en: c325c9eaca4efe47
-  zh: dbbc29cc9cec54bc
-/deepseek-ai-dsh-client-ui-commands/use-this-package/kinds-and-decorations:
-  en: af1cf6b11bd61331
-  zh: 9ad85e6dbca1d4ec
-/deepseek-ai-dsh-client-ui-commands/use-this-package/built-in-row-faces:
+/mice-ai-mice-client-ui-commands/use-this-package:
+  en: 5ed604f2de32be72
+  zh: be5a13f54484874d
+/mice-ai-mice-client-ui-commands/use-this-package/kinds-and-decorations:
+  en: 8874ead47981701d
+  zh: 1167ba0f4cd217e9
+/mice-ai-mice-client-ui-commands/use-this-package/built-in-row-faces:
   en: e96156be95ea87e3
   zh: f5350db26483ec9f
-/deepseek-ai-dsh-client-ui-commands/use-this-package/attachment-carrying-submissions:
+/mice-ai-mice-client-ui-commands/use-this-package/attachment-carrying-submissions:
   en: 4feecdbec0c3f39e
   zh: 618944ecade8a3a2
-/deepseek-ai-dsh-client-ui-commands/understand-the-implementation:
-  en: de002efa46fce464
-  zh: c420e44b487c7b03
-/deepseek-ai-dsh-client-ui-commands/further-exploration:
-  en: 409c04f534d23de7
-  zh: 165022d7a0a554eb
-/deepseek-ai-dsh-client-ui-commands/model-experience:
+/mice-ai-mice-client-ui-commands/understand-the-implementation:
+  en: a26cf1f6eaea56c3
+  zh: f0d9840963450c2f
+/mice-ai-mice-client-ui-commands/further-exploration:
+  en: 007f5393ad72ce27
+  zh: 680b1489c9a028ce
+/mice-ai-mice-client-ui-commands/model-experience:
   en: 3ec197644f2fe6ce
   zh: a06a6fe8909b064f
-/deepseek-ai-dsh-client-ui-commands/model-experience/kv-cache-effect:
+/mice-ai-mice-client-ui-commands/model-experience/kv-cache-effect:
   en: 08efc268737977ca
   zh: 7772a59064ea4039
-/deepseek-ai-dsh-client-ui-commands/known-limitations-and-deferred-work:
+/mice-ai-mice-client-ui-commands/known-limitations-and-deferred-work:
   en: cfce26d6a603cb7d
   zh: 8332a8d1ad44abcf
-/deepseek-ai-dsh-client-ui-commands/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-client-ui-commands/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

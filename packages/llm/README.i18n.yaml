@@ -3,23 +3,23 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/llm/README.md
 /:
-  en: 2c229c1ca0bb752f
-  zh: d238dc305f853b48
+  en: 152f30590bf7bd42
+  zh: c4a984c1d5f14575
 /llm-llm-capability-family:
-  en: ba3796ff9be68703
-  zh: cc613f0edcbda1ee
+  en: 819ed1fa491ff77d
+  zh: 986782ba3b9e2b12
 /llm-llm-capability-family/summary:
-  en: 757ca5b6ecfda2bf
-  zh: b133a4be8fd9b803
+  en: 65ebef905bcf2c49
+  zh: 08670f4df3f8f64a
 /llm-llm-capability-family/table-of-contents:
   en: 1eb35b015a6c423f
   zh: a8a3dceee2c9e943
 /llm-llm-capability-family/packages:
-  en: e7e5c59be9e979b7
-  zh: b64b319788cc8b4f
+  en: 7cfba7116c1f9f1e
+  zh: d431510d2d339c70
 /llm-llm-capability-family/related-documentation:
-  en: a04b4267c869ee89
-  zh: 618563325df0a372
+  en: b1af60093bd4a7f9
+  zh: dc80e65d72423d2a
 /llm-llm-capability-family/dev-note:
   en: b75c8458928b72b9
   zh: 003ba4e17b4b5269

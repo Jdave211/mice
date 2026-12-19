@@ -10,7 +10,7 @@ Status: implemented
 
 ## 决策
 
-[`dsh-environment`](../../../../packages/experimental/environment/README.zh.md)（`ctx.environments`）把一次工具调用拆分为三个部分：
+[`mice-environment`](../../../../packages/experimental/environment/README.zh.md)（`ctx.environments`）把一次工具调用拆分为三个部分：
 
 1. **远程 I/O**：工具把一个自包含函数的源代码文本发送给执行守护进程，守护进程在其某个 worker 线程上的全新 `node:vm` 上下文中对其求值，并提供远程机器的 `fs`、`path`、不经 shell 的 `exec`，以及定时器、`Buffer` 和 `URL` 等基础 JavaScript 实用 API。
 2. **host 状态**：该函数通过 `env.origin`（回到主运行时的 RPC）调用随其定义提供的 host 端处理函数，或由工具在调用返回后修改状态。
@@ -18,7 +18,7 @@ Status: implemented
 
 守护进程没有插件系统，也没有工具专用代码。每个定义都携带自己的函数，因此插件变更从不需要更新守护进程；守护进程是一个只需要 Node 的打包文件。最初的常驻进程决策使用 Unix 监听器、独占启动锁，以及每个 host 连接对应的可替换 worker，以便在网络路径断开或运行阻塞后重新连接。该进程生命周期决策已由[传输进程管理](2026-11-23-environment-transport-process-ownership.zh.md)取代；函数 I/O 与发起端回调决策仍然有效。连接结束时正在进行的运行会失败，且从不重放。
 
-提供方选择稳定的不透明句柄和面向用户的显示名称。注册表将元数据与传输方式分开存储，并为所有环境使用同一套执行协议；SSH 配置发现组合使用单目标 SSH 提供方，本地执行则使用受管理的进程。发起端回调归属于发起端 dsh，以及各次运行所属的连接。
+提供方选择稳定的不透明句柄和面向用户的显示名称。注册表将元数据与传输方式分开存储，并为所有环境使用同一套执行协议；SSH 配置发现组合使用单目标 SSH 提供方，本地执行则使用受管理的进程。发起端回调归属于发起端 mice，以及各次运行所属的连接。
 
 ### 注册表变化不携带载荷
 
@@ -66,7 +66,7 @@ Status: implemented
 - **在远程机器上运行 Harness 运行时的一个子集。** 否决：插件需要安装在 host、远程机器或两者之上，远程运行时也需要随插件一起更新。
 - **带有自身插件接口的原生守护进程，每次插件变更时重启。** 否决：它需要第二套插件系统，而且重启会中断所有远程运行。
 - **与单个 SSH 会话的标准输入和标准输出绑定的守护进程。** 最初否决的原因是它会随断连退出，而且每种传输都需要启动路径。该否决已由[传输进程管理](2026-11-23-environment-transport-process-ownership.zh.md)取代，启动和持久运行机制归传输实现负责。
-- **复用 `dsh-ssh` helper 作为传输。** 最初否决的原因是其按连接或租约进行的清理与常驻进程决策冲突。[传输进程管理](2026-11-23-environment-transport-process-ownership.zh.md)取代了该常驻要求；基于 `ctx.ssh.connectStream` 的提供方仍是独立的传输选择。
+- **复用 `mice-ssh` helper 作为传输。** 最初否决的原因是其按连接或租约进行的清理与常驻进程决策冲突。[传输进程管理](2026-11-23-environment-transport-process-ownership.zh.md)取代了该常驻要求；基于 `ctx.ssh.connectStream` 的提供方仍是独立的传输选择。
 - **拒绝第二个 host 连接。** 最初否决的原因是残留或阻塞的连接可能妨碍重连。[传输进程管理](2026-11-23-environment-transport-process-ownership.zh.md)中的每连接独立进程模型取代了共享监听器的连接接纳决策。
 - **按调用传入处理函数。** 处理函数可以通过闭包捕获每次调用的 host 对象。作者予以否决：调用方若有按调用区分的 host 状态，则为每次调用分别定义。同一否决最初也涵盖按调用传入句柄；[运行器选择句柄](2026-11-26-environment-runner-selects-handle.zh.md)取代了这一部分。
 - **在守护进程主线程上对函数求值。** 否决：`node:vm` 的 `timeout` 选项只限制同步求值，而被阻塞的主线程会使协议以及该连接上的其他所有运行停止。

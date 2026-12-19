@@ -1,0 +1,70 @@
+{
+  "name": "@mice-ai/mice-subagent-mice-sdk",
+  "description": "Out-of-process SDK subagent backend: drives a child Mice runtime subprocess over stdio JSON-RPC through the TypeScript SDK client",
+  "version": "0.2.3-alpha.4",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jdave211/mice.git",
+    "directory": "packages/subagent/subagent-mice-sdk"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-agent": "workspace:*",
+    "@mice-ai/mice-llm": "workspace:*",
+    "@mice-ai/mice-sdk-client": "workspace:*",
+    "@mice-ai/mice-session": "workspace:*",
+    "@mice-ai/mice-subagent": "workspace:*",
+    "@mice-ai/mice-subprocess": "workspace:*"
+  },
+  "dependencies": {
+    "@mice-ai/mice-brand": "workspace:*",
+    "@mice-ai/schemastery": "workspace:~"
+  },
+  "devDependencies": {
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/cordis-plugin-loader": "workspace:~",
+    "@mice-ai/mice-agent": "workspace:*",
+    "@mice-ai/mice-agent-instructions": "workspace:*",
+    "@mice-ai/mice-app-boot": "workspace:*",
+    "@mice-ai/mice-llm": "workspace:*",
+    "@mice-ai/mice-llm-compat": "workspace:*",
+    "@mice-ai/mice-llm-compat-api-key": "workspace:*",
+    "@mice-ai/mice-loader-smoke": "workspace:*",
+    "@mice-ai/mice-sdk-client": "workspace:*",
+    "@mice-ai/mice-sdk-protocol": "workspace:*",
+    "@mice-ai/mice-session": "workspace:*",
+    "@mice-ai/mice-session-checkpoint-policy": "workspace:*",
+    "@mice-ai/mice-session-persistence-jsonl": "workspace:*",
+    "@mice-ai/mice-session-projection": "workspace:*",
+    "@mice-ai/mice-skill-filesystem": "workspace:*",
+    "@mice-ai/mice-subagent": "workspace:*",
+    "@mice-ai/mice-subprocess": "workspace:*",
+    "@mice-ai/mice-system-prompt": "workspace:*",
+    "@mice-ai/mice-tool-subagent": "workspace:*",
+    "@mice-ai/mice-session-data-persisted": "workspace:*"
+  }
+}

@@ -2,23 +2,23 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import Http from '@deepseek-ai/cordis-plugin-http'
-import { Satori, type Target } from '@deepseek-ai/cordis-plugin-im-core'
-import * as Markdown from '@deepseek-ai/cordis-plugin-im-markdown'
+import { Context } from '@mice-ai/cordis'
+import Http from '@mice-ai/cordis-plugin-http'
+import { Satori, type Target } from '@mice-ai/cordis-plugin-im-core'
+import * as Markdown from '@mice-ai/cordis-plugin-im-markdown'
 import TelegramBot, {
   Config, type TelegramConfig, type TelegramGrant, type TelegramStateTable, type TelegramStateTables, type TelegramStore,
-} from '@deepseek-ai/cordis-plugin-im-adapter-telegram'
+} from '@mice-ai/cordis-plugin-im-adapter-telegram'
 
 /** Bot token and application credentials of the live account; the live suites skip without them. */
-export const token = process.env.DSH_TELEGRAM_BOT_TOKEN
-export const apiId = process.env.DSH_TELEGRAM_API_ID ? Number(process.env.DSH_TELEGRAM_API_ID) : undefined
-export const apiHash = process.env.DSH_TELEGRAM_API_HASH
+export const token = process.env.MICE_TELEGRAM_BOT_TOKEN
+export const apiId = process.env.MICE_TELEGRAM_API_ID ? Number(process.env.MICE_TELEGRAM_API_ID) : undefined
+export const apiHash = process.env.MICE_TELEGRAM_API_HASH
 
 /** The private chat the live suites write into. */
-export const direct: Target = { chat: { id: process.env.DSH_TELEGRAM_USER ?? '5192080494', type: 'direct' } }
+export const direct: Target = { chat: { id: process.env.MICE_TELEGRAM_USER ?? '5192080494', type: 'direct' } }
 /** The group the live suites write into. */
-export const group: Target = { chat: { id: process.env.DSH_TELEGRAM_GROUP ?? '-5308013400', type: 'group' } }
+export const group: Target = { chat: { id: process.env.MICE_TELEGRAM_GROUP ?? '-5308013400', type: 'group' } }
 
 /** A `telegram-store` in one JSON file, so live runs reuse one authorization instead of logging in every time. */
 class FileStore implements TelegramStore {
@@ -58,7 +58,7 @@ class FileStore implements TelegramStore {
 }
 
 /** The live store file (outside the repository). */
-export const storePath = join(tmpdir(), 'dsh-telegram-live-store.json')
+export const storePath = join(tmpdir(), 'mice-telegram-live-store.json')
 
 /**
  * Mount the adapter against the live network and wait until it is online.

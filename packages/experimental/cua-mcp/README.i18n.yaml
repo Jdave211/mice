@@ -5,54 +5,54 @@
 /:
   en: 837f60ce18bd6470
   zh: cb329560601b38a4
-/deepseek-ai-dsh-cua-mcp:
-  en: c0bca87ff2983e2e
-  zh: da83dd66b8feafab
-/deepseek-ai-dsh-cua-mcp/summary:
-  en: bc050868d6516402
-  zh: b87be90c2ad7fe19
-/deepseek-ai-dsh-cua-mcp/table-of-contents:
+/mice-ai-mice-cua-mcp:
+  en: 2acee47ad2d85898
+  zh: cc83f7e47fd46cd3
+/mice-ai-mice-cua-mcp/summary:
+  en: 8e55e56c7760f1c5
+  zh: f685b173a50ab016
+/mice-ai-mice-cua-mcp/table-of-contents:
   en: dcb583a860af8206
   zh: 0a0d02b6e7e4e0b6
-/deepseek-ai-dsh-cua-mcp/use-this-package:
+/mice-ai-mice-cua-mcp/use-this-package:
   en: bbff250eba0f1b89
   zh: 0a618f05cc88ee2b
-/deepseek-ai-dsh-cua-mcp/use-this-package/start-the-server:
-  en: ce44d68f2ede2c0f
-  zh: 1d7bbd8a9aabc7f5
-/deepseek-ai-dsh-cua-mcp/use-this-package/connect-a-client:
-  en: fc36c425dfa01c6a
-  zh: 8c062849d1675e55
-/deepseek-ai-dsh-cua-mcp/use-this-package/what-you-get:
-  en: c263504d27bff382
-  zh: dd468ec9da26b7cf
-/deepseek-ai-dsh-cua-mcp/configuration:
-  en: 3fc42ffbb107d5ac
-  zh: 1fda41e53d3b4c9f
-/deepseek-ai-dsh-cua-mcp/understand-the-implementation:
+/mice-ai-mice-cua-mcp/use-this-package/start-the-server:
+  en: b294529b6dd48f1b
+  zh: 527e4d94ed9eb9b8
+/mice-ai-mice-cua-mcp/use-this-package/connect-a-client:
+  en: 1da406061218ee7c
+  zh: fa9b0e4230c6fff1
+/mice-ai-mice-cua-mcp/use-this-package/what-you-get:
+  en: 5a20f2da98d51fca
+  zh: 4a1ce2aa6e53f4a0
+/mice-ai-mice-cua-mcp/configuration:
+  en: 50beb950bb937c70
+  zh: 2dc207d94a788530
+/mice-ai-mice-cua-mcp/understand-the-implementation:
   en: b9085464a2824e4a
   zh: a2aec87b8d96e9f2
-/deepseek-ai-dsh-cua-mcp/further-exploration:
-  en: 5b8bd3e71ebbb316
-  zh: f1c8b9ae63ce3aac
-/deepseek-ai-dsh-cua-mcp/model-experience:
+/mice-ai-mice-cua-mcp/further-exploration:
+  en: 3e467472a167a068
+  zh: 680045d739b79994
+/mice-ai-mice-cua-mcp/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
-/deepseek-ai-dsh-cua-mcp/model-experience/external-harness-model:
+/mice-ai-mice-cua-mcp/model-experience/external-harness-model:
   en: 75ba5b40dac5fdbc
   zh: 690d784248b15542
-/deepseek-ai-dsh-cua-mcp/model-experience/external-harness-model/what-the-model-sees:
-  en: da0a4a7a05b9cdf6
-  zh: ae730828b5782363
-/deepseek-ai-dsh-cua-mcp/model-experience/external-harness-model/token-effect:
-  en: a1e565f3662c01d9
-  zh: 26467072decb772b
-/deepseek-ai-dsh-cua-mcp/model-experience/external-harness-model/kv-cache-effect:
+/mice-ai-mice-cua-mcp/model-experience/external-harness-model/what-the-model-sees:
+  en: 5d467dce8b8eb5a0
+  zh: 6273e9bc49777396
+/mice-ai-mice-cua-mcp/model-experience/external-harness-model/token-effect:
+  en: 6a8e9d67e4e2fd93
+  zh: be0fc3fcd7e4d703
+/mice-ai-mice-cua-mcp/model-experience/external-harness-model/kv-cache-effect:
   en: 0b0c63281111993b
   zh: 45716a56b5a5ad12
-/deepseek-ai-dsh-cua-mcp/known-limitations-and-deferred-work:
-  en: ff13c4ee1f8df64e
-  zh: 7067dce9e1a1ba06
-/deepseek-ai-dsh-cua-mcp/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-cua-mcp/known-limitations-and-deferred-work:
+  en: c9345ce7f581c89f
+  zh: 4d16b424536a9db5
+/mice-ai-mice-cua-mcp/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 8ec3e73528ddb1a6

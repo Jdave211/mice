@@ -1,5 +1,5 @@
 # Disable the external Session uploader in this local fixture.
-- id: session-log-deepseek
+- id: session-log-compat
   config:
     enabled: false
 

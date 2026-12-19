@@ -6,20 +6,20 @@
  * transport state of its own.
  */
 import { createElement, type ReactNode } from 'react'
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import type { JobId } from '@deepseek-ai/dsh-jobs/types'
-import { IconLayersOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { SessionActivity, SessionActivityStatus } from '@deepseek-ai/dsh-client-ui-session-panel/client'
+import type { Context as ClientContext } from '@mice-ai/cordis'
+import type { JobId } from '@mice-ai/mice-jobs/types'
+import { IconLayersOutlineRegular } from '@mice-ai/mice-client-ui-primitives/client'
+import type { SessionActivity, SessionActivityStatus } from '@mice-ai/mice-client-ui-session-panel/client'
 import { JobsSection } from './JobsSection.tsx'
 import type { JobsSectionInjected } from './JobsSection.tsx'
 import { createJobsSectionStore } from './jobs-store.ts'
-import type { JobView } from '@deepseek-ai/dsh-api-job-controller/client'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-session/client'
+import type { JobView } from '@mice-ai/mice-api-job-controller/client'
+import type {} from '@mice-ai/mice-client-locale/client'
+import type {} from '@mice-ai/mice-client-ui-renderer/client'
+import type {} from '@mice-ai/mice-client-ui-session/client'
 import { en, ja, es, fr, de, ru, pt, NS, zh, type JobKey } from './locales.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@mice-ai/mice-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Background-job list copy. */
     'job': JobKey

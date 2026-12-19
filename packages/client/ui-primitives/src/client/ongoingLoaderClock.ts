@@ -2,7 +2,7 @@
 const LOADER_PERIOD_MS = 1500
 
 /** Custom property carrying the loader's negative animation delay. */
-const PHASE_PROPERTY = '--dsh-state-dot-phase'
+const PHASE_PROPERTY = '--mice-state-dot-phase'
 
 /** Transient attribute whose stylesheet rule suspends the three animations before they re-align. */
 const RESTART_ATTRIBUTE = 'data-state-dot-restart'

@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@mice-ai/cordis'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { act, cleanup, render } from '@testing-library/react'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import { SlotTestRuntime, StaticRemoteAccess } from '@deepseek-ai/dsh-client-test-runtime'
-import type { DirectoryFlowOwnerProps } from '@deepseek-ai/dsh-client-ui-workspace/client'
+import { SlotRegistry } from '@mice-ai/mice-client-ui-renderer/client'
+import { SlotTestRuntime, StaticRemoteAccess } from '@mice-ai/mice-client-test-runtime'
+import type { DirectoryFlowOwnerProps } from '@mice-ai/mice-client-ui-workspace/client'
 import { apply, inject } from '../src/client/index.ts'
 import { NativeDirectoryFlow } from '../src/client/flow.ts'
 import { apply as nodeApply } from '../src/index.ts'
@@ -104,7 +104,7 @@ describe('directory-picker-native client half', () => {
   it.each(['win32', 'darwin'] as const)('consumes the actual Desktop preload directory bridge on %s', async (platform) => {
     vi.spyOn(process, 'platform', 'get').mockReturnValue(platform)
     vi.resetModules()
-    vi.stubGlobal('location', new URL('dsh-app://app/'))
+    vi.stubGlobal('location', new URL('mice-app://app/'))
     vi.stubGlobal('navigation', new EventTarget())
     // Desktop's preload is typechecked by its own compiler program.
     const preload = '../../../../apps/desktop/src/preload-app.ts'
@@ -116,13 +116,13 @@ describe('directory-picker-native client half', () => {
     runtime.renderRoot()
     const injected = (runtime.factoryOf('directory.browser.native').inject as () => { pick: () => Promise<string | null> })()
     await expect(injected.pick()).resolves.toBe('/desktop/workspace')
-    expect(desktopIpc.invoke).toHaveBeenCalledExactlyOnceWith('dsh-desktop:directory-pick')
+    expect(desktopIpc.invoke).toHaveBeenCalledExactlyOnceWith('mice-desktop:directory-pick')
     expect(pickDirectory).not.toHaveBeenCalled()
   })
 
   it('uses the desktop bridge without calling the Host and preserves cancellation and errors', async () => {
     const pick = vi.fn<() => Promise<string | null>>().mockResolvedValue('/desktop/workspace')
-    vi.stubGlobal('__DSH_DIRECTORY_PICKER__', { pick })
+    vi.stubGlobal('__MICE_DIRECTORY_PICKER__', { pick })
     const { runtime, pickDirectory } = await runtimeBench()
     await runtime.mount({ inject: [...inject], apply })
     await runtime.root.declare({}, () => null)

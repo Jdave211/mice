@@ -1,9 +1,9 @@
 /**
- * @deepseek-ai/dsh-local — the small-model local profile bundle.
+ * @mice-ai/mice-local — the small-model local profile bundle.
  * The package's substance is `cordis.patch.yml`, declared by the
- * `dsh.bundle.patch` manifest field and resolved by the profile composer;
+ * `mice.bundle.patch` manifest field and resolved by the profile composer;
  * this module carries no runtime interface.
- * @module @deepseek-ai/dsh-local
+ * @module @mice-ai/mice-local
  */
 
 export {}

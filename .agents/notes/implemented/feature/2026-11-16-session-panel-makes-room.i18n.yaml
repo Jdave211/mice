@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-11-16-session-panel-makes-room.md
 /agent-note-the-transcript-moves-aside-for-the-docked-session-panel:
-  en: e70c9ec483c744d7
-  zh: 022406f7ffae63a1
+  en: 760641a8fee10b7c
+  zh: 15ba51eec3b6c23a
 /agent-note-the-transcript-moves-aside-for-the-docked-session-panel/problem:
-  en: 5cab4a0fb9ad60c2
-  zh: 074a63beaad1aa55
+  en: f86dab0b79df193f
+  zh: 7c9df3e0f1a9c05f
 /agent-note-the-transcript-moves-aside-for-the-docked-session-panel/decision:
   en: 2120aa7bf642ec99
   zh: af7493fa21357df0
 /agent-note-the-transcript-moves-aside-for-the-docked-session-panel/decision/the-body-owns-the-room-and-the-panel-asks-for-it:
-  en: 25403b12027f70d7
-  zh: cde063a0b9fef5be
+  en: 4506c9f847563826
+  zh: c66ef2feade775df
 /agent-note-the-transcript-moves-aside-for-the-docked-session-panel/decision/one-probe-whose-answer-does-not-depend-on-the-room-made:
-  en: ba265fbc4fd08cdc
-  zh: ef60dbca65849e15
+  en: dc1aaca2830350e5
+  zh: 1317d6b459e78469
 /agent-note-the-transcript-moves-aside-for-the-docked-session-panel/decision/width-handles-beside-the-docked-panel:
   en: f474cd213b7d7d90
   zh: c2a67709e43af311

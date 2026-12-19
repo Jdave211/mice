@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 /** The message control, the Session notice, and the bundle details with the voice preference as the user sees them. */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import type { MessageId } from '@deepseek-ai/dsh-api-remotes/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { bindSnapshotSelector, makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import type { ReadAloudStatus } from '@deepseek-ai/dsh-read-aloud/types'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { MessageId } from '@mice-ai/mice-api-remotes/client'
+import { createSnapshotStore } from '@mice-ai/mice-client-store'
+import { bindSnapshotSelector, makeTranslate } from '@mice-ai/mice-client-test-runtime'
+import type { ReadAloudStatus } from '@mice-ai/mice-read-aloud/types'
+import type { SessionId } from '@mice-ai/mice-session/types'
 import { afterEach, expect, it, vi } from 'vitest'
 import { ReadAloudAction, type ReadAloudActionProps } from '../src/client/ReadAloudAction.tsx'
 import { ReadAloudNotice, type ReadAloudNoticeProps } from '../src/client/ReadAloudNotice.tsx'
@@ -138,21 +138,21 @@ it('states the billing and the supported languages and links the speech synthesi
   expect(screen.getByText(zh['settings.languages'])).toBeTruthy()
   const link = screen.getByRole('link', { name: '语音合成指南' })
   expect([link.getAttribute('href'), link.getAttribute('target'), link.getAttribute('rel')])
-    .toEqual(['https://api-docs.deepseek.com/zh-cn/guides/tts', '_blank', 'noopener noreferrer'])
+    .toEqual(['https://api-docs.mice.ai/zh-cn/guides/tts', '_blank', 'noopener noreferrer'])
   expect(screen.queryByRole('status')).toBeNull()
 })
 
 it('explains a hidden control and offers sign-in only while the account entry exists', () => {
   const signedOut = settings({ state: 'sign-in-required', synthesis: SYNTHESIS })
   expect(screen.getByRole('status').textContent).toContain(zh['settings.signInRequired'])
-  fireEvent.click(screen.getByRole('button', { name: '登录 DeepSeek' }))
+  fireEvent.click(screen.getByRole('button', { name: '登录 Mice' }))
   expect(signedOut.signIn).toHaveBeenCalledOnce()
   // The voice can be chosen before a credential exists; hearing it cannot.
   expect(screen.getByRole<HTMLSelectElement>('combobox', { name: '音色' }).disabled).toBe(false)
   expect(screen.getByRole<HTMLButtonElement>('button', { name: '试听' }).disabled).toBe(true)
   cleanup()
   settings({ state: 'sign-in-required', synthesis: SYNTHESIS }, false)
-  expect(screen.queryByRole('button', { name: '登录 DeepSeek' })).toBeNull()
+  expect(screen.queryByRole('button', { name: '登录 Mice' })).toBeNull()
   cleanup()
   settings({ state: 'unavailable' })
   expect(screen.getByRole('status').textContent).toBe(zh['settings.unavailable'])

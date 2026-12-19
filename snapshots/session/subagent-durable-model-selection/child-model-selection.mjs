@@ -8,7 +8,7 @@ export const inject = ['tools', 'subagents', 'agents', 'sessions', 'sessionPersi
 
 /**
  * Switch the persisted child's model after its initial activation has closed.
- * @param {import('@deepseek-ai/cordis').Context} ctx - Scenario host context.
+ * @param {import('@mice-ai/cordis').Context} ctx - Scenario host context.
  */
 export function apply(ctx) {
   ctx.on('tools/execute', async (exec, next) => {
@@ -17,8 +17,8 @@ export function apply(ctx) {
     const root = exec.agent
     assert(root)
     const signal = exec.signal
-    const initial = { provider: 'deepseek-official', model: 'deepseek-v4-pro' }
-    const selected = { provider: 'deepseek-official', model: 'deepseek-v4-flash' }
+    const initial = { provider: 'compat-official', model: 'compat-v4-pro' }
+    const selected = { provider: 'compat-official', model: 'compat-v4-flash' }
     const child = await ctx.subagents.startActivation({
       provider: 'spawn', parent: root, label: 'Selected child', delivery: 'caller', signal,
       agentOptions: initial,

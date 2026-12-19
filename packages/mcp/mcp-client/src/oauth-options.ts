@@ -1,6 +1,6 @@
 /** Configuration for explicit MCP OAuth authorization. */
-import z from '@deepseek-ai/schemastery'
-import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
+import z from '@mice-ai/schemastery'
+import { MAX_TIMER_DELAY_MS } from '@mice-ai/mice-timeout'
 
 /** One server's credential identity and authorization budgets. */
 export interface McpOAuthConfig {
@@ -8,8 +8,12 @@ export interface McpOAuthConfig {
   credentialKey: string
   /** Pre-registered public client; omission enables explicit dynamic registration. */
   clientId?: string
+  /** Credential reference for a registered client's secret; omit for public PKCE clients. */
+  clientSecretRef?: string
   /** Requested scope; omission uses the server's challenge. */
   scope?: string
+  /** Human-readable client name sent to the authorization server and shown on the callback page (default "Mice"). */
+  clientName: string
   /** Deadline for each authorization-server request, in milliseconds (default 10000). */
   requestTimeoutMs: number
   /** Deadline through the browser callback and token exchange, in milliseconds (default 600000). */
@@ -23,7 +27,9 @@ export type McpOAuthConfigInput = Pick<McpOAuthConfig, 'credentialKey'> & Partia
 export const OAuthSchema: z<McpOAuthConfigInput, McpOAuthConfig> = z.object({
   credentialKey: z.string().pattern(/^mcp-client\//).required(),
   clientId: z.string().pattern(/\S/),
+  clientSecretRef: z.string().pattern(/^[A-Za-z_][A-Za-z0-9_]*$/u),
   scope: z.string(),
+  clientName: z.string().min(1).default('Mice'),
   requestTimeoutMs: z.number().min(1).max(MAX_TIMER_DELAY_MS).default(10_000),
   authorizationTimeoutMs: z.number().min(1).max(MAX_TIMER_DELAY_MS).default(600_000),
 })

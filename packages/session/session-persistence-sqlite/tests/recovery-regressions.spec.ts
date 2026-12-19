@@ -5,15 +5,15 @@ import { mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import { SessionId, SessionSeq, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionHeader } from '@deepseek-ai/dsh-session'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { SessionPersistenceCorruptionError } from '@deepseek-ai/dsh-session-persistence'
+import { SessionId, SessionSeq, SESSION_FORMAT_VERSION } from '@mice-ai/mice-session'
+import type { SessionEvent, SessionHeader } from '@mice-ai/mice-session'
+import { createUserMessage } from '@mice-ai/mice-llm'
+import { SessionPersistenceCorruptionError } from '@mice-ai/mice-session-persistence'
 import { sqliteLogs, forkSession } from './fixtures/store.ts'
 import { persistenceFixture } from './fixtures/persistence.ts'
 
 async function fixture(recovery?: 'replace' | 'report') {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-sqlite-recovery-'))
+  const root = await mkdtemp(join(tmpdir(), 'mice-sqlite-recovery-'))
   const path = join(root, 'sessions.sqlite')
   const logs = sqliteLogs(path, root, recovery === undefined ? {} : { recovery })
   onTestFinished(async () => { try { await logs.close() } finally { await rm(root, { recursive: true, force: true }) } })
@@ -44,7 +44,7 @@ it('reports a lock as locked, never as corruption, and refuses nothing on close'
 })
 
 it('reports a live writer instead of replacing its database, on every platform', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-sqlite-locked-')), path = join(root, 'sessions.sqlite')
+  const root = await mkdtemp(join(tmpdir(), 'mice-sqlite-locked-')), path = join(root, 'sessions.sqlite')
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   const reportRecovery = vi.fn<(detail: string) => void>()
   const logs = sqliteLogs(path, root, { reportRecovery })

@@ -1,0 +1,6 @@
+- group "模型与推理等级":
+  - menu "模型":
+    - group "Mice API":
+      - text: Mice API
+      - menuitemradio "Messages Flash" [checked]
+      - menuitemradio "Mice-V4-Pro"

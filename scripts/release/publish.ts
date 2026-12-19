@@ -187,7 +187,7 @@ export async function publishRelease(familyId: string, directory: string, distTa
     return { tarball, ...packedIdentity(tarball) }
   })
   for (const member of order) {
-    if (member.name !== '@deepseek-ai/dsh-cua-macos') continue
+    if (member.name !== '@mice-ai/mice-cua-macos') continue
     await verifyCuaHelperTarball(member.tarball, { sourceDigest: cuaHelperSourceDigest(resolve(import.meta.dirname, '../..')) })
   }
   if (distTag !== undefined) {
@@ -234,7 +234,7 @@ async function main(): Promise<void> {
     allowPositionals: false,
   })
   if (values.family === undefined || values.from === undefined) {
-    throw new Error('usage: publish.ts --family <dsh|vendor> --from <packed directory> [--dist-tag <tag>]')
+    throw new Error('usage: publish.ts --family <mice|vendor> --from <packed directory> [--dist-tag <tag>]')
   }
   await publishRelease(values.family, resolve(process.cwd(), values.from), values['dist-tag'])
 }

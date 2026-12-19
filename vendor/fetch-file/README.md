@@ -5,7 +5,7 @@ Fetch for `file:` URLs.
 ## Usage
 
 ```ts
-import fetchFile from '@deepseek-ai/cordis-fetch-file';
+import fetchFile from '@mice-ai/cordis-fetch-file';
 
 const response = await fetchFile('file:///path/to/file.txt');
 ```

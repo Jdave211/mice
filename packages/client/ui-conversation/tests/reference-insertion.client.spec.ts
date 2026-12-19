@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 /** Reference insertion from outside the composer follows Session, submission, and disposal state. */
 import { expect, it, onTestFinished, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import type { SessionSnapshot } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { Context } from '@mice-ai/cordis'
+import type { SessionSnapshot } from '@mice-ai/mice-api-session-controller/client'
+import type { SessionId } from '@mice-ai/mice-session/types'
 import type { ComposerBlock } from '../src/client/contract/composer-blocks.ts'
 import type { ReferenceInsert } from '../src/client/contract/draft-editor.ts'
 import type { SubmitOutcome } from '../src/client/contract/input.ts'

@@ -3,32 +3,32 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-05-prompt-variables-and-tool-guidance-ownership.md
 /agent-note-prompt-variables-and-tool-guidance-ownership:
-  en: 6f8b4a9d26ab3e50
-  zh: 9741e5718e647f0a
+  en: 2c17ac27c1a34bd5
+  zh: efe1909cae7b6c1a
 /agent-note-prompt-variables-and-tool-guidance-ownership/problem:
-  en: 8ccef8fbd9260dfe
-  zh: 106b2bafe969c676
+  en: 0e715e3827e99f47
+  zh: 2acc226de7d9ce69
 /agent-note-prompt-variables-and-tool-guidance-ownership/decision:
   en: 8d3c456a97365869
   zh: 983421e09cc90d5e
 /agent-note-prompt-variables-and-tool-guidance-ownership/decision/assemble-context:
-  en: 46e67248692e333a
-  zh: 51c5f2c6152c94d7
+  en: c2b35437b59dd0ca
+  zh: 8e7a63ac25b16751
 /agent-note-prompt-variables-and-tool-guidance-ownership/decision/prompt-variables:
-  en: dc41d226f111d574
-  zh: c6242bf30b2ed61c
+  en: b3613fc884069d89
+  zh: 8a468b8b9dc9f310
 /agent-note-prompt-variables-and-tool-guidance-ownership/decision/persona-as-the-order-0-section:
-  en: c2d32c0ac5d28759
-  zh: 59cd252ba6da6e59
+  en: c2d62d174d548ef7
+  zh: 977a67ae1aa5e2a8
 /agent-note-prompt-variables-and-tool-guidance-ownership/decision/tool-guidance-ownership:
   en: 308c0d2ef4e41f56
   zh: d38f84a517da20df
 /agent-note-prompt-variables-and-tool-guidance-ownership/decision/the-subagent-conversation-history-descriptor:
-  en: 1cb9644f22918749
-  zh: fb9fdee133159ab2
+  en: 0197395fbba7d54d
+  zh: 2b972c1c5456970b
 /agent-note-prompt-variables-and-tool-guidance-ownership/alternatives-considered:
-  en: 9a114359d2e8988b
-  zh: ce39453408b2af7f
+  en: 7028a191760b951e
+  zh: 7d82a6b598bfcd61
 /agent-note-prompt-variables-and-tool-guidance-ownership/out-of-scope:
   en: 06169acd6e002300
   zh: 605cf02f81df48bc

@@ -7,36 +7,36 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import { createUnpublishedSession, MemorySessionDataService, unsupportedInbox, unsupportedModel } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import EnvironmentRegistry from '@deepseek-ai/dsh-environment'
-import * as LocalEnvironment from '@deepseek-ai/dsh-environment-local'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import LocalJobRegistry from '@deepseek-ai/dsh-jobs-local'
-import LlmRuntime, { LlmAdapter, ToolCallId, type GenerateOptions, type LlmModelInfo, type LlmResolvedModelInfo, type StreamChunk } from '@deepseek-ai/dsh-llm'
-import LocalSandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import LocalSubprocess from '@deepseek-ai/dsh-subprocess-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as ToolFs from '@deepseek-ai/dsh-tool-fs'
-import * as NativeRoot from '@deepseek-ai/dsh-tool-registry-native'
-import LocalAttachmentStore from '@deepseek-ai/dsh-attachment-local'
-import LocalBashExecutor from '@deepseek-ai/dsh-bash-local'
-import * as ShellEnv from '@deepseek-ai/dsh-shell-env'
-import * as ToolBash from '@deepseek-ai/dsh-tool-bash'
-import * as ToolFsSearch from '@deepseek-ai/dsh-tool-fs-search'
-import * as ToolJobs from '@deepseek-ai/dsh-tool-jobs'
-import ToolRuntime, { defineTool } from '@deepseek-ai/dsh-tools'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
+import { Context } from '@mice-ai/cordis'
+import Include from '@mice-ai/cordis-plugin-include'
+import Loader from '@mice-ai/cordis-plugin-loader'
+import AgentRegistry, { type Agent } from '@mice-ai/mice-agent'
+import { createUnpublishedSession, MemorySessionDataService, unsupportedInbox, unsupportedModel } from '@mice-ai/mice-agent-loop-testkit'
+import { brandString } from '@mice-ai/mice-brand'
+import EnvironmentRegistry from '@mice-ai/mice-environment'
+import * as LocalEnvironment from '@mice-ai/mice-environment-local'
+import LocalFileSystem from '@mice-ai/mice-fs-local'
+import LocalJobRegistry from '@mice-ai/mice-jobs-local'
+import LlmRuntime, { LlmAdapter, ToolCallId, type GenerateOptions, type LlmModelInfo, type LlmResolvedModelInfo, type StreamChunk } from '@mice-ai/mice-llm'
+import LocalSandbox from '@mice-ai/mice-sandbox-local'
+import SandboxPolicy from '@mice-ai/mice-sandbox-policy'
+import type { SessionId } from '@mice-ai/mice-session'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import LocalSubprocess from '@mice-ai/mice-subprocess-local'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import * as ToolFs from '@mice-ai/mice-tool-fs'
+import * as NativeRoot from '@mice-ai/mice-tool-registry-native'
+import LocalAttachmentStore from '@mice-ai/mice-attachment-local'
+import LocalBashExecutor from '@mice-ai/mice-bash-local'
+import * as ShellEnv from '@mice-ai/mice-shell-env'
+import * as ToolBash from '@mice-ai/mice-tool-bash'
+import * as ToolFsSearch from '@mice-ai/mice-tool-fs-search'
+import * as ToolJobs from '@mice-ai/mice-tool-jobs'
+import ToolRuntime, { defineTool } from '@mice-ai/mice-tools'
+import WorkingDirectory from '@mice-ai/mice-working-directory'
 import * as ToolEnvironment from '../src/index.ts'
 
-const daemon = fileURLToPath(import.meta.resolve('@deepseek-ai/dsh-environment/src/daemon-entry.ts'))
+const daemon = fileURLToPath(import.meta.resolve('@mice-ai/mice-environment/src/daemon-entry.ts'))
 
 /** 1x1 red PNG. */
 const PNG_1X1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC', 'base64')
@@ -113,7 +113,7 @@ interface Booted {
 }
 
 async function boot(): Promise<Booted> {
-  root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-tool-environment-loader-')))
+  root = await realpath(await mkdtemp(join(tmpdir(), 'mice-tool-environment-loader-')))
   const local = join(root, 'local')
   const remote = join(root, 'remote')
   const { mkdir } = await import('node:fs/promises')
@@ -136,7 +136,7 @@ async function boot(): Promise<Booted> {
     '- name: cordis:tools',
     '- name: cordis:agent',
     '- name: cordis:llm', '- name: cordis:vision',
-    '- name: cordis:attachments', '  config:', `    dshHome: ${JSON.stringify(join(root, 'home'))}`,
+    '- name: cordis:attachments', '  config:', `    miceHome: ${JSON.stringify(join(root, 'home'))}`,
     '- name: cordis:fs-local', '  config:', `    cwd: ${JSON.stringify(local)}`,
     '- name: cordis:working-directory', '  config:', `    defaultDirectory: ${JSON.stringify(local)}`,
     '- name: cordis:tool-fs',

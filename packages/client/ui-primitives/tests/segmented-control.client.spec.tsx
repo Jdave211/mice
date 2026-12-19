@@ -2,7 +2,7 @@
 /** The segmented control is a tablist whose selection the owner holds. */
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { SegmentedControl } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { SegmentedControl } from '@mice-ai/mice-client-ui-primitives/client'
 
 afterEach(cleanup)
 
@@ -139,8 +139,8 @@ describe('SegmentedControl', () => {
   it('places the sliding indicator by selected index and option count', () => {
     mount('import')
     const list = screen.getByRole('tablist')
-    expect(list.style.getPropertyValue('--dsh-segment-count')).toBe('3')
-    expect(list.style.getPropertyValue('--dsh-segment-index')).toBe('2')
+    expect(list.style.getPropertyValue('--mice-segment-count')).toBe('3')
+    expect(list.style.getPropertyValue('--mice-segment-index')).toBe('2')
   })
 
   it('keeps a caller class alongside its own so a render site can place it', () => {

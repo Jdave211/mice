@@ -2,7 +2,7 @@
  * Optional local embedding provider for Mice memory. Calls the local Ollama
  * `/api/embed` endpoint with the configured embedding model and never downloads
  * a model; a missing or failed embedding model leaves memory on FTS5 fallback.
- * @module @deepseek-ai/dsh-local-tui/embedding
+ * @module @mice-ai/mice-local-tui/embedding
  */
 
 /** Embedding provider used by the hybrid local memory store. */
@@ -187,12 +187,10 @@ export function decodeVector(blob: Uint8Array): Float32Array {
  * @returns configured provider, or undefined when no embedding model is set.
  */
 export function createEmbeddingFromEnv(env: NodeJS.ProcessEnv = process.env): OllamaEmbeddingProvider | undefined {
-  const model = (env.MICE_EMBED_MODEL ?? env.DSH_EMBED_MODEL ?? '').trim()
+  const model = (env.MICE_EMBED_MODEL ?? '').trim()
   if (model === '') return undefined
   const baseURL = env.MICE_OLLAMA_URL
-    ?? env.DSH_OLLAMA_URL
     ?? env.MICE_LOCAL_BASE_URL
-    ?? env.DSH_LOCAL_BASE_URL
     ?? 'http://127.0.0.1:11434'
   return new OllamaEmbeddingProvider({ baseURL, model })
 }

@@ -2,18 +2,18 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write python/sdk-runtime/README.md
-/deepseek-harness-runtime-bin:
-  en: 1ea1d8e6d2c14b02
-  zh: 8e0b9903158667a1
-/deepseek-harness-runtime-bin/installed-commands-and-artifacts:
-  en: 563f5f522d3b6240
-  zh: fbaf5fab6dfb68ac
-/deepseek-harness-runtime-bin/python-module-api:
-  en: 78a200e328d96637
-  zh: f3b7a0b69b7a39e0
-/deepseek-harness-runtime-bin/packaged-profile-resolution:
-  en: d7acc2c43da2cff4
-  zh: 38bdc89484c2b41c
-/deepseek-harness-runtime-bin/build-and-distribution:
-  en: 2512cd7c3624ef6e
-  zh: 455f6a528e5f9d61
+/mice-runtime-bin:
+  en: 73f7557ec17c1f7f
+  zh: 66b45e3456492483
+/mice-runtime-bin/installed-commands-and-artifacts:
+  en: e12a2b0e8e007157
+  zh: 2a6c380b3c5a9b25
+/mice-runtime-bin/python-module-api:
+  en: c95d028a056db262
+  zh: 984114f438db2b12
+/mice-runtime-bin/packaged-profile-resolution:
+  en: 910d88a9b726e523
+  zh: 1935e3b777a37dbb
+/mice-runtime-bin/build-and-distribution:
+  en: 1753d1b379104df7
+  zh: 1d44ac85ba1429db

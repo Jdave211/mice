@@ -28,13 +28,13 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ChangeEvent, ReactNode } from 'react'
-import type { CredentialInfo, LlmNativeAuth, SettingsNamespaceView, SettingsPathOpView } from '@deepseek-ai/dsh-api-remotes/client'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
-import { Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { CredentialInfo, LlmNativeAuth, SettingsNamespaceView, SettingsPathOpView } from '@mice-ai/mice-api-remotes/client'
+import type { JsonValue } from '@mice-ai/mice-util-values'
+import { Tooltip } from '@mice-ai/mice-client-ui-primitives/client'
 import {
-  DeepSeekModelsEditor, modelDrafts, validateDeepSeekModels,
-} from './DeepSeekModelsEditor.tsx'
-import type { DeepSeekModelsValidationFailure } from './DeepSeekModelsEditor.tsx'
+  MiceModelsEditor, modelDrafts, validateMiceModels,
+} from './MiceModelsEditor.tsx'
+import type { MiceModelsValidationFailure } from './MiceModelsEditor.tsx'
 import { apiKeyFailure } from './apiKey.ts'
 import { EditorFooter } from './EditorFooter.tsx'
 import { FoldSection } from './FoldSection.tsx'
@@ -53,7 +53,7 @@ import { RetryPolicyEditor, retryPolicyDefaults, retryPolicyFailure } from './Re
 import styles from './ModelsSection.module.css'
 
 /** Per-adapter-family curated field sets (unknown namespaces get the hint alone). */
-type EditorLayout = 'deepseek' | 'pi-ai' | 'unknown'
+type EditorLayout = 'compat' | 'pi-ai' | 'unknown'
 
 
 
@@ -172,7 +172,7 @@ export function pathOps(
 
 /** The editor layout the serving adapter's namespace selects. */
 function layoutOf(ns: string): EditorLayout {
-  if (ns === 'llm-deepseek') return 'deepseek'
+  if (ns === 'llm-compat') return 'compat'
   if (ns === 'llm-pi-ai') return 'pi-ai'
   return 'unknown'
 }
@@ -278,8 +278,8 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
   const probeApi = stringAt(draft, 'api') ?? stringAt(fallback, 'api')
   const reasoning = protocolReasoningLevels(probeApi, schemaReasoningLevels)
   const editsReasoning = reasoning.levels.length > 0
-  const validateModels = (value: unknown): DeepSeekModelsValidationFailure | ReasoningEffortsFailure | undefined =>
-    validateDeepSeekModels(value)
+  const validateModels = (value: unknown): MiceModelsValidationFailure | ReasoningEffortsFailure | undefined =>
+    validateMiceModels(value)
     ?? (editsReasoning ? validateReasoningEfforts(value, reasoning.levelsOnly ? reasoning.levels : undefined) : undefined)
   // Inherited models are checked too where the protocol narrows their levels:
   // switching an inherited route's protocol must not write a route its own models break.
@@ -497,9 +497,9 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
    * narrowed so the per-family branches below are total: an unknown namespace
    * renders the hint instead and never reaches this body.
    */
-  const curatedFields = (family: 'deepseek' | 'pi-ai'): ReactNode => {
+  const curatedFields = (family: 'compat' | 'pi-ai'): ReactNode => {
     // What a hand-declared route names for itself and nothing else can supply.
-    // A whole-section `llm-deepseek` profile is a composition fact with no
+    // A whole-section `llm-compat` profile is a composition fact with no
     // per-route identity for its schema to carry, hence the family test.
     const ownsIdentity = family === 'pi-ai' && props.declared === true
     const customModels = schema.getPath(draft, ['models'])
@@ -509,7 +509,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
     const defaultMaxTokens = schema.getPath(fallback, ['maxTokens'])
     const defaultInput = schema.getPath(fallback, ['defaultInput'])
     const baseURL = stringAt(fallback, 'baseURL') ?? props.defaultBaseURL
-    const endpointHint = family === 'deepseek' ? t('deepSeekEndpointHint')
+    const endpointHint = family === 'compat' ? t('miceEndpointHint')
       : baseURL === undefined && endpointEnv.length > 0 ? t('baseUrlEnvironment').replace('{env}', () => endpointEnv.join(', ')) : undefined
     /** What both family editors take: the rows, whose layer owns them, and the two writes. */
     const catalogProps = {
@@ -559,11 +559,11 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
           && (
             <>
               {/* Both families edit the same rows through the same contract; only
-                  the extras differ — DeepSeek's inherited capacities, pi-ai's
+                  the extras differ — Mice's inherited capacities, pi-ai's
                   endpoint interrogation. */}
-              {family === 'deepseek'
+              {family === 'compat'
                 ? (
-                  <DeepSeekModelsEditor
+                  <MiceModelsEditor
                     {...catalogProps}
                     defaultContextWindow={typeof defaultContextWindow === 'number'
                       ? defaultContextWindow
@@ -618,8 +618,8 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
                     className={styles['input']}
                     type="text"
                     value={stringAt(draft, 'baseURL') ?? ''}
-                    placeholder={family === 'deepseek'
-                      ? t('deepSeekBaseUrl')
+                    placeholder={family === 'compat'
+                      ? t('miceBaseUrl')
                       : baseURL === undefined ? t(endpointEnv.length > 0 ? 'baseUrlConfigured' : 'baseUrlDefault')
                         : t('baseUrlPlaceholder').replace('{url}', () => baseURL)}
                     aria-describedby={endpointHint === undefined ? undefined : `${props.provider}-endpoint-hint`}

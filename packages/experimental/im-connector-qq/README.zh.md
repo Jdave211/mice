@@ -3,13 +3,13 @@ description: "IM 接入的 QQ 官方机器人：qq 平台、扫码绑定机器�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-im-connector-qq
+# @mice-ai/mice-im-connector-qq
 
 [English](README.md) | 中文
 
 ## 概述
 
-通过 [`@deepseek-ai/dsh-im-connector`](../im-connector/README.zh.md) 运行 QQ 官方机器人。插件注册 `qq` 平台：每个机器人以自己的应用运行一个 [`@deepseek-ai/cordis-plugin-im-adapter-qq`](../../../vendor/im/adapter-qq/src/index.ts) 实例。用户用手机 QQ 扫码即可绑定机器人；就绪检查报告平台是否接受机器人的凭据。
+通过 [`@mice-ai/mice-im-connector`](../im-connector/README.zh.md) 运行 QQ 官方机器人。插件注册 `qq` 平台：每个机器人以自己的应用运行一个 [`@mice-ai/cordis-plugin-im-adapter-qq`](../../../vendor/im/adapter-qq/src/index.ts) 实例。用户用手机 QQ 扫码即可绑定机器人；就绪检查报告平台是否接受机器人的凭据。
 
 ## 目录
 
@@ -25,11 +25,11 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用方式
 
-在 IM 接入之后挂载本插件，并同时挂载 `@deepseek-ai/cordis-plugin-http` 和 `@deepseek-ai/cordis-plugin-im-core`。插件没有配置项。
+在 IM 接入之后挂载本插件，并同时挂载 `@mice-ai/cordis-plugin-http` 和 `@mice-ai/cordis-plugin-im-core`。插件没有配置项。
 
 ```yaml
 - id: im-connector-qq
-  name: '@deepseek-ai/dsh-im-connector-qq'
+  name: '@mice-ai/mice-im-connector-qq'
 ```
 
 ### 机器人选项
@@ -47,7 +47,7 @@ kind: "package-reference"
 
 ### 扫码绑定机器人
 
-`ctx.imConnector.provision({ platform: 'qq', label, options, access, interaction })` 创建一个绑定任务，并发送一条通知，其 `url` 是绑定页面。界面把 URL 显示为供手机 QQ 扫描的二维码和链接。用户完成之前任务过期时，本次运行会创建新任务并发送带新页面的通知，直到请求的信号中止。用户绑定机器人后，IM 接入以该机器人的凭据保存它，以扫码用户的 open id 作为 `owner`；传 `admitOwner: true` 时同时把 owner 加入 `access.users`。页面以 source `dsh-qqbot` 标识本接入。
+`ctx.imConnector.provision({ platform: 'qq', label, options, access, interaction })` 创建一个绑定任务，并发送一条通知，其 `url` 是绑定页面。界面把 URL 显示为供手机 QQ 扫描的二维码和链接。用户完成之前任务过期时，本次运行会创建新任务并发送带新页面的通知，直到请求的信号中止。用户绑定机器人后，IM 接入以该机器人的凭据保存它，以扫码用户的 open id 作为 `owner`；传 `admitOwner: true` 时同时把 owner 加入 `access.users`。页面以 source `mice-qqbot` 标识本接入。
 
 用户已有凭据的机器人通过 `ctx.imConnector.create` 以 AppID 和 AppSecret 创建。
 
@@ -102,7 +102,7 @@ kind: "package-reference"
 
 <a id="known-limitations-and-deferred-work"></a>
 
-以下约束适用于 `@deepseek-ai/dsh-im-connector-qq`：
+以下约束适用于 `@mice-ai/mice-im-connector-qq`：
 
 - **绑定接口没有公开文档** — 流程沿用平台自己的扫码绑定客户端，平台一侧的变化需要这里同步修改。
 - **不检查网关 intents** — 平台不提供读取应用已获授权 intents 的接口；应用缺少群聊或单聊消息 intents 时，机器人仍报告 `ready`，并在网关连接时失败。

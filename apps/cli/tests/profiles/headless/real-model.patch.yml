@@ -6,15 +6,15 @@
 - id: headless-runner
   disabled: true
 
-- id: llm-deepseek
+- id: llm-compat
   config:
     thinking: enabled
     reasoningEffort: max
     models:
-      - id: deepseek-v4-pro
+      - id: compat-v4-pro
         contextWindow: 128000
         maxTokens: 8192
-      - id: deepseek-v4-flash
+      - id: compat-v4-flash
         contextWindow: 128000
         maxTokens: 8192
 
@@ -22,17 +22,17 @@
   config:
     agents:
       - id: main
-        provider: deepseek-official
-        model: deepseek-v4-flash
+        provider: compat-official
+        model: compat-v4-flash
         cwd: !!js process.cwd()
 
 - id: session-persistence-jsonl
   config:
     root: './.sessions'
-    compression: !!js "process.env.DSH_SNAPSHOT === undefined ? 'zstd' : 'none'"
+    compression: !!js "process.env.MICE_SNAPSHOT === undefined ? 'zstd' : 'none'"
 
 - id: sandbox-policy
   inject: []
   config:
-    mode: !!js process.env.DSH_PERMISSION_MODE ?? 'workspace-write'
+    mode: !!js process.env.MICE_PERMISSION_MODE ?? 'workspace-write'
     workspaceRoot: !!js process.cwd()

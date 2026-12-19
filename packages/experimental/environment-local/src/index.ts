@@ -1,13 +1,13 @@
 /** Local provider: contributes a managed Node execution process to the shared registry. */
 import { fileURLToPath } from 'node:url'
 import { isAbsolute } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import schema from '@deepseek-ai/schemastery'
+import type { Context } from '@mice-ai/cordis'
+import schema from '@mice-ai/schemastery'
 import { z } from 'zod'
-import type { EnvironmentTransport } from '@deepseek-ai/dsh-environment'
-import { resolveRgPath } from '@deepseek-ai/dsh-util-ripgrep'
+import type { EnvironmentTransport } from '@mice-ai/mice-environment'
+import { resolveRgPath } from '@mice-ai/mice-util-ripgrep'
 import { daemonLaunchArgv } from './launch.ts'
-import type {} from '@deepseek-ai/dsh-subprocess'
+import type {} from '@mice-ai/mice-subprocess'
 
 /** Cordis plugin name. */
 export const name = 'environment-local'
@@ -58,7 +58,7 @@ const configSchema = z.object({
  */
 export function apply(ctx: Context, config: Config): void {
   const resolved = configSchema.parse(config)
-  const daemon = resolved.daemon ?? fileURLToPath(import.meta.resolve('@deepseek-ai/dsh-environment/daemon.js'))
+  const daemon = resolved.daemon ?? fileURLToPath(import.meta.resolve('@mice-ai/mice-environment/daemon.js'))
   const transport: EnvironmentTransport = {
     async open(context) {
       const executable = await ctx.subprocess.resolveExecutable(resolved.node, undefined, context.signal)

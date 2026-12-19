@@ -7,33 +7,33 @@ import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import { createUnpublishedSession, MemorySessionDataService, unsupportedInbox, unsupportedModel } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import EnvironmentRegistry from '@deepseek-ai/dsh-environment'
-import { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { PtcRuntime, type PtcRunRequest, type PtcRunResult, type PtcRunSpec } from '@deepseek-ai/dsh-ptc-runtime'
-import type { SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
-import { appendPluginRecord } from '@deepseek-ai/dsh-session-store'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { defineTool, projectToolSchema, RUN_CODE_NAME, type ToolEnvironmentId, type ToolEnvironmentTarget, type ToolExecution } from '@deepseek-ai/dsh-tools'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import { ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
-import * as NativeRoot from '@deepseek-ai/dsh-tool-registry-native'
-import * as PtcRoot from '@deepseek-ai/dsh-tool-registry-ptc'
+import { Context } from '@mice-ai/cordis'
+import AgentRegistry, { type Agent } from '@mice-ai/mice-agent'
+import { createUnpublishedSession, MemorySessionDataService, unsupportedInbox, unsupportedModel } from '@mice-ai/mice-agent-loop-testkit'
+import { brandString } from '@mice-ai/mice-brand'
+import EnvironmentRegistry from '@mice-ai/mice-environment'
+import { ToolCallId } from '@mice-ai/mice-llm'
+import { PtcRuntime, type PtcRunRequest, type PtcRunResult, type PtcRunSpec } from '@mice-ai/mice-ptc-runtime'
+import type { SessionEvent, SessionId } from '@mice-ai/mice-session'
+import { appendPluginRecord } from '@mice-ai/mice-session-store'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import ToolRuntime, { defineTool, projectToolSchema, RUN_CODE_NAME, type ToolEnvironmentId, type ToolEnvironmentTarget, type ToolExecution } from '@mice-ai/mice-tools'
+import { executeToolFixture } from '@mice-ai/mice-tool-testkit'
+import { ToolStep } from '@mice-ai/mice-tools/pipeline'
+import * as NativeRoot from '@mice-ai/mice-tool-registry-native'
+import * as PtcRoot from '@mice-ai/mice-tool-registry-ptc'
 import * as ToolEnvironment from '../src/index.ts'
 import { resolveDirectory } from '../src/change-host.ts'
 import * as fs from 'node:fs/promises'
 import * as path from 'node:path'
 import { registerInProcessEnvironment } from './fixtures/in-process-environment.ts'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
-import LocalSandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import LocalSubprocess from '@deepseek-ai/dsh-subprocess-local'
-import WorktreeService from '@deepseek-ai/dsh-experimental-worktree'
+import LocalFileSystem from '@mice-ai/mice-fs-local'
+import WorkingDirectory from '@mice-ai/mice-working-directory'
+import LocalSandbox from '@mice-ai/mice-sandbox-local'
+import SandboxPolicy from '@mice-ai/mice-sandbox-policy'
+import LocalSubprocess from '@mice-ai/mice-subprocess-local'
+import WorktreeService from '@mice-ai/mice-experimental-worktree'
 
 let context: Context | undefined
 let directory: string | undefined
@@ -66,7 +66,7 @@ class FakeRuntime extends PtcRuntime {
 
 /** Boot the plugin over a native or PTC root plugin, or without a root. */
 async function boot(config: Partial<ToolEnvironment.Config> = {}, root: 'native' | 'ptc' | 'none' = 'native'): Promise<Context> {
-  directory = await realpath(await mkdtemp(join(tmpdir(), 'dsh-tool-environment-')))
+  directory = await realpath(await mkdtemp(join(tmpdir(), 'mice-tool-environment-')))
   const ctx = new Context()
   context = ctx
   await ctx.plugin(MemorySessionDataService)
@@ -496,7 +496,7 @@ describe('roots', () => {
 describe('after the worktree plugin was used', () => {
   const refusal = { name: 'WorktreeSessionError', code: 'HOST_SWITCH_AFTER_WORKTREE' }
   const message = 'This Session has used the worktree plugin and cannot switch hosts. Start a new Session to use `change_host`.'
-  const created = { path: '/checkouts/dsh-a', branch: 'dsh-a', baseCommit: 'abc', repositoryRoot: LOCAL }
+  const created = { path: '/checkouts/mice-a', branch: 'mice-a', baseCommit: 'abc', repositoryRoot: LOCAL }
 
   /** Boot with the worktree plugin installed beside this one. */
   async function bootWithWorktree(): Promise<Context> {
@@ -543,7 +543,7 @@ describe('after the worktree plugin was used', () => {
   it('refuses a switch after a checkout was entered and then left', async () => {
     const ctx = await boot()
     const owner = await agent(ctx)
-    appendPluginRecord(owner.session, 'plugin:worktree/entered', { path: '/checkouts/dsh-b', repositoryRoot: LOCAL })
+    appendPluginRecord(owner.session, 'plugin:worktree/entered', { path: '/checkouts/mice-b', repositoryRoot: LOCAL })
     owner.session.append('workspace-root/change', { cwd: LOCAL })
     await expectRefused(ctx, owner)
   })

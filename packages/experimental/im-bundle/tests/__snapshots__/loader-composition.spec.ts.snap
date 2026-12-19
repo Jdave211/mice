@@ -26,7 +26,7 @@ exports[`IM bundle rows > renders every configurable row through its own schema 
       },
       "sourceWaitMs": 60000,
       "tools": {
-        "fileDir": ".dsh/im",
+        "fileDir": ".mice/im",
         "maxHistoryItems": 50,
         "maxMemberPages": 10,
         "maxMembers": 200,

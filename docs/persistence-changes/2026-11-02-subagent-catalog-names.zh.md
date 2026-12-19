@@ -28,7 +28,7 @@ baseline: false
 changes:
   - root: "event:subagent/catalog"
     previous: "2026-09-19-external-subagent-catalog"
-    after: "d49164d37eab0f0f70fa787c65d887abbea869c010ccb103d717fab3519c3a41"
+    after: "1ac3d0ffdbd582333cddbe795e9c825ada5b1e756a106f1199c5a516cfc494f8"
     decision: same-version
 ```
 

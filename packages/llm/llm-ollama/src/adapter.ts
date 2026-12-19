@@ -2,12 +2,12 @@
  * Native Ollama adapter for the Harness LLM service: dynamic installed-model
  * discovery through `/api/tags` and streaming chat/tool/image requests through
  * `/api/chat`.
- * @module @deepseek-ai/dsh-llm-ollama/adapter
+ * @module @mice-ai/mice-llm-ollama/adapter
  */
 
 import { randomUUID } from 'node:crypto'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { AttachmentStore, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
+import { brandString } from '@mice-ai/mice-brand'
+import type { AttachmentStore, ImageAttachmentRef } from '@mice-ai/mice-attachment'
 import {
   attributionHeaders,
   CONTEXT_WINDOW_EXCEEDED_CODE,
@@ -18,7 +18,7 @@ import {
   offloadedImageText,
   ReasoningEffortId,
   requestImageHandleText,
-} from '@deepseek-ai/dsh-llm'
+} from '@mice-ai/mice-llm'
 import type {
   BuiltinLlmFailureCode,
   FinishReason,
@@ -31,7 +31,7 @@ import type {
   StreamChunk,
   TokenUsage,
   ToolCallId,
-} from '@deepseek-ai/dsh-llm'
+} from '@mice-ai/mice-llm'
 import { OllamaClient, OllamaRequestError } from './client.ts'
 import type { OllamaShow } from './client.ts'
 import { deriveModelProfile } from './model-profile.ts'
@@ -57,6 +57,8 @@ export interface OllamaAdapterOptions {
   ramGB?: number
   /** Ollama keep_alive value sent with chat requests; defaults to `15m`. */
   keepAlive?: string
+  /** Automatically start a loopback Ollama server when unreachable; defaults true. */
+  autoStart?: boolean
 }
 
 interface OllamaToolCall {
@@ -280,17 +282,53 @@ async function buildMessages(
   return { messages, containsImage }
 }
 
+/** FIFO admission for local chat calls so parallel agents never overlap on Ollama. */
+class ChatQueue {
+  private tail: Promise<void> = Promise.resolve()
+
+  /**
+   * Wait for the previous chat call to finish, respecting cancellation while queued.
+   * @param signal - optional cancellation before the request is sent.
+   * @returns a release callback that admits the next queued chat call.
+   */
+  async acquire(signal?: AbortSignal): Promise<() => void> {
+    if (signal?.aborted === true) throw new LlmError('Ollama request aborted', 'ABORTED')
+    let release!: () => void
+    const turn = new Promise<void>((resolve) => { release = resolve })
+    const previous = this.tail
+    this.tail = previous.then(() => turn)
+    await new Promise<void>((resolve, reject) => {
+      let settled = false
+      const finish = (error?: LlmError): void => {
+        if (settled) return
+        settled = true
+        signal?.removeEventListener('abort', onAbort)
+        if (error === undefined) resolve()
+        else {
+          release()
+          reject(error)
+        }
+      }
+      const onAbort = (): void => { finish(new LlmError('Ollama request aborted', 'ABORTED')) }
+      signal?.addEventListener('abort', onAbort, { once: true })
+      void previous.then(() => { finish() })
+    })
+    return release
+  }
+}
+
 /** Native Ollama LLM adapter. */
 export class OllamaAdapter extends LlmAdapter {
   private readonly client: OllamaClient
   private readonly showCache = new Map<string, OllamaShow>()
+  private readonly chatQueue = new ChatQueue()
 
   constructor(
     private readonly options: OllamaAdapterOptions,
     fetchImpl: typeof fetch = fetch,
   ) {
     super()
-    this.client = new OllamaClient(options.baseURL, fetchImpl)
+    this.client = new OllamaClient(options.baseURL, fetchImpl, options.autoStart === undefined ? {} : { autoStart: options.autoStart })
   }
 
   /**
@@ -380,7 +418,15 @@ export class OllamaAdapter extends LlmAdapter {
   }
 
   private async * streamWith(options: GenerateOptions, snapshot: OllamaAdapterOptions): AsyncIterable<StreamChunk> {
-    if (options.signal?.aborted) throw new LlmError('Ollama request aborted', 'ABORTED')
+    const release = await this.chatQueue.acquire(options.signal)
+    try {
+      yield* this.streamUnlocked(options, snapshot)
+    } finally {
+      release()
+    }
+  }
+
+  private async * streamUnlocked(options: GenerateOptions, snapshot: OllamaAdapterOptions): AsyncIterable<StreamChunk> {
     let show: OllamaShow | undefined
     try {
       show = await this.showMetadata(options.model, options.signal)
@@ -648,7 +694,7 @@ export class OllamaAdapter extends LlmAdapter {
 
   private async clientChat(body: unknown, signal?: AbortSignal): Promise<Response> {
     const headers = { ...attributionHeaders(), accept: 'application/x-ndjson', 'content-type': 'application/json' }
-    return fetch(`${this.client.baseURL}/api/chat`, {
+    return this.client.request('/api/chat', {
       method: 'POST',
       headers,
       body: JSON.stringify(body),

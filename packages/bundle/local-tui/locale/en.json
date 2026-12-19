@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Interactive terminal",
+    "description": "Mice interactive terminal coding agent for local models: streaming REPL, working status, tool trace, approvals, memory, browser, plugins, and persisted sessions."
+  }
+}

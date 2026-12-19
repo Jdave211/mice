@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-06-11-event-sourced-sessions.md
 /agent-note-event-sourced-sessions-with-derived-message-history:
-  en: da3abc821101e4b3
-  zh: c206fa4830920592
+  en: ae5aa8bd941bde74
+  zh: d28e48b92b659f36
 /agent-note-event-sourced-sessions-with-derived-message-history/problem:
   en: 63b684d349a48a15
   zh: 7603f64b445db129
@@ -15,5 +15,5 @@
   en: 73541e0833eb9559
   zh: ddca382d54e498e5
 /agent-note-event-sourced-sessions-with-derived-message-history/consequences:
-  en: 1a46ddf1ec5d8aed
-  zh: 5a5225ab2b53fb2b
+  en: 28bba7c78b4c95f1
+  zh: ece6b5d9e90db092

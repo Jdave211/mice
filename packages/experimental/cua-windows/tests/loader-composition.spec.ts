@@ -3,24 +3,24 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { CuaOperation } from '@deepseek-ai/dsh-cua/api'
-import UserQuestions from '@deepseek-ai/dsh-user-questions'
-import ComputerUseRegistry from '@deepseek-ai/dsh-computer-use'
-import type { NativeClient } from '@deepseek-ai/dsh-cua/native-client'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import SubprocessLocal from '@deepseek-ai/dsh-subprocess-local'
+import { Context } from '@mice-ai/cordis'
+import Include from '@mice-ai/cordis-plugin-include'
+import Loader from '@mice-ai/cordis-plugin-loader'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@mice-ai/mice-agent-loop-testkit'
+import type { CuaOperation } from '@mice-ai/mice-cua/api'
+import UserQuestions from '@mice-ai/mice-user-questions'
+import ComputerUseRegistry from '@mice-ai/mice-computer-use'
+import type { NativeClient } from '@mice-ai/mice-cua/native-client'
+import type { ToolCallId } from '@mice-ai/mice-llm'
+import type { SessionId } from '@mice-ai/mice-session'
+import SubprocessLocal from '@mice-ai/mice-subprocess-local'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import * as WindowsProvider from '../src/index.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@mice-ai/mice-brand'
 
 const native = vi.hoisted(() => ({ request: vi.fn<NativeClient['request']>() }))
-vi.mock('@deepseek-ai/dsh-cua/native-client', async original => ({
-  ...await original<typeof import('@deepseek-ai/dsh-cua/native-client')>(),
+vi.mock('@mice-ai/mice-cua/native-client', async original => ({
+  ...await original<typeof import('@mice-ai/mice-cua/native-client')>(),
   NativeClient: class {
     disposed = false
     request = native.request
@@ -35,7 +35,7 @@ vi.mock('../src/windows-host.ts', async original => ({
 
 async function setup(allow: boolean) {
   native.request.mockReset()
-  const directory = await mkdtemp(join(tmpdir(), 'dsh-cua-windows-loader-'))
+  const directory = await mkdtemp(join(tmpdir(), 'mice-cua-windows-loader-'))
   const ctx = new Context()
   onTestFinished(async () => {
     try { await ctx.fiber.dispose() } finally { await rm(directory, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }) }
@@ -69,7 +69,7 @@ it.each([false, true])('shows and dispatches explicit Windows system input only 
   const { ctx, agent, call } = await setup(allow)
   expect(ctx.tools.get('cua', agent)).toBeDefined()
   const prompt = await ctx.systemPrompt.assemble({ scope: agent })
-  const promptText = prompt.sections.find(section => section.name === 'computer-use:dsh-cua')?.text
+  const promptText = prompt.sections.find(section => section.name === 'computer-use:mice-cua')?.text
   if (promptText === undefined) throw new Error('Windows CUA prompt section is missing')
   expect(promptText).toContain('Windows:')
   expect(promptText.includes('You can request system input.')).toBe(allow)

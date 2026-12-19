@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-26-conversation-inherited-history-fold.md
 /agent-note-inherited-history-folds-in-the-conversation-binding:
-  en: 05b76213887e0f7a
-  zh: 9f915d4e3e48dd58
+  en: f9fd8640d4912445
+  zh: 777112d14c426928
 /agent-note-inherited-history-folds-in-the-conversation-binding/problem:
   en: 4897e1cec288eb5c
   zh: 74173cc4a4f84c61

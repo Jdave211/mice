@@ -28,55 +28,55 @@ baseline: false
 changes:
   - root: "event:agent/inbox/spliced"
     previous: "2026-09-11-initial"
-    after: "646c2f1d243d3a78c5bc9305786fb340f5209c48a97e65f2a186cc5195491f3f"
+    after: "9b4a47675a7ee8a92075ba3b81274f165dbe61273089264bf217dff610d13a9d"
     decision: same-version
   - root: "event:assistant/attempt"
     previous: "2026-09-11-initial"
-    after: "c80c89da83c46db7a454f034c10f969e03cfb574859c7316e5bff683f5a14b0e"
+    after: "4365b4bdd3f1b210285d9da8fc7127226de464baf5b9e7c596680f40eeec7e35"
     decision: same-version
   - root: "event:assistant/message"
     previous: "2026-09-11-initial"
-    after: "1169b301aaabcd992657b93ec93750c43175dda81ada5cac086f14f2eaaeed6d"
+    after: "f56c78056f7fe49b62f67c80cec4317db95752b25d3015d9bf497210de760270"
     decision: same-version
   - root: "event:compaction/summary"
     previous: "2026-09-11-initial"
-    after: "f6f3f30109e9008fccf7da2a3268a63da8646b59dd7cf7b75bcd9cf08ac08a59"
+    after: "9314cbdf7428515b21097e513608f097c09c39c7d6d42f94873d9477645e0c6e"
     decision: same-version
   - root: "event:image/offload"
     previous: null
-    after: "b222069eea2d768065161c1147b1f2c78c1b54328c84b3586ae5c8f91b8ed35e"
+    after: "67a48d235306ec9c95b207366a0c7b2d84086d9856f289b7737833ccbe2e20e8"
     decision: same-version
   - root: "event:llm/retry"
     previous: "2026-09-11-initial"
-    after: "525254db03b1d1e6b74cf55aced52817568331ac1f96c0818728910b6692e336"
+    after: "d2f25c62776db4b198c84a01ae7190c5826e40e9b48e2850436bc89db2dde73d"
     decision: same-version
   - root: "event:session/title-llm-request"
     previous: "2026-09-11-initial"
-    after: "e0b5bf44c27bbfc6ab144239e3e4169c4d21146645e0e3121bbb359c3bc8591d"
+    after: "99938821bf4cfd5e89dc1ed168d8974ed4bb35241d599698cac22c2a4a77bac4"
     decision: same-version
   - root: "event:system/message"
     previous: "2026-09-11-initial"
-    after: "69becfb6b2d3fd5da91518089454cae8ef33f1835637ec44dde35dd077fd4bae"
+    after: "52f077602e6a8bc89dd2e172f60a4b2740d9af06c9f354dd3b303d94c45b2acf"
     decision: same-version
   - root: "event:team/message/queued"
     previous: "2026-09-11-initial"
-    after: "443371ec07a03a82a0e93d93abca3e70b03bca55ba5b01d507030fcb66e8fbb4"
+    after: "89d901443382ff71c00db8975bf1a1c6b41594478e32b6c5deaafd514ff9e109"
     decision: same-version
   - root: "event:tool/ptc-dispatch"
     previous: "2026-09-12-auto-review-error-metadata"
-    after: "b33142af8176323ffbb20762541be81c1d51b60a60887803836e0b146e5bef0c"
+    after: "0e0ef117c12f48d29302706338b1e9da7c4b64635e57b3657b5d4f74c36c5366"
     decision: same-version
   - root: "event:tool/result"
     previous: "2026-09-12-auto-review-error-metadata"
-    after: "29af48b840d0cd9e48b6f50bf3b354f8f6340607c5b99220a48e74f60beac9e2"
+    after: "cd968ad8ecadddcab5d6d6b92f2c6ae2918bee337f8b5835c19327b9691749e5"
     decision: same-version
   - root: "event:turn/end"
     previous: "2026-09-11-initial"
-    after: "bab768260853e13a7cf2e22e65af572a1e76a5b2c01f3cdc2ce09d39b87fb70b"
+    after: "1ad2454991d63f859353cd7678137349366d76e3fa7e2852310c8552cf92eec4"
     decision: same-version
   - root: "event:user/message"
     previous: "2026-09-11-initial"
-    after: "314765bdff29c7862fb6ce820f1773563ba3094a680d163ea21180a2591b8578"
+    after: "bb112ae4cd1ad8296bacbd38244c381d82d962626b1988d94891125dbb30f4d7"
     decision: same-version
 ```
 
@@ -88,7 +88,7 @@ Existing logs remain readable. The optional offloaded image field leaves unmarke
 <a id="verification"></a>
 ## Verification
 
-Session and image-offload tests cover event validation, immutable message projection, missing interpreters, restore, and retry. The focused 1,144-test run and two TypeScript image snapshots pass. The Python advanced SDK recording was refreshed through the built dsh profile and includes the standalone image/offload event.
+Session and image-offload tests cover event validation, immutable message projection, missing interpreters, restore, and retry. The focused 1,144-test run and two TypeScript image snapshots pass. The Python advanced SDK recording was refreshed through the built mice profile and includes the standalone image/offload event.
 
 <a id="dev-note"></a>
 ## Dev Note

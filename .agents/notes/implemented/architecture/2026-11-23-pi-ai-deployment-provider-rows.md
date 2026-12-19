@@ -17,7 +17,7 @@ The same holds for a `--patch` overlay and for any layer that adds a provider af
 
 A layer that adds a provider writes a row of its own, and the dict stays as it is.
 
-- [`@deepseek-ai/dsh-llm-pi-ai/provider`](../../../../packages/llm/llm-pi-ai/src/provider-row.ts) is a second plugin of the adapter package. Its config is the route key in `provider` and the profile fields of a dict entry beside it, built from the same field schemas, each one live.
+- [`@mice-ai/mice-llm-pi-ai/provider`](../../../../packages/llm/llm-pi-ai/src/provider-row.ts) is a second plugin of the adapter package. Its config is the route key in `provider` and the profile fields of a dict entry beside it, built from the same field schemas, each one live.
 - The row registers its route through [`ctx.piAiProviders`](../../../../packages/llm/llm-pi-ai/src/registry.ts), which the adapter row provides. The adapter serves the registered routes together with its dict's.
 - Of the declarations that name one route, the one that comes last in the composed entry list is in effect. The dict takes the position of the adapter's row, so a row that a home patch or an overlay adds replaces the dict entry of the same route, and that entry serves again when the row leaves. This is the precedence patches already have: the later layer decides.
 - The configurable-provider directory addresses a route that a row serves by that row (`settingsNs` is the row id, `settingsPath` is empty) and every other route by its dict entry.
@@ -33,7 +33,7 @@ The dict, the stored profile patches, and the page's writes of the dict are unch
 - **A dedicated file for deployment providers beside the patch files.** It adds a configuration source that the Loader, hot reload, and the configuration editor do not know.
 - **Letting both declarations of one route serve, told apart by display name.** The route key is what a request, a Session record, and the default-model setting name, and pi-ai dispatches on it, so one key selects one profile. A deployment that offers a provider beside a person's own of the same vendor gives its row another route key and a `displayName`. Renaming a colliding key automatically was rejected: the key would change when the other layer appears or leaves, while stored Sessions and the default model point at it.
 - **Marking a deployment's providers on the Models page.** A tag and a read-only card for a row that a later layer decides need the configuration editor to report which layer decides each row, and settings and its Remote controller to carry that to the page. The configuration editor already refuses the write, so those packages stay as they are and the card shows the refusal. Whether a settings page may edit a row that the home patch decides is a question for the configuration editor, apart from this adapter.
-- **Telling the page which rows are provider rows through a new field.** A field on the directory entry of `dsh-llm`, or the plugin name of each namespace forwarded by settings, would name the row's adapter. The form that settings already sends identifies the row, so no interface carries it.
+- **Telling the page which rows are provider rows through a new field.** A field on the directory entry of `mice-llm`, or the plugin name of each namespace forwarded by settings, would name the row's adapter. The form that settings already sends identifies the row, so no interface carries it.
 
 ## Consequences
 

@@ -1,29 +1,29 @@
 /** Real Loader/native adapters with fixture-owned credentials and a bounded loopback wire. */
-import { prepareStoredSession, createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { mockDeepSeekDomain } from '../../../test-support/llm-mock-server/tests/deepseek-domain.ts'
-import type { ModuleLoaderV2 } from '@deepseek-ai/cordis-plugin-loader'
-import { boot } from '@deepseek-ai/dsh-app-boot'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import { SESSION_FORMAT_VERSION, type SessionId, SessionSeq, type Session, type SessionEvent, type SessionHeader } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import * as JsonlPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SqliteSessionQuery from '@deepseek-ai/dsh-session-query-sqlite'
-import * as Official from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import * as Account from '@deepseek-ai/dsh-llm-deepseek-account'
-import DeepSeekLlmApiExtensionRegistry from '@deepseek-ai/dsh-deepseek-llm-api-extensions'
-import * as SessionLogDeepSeek from '@deepseek-ai/dsh-session-log-deepseek'
-import { createLaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
+import { prepareStoredSession, createLiveSession } from '@mice-ai/mice-agent-loop-testkit'
+import { mockMiceDomain } from '../../../test-support/llm-mock-server/tests/compat-domain.ts'
+import type { ModuleLoaderV2 } from '@mice-ai/cordis-plugin-loader'
+import { boot } from '@mice-ai/mice-app-boot'
+import LlmRuntime from '@mice-ai/mice-llm'
+import { SESSION_FORMAT_VERSION, type SessionId, SessionSeq, type Session, type SessionEvent, type SessionHeader } from '@mice-ai/mice-session'
+import SessionStore from '@mice-ai/mice-session-store'
+import * as JsonlPersistence from '@mice-ai/mice-session-persistence-jsonl'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import SqliteSessionQuery from '@mice-ai/mice-session-query-sqlite'
+import * as Official from '@mice-ai/mice-llm-compat-api-key'
+import MiceAuth from '@mice-ai/mice-compat-auth'
+import * as Account from '@mice-ai/mice-llm-compat-account'
+import MiceLlmApiExtensionRegistry from '@mice-ai/mice-compat-llm-api-extensions'
+import * as SessionLogMice from '@mice-ai/mice-session-log-compat'
+import { createLaunchEnvironmentSnapshot } from '@mice-ai/mice-launch-environment'
 import { once } from 'node:events'
 import { createServer, type ServerResponse } from 'node:http'
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import Translator, { type Config } from '../src/index.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { accountStub } from '../../../account/deepseek-account/tests/account-stub.ts'
+import { brandString } from '@mice-ai/mice-brand'
+import { accountStub } from '../../../account/compat-account/tests/account-stub.ts'
 
 /** Provider-visible request, without credential values. */
 export interface NativeRequest {
@@ -38,7 +38,7 @@ export interface NativeRequest {
 /** Native SSE text reply; alternate stop reasons exercise incomplete output. */
 export function replyEvents(text = '翻译结果', stop = 'end_turn'): Record<string, unknown>[] {
   return [
-    { type: 'message_start', message: { id: 'translation-response', model: 'deepseek-flash', usage: { input_tokens: 3, output_tokens: 0 } } },
+    { type: 'message_start', message: { id: 'translation-response', model: 'compat-flash', usage: { input_tokens: 3, output_tokens: 0 } } },
     { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
     { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text } },
     { type: 'content_block_stop', index: 0 },
@@ -78,20 +78,20 @@ export interface RestartOptions {
 
 /** Boot actual native provider rows; cleanup is registered as soon as resources exist. */
 export async function paidFixture(cleanups: Array<() => Promise<void>>, options: FixtureOptions = {}) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-paid-translator-'))
+  const root = await mkdtemp(join(tmpdir(), 'mice-paid-translator-'))
   cleanups.push(async () => { await rm(root, { recursive: true, force: true }) })
-  const previousHome = process.env.DSH_HOME
-  process.env.DSH_HOME = root
+  const previousHome = process.env.MICE_HOME
+  process.env.MICE_HOME = root
   cleanups.push(async () => {
-    if (previousHome === undefined) Reflect.deleteProperty(process.env, 'DSH_HOME')
-    else process.env.DSH_HOME = previousHome
+    if (previousHome === undefined) Reflect.deleteProperty(process.env, 'MICE_HOME')
+    else process.env.MICE_HOME = previousHome
   })
   const requests: NativeRequest[] = [], errors: unknown[] = [], handlers = new Set<Promise<void>>()
   let auditId = brandString<SessionId>('paid-translation')
   const server = createServer((request, response) => {
     const work = (async () => {
       if (request.method === 'GET' && request.url === '/models') {
-        const listed = options.accountModels ?? [{ id: 'deepseek-flash', name: 'Another arbitrary Flash version' }]
+        const listed = options.accountModels ?? [{ id: 'compat-flash', name: 'Another arbitrary Flash version' }]
         response.writeHead(200, { 'content-type': 'application/json' })
         response.end(JSON.stringify({ object: 'list', data: listed.map(model => ({ ...model, api_capabilities: { anthropic_messages: {} } })) }))
         return
@@ -104,8 +104,8 @@ export async function paidFixture(cleanups: Array<() => Promise<void>>, options:
       const payload: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8'))
       if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) throw new Error('Expected native Messages request object')
       const input: NativeRequest = { path: request.url ?? '', body: payload as Record<string, unknown>,
-        accountAuth: request.headers['x-dsh-auth-token'] !== undefined, officialAuth: request.headers['x-api-key'] !== undefined,
-        sessionHeader: request.headers['x-deepseek-harness-session-id'] !== undefined,
+        accountAuth: request.headers['x-mice-auth-token'] !== undefined, officialAuth: request.headers['x-api-key'] !== undefined,
+        sessionHeader: request.headers['x-mice-session-id'] !== undefined,
         audit: await readEvents(auditId) }
       requests.push(input)
       response.writeHead(options.responseStatus ?? 200, { 'content-type': 'text/event-stream' })
@@ -129,46 +129,46 @@ export async function paidFixture(cleanups: Array<() => Promise<void>>, options:
   const address = server.address()
   if (address === null || typeof address === 'string') throw new Error('Expected allocated loopback listener')
   const localURL = `http://127.0.0.1:${address.port}/anthropic`
-  const baseURL = options.withSessionLog === true ? mockDeepSeekDomain(localURL) : localURL
+  const baseURL = options.withSessionLog === true ? mockMiceDomain(localURL) : localURL
   let configured = options.credentialConfigured ?? true, signedIn = options.signedIn ?? true
   const configPath = join(root, 'cordis.yml'), storedRoot = join(root, 'sessions')
   let translator = options.translator ?? {}, withNativeOwners = true
   const rows = () => {
     const queryRows = options.withSessionQuery === true ? [
-      { id: 'projections', name: '@deepseek-ai/dsh-session-projection' },
-      { id: 'query', name: '@deepseek-ai/dsh-session-query-sqlite', config: { path: join(root, 'query.sqlite'), openAt: 'never' } },
+      { id: 'projections', name: '@mice-ai/mice-session-projection' },
+      { id: 'query', name: '@mice-ai/mice-session-query-sqlite', config: { path: join(root, 'query.sqlite'), openAt: 'never' } },
     ] : []
     const sessionRows = options.withSession !== false || options.withSessionQuery === true
-      ? [{ id: 'session-data', name: '@deepseek-ai/dsh-session-data-persisted' }, ...queryRows]
+      ? [{ id: 'session-data', name: '@mice-ai/mice-session-data-persisted' }, ...queryRows]
       : []
     return [
-      { id: 'llm', name: '@deepseek-ai/dsh-llm' },
-      { id: 'session', name: '@deepseek-ai/dsh-session-store' },
-      { id: 'storage', name: '@deepseek-ai/dsh-session-persistence-jsonl', config: { root: storedRoot, compression: 'none' } },
-      { id: 'deepseek-auth', name: '@deepseek-ai/dsh-deepseek-auth' },
-      { id: 'official-custom-id', name: options.officialName ?? '@deepseek-ai/dsh-llm-deepseek-api-key', disabled: !withNativeOwners, config: {
-        baseURL, apiKeyEnv: 'PAID_TRANSLATION_FIXTURE_KEY', models: options.officialModels ?? [{ id: 'deepseek-flash', name: 'Flash version-independent name' }],
+      { id: 'llm', name: '@mice-ai/mice-llm' },
+      { id: 'session', name: '@mice-ai/mice-session-store' },
+      { id: 'storage', name: '@mice-ai/mice-session-persistence-jsonl', config: { root: storedRoot, compression: 'none' } },
+      { id: 'compat-auth', name: '@mice-ai/mice-compat-auth' },
+      { id: 'official-custom-id', name: options.officialName ?? '@mice-ai/mice-llm-compat-api-key', disabled: !withNativeOwners, config: {
+        baseURL, apiKeyEnv: 'PAID_TRANSLATION_FIXTURE_KEY', models: options.officialModels ?? [{ id: 'compat-flash', name: 'Flash version-independent name' }],
       } },
-      { id: 'account-custom-id', name: '@deepseek-ai/dsh-llm-deepseek-account', disabled: !withNativeOwners, config: { baseURL } },
-      { id: 'translator', name: '@deepseek-ai/dsh-experimental-translator', config: translator },
+      { id: 'account-custom-id', name: '@mice-ai/mice-llm-compat-account', disabled: !withNativeOwners, config: { baseURL } },
+      { id: 'translator', name: '@mice-ai/mice-experimental-translator', config: translator },
       ...sessionRows,
       ...options.withSessionLog === true ? [
-        { id: 'deepseek-llm-api-extensions', name: '@deepseek-ai/dsh-deepseek-llm-api-extensions' },
-        { id: 'session-log-deepseek', name: '@deepseek-ai/dsh-session-log-deepseek' },
+        { id: 'compat-llm-api-extensions', name: '@mice-ai/mice-compat-llm-api-extensions' },
+        { id: 'session-log-compat', name: '@mice-ai/mice-session-log-compat' },
       ] : [],
     ]
   }
   await writeFile(configPath, JSON.stringify(rows()))
   const modules = new Map<string, unknown>([
-    ['@deepseek-ai/dsh-llm', LlmRuntime], ['@deepseek-ai/dsh-session-store', SessionStore],
-    ['@deepseek-ai/dsh-session-persistence-jsonl', JsonlPersistence], ['@deepseek-ai/dsh-session-query-sqlite', SqliteSessionQuery],
-    ['@deepseek-ai/dsh-deepseek-auth', DeepSeekAuth],
-    ['@deepseek-ai/dsh-session-projection', SessionProjectionRegistry],
-    ['@deepseek-ai/dsh-session-data-persisted', PersistedSessionDataService],
-    [options.officialName ?? '@deepseek-ai/dsh-llm-deepseek-api-key', Official],
-    ['@deepseek-ai/dsh-llm-deepseek-account', Account], ['@deepseek-ai/dsh-experimental-translator', Translator],
-    ['@deepseek-ai/dsh-deepseek-llm-api-extensions', DeepSeekLlmApiExtensionRegistry],
-    ['@deepseek-ai/dsh-session-log-deepseek', SessionLogDeepSeek],
+    ['@mice-ai/mice-llm', LlmRuntime], ['@mice-ai/mice-session-store', SessionStore],
+    ['@mice-ai/mice-session-persistence-jsonl', JsonlPersistence], ['@mice-ai/mice-session-query-sqlite', SqliteSessionQuery],
+    ['@mice-ai/mice-compat-auth', MiceAuth],
+    ['@mice-ai/mice-session-projection', SessionProjectionRegistry],
+    ['@mice-ai/mice-session-data-persisted', PersistedSessionDataService],
+    [options.officialName ?? '@mice-ai/mice-llm-compat-api-key', Official],
+    ['@mice-ai/mice-llm-compat-account', Account], ['@mice-ai/mice-experimental-translator', Translator],
+    ['@mice-ai/mice-compat-llm-api-extensions', MiceLlmApiExtensionRegistry],
+    ['@mice-ai/mice-session-log-compat', SessionLogMice],
   ])
   const start = () => boot('paid-translator-composition', configPath, [], (host) => {
     const sourceModules: ModuleLoaderV2 = {
@@ -189,7 +189,7 @@ export async function paidFixture(cleanups: Array<() => Promise<void>>, options:
       describe: async () => ({ configured, writable: true }),
       resolve: async () => configured ? { value: 'fixture-native-key', source: 'fixture' } : undefined,
     } as never)
-    host.provide('deepseekAccount', accountStub({ token: () => signedIn ? 'fixture-account-token' : undefined }))
+    host.provide('compatAccount', accountStub({ token: () => signedIn ? 'fixture-account-token' : undefined }))
   })
   let ctx = await start(), session: Session | undefined
   cleanups.push(async () => { await ctx.fiber.dispose() })
@@ -201,7 +201,7 @@ export async function paidFixture(cleanups: Array<() => Promise<void>>, options:
   if (options.withSession !== false) {
     session = await createLiveSession(ctx, { id: auditId, meta: { cwd: root } })
   }
-  const translate = (provider: 'deepseek-account' | 'deepseek-official', text = 'Original paragraph', signal?: AbortSignal) =>
+  const translate = (provider: 'compat-account' | 'compat-official', text = 'Original paragraph', signal?: AbortSignal) =>
     ctx.translator.translate(ctx.translator.resolve({ text, targetLanguage: 'zh', provider,
       ...session === undefined ? {} : { sessionId: session.id } }), signal)
   return { get ctx() { return ctx }, get session() { return session }, root, requests, errors, translate, readEvents,

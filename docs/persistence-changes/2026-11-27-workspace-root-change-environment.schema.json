@@ -1,16 +1,16 @@
 {
   "formatVersion": 2,
   "roots": [
-    {"key":"event:workspace-root/change","kind":"event","event":"workspace-root/change","surface":false,"digest":"0eaf45700718a7f5e36eca4a48a4921912005b28785bb41e57121bffccfe18b4"}
+    {"key":"event:workspace-root/change","kind":"event","event":"workspace-root/change","surface":false,"digest":"470a47b07c66c2c15e7fdef324940688547ed97408beccd78a5be3f4958757a5"}
   ],
   "types": [],
   "nodes": {
-    "0657d3ca5ac4e7bf": {"kind":"primitive","type":"number"},
-    "0eaf45700718a7f5": {"kind":"object","properties":[{"name":"data","type":"251715a0e57e695f","optional":false},{"name":"ignorable","type":"dacf3d5f3e4ff619","optional":true},{"name":"seq","type":"0657d3ca5ac4e7bf","optional":false},{"name":"time","type":"0657d3ca5ac4e7bf","optional":false},{"name":"type","type":"5f22f22ce033e6ce","optional":false}],"indices":[]},
-    "251715a0e57e695f": {"kind":"object","properties":[{"name":"cwd","type":"4cd48f3e5108bd6e","optional":false},{"name":"environment","type":"f4c87ddbba2ef55c","optional":true}],"indices":[]},
-    "4cd48f3e5108bd6e": {"kind":"primitive","type":"string"},
-    "5f22f22ce033e6ce": {"kind":"literal","value":"workspace-root/change"},
-    "dacf3d5f3e4ff619": {"kind":"literal","value":true},
-    "f4c87ddbba2ef55c": {"kind":"object","properties":[{"name":"cwd","type":"4cd48f3e5108bd6e","optional":false},{"name":"id","type":"4cd48f3e5108bd6e","optional":false}],"indices":[]}
+    "29d2ef67ec26ff8b": {"kind":"literal","value":true},
+    "2b985c12b8bfbca6": {"kind":"literal","value":"workspace-root/change"},
+    "470a47b07c66c2c1": {"kind":"object","properties":[{"name":"data","type":"a9b0b7ead67da6d0","optional":false},{"name":"ignorable","type":"29d2ef67ec26ff8b","optional":true},{"name":"seq","type":"ca1252cf2077ba59","optional":false},{"name":"time","type":"ca1252cf2077ba59","optional":false},{"name":"type","type":"2b985c12b8bfbca6","optional":false}],"indices":[]},
+    "51960070aa95e98b": {"kind":"primitive","type":"string"},
+    "a9b0b7ead67da6d0": {"kind":"object","properties":[{"name":"cwd","type":"51960070aa95e98b","optional":false},{"name":"environment","type":"c0556d080430e9ad","optional":true}],"indices":[]},
+    "c0556d080430e9ad": {"kind":"object","properties":[{"name":"cwd","type":"51960070aa95e98b","optional":false},{"name":"id","type":"51960070aa95e98b","optional":false}],"indices":[]},
+    "ca1252cf2077ba59": {"kind":"primitive","type":"number"}
   }
 }

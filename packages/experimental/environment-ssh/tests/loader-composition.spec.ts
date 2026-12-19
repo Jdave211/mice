@@ -8,15 +8,15 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { format } from 'node:util'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import {  } from '@deepseek-ai/dsh-environment'
-import { daemonSourceHook } from '@deepseek-ai/dsh-environment-local/src/launch.ts'
-import { Context } from '@deepseek-ai/cordis'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import EnvironmentRegistry from '@deepseek-ai/dsh-environment'
-import LocalSandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
+import {  } from '@mice-ai/mice-environment'
+import { daemonSourceHook } from '@mice-ai/mice-environment-local/src/launch.ts'
+import { Context } from '@mice-ai/cordis'
+import Include from '@mice-ai/cordis-plugin-include'
+import Loader from '@mice-ai/cordis-plugin-loader'
+import EnvironmentRegistry from '@mice-ai/mice-environment'
+import LocalSandbox from '@mice-ai/mice-sandbox-local'
+import SandboxPolicyService from '@mice-ai/mice-sandbox-policy'
+import LocalSubprocessRuntime from '@mice-ai/mice-subprocess-local'
 import * as SshTransport from '../src/index.ts'
 import { SshHostKeyUntrustedError } from '../src/index.ts'
 import * as Bootstrap from '../src/bootstrap.ts'
@@ -32,7 +32,7 @@ const sourceEntry = fileURLToPath(new URL('../../environment/src/daemon-entry.ts
 const metadata = { version: '1.0.0-test-source', protocol: { major: 1, minor: 0 }, capabilities: [], node: '^24.22.3 || >=26.13.1' }
 // A source daemon imports the tsx hook first, so its workspace imports resolve to `src/` without a built `lib/`.
 const hook = daemonSourceHook(sourceEntry)
-const source = `// dsh-environment-daemon ${JSON.stringify(metadata)}\n`
+const source = `// mice-environment-daemon ${JSON.stringify(metadata)}\n`
   + `${hook === undefined ? '' : `await import(${JSON.stringify(hook)})\n`}await import(${JSON.stringify(pathToFileURL(sourceEntry).href)})\n`
 const bundle = { source, ...metadata, digest: createHash('sha256').update(source).digest('hex') }
 beforeEach(() => { vi.spyOn(Bootstrap, 'loadDaemon').mockResolvedValue(bundle) })
@@ -63,18 +63,18 @@ interface Setup {
 }
 
 async function boot(setup: Setup = {}): Promise<{ ctx: Context; knownHosts: string }> {
-  root ??= await realpath(await mkdtemp(join(tmpdir(), 'dsh-rx-ssh-')))
+  root ??= await realpath(await mkdtemp(join(tmpdir(), 'mice-rx-ssh-')))
   const statePath = join(root, 'state.json')
   const userKnownHosts = join(root, 'user_known_hosts')
-  const knownHosts = join(root, 'dsh', 'known_hosts')
+  const knownHosts = join(root, 'mice', 'known_hosts')
   await writeFile(statePath, JSON.stringify({ hostname: 'box.example', port: '22', userKnownHosts, keyType: 'ssh-ed25519', keyBase64, ...setup.state }))
   if (setup.userKnownHosts !== undefined) await writeFile(userKnownHosts, setup.userKnownHosts)
   const modules = new Map<string, unknown>([
-    ['@deepseek-ai/dsh-subprocess-local', LocalSubprocessRuntime],
-    ['@deepseek-ai/dsh-sandbox-local', LocalSandbox],
-    ['@deepseek-ai/dsh-sandbox-policy', SandboxPolicyService],
-    ['@deepseek-ai/dsh-environment', EnvironmentRegistry],
-    ['@deepseek-ai/dsh-environment-ssh', SshTransport],
+    ['@mice-ai/mice-subprocess-local', LocalSubprocessRuntime],
+    ['@mice-ai/mice-sandbox-local', LocalSandbox],
+    ['@mice-ai/mice-sandbox-policy', SandboxPolicyService],
+    ['@mice-ai/mice-environment', EnvironmentRegistry],
+    ['@mice-ai/mice-environment-ssh', SshTransport],
   ])
   const transport = {
     handle: 'box', host: 'box', daemonPath: join(root, "remote directory's", 'daemon.mjs'), node, knownHostsFile: knownHosts,
@@ -83,8 +83,8 @@ async function boot(setup: Setup = {}): Promise<{ ctx: Context; knownHosts: stri
   }
   const lines = [...modules.keys()].flatMap(name => [
     `- name: 'cordis:${name}'`,
-    ...name === '@deepseek-ai/dsh-sandbox-policy' ? ['  config:', '    mode: danger-full-access'] : [],
-    ...name === '@deepseek-ai/dsh-environment-ssh' ? ['  config:', `    ${JSON.stringify(transport)}`] : [],
+    ...name === '@mice-ai/mice-sandbox-policy' ? ['  config:', '    mode: danger-full-access'] : [],
+    ...name === '@mice-ai/mice-environment-ssh' ? ['  config:', `    ${JSON.stringify(transport)}`] : [],
   ])
   const configPath = join(root, 'cordis.yml')
   await writeFile(configPath, lines.join('\n') + '\n')
@@ -143,7 +143,7 @@ describe('SSH transport through real Loader composition', () => {
   })
 
   it('uses keys the user already trusts without fetching, under the alias OpenSSH records and a home-relative file', async () => {
-    root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-rx-ssh-')))
+    root = await realpath(await mkdtemp(join(tmpdir(), 'mice-rx-ssh-')))
     vi.stubEnv('HOME', root)
     try {
       const { ctx } = await boot({
@@ -162,10 +162,10 @@ describe('SSH transport through real Loader composition', () => {
     expect(await readFile(knownHosts, 'utf8')).toBe(`[box.example]:2222 ssh-ed25519 ${keyBase64}\n`)
   })
 
-  it('falls back to the destination name and port 22 and records keys in the DSH state directory by default', async () => {
-    root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-rx-ssh-home-')))
+  it('falls back to the destination name and port 22 and records keys in the MICE state directory by default', async () => {
+    root = await realpath(await mkdtemp(join(tmpdir(), 'mice-rx-ssh-home-')))
     const home = root
-    vi.stubEnv('DSH_HOME', home)
+    vi.stubEnv('MICE_HOME', home)
     try {
       root = undefined
       const { ctx } = await boot({ state: { minimalConfig: true, hostname: 'box' }, config: { hostKeys: [fingerprint], knownHostsFile: undefined } })

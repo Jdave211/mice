@@ -1,7 +1,7 @@
 /* The panel floats in the Chat View's aside layer, a zero-height box across
    the top of the Chat frame that passes pointer events through. The layer
-   inherits the scrollport's --dsh-conversation-viewport-height and
-   --dsh-composer-height and publishes --dsh-chat-aside-gutter, the inline
+   inherits the scrollport's --mice-conversation-viewport-height and
+   --mice-composer-height and publishes --mice-chat-aside-gutter, the inline
    space between the transcript column and the frame's end edge. */
 
 /* The docked panel's inline metrics: 40px clear of the transcript column,
@@ -20,7 +20,7 @@
 /* Whether the Conversation body's largest end reserve covers the docked
    panel's gutter: 1px when it does, otherwise 0. The dock probe is its only
    reader, so the step is derived on the probe itself. */
-@property --dsh-session-panel-reserve-room {
+@property --mice-session-panel-reserve-room {
   syntax: '<length>';
   inherits: false;
   initial-value: 0px;
@@ -42,9 +42,9 @@
    main Conversation occurrence can make room; an embedded one, and a Chat
    View outside a Conversation, keep the registered initial 0px. */
 :global([data-conversation-content]:not([data-conversation-variant='embedded'])) .dockProbe {
-  --dsh-session-panel-reserve-room: clamp(
+  --mice-session-panel-reserve-room: clamp(
     0px,
-    calc((round(nearest, 100cqw, 1px) - var(--dsh-chat-content-width, 0px) - var(--dsh-composer-side-clearance, 16px) - 16px - var(--panel-clear) - var(--panel-edge) - var(--panel-min-width)) * 10000000 + 1px),
+    calc((round(nearest, 100cqw, 1px) - var(--mice-chat-content-width, 0px) - var(--mice-composer-side-clearance, 16px) - 16px - var(--panel-clear) - var(--panel-edge) - var(--panel-min-width)) * 10000000 + 1px),
     1px
   );
 }
@@ -56,7 +56,7 @@
    (ui-conversation's end reserve) and makes no room when the start gutter
    cannot give it. */
 :global([data-conversation-content]):has(.dockProbe[data-session-panel-reserve]) {
-  --dsh-chat-end-reserve: calc(var(--panel-clear) + var(--panel-edge) + var(--panel-min-width));
+  --mice-chat-end-reserve: calc(var(--panel-clear) + var(--panel-edge) + var(--panel-min-width));
 }
 
 .panel {
@@ -66,11 +66,11 @@
   box-sizing: border-box;
   width: clamp(
     var(--panel-min-width),
-    calc(var(--dsh-chat-aside-gutter, 0px) - var(--panel-clear) - var(--panel-edge)),
+    calc(var(--mice-chat-aside-gutter, 0px) - var(--panel-clear) - var(--panel-edge)),
     360px
   );
   /* Stops above the composer stack, whose seat fades and takes presses across the body's full width. */
-  max-height: calc(var(--dsh-conversation-viewport-height, 100dvh) - var(--dsh-composer-height, 152px) - 24px);
+  max-height: calc(var(--mice-conversation-viewport-height, 100dvh) - var(--mice-composer-height, 152px) - 24px);
   overflow-y: auto;
   overscroll-behavior: contain;
   /* The bar has a place of its own: the content keeps its width whether or not
@@ -78,10 +78,10 @@
      over the panel's own background holds the bar 2px from the edge, as the
      sidebar does, and the track margin keeps the thumb out of the rounded corners. */
   scrollbar-gutter: stable;
-  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
-  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
-  --dsh-scrollbar-track-margin: 12px;
-  padding: 6px calc(8px - 2px - var(--dsh-scrollbar-width)) 6px 8px;
+  --mice-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --mice-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+  --mice-scrollbar-track-margin: 12px;
+  padding: 6px calc(8px - 2px - var(--mice-scrollbar-width)) 6px 8px;
   border: 0;
   border-right: 2px solid transparent;
   /* The standard menu tier: a compact summary surface, not an enclosing panel. */
@@ -96,9 +96,9 @@
    max-height. Its sections read none of the lengths the Conversation
    publishes, so they reset the heights and the end inset. */
 .panel > .section {
-  --dsh-composer-height: initial;
-  --dsh-conversation-viewport-height: initial;
-  --dsh-chat-end-inset: initial;
+  --mice-composer-height: initial;
+  --mice-conversation-viewport-height: initial;
+  --mice-chat-end-inset: initial;
 }
 
 /* A press that shows or hides the panel plays its entrance or exit: it
@@ -109,11 +109,11 @@
    to another Session or a resized window, carries no mark and does so at
    once. A leaving panel takes no presses. */
 .panel[data-session-panel-motion='enter'] {
-  animation: dsh-session-panel-enter 160ms cubic-bezier(0.4, 0, 0.2, 1);
+  animation: mice-session-panel-enter 160ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .panel[data-session-panel-motion='exit'] {
-  animation: dsh-session-panel-exit 160ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: mice-session-panel-exit 160ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
   pointer-events: none;
 }
 
@@ -140,8 +140,8 @@
   top: 0;
   right: 0;
   width: max(
-    calc(var(--dsh-chat-aside-gutter, 0px) - var(--panel-clear) - var(--panel-edge) - var(--panel-min-width) + 1px),
-    var(--dsh-session-panel-reserve-room)
+    calc(var(--mice-chat-aside-gutter, 0px) - var(--panel-clear) - var(--panel-edge) - var(--panel-min-width) + 1px),
+    var(--mice-session-panel-reserve-room)
   );
   max-width: 1px;
   height: 0;
@@ -303,12 +303,12 @@
   }
 }
 
-@keyframes dsh-session-panel-enter {
+@keyframes mice-session-panel-enter {
   from { opacity: 0; transform: translateX(var(--panel-edge)); }
   to { opacity: 1; transform: translateX(0); }
 }
 
-@keyframes dsh-session-panel-exit {
+@keyframes mice-session-panel-exit {
   from { opacity: 1; transform: translateX(0); }
   to { opacity: 0; transform: translateX(var(--panel-edge)); }
 }

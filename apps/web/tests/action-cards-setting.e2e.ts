@@ -5,8 +5,8 @@ import { join } from 'node:path'
 import { chromium } from 'playwright'
 import yaml from 'js-yaml'
 import { expect, it, onTestFinished } from 'vitest'
-import { credentialRef } from '@deepseek-ai/dsh-credentials'
-import { startMockLlmServer, type MockLlmServer } from '@deepseek-ai/dsh-llm-mock-server'
+import { credentialRef } from '@mice-ai/mice-credentials'
+import { startMockLlmServer, type MockLlmServer } from '@mice-ai/mice-llm-mock-server'
 import { launchWebScaffold, webSnapshotMode } from './scaffold.ts'
 import { connectFreshWorkspace, newEnglishPage, openSettings } from './support.ts'
 
@@ -52,15 +52,15 @@ function catalogCardSkills(body: unknown): readonly string[] {
  * @returns the scaffold, the page and a sender that resolves when the turn settles.
  */
 async function openClient(server: MockLlmServer) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-card-switch-browser-'))
+  const root = await mkdtemp(join(tmpdir(), 'mice-card-switch-browser-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
-  const key = credentialRef('DSH_CARD_SWITCH_BROWSER_KEY')
+  const key = credentialRef('MICE_CARD_SWITCH_BROWSER_KEY')
   const overlay = join(root, 'cards.yml')
   await writeFile(overlay, JSON.stringify([
-    { id: 'llm-deepseek', config: { baseURL: server.baseURL, apiKeyEnv: key } },
-    { id: 'agent-default-model', config: { provider: 'deepseek-official', model: 'deepseek-v4-flash' } },
+    { id: 'llm-compat', config: { baseURL: server.baseURL, apiKeyEnv: key } },
+    { id: 'agent-default-model', config: { provider: 'compat-official', model: 'compat-v4-flash' } },
   ]))
-  const scaffold = await launchWebScaffold({ deepSeekMissingCredential: true, extraOverlayPath: overlay, actionCards: true })
+  const scaffold = await launchWebScaffold({ miceMissingCredential: true, extraOverlayPath: overlay, actionCards: true })
   onTestFinished(() => scaffold.close())
   await scaffold.ctx.credentials.set(key, 'card-switch-browser-test-key')
   const browser = await chromium.launch()

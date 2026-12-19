@@ -1,9 +1,9 @@
 /** Typed Agent fixtures whose Session header decides top-level or subagent origin. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { MemorySessionDataService, createUnpublishedSession, unsupportedInbox, unsupportedModel } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import type { Context } from '@mice-ai/cordis'
+import type { Agent } from '@mice-ai/mice-agent'
+import { MemorySessionDataService, createUnpublishedSession, unsupportedInbox, unsupportedModel } from '@mice-ai/mice-agent-loop-testkit'
+import { SESSION_FORMAT_VERSION, type SessionId } from '@mice-ai/mice-session'
+import { brandString } from '@mice-ai/mice-brand'
 
 /**
  * Build an Agent whose behavior beyond its identity, context and Session is unused.

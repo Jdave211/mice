@@ -1,11 +1,11 @@
 /** Cross-protocol requests must not overwrite the history needed by its original provider. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import LlmRuntime, { createToolResultMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { Message } from '@deepseek-ai/dsh-llm'
-import * as LlmPiAi from '@deepseek-ai/dsh-llm-pi-ai'
-import * as DeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
+import { Context } from '@mice-ai/cordis'
+import LlmRuntime, { createToolResultMessage, createUserMessage } from '@mice-ai/mice-llm'
+import type { Message } from '@mice-ai/mice-llm'
+import * as LlmPiAi from '@mice-ai/mice-llm-pi-ai'
+import * as Mice from '@mice-ai/mice-llm-compat-api-key'
+import MiceAuth from '@mice-ai/mice-compat-auth'
 import { assemble } from './assemble.ts'
 import { anthropicFrame, closeMockServers, mockServer } from './mock-server.ts'
 
@@ -111,9 +111,9 @@ function expectToolPairs(request: unknown, api: Api): void {
 }
 
 const tool = { name: 'lookup', description: 'Look up a value.', parameters: { type: 'object', properties: { key: { type: 'number' } }, required: ['key'] } }
-const pairs: { a: Api; b: Api | 'deepseek-messages' }[] = [
+const pairs: { a: Api; b: Api | 'compat-messages' }[] = [
   ...apis.flatMap(a => apis.map(b => ({ a, b }))),
-  ...apis.map(a => ({ a, b: 'deepseek-messages' as const })),
+  ...apis.map(a => ({ a, b: 'compat-messages' as const })),
 ]
 
 it('replays indexed reasoning details after a signature-only Chat Completions delta', async () => {
@@ -149,20 +149,20 @@ describe('protocol history round trips', () => {
   it.each(pairs)('$a → $b → $a preserves saved content and restores native replay', async ({ a, b }) => {
     vi.stubEnv('PROTOCOL_ROUNDTRIP_KEY', 'test-key')
     const source = await mockServer([{ events: frames(a, true) }, { events: frames(a) }, { events: frames(a) }])
-    const targetApi = b === 'deepseek-messages' ? 'anthropic-messages' : b
-    const targetProvider = b === 'deepseek-messages' ? 'deepseek-official' : 'route-b'
+    const targetApi = b === 'compat-messages' ? 'anthropic-messages' : b
+    const targetProvider = b === 'compat-messages' ? 'compat-official' : 'route-b'
     const target = await mockServer([{ events: frames(targetApi) }])
     const ctx = new Context()
     contexts.push(ctx)
     await ctx.plugin(LlmRuntime)
     await ctx.plugin(LlmPiAi, { providers: {
       'route-a': { api: a, baseURL: source.url, apiKeyEnv: 'PROTOCOL_ROUNDTRIP_KEY', cacheRetention: 'none', models: [{ id: 'model' }] },
-      ...b === 'deepseek-messages' ? {} : {
+      ...b === 'compat-messages' ? {} : {
         'route-b': { api: b, baseURL: target.url, apiKeyEnv: 'PROTOCOL_ROUNDTRIP_KEY', cacheRetention: 'none', models: [{ id: 'model' }] },
       },
     } })
-    await ctx.plugin(DeepSeekAuth)
-    if (b === 'deepseek-messages') await ctx.plugin(DeepSeek, {
+    await ctx.plugin(MiceAuth)
+    if (b === 'compat-messages') await ctx.plugin(Mice, {
       baseURL: target.url, apiKeyEnv: 'PROTOCOL_ROUNDTRIP_KEY', models: [{ id: 'model' }], thinking: 'disabled',
     })
     let history: Message[] = [createUserMessage({ source: { kind: 'user' }, content: [{ type: 'text', text: 'Look up both values.' }] })]

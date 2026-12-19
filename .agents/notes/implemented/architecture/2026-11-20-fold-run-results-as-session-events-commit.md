@@ -35,7 +35,7 @@ The listener is registered on the activation-owner scope because the two nearer 
 
 ### Headless adoption check
 
-The `dsh-headless` bundle enables the [agent preset registry](../../../../packages/preset/agent-preset-registry/README.md) supplied by `dsh-base` and preserves the defaults configured by earlier bundles. The registry maintains the `agentPreset` projection: the header's creation-time preset, replaced by each `agent-preset/selected` event. The runner refuses to adopt a Session whose projection value is not `null`. It reads the value from the observation taken before resume, and from `agentPresets.presetForSession` for a live Agent under the same id, after resume, and before it submits the task. The registry's `default` is optional so that a composition can mount the registry for this projection alone; a caller that requests no preset fails where it resolves or mounts one.
+The `mice-headless` bundle enables the [agent preset registry](../../../../packages/preset/agent-preset-registry/README.md) supplied by `mice-base` and preserves the defaults configured by earlier bundles. The registry maintains the `agentPreset` projection: the header's creation-time preset, replaced by each `agent-preset/selected` event. The runner refuses to adopt a Session whose projection value is not `null`. It reads the value from the observation taken before resume, and from `agentPresets.presetForSession` for a live Agent under the same id, after resume, and before it submits the task. The registry's `default` is optional so that a composition can mount the registry for this projection alone; a caller that requests no preset fails where it resolves or mounts one.
 
 ### Fold functions
 
@@ -57,14 +57,14 @@ The `dsh-headless` bundle enables the [agent preset registry](../../../../packag
 
 **Copy the turn-number sets for each event.** A fully immutable state would copy both sets on every event of every resident child, and `claimed` grows with the number of turns. The one consumer owns its state privately and uses only the returned value, so a later immutable implementation needs no caller change.
 
-**Replace `foldConsumedWork(events)` with the per-event function.** The array form is a published export of `@deepseek-ai/dsh-agent`. Keeping it leaves its callers and its existing specs unchanged, at the cost of one more value export from that plugin entry.
+**Replace `foldConsumedWork(events)` with the per-event function.** The array form is a published export of `@mice-ai/mice-agent`. Keeping it leaves its callers and its existing specs unchanged, at the cost of one more value export from that plugin entry.
 
 **Replace the two turn-number sets in `foldConsumedWork` with scalars for the open turn.** The state becomes constant-size, but `step/start` and `turn/end` are keyed by their own turn number and not by the open turn, so equivalence needs a separate argument. Both sets release the turn number when that turn closes.
 
 ## Consequences
 
 - `activation.ts` and the headless runner contain no synchronous history read.
-- Every headless Session's projection checkpoint carries an `agentPreset` row, and the plugin package list sent with DeepSeek requests names the registry package.
+- Every headless Session's projection checkpoint carries an `agentPreset` row, and the plugin package list sent with Mice requests names the registry package.
 - `--session-id` requires the `agentPresets` service. Adoption reads a cached projection row where one exists, so a damaged cache row can refuse a Session that its log would allow.
 - A malformed `agent-preset/selected` record is not reported as malformed. A persisted Session with a missing or non-string value fails projection at observation; a live Session with such a value, or any Session with an empty string, is refused under that value's text as the preset name; a `null` value reads as no preset and the Session is adopted. Writers record non-empty strings only.
 - With the registry mounted, a `tool-subagent` row that selects an agent preset activates in a composition that declares none; the unknown preset is reported when a child is started.

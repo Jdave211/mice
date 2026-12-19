@@ -1,10 +1,10 @@
 /**
  * Error classification of : the platform code table, the `304…` quota family, HTTP-status fallbacks and the
- * `published` verdict that dsh-im receipts depend on.
+ * `published` verdict that mice-im receipts depend on.
  */
 import { describe, expect, it } from 'vitest'
-import { PlatformError } from '@deepseek-ai/cordis-plugin-im-core'
-import { classify, ruleFor, QQ_ERRORS, QqApiError } from '@deepseek-ai/cordis-plugin-im-adapter-qq'
+import { PlatformError } from '@mice-ai/cordis-plugin-im-core'
+import { classify, ruleFor, QQ_ERRORS, QqApiError } from '@mice-ai/cordis-plugin-im-adapter-qq'
 
 /** A QqApiError as the REST client raises one. */
 function apiError(code: number | undefined, status: number | undefined = 400) {

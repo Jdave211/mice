@@ -7,21 +7,21 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import LlmRuntime, { LlmAdapter } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, StreamChunk, UserMessage } from '@deepseek-ai/dsh-llm'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import Storage from '@deepseek-ai/dsh-storage'
-import { DomainFacility } from '@deepseek-ai/dsh-storage-domain'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
+import { Context } from '@mice-ai/cordis'
+import AgentRegistry from '@mice-ai/mice-agent'
+import AgentLoop from '@mice-ai/mice-agent-loop'
+import LlmRuntime, { LlmAdapter } from '@mice-ai/mice-llm'
+import type { GenerateOptions, StreamChunk, UserMessage } from '@mice-ai/mice-llm'
+import { SessionId } from '@mice-ai/mice-session'
+import SessionStore from '@mice-ai/mice-session-store'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import * as JsonlSessionPersistence from '@mice-ai/mice-session-persistence-jsonl'
+import Storage from '@mice-ai/mice-storage'
+import { DomainFacility } from '@mice-ai/mice-storage-domain'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import * as NativeToolRegistry from '@mice-ai/mice-tool-registry-native'
+import ToolRuntime from '@mice-ai/mice-tools'
 import { MemoryMediaPool, MemoryStorageBackend } from '../../../../storage/storage-domain/tests/helpers/memory-backend.ts'
 import type { ImConfig, ImDelivery, ImFormatOptions, ImMessage, ImSessionRecord } from '../../src/api.ts'
 import { Config } from '../../src/config.ts'
@@ -129,7 +129,7 @@ export async function cleanRoots(): Promise<void> {
  * @returns the host plus its observation points.
  */
 export async function boot(options: BootOptions = {}): Promise<SessionsHarness> {
-  const root = options.root ?? await mkdtemp(join(tmpdir(), 'dsh-im-sessions-'))
+  const root = options.root ?? await mkdtemp(join(tmpdir(), 'mice-im-sessions-'))
   if (options.root === undefined) roots.push(root)
   const pool = options.pool ?? new MemoryMediaPool()
   const ctx = new Context()

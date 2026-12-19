@@ -7,7 +7,7 @@ import argparse
 import os
 from pathlib import Path
 
-from deepseek_harness import DeepSeekHarness, RunResult
+from mice import Mice, RunResult
 
 
 def display(result: RunResult) -> None:
@@ -20,24 +20,24 @@ def display(result: RunResult) -> None:
 def main() -> None:
     """Send an explicit permission command, then run another prompt in the same Session."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dsh-home", required=True, type=Path)
+    parser.add_argument("--mice-home", required=True, type=Path)
     parser.add_argument("--workspace", type=Path, default=Path.cwd())
     parser.add_argument("--preset", required=True)
-    parser.add_argument("--provider", default="deepseek-official")
-    parser.add_argument("--model", default=os.environ.get("DSH_MODEL", "deepseek-v4-flash"))
+    parser.add_argument("--provider", default="compat-official")
+    parser.add_argument("--model", default=os.environ.get("MICE_MODEL", "compat-v4-flash"))
     args = parser.parse_args()
     if not args.preset.strip():
         parser.error("--preset must be non-blank")
 
-    with DeepSeekHarness(
-        dsh_home=str(args.dsh_home.resolve()), cwd=str(args.workspace.resolve()),
+    with Mice(
+        mice_home=str(args.mice_home.resolve()), cwd=str(args.workspace.resolve()),
         profile="sdk", provider=args.provider, model=args.model,
-        env={"DSH_PERMISSION_MODE": "workspace-write"},
+        env={"MICE_PERMISSION_MODE": "workspace-write"},
     ) as harness:
         session = harness.start_session()
         display(session.run("Summarize the current file and approval policy in one sentence. Do not use tools."))
         display(session.run(f"/permission {args.preset}"))
-        print(f"Launch setting: {harness.config.env['DSH_PERMISSION_MODE']}")
+        print(f"Launch setting: {harness.config.env['MICE_PERMISSION_MODE']}")
         display(session.run("Summarize the current file and approval policy again. Do not use tools."))
 
 

@@ -5,66 +5,66 @@
 /:
   en: d11ca88bdc409249
   zh: d11ca88bdc409249
-/dsh-cli-help:
-  en: b7174eab3476579d
-  zh: 5ddab967320e3cff
-/dsh-cli-help/contents:
-  en: aa56c207c5a07de0
-  zh: cdfe25cca9ccbdbf
-/dsh-cli-help/dsh:
-  en: e0695abcf7d8b521
-  zh: 712c23b3c8a115ca
-/dsh-cli-help/dsh-plugin:
-  en: adad99c125d0ac51
-  zh: f11024971184f737
-/dsh-cli-help/dsh-acp:
-  en: bcb0f84577ce5f03
-  zh: 4382e617006849db
-/dsh-cli-help/dsh-headless:
-  en: 808538f92d5a8681
-  zh: f8fe0fcdf8855ed2
-/dsh-cli-help/dsh-local-models:
-  en: f523c1f35e349867
-  zh: e618e65272ebbc56
-/dsh-cli-help/dsh-local-models-list:
-  en: b926a04e7a35d8fb
-  zh: 2b49500cde874b8f
-/dsh-cli-help/dsh-local-models-current:
-  en: 41ed333aad3714eb
-  zh: 51ef994f8057e8e7
-/dsh-cli-help/dsh-local-models-info:
-  en: 51de5181ab297b44
-  zh: 3dcb2fb6d50ffbc5
-/dsh-cli-help/dsh-local-models-profile:
-  en: 0328cbd17bc299c7
-  zh: dbb013e084232639
-/dsh-cli-help/dsh-local-models-guide:
-  en: 726f410095ef8abb
-  zh: ae71b4b9148b916d
-/dsh-cli-help/dsh-local-models-eval:
-  en: 07815dc0f1e34c97
-  zh: 8166137cb00feb15
-/dsh-cli-help/dsh-local-models-recommend:
-  en: 77f6560ff277a80d
-  zh: 6a1c4456faff94f5
-/dsh-cli-help/dsh-local-models-pull:
-  en: 3c491745f7bdea3b
-  zh: e966c6d3e86eb61d
-/dsh-cli-help/dsh-local-models-use:
-  en: 295ee3519c139058
-  zh: 95c27670953be809
-/dsh-cli-help/dsh-local-models-delete:
-  en: 836eed7e1c2da7c8
-  zh: 0551addf01de6609
-/dsh-cli-help/dsh-local-tui:
-  en: 5db94b3004134b51
-  zh: fcbf2dc4840577a6
-/dsh-cli-help/dsh-local-web:
-  en: 5af080cbf764610a
-  zh: 9b9682b093f70eb4
-/dsh-cli-help/dsh-sdk:
-  en: 701f239c5157dedb
-  zh: ee11be2932b05ce4
-/dsh-cli-help/dsh-sdk-minimal:
-  en: f3e7860282b8344c
-  zh: 10d1c782ffa8ae01
+/mice-cli-help:
+  en: dcb8246560fa2336
+  zh: 3a24086186c197c2
+/mice-cli-help/contents:
+  en: 221036119fcbfa16
+  zh: 767bcdda6559f656
+/mice-cli-help/mice:
+  en: e347c9941049357b
+  zh: b184a42752178fcc
+/mice-cli-help/mice-plugin:
+  en: 2abf40787e6c34ae
+  zh: 3d7d3ecd3f8b1cad
+/mice-cli-help/mice-acp:
+  en: 989268e63a35c236
+  zh: 101f1a0bf159d9bc
+/mice-cli-help/mice-headless:
+  en: 6b134fc62eff0214
+  zh: 0abf44045bdbe1ee
+/mice-cli-help/mice-local-models:
+  en: c13caac364b73e24
+  zh: c1e029922908fe23
+/mice-cli-help/mice-local-models-list:
+  en: 5a4698118b8156d6
+  zh: bf1874aa60febafc
+/mice-cli-help/mice-local-models-current:
+  en: adb9491a7760d925
+  zh: 8a97cf514bc5741f
+/mice-cli-help/mice-local-models-info:
+  en: 5189aa15494c8258
+  zh: c30a90982b9f0f86
+/mice-cli-help/mice-local-models-profile:
+  en: 7c31ab0c99e25bc1
+  zh: 8a3f0d4fb1cc4451
+/mice-cli-help/mice-local-models-guide:
+  en: be1ff2243e822ce4
+  zh: 01a77599d53fc3e2
+/mice-cli-help/mice-local-models-eval:
+  en: cb5b69b42e6aee1a
+  zh: 30a31b0998a1a6ed
+/mice-cli-help/mice-local-models-recommend:
+  en: ec18cbedff012364
+  zh: a5325767d1546ea5
+/mice-cli-help/mice-local-models-pull:
+  en: 6a475b10788cca80
+  zh: fc32073783e7a56d
+/mice-cli-help/mice-local-models-use:
+  en: 0f4ec8614049d5ee
+  zh: 980b895a438d00d8
+/mice-cli-help/mice-local-models-delete:
+  en: 2750c90441d853b6
+  zh: 49533785e34dd08f
+/mice-cli-help/mice-local-tui:
+  en: 9bd7beee32ee7c2b
+  zh: 6364fb0bc67d66c0
+/mice-cli-help/mice-local-web:
+  en: 96172b9eb9a74f9d
+  zh: 06e160d8cb8019b9
+/mice-cli-help/mice-sdk:
+  en: 4ee83c572f6678e3
+  zh: b94cc467add88852
+/mice-cli-help/mice-sdk-minimal:
+  en: f942c1d2c1059815
+  zh: b9d8e61daf3aa2dd

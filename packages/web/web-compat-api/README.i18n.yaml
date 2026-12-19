@@ -1,0 +1,61 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/web/web-compat-api/README.md
+/:
+  en: 8e64a342126181d0
+  zh: 95458844284367b7
+/mice-ai-mice-web-compat-api:
+  en: d7094b008f936e87
+  zh: d7c8af24fc673a75
+/mice-ai-mice-web-compat-api/summary:
+  en: 9a93b3b56ad95d6e
+  zh: a8c1c4ee0c590b3f
+/mice-ai-mice-web-compat-api/table-of-contents:
+  en: 76368b6b1da79c80
+  zh: 1e8f931a56b7d34d
+/mice-ai-mice-web-compat-api/use-this-package:
+  en: 25790320f8e647b1
+  zh: c422d9dbcf607cbc
+/mice-ai-mice-web-compat-api/use-this-package/authentication:
+  en: 280ffdae7e6dec0a
+  zh: 925cbe4eabeb0680
+/mice-ai-mice-web-compat-api/use-this-package/results-and-failures:
+  en: d0a1e38114790840
+  zh: 6a47ab499b538322
+/mice-ai-mice-web-compat-api/understand-the-implementation:
+  en: a867bae5e82bf89a
+  zh: 578cfc02d5a85acb
+/mice-ai-mice-web-compat-api/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/mice-ai-mice-web-compat-api/model-experience/conversation-tool-results:
+  en: dfd3b61aff4a8aa8
+  zh: 06e2b6cc71f461e2
+/mice-ai-mice-web-compat-api/model-experience/conversation-tool-results/what-the-model-sees:
+  en: 8fa91e135c40d8dc
+  zh: afc1b96aeb0b42cb
+/mice-ai-mice-web-compat-api/model-experience/conversation-tool-results/token-effect:
+  en: 1f33560e768d18c5
+  zh: edeedeef2662e4bb
+/mice-ai-mice-web-compat-api/model-experience/conversation-tool-results/kv-cache-effect:
+  en: 54ed534b58469807
+  zh: c3f8f178abb86ccb
+/mice-ai-mice-web-compat-api/model-experience/conversation-tool-list-indirectly:
+  en: ddcce72a4a4e0def
+  zh: 338aa339f5708d7d
+/mice-ai-mice-web-compat-api/model-experience/conversation-tool-list-indirectly/what-the-model-sees:
+  en: 1448180c727fee5e
+  zh: afd2f4c6287a0fa0
+/mice-ai-mice-web-compat-api/model-experience/conversation-tool-list-indirectly/token-effect:
+  en: 4e75bf3d1e75e28c
+  zh: 608bfad662133716
+/mice-ai-mice-web-compat-api/model-experience/conversation-tool-list-indirectly/kv-cache-effect:
+  en: 0af78989c4424738
+  zh: 59426550d89874bf
+/mice-ai-mice-web-compat-api/known-limitations-and-deferred-work:
+  en: c798f553526922f8
+  zh: d49f7c1d3c18f2b5
+/mice-ai-mice-web-compat-api/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

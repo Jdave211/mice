@@ -13,7 +13,7 @@
  * This module holds no repository knowledge: paths, globs, and the roster come in as
  * parameters, so the same library packs a different tree by being called
  * differently. Locating those inputs is the CLI's job.
- * @module @deepseek-ai/dsh-experimental-webworker-packer/src/pack
+ * @module @mice-ai/mice-experimental-webworker-packer/src/pack
  */
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs'
@@ -26,24 +26,24 @@ import {
   IMAGE_OVERLAY_DIRECTORIES,
   MODULE_PROXIES, MODULE_PROXY_PREFIXES, REPLACED_EXTERNAL_PACKAGES,
   type ImageLazyArchive, type ImageManifest,
-} from '@deepseek-ai/dsh-experimental-webworker-runtime'
+} from '@mice-ai/mice-experimental-webworker-runtime'
 import picomatch from 'picomatch'
-import { parseEntryYaml, stringifyEntryYaml, type PatchOptions } from '@deepseek-ai/cordis-plugin-include'
-import { PROFILE_PATCH_FILENAME, PROFILES_DIR } from '@deepseek-ai/dsh-app-boot'
-import { CLIENT_CHUNK_FILE } from '@deepseek-ai/dsh-client-modules/src/chunks.ts'
+import { parseEntryYaml, stringifyEntryYaml, type PatchOptions } from '@mice-ai/cordis-plugin-include'
+import { PROFILE_PATCH_FILENAME, PROFILES_DIR } from '@mice-ai/mice-app-boot'
+import { CLIENT_CHUNK_FILE } from '@mice-ai/mice-client-modules/src/chunks.ts'
 import { WRAPPER_CONTRACT, type ImageFiles, type TransformOutcome } from './transform-image.ts'
 import { EXCLUDE, EXCLUDE_WORKSPACE, IMAGE_ENTRY_SEEDS, PAGE_ASSETS } from './rules.ts'
 
-export { DEFAULT_ROOT } from '@deepseek-ai/dsh-experimental-webworker-runtime'
+export { DEFAULT_ROOT } from '@mice-ai/mice-experimental-webworker-runtime'
 
 /** Image path of the manifest; the layout contract's name, re-exported for callers. */
 export const MANIFEST_PATH: string = IMAGE_MANIFEST_PATH
 
-/** Image path of the home patch: `$DSH_HOME/cordis.patch.yml` under the Worker home. */
+/** Image path of the home patch: `$MICE_HOME/cordis.patch.yml` under the Worker home. */
 export const HOME_PATCH_PATH = `${IMAGE_HOME_DIRECTORY}/${PROFILE_PATCH_FILENAME}`
 
 /**
- * Image path of one profile's patch: `$DSH_HOME/profiles/<profile>/cordis.patch.yml` under the Worker home. The image's
+ * Image path of one profile's patch: `$MICE_HOME/profiles/<profile>/cordis.patch.yml` under the Worker home. The image's
  * app-boot keeps an existing patch when it initializes the profile, and ConfigEditor writes this file.
  * @param profile - Profile name.
  * @returns Image path of the profile patch.
@@ -454,7 +454,7 @@ function sweepImage(
       // philosophy instead — platform-dispatch branches the worker never
       // evaluates may request node-only modules, and such a request fails loud
       // at require time if it ever runs.
-      const external = importer.startsWith('node_modules/') && !importer.startsWith('node_modules/@deepseek-ai/')
+      const external = importer.startsWith('node_modules/') && !importer.startsWith('node_modules/@mice-ai/')
       // A meta-resolve request is a URL mapping, not a load: a missing target
       // is tolerable from any importer — the call throws if it ever runs.
       if (external || entry.meta === true) tolerated.add(`${importer}: "${specifier}"`)
@@ -583,7 +583,7 @@ function materialize(
       // package the consumer is the page (react behind the prebuilt client
       // bundles), so its peer edges never bind the worker. Workspace and
       // vendored packages declare real runtime seams as peers
-      // (@deepseek-ai/cordis is a peerDependency of every harness package),
+      // (@mice-ai/cordis is a peerDependency of every harness package),
       // so their peer edges stay on the chain.
       if (field === 'peerDependencies' && !options.workspaces.has(name)) continue
       const dependencies = manifest[field]

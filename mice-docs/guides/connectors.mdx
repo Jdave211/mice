@@ -1,0 +1,116 @@
+---
+title: "Connectors and tools"
+description: "Connect GitHub, Slack, Notion, Google Workspace, and other remote tools from the Mice terminal with `/connect`, and use the local Office/PDF stack."
+---
+
+Mice ships a curated connector catalog for the remote tools that help most in a terminal coding session, plus a local Office/PDF/Word/Excel stack. No connector is enabled until you connect it explicitly; `/connect` shows what is available and what is already connected.
+
+## Quick start
+
+```text
+mice › /connect
+▸ mice · connectors — curated remote MCP tools; connect once, use in every session
+
+  DEVELOPER
+    ○ GitHub           GitHub CLI login or GITHUB_TOKEN  ·  /connect github
+      Issues, pull requests, repositories, and Actions · existing token
+    ○ Linear           ready to sign in  ·  /connect linear
+      Issues, projects, cycles, and team planning · OAuth sign-in
+...
+
+mice › /connect github
+mice › /connect notion
+mice › /connect google-drive
+mice › /tools
+```
+
+Connect once, then every Mice session on this machine sees the server's tools as `mcp__<id>__<tool>` in `/tools` and in the model's tool list.
+
+## Curated connectors
+
+| Connector | Category | Authentication | What it gives Mice |
+| --- | --- | --- | --- |
+| `github` | Developer | Existing GitHub CLI login (`gh auth token`) or `GITHUB_TOKEN` | Issues, pull requests, repositories, and Actions |
+| `linear` | Developer | OAuth browser sign-in | Issues, projects, cycles, and team planning |
+| `sentry` | Developer | OAuth browser sign-in | Production errors, traces, and issue triage |
+| `vercel` | Developer | OAuth browser sign-in | Deployments, previews, and runtime logs |
+| `supabase` | Developer | OAuth browser sign-in | Projects, SQL, migrations, and database logs |
+| `firecrawl` | Developer | Firecrawl API key (`FIRECRAWL_API_KEY`) | Web search, scraping, crawling, and structured extraction |
+| `stripe` | Developer | OAuth browser sign-in | Customers, payments, invoices, subscriptions, and refunds |
+| `figma` | Productivity | OAuth browser sign-in | Design files, components, and variables |
+| `notion` | Productivity | OAuth browser sign-in | Pages, databases, and project documentation |
+| `dropbox` | Productivity | OAuth browser sign-in | Search, read, and manage files and folders |
+| `slack` | Communication | Slack OAuth app client | Channels, messages, threads, and search |
+| `gmail` | Google Workspace | Google OAuth app client | Search, read, draft, send, reply, and organize Gmail messages and attachments (write actions ask approval) |
+| `google-calendar` | Google Workspace | Google OAuth app client | Calendars, events, invitations, free time, and schedules (write actions ask approval) |
+| `google-drive` | Google Workspace | Google OAuth app client | Search and read Drive files, Docs, Sheets, and PDFs |
+| `apple-music` | Media | Local `uvx` MCP server (`applemusic-mcp`) | Library, playlists, catalog search, playback, and queue on this Mac |
+
+Connector commands:
+
+| Command | Effect |
+| --- | --- |
+| `/connect` or `/connect list` | Show every catalog connector with live status |
+| `/connect <id>` | Connect one connector, prompting only for what is missing |
+| `/connect <id> off` (also `/connect off <id>`) | Disconnect it, remove its managed server row, and clear its local credential/grant |
+| `/connect on <id>` | Alias for `/connect <id>` |
+| `/plugin rows` | Inspect the profile rows connector setup added |
+| `/tools` | Confirm the `mcp__<id>__<tool>` tools visible to the model |
+
+## How connection works
+
+### GitHub
+
+GitHub's MCP endpoint has no dynamic client registration, but Mice does not ask you to register an OAuth app. `/connect github` first checks for `GITHUB_TOKEN` in the environment or credentials file; when configured, Mice uses that token. Otherwise Mice runs GitHub device authorization with the built-in public client ID of the project-owned Mice OAuth App (override with `MICE_GITHUB_OAUTH_CLIENT_ID` in the environment or credentials file if needed): it opens `https://github.com/login/device`, prints a one-time code, polls until you authorize the Mice app, and saves the resulting token locally as `GITHUB_TOKEN`. Device flow needs only the public client ID, never a client secret. If no Mice client ID is configured, Mice reuses an existing GitHub CLI login via `gh auth token` instead. Either path connects without opening an interactive OAuth consent flow in the terminal and inserts the managed row with `Authorization: Bearer ${credential:GITHUB_TOKEN}`. If neither credential exists, Mice tells you to run `gh auth login` or set `GITHUB_TOKEN`, and retry `/connect github`.
+
+The Mice-owned GitHub OAuth App is registered under the project account with **Enable Device Flow** checked and no token expiry; its public Client ID is built into Mice and can be overridden with `MICE_GITHUB_OAUTH_CLIENT_ID`. The callback URL is `http://127.0.0.1:43123/mcp/oauth/callback/3abe494533f159e88ef552d39316071ab830ff30383296eaf49f6c23333f7c87`, and no client secret is used.
+
+### OAuth connectors
+
+Dynamic-registration services (`linear`, `sentry`, `vercel`, `supabase`, `stripe`, `figma`, `notion`, `dropbox`) need only `/connect <id>`. Mice registers the managed server row, starts browser authorization, prints the sign-in URL, opens it in your default browser, and waits for the local callback on `http://127.0.0.1:43123` (override with `MICE_CONNECT_PORT`). `Ctrl-C` cancels the attempt cleanly. The saved grant is reused across restarts and refreshed automatically.
+
+### Slack and Google Workspace app setup
+
+Slack and Google Workspace MCP servers require a one-time OAuth app client because their authorization servers do not support dynamic client registration; Mice cannot ship a shared secret in an open-source install. `/connect` opens the setup page in your browser, and after you paste the client values it opens the provider's sign-in page. Blank answers re-prompt instead of cancelling; press `Ctrl-C` to cancel.
+
+- **Slack**: create an app at [api.slack.com/apps](https://api.slack.com/apps), add the OAuth redirect URL that `/connect slack` prints, then paste its Client ID and Client Secret. They are stored under `MICE_SLACK_OAUTH_CLIENT_ID` and `MICE_SLACK_OAUTH_CLIENT_SECRET`. Maintainers can create the shared app from `scripts/oauth-clients/slack-manifest.json` and inject the pair through environment variables or `$MICE_HOME/.credentials.yaml` so users skip the setup prompt.
+- **Google Workspace**: enable both the product API and the MCP API for each service you want (`gmail.googleapis.com` + `gmailmcp.googleapis.com`, `calendar-json.googleapis.com` + `calendarmcp.googleapis.com`, `drive.googleapis.com` + `drivemcp.googleapis.com`), add the relevant scopes (`gmail.modify`, `gmail.settings.basic`; `calendar.events` and `calendar.events.readonly`/`calendar.events.freebusy`/`calendar.calendarlist.readonly`; or `drive.readonly`) under Google Auth Platform > Data Access, create a Desktop OAuth client in Google Auth Platform > Clients, and turn on **Use this client for an AI-powered agent**. Paste its Client ID and Client Secret on the first Google connector; all later Google connectors reuse them under `MICE_GOOGLE_OAUTH_CLIENT_ID` and `MICE_GOOGLE_OAUTH_CLIENT_SECRET`.
+
+If Google sign-in succeeds but the terminal keeps retrying the connection, Google is usually rejecting the token because the product API or MCP API is not enabled in the project, or the OAuth client does not have **Use this client for an AI-powered agent** enabled. Enable both APIs, wait a minute, and restart Mice. In Testing mode, also add your Google account under **Google Auth Platform → Audience → Test users**. The browser callback pages for every connector are styled, script-free, localized from `Accept-Language`, and never echo callback parameters.
+
+Gmail and Google Calendar connect to the `/mcp/v1` endpoint with write-capable scopes: Gmail requests `gmail.modify` and `gmail.settings.basic` (search/read/draft/send/reply/forward/labels/trash/filters), and Calendar requests `calendar.events` plus the calendar-list, freebusy, and event-read scopes (list/search/create/update/delete events and invitations). Google Drive remains read-only with `drive.readonly` on `/mcp/v1self`. On `/mcp/v1`, Google uses MCP form elicitation for sensitive actions such as sending external email or inviting attendees: Mice asks through its normal `! mice · needs approval` prompt and returns `Allow once` (`ALLOW_ONCE`) or `Don't allow` (`DENY_ONCE`); unsupported or headless approval surfaces fail closed by cancelling. Persistent `Always allow` choices are not exposed in the terminal prompt yet. Add the matching scopes under Google Auth Platform → Data Access and enable the product API plus the MCP API; if you previously connected with the read-only scopes, run `/connect gmail off` (or `/connect google-calendar off`) and reconnect after updating the OAuth client. If a distributed Mice build injects a revocable shared OAuth client through environment variables or `$MICE_HOME/.credentials.yaml` (`MICE_GOOGLE_OAUTH_CLIENT_ID`/`MICE_GOOGLE_OAUTH_CLIENT_SECRET`, or the Slack pair), `/connect` skips the setup prompt and opens provider sign-in directly. Never commit real client secrets or user tokens; Google requires app verification for restricted scopes beyond testing users.
+
+### Firecrawl and Apple Music
+
+- **Firecrawl**: `/connect firecrawl` asks for a Firecrawl API key, stores it locally as `FIRECRAWL_API_KEY`, and inserts a managed server row for `https://mcp.firecrawl.dev/v2/mcp` using `Authorization: Bearer ${credential:FIRECRAWL_API_KEY}`. Create or copy a key from [Firecrawl API keys](https://www.firecrawl.dev/app/api-keys).
+- **Apple Music**: `/connect apple-music` adds a local stdio MCP server row that runs `uvx applemusic-mcp serve --level music`, controlling Apple Music on this Mac without a cloud account. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) if `uvx` is missing; for Apple Music API catalog features run `uvx applemusic-mcp login` once. The community server is not affiliated with Apple.
+
+## Local Office, PDF, Word, and Excel stack
+
+The terminal profile also enables Mice's local Office tooling — no connector or cloud account is required:
+
+- The bundled `office` skill (`skill` tool, then `office`) provides concise Word, PowerPoint, and Excel guidance and enables the Office tools on the next step.
+- `document_render` renders PDF pages, slides, or worksheet areas as images for visual inspection.
+- `document_convert` converts Word, Excel, PowerPoint, and PDF-family documents between supported formats.
+- `document_recalculate` refreshes workbook formulas.
+- `convert_document` remains available directly for PDF text extraction and Markdown/HTML/TXT/DOCX conversion.
+
+Office operations run on the Host using the configured LibreOffice/Poppler tooling; conversions return a temporary path the model copies into the workspace with the shell. For cloud files, connect `google-drive` to search and read Drive, Docs, Sheets, and PDFs alongside the local tools.
+
+## Security and privacy
+
+- Secrets are stored in `$MICE_HOME/.credentials.yaml` with owner-only permissions; environment variables (`GITHUB_TOKEN`, etc.) are also recognized. When `/connect github` imports an existing `gh auth token`, it stores a local copy under `GITHUB_TOKEN`; `/connect github off` removes that stored copy.
+- Remote tools act with the permissions granted to the connected account. Review Google/Slack scopes and GitHub token permissions before connecting; favor read-only tokens when the agent only needs context.
+- `/connect <id> off` removes the managed profile row, signs out OAuth grants (deleting the local grant record), and removes a locally stored token. It does not revoke access on the provider's side — revoke tokens or app access in the provider's settings when needed.
+- Connected tools are ordinary MCP tools named `mcp__<id>__<tool>`; they are subject to the same task modes, permissions, and trace logging as built-in tools.
+- Custom MCP servers remain supported: paste `mcpServers` JSON into chat, run `/plugin mcp <config>`, or add a row with `/plugin`.
+
+
+## How Mice models use connectors
+
+The terminal profile injects model guidance for connectors and the local Office stack:
+
+- Tool names remain `mcp__<server>__<tool>`. For on-demand servers, the model reads the server's catalog section, calls `mcp__<server>__load_tools` with exact tool names, then calls the loaded tools.
+- The prompt tells the model which hosted connectors are connected and how to direct you to `/connect <id>` for missing ones, rather than inventing a tool call or claiming an action happened.
+- MCP results are treated as untrusted external data; the model is told to search/read before writing, confirm sensitive actions, and report only successful tool results.
+- For Word, Excel, PowerPoint, or PDF work, the prompt tells the model to load the `office` skill first, then use `document_render`, `document_convert`, `document_recalculate`, or the direct `convert_document` tool.

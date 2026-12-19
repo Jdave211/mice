@@ -17,7 +17,7 @@ Rules for Host-side packages: agent runtime, services, tools, and process manage
 ### Example, bad
 
 ```ts
-import type { Agent } from '@deepseek-ai/dsh-agent'
+import type { Agent } from '@mice-ai/mice-agent'
 
 declare function publishSummary(agent: Agent): Promise<void>
 
@@ -42,8 +42,8 @@ A follow-up can start a turn between `whenIdle()` and the `seq` read, so the sum
 ### Example
 
 ```ts
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { Session } from '@deepseek-ai/dsh-session'
+import type { Agent } from '@mice-ai/mice-agent'
+import type { Session } from '@mice-ai/mice-session'
 
 declare function publishSummary(session: Session, turn: number): void
 
@@ -72,7 +72,7 @@ The `turn/end` event names the turn it ends and why. The listener is an effect o
 ### Exception
 
 - A single `await agent.whenIdle()` that is not repeated, such as in a test.
-- The package that implements Agent idleness itself, such as `whenIdle()` in `dsh-agent-loop`.
+- The package that implements Agent idleness itself, such as `whenIdle()` in `mice-agent-loop`.
 
 ### Note
 
@@ -89,13 +89,13 @@ Review: flag a new or changed loop in package source that awaits `whenIdle()` or
 
 - A bundle patch replaces a row's `config` wholesale. Another bundle cannot add, override, or remove one entry of a list; it must restate the whole list, and two bundles that each do so overwrite each other.
 - `disabled`, including a `!!js` condition on it, applies to a whole Loader row. An entry inside `config` has no `disabled` field, so it cannot be turned off on its own.
-- Editing one entry reloads the plugin that owns the list, and one invalid entry fails every entry. Avoiding this requires the plugin to implement per-entry diffing, validation, diagnostics, and teardown itself, as `dsh-llm-pi-ai` does for `providers`.
+- Editing one entry reloads the plugin that owns the list, and one invalid entry fails every entry. Avoiding this requires the plugin to implement per-entry diffing, validation, diagnostics, and teardown itself, as `mice-llm-pi-ai` does for `providers`.
 
 ### Example, bad
 
 ```yaml
 - id: llm-router
-  name: '@deepseek-ai/dsh-llm-pi-ai'
+  name: '@mice-ai/mice-llm-pi-ai'
   config:
     providers:
       openai:
@@ -113,16 +113,16 @@ A bundle that adds one gateway must restate `openai`, and an invalid `acme-gatew
 
 ```yaml
 - id: agent-preset-registry
-  name: '@deepseek-ai/dsh-agent-preset-registry'
+  name: '@mice-ai/mice-agent-preset-registry'
   config:
     default: standard
 - id: preset-standard
-  name: '@deepseek-ai/dsh-agent-preset'
+  name: '@mice-ai/mice-agent-preset'
   config:
     id: standard
     plugins: []
 - id: preset-review
-  name: '@deepseek-ai/dsh-agent-preset'
+  name: '@mice-ai/mice-agent-preset'
   config:
     id: review
     plugins: []

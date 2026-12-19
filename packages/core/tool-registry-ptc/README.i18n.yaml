@@ -5,63 +5,63 @@
 /:
   en: 93b346254eff025a
   zh: 69aa6364ca2ffa7d
-/deepseek-ai-dsh-tool-registry-ptc:
-  en: 4658f251502ba754
-  zh: b2732c26a314a984
-/deepseek-ai-dsh-tool-registry-ptc/summary:
+/mice-ai-mice-tool-registry-ptc:
+  en: 2595a9c177ad3c31
+  zh: 7e65b416894d8b1b
+/mice-ai-mice-tool-registry-ptc/summary:
   en: e9b9f9044df9dd98
   zh: 79d54cba394bbb67
-/deepseek-ai-dsh-tool-registry-ptc/table-of-contents:
+/mice-ai-mice-tool-registry-ptc/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-tool-registry-ptc/use-this-package:
-  en: 5184050040ac622a
-  zh: 5ac0010b1e824452
-/deepseek-ai-dsh-tool-registry-ptc/understand-the-implementation:
+/mice-ai-mice-tool-registry-ptc/use-this-package:
+  en: 579c008935cc271d
+  zh: 7ebdafe9a23350ec
+/mice-ai-mice-tool-registry-ptc/understand-the-implementation:
   en: 408579c083d4ea27
   zh: a4e03e4fe1feb98e
-/deepseek-ai-dsh-tool-registry-ptc/understand-the-implementation/ptc-mode:
-  en: 3e9df1f0e35002c5
-  zh: 398a3065351de855
-/deepseek-ai-dsh-tool-registry-ptc/further-exploration:
-  en: 4e6282bc80b35d6c
-  zh: f6bda6aa2c884b14
-/deepseek-ai-dsh-tool-registry-ptc/model-experience:
+/mice-ai-mice-tool-registry-ptc/understand-the-implementation/ptc-mode:
+  en: 5e9ac2b2de1a87bc
+  zh: 4ff8422b0810a713
+/mice-ai-mice-tool-registry-ptc/further-exploration:
+  en: 35f991cd2fd0dca7
+  zh: 3a0b4fb4519a3f63
+/mice-ai-mice-tool-registry-ptc/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
-/deepseek-ai-dsh-tool-registry-ptc/model-experience/ptc-mode-schema-and-system-prompt:
+/mice-ai-mice-tool-registry-ptc/model-experience/ptc-mode-schema-and-system-prompt:
   en: eaefd7303f22977d
   zh: 9c425f9501128224
-/deepseek-ai-dsh-tool-registry-ptc/model-experience/ptc-mode-schema-and-system-prompt/what-the-model-sees:
-  en: 2ec19e07636c8662
-  zh: c55552fe56b75ca8
-/deepseek-ai-dsh-tool-registry-ptc/model-experience/ptc-mode-schema-and-system-prompt/what-the-model-sees/typescript-ptc-mode-sdk-instructions-with-bash:
+/mice-ai-mice-tool-registry-ptc/model-experience/ptc-mode-schema-and-system-prompt/what-the-model-sees:
+  en: d1ead53eb241fadd
+  zh: 9ed63afd0f628f3e
+/mice-ai-mice-tool-registry-ptc/model-experience/ptc-mode-schema-and-system-prompt/what-the-model-sees/typescript-ptc-mode-sdk-instructions-with-bash:
   en: 3a8df15e4ae32f9e
   zh: fc4a800ba363e835
-/deepseek-ai-dsh-tool-registry-ptc/model-experience/ptc-mode-schema-and-system-prompt/what-the-model-sees/tool-call-allowance-exhausted:
+/mice-ai-mice-tool-registry-ptc/model-experience/ptc-mode-schema-and-system-prompt/what-the-model-sees/tool-call-allowance-exhausted:
   en: 079e063e47dff7ed
   zh: 271ee8bb3441eb2e
-/deepseek-ai-dsh-tool-registry-ptc/model-experience/ptc-mode-schema-and-system-prompt/token-effect:
+/mice-ai-mice-tool-registry-ptc/model-experience/ptc-mode-schema-and-system-prompt/token-effect:
   en: 0ae2c687fcf8f300
   zh: 8a1c5a88a1ca9bbe
-/deepseek-ai-dsh-tool-registry-ptc/model-experience/ptc-mode-schema-and-system-prompt/kv-cache-effect:
+/mice-ai-mice-tool-registry-ptc/model-experience/ptc-mode-schema-and-system-prompt/kv-cache-effect:
   en: 9afb9ba68eb2c600
   zh: 447b17b983a58774
-/deepseek-ai-dsh-tool-registry-ptc/model-experience/included-program-tools:
+/mice-ai-mice-tool-registry-ptc/model-experience/included-program-tools:
   en: d617b89ef75d0c89
   zh: 84ddb49f15ad5536
-/deepseek-ai-dsh-tool-registry-ptc/model-experience/included-program-tools/what-the-model-sees:
+/mice-ai-mice-tool-registry-ptc/model-experience/included-program-tools/what-the-model-sees:
   en: fa2832b7cb10076e
   zh: 749b062623a14f36
-/deepseek-ai-dsh-tool-registry-ptc/model-experience/included-program-tools/token-effect:
+/mice-ai-mice-tool-registry-ptc/model-experience/included-program-tools/token-effect:
   en: 753b5a832a1f7e28
   zh: 91f77ec40d6adc94
-/deepseek-ai-dsh-tool-registry-ptc/model-experience/included-program-tools/kv-cache-effect:
+/mice-ai-mice-tool-registry-ptc/model-experience/included-program-tools/kv-cache-effect:
   en: f4703836365dc3d4
   zh: a09ff48a6550fd69
-/deepseek-ai-dsh-tool-registry-ptc/known-limitations-and-deferred-work:
+/mice-ai-mice-tool-registry-ptc/known-limitations-and-deferred-work:
   en: 2ecfbe831a1c6655
   zh: c1cd7030cd6b9cc2
-/deepseek-ai-dsh-tool-registry-ptc/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-tool-registry-ptc/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

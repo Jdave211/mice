@@ -4,18 +4,18 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, type Browser } from 'playwright'
-import { readProfileManifest } from '@deepseek-ai/dsh-app-boot'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-ptc-runtime'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
-import { parseEntryYaml } from '@deepseek-ai/cordis-plugin-include'
+import { readProfileManifest } from '@mice-ai/mice-app-boot'
+import type { SessionId } from '@mice-ai/mice-session'
+import type {} from '@mice-ai/mice-ptc-runtime'
+import type {} from '@mice-ai/mice-agent-preset-registry'
+import { parseEntryYaml } from '@mice-ai/cordis-plugin-include'
 import { expect, it, vi } from 'vitest'
 import { captureStableAria, compareOrRefreshGolden, launchWebScaffold, webSnapshotMode, type WebScaffold } from './scaffold.ts'
 import { connectFreshWorkspaceZh, ZH_BROWSER_LOCALE } from './support.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { stepToolNames } from '@deepseek-ai/dsh-tool-testkit'
-import { ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
+import { brandString } from '@mice-ai/mice-brand'
+import type { Agent } from '@mice-ai/mice-agent'
+import { stepToolNames } from '@mice-ai/mice-tool-testkit'
+import { ToolStep } from '@mice-ai/mice-tools/pipeline'
 
 /** Tools an Agent's next step can call, directly or from programs. */
 async function reachable(scaffold: WebScaffold, agent: Agent): Promise<string[]> {
@@ -40,7 +40,7 @@ it.skipIf(process.platform !== 'darwin').each([
     // Explicit one-shot profiles retain their execution mode across bundle activation.
     const defaults = join(directory, 'ptc-defaults')
     await mkdir(defaults)
-    await writeFile(join(defaults, 'package.json'), JSON.stringify({ name: 'cua-ptc-defaults', version: '1.0.0', dsh: { bundle: { patch: 'cordis.patch.yml' } } }))
+    await writeFile(join(defaults, 'package.json'), JSON.stringify({ name: 'cua-ptc-defaults', version: '1.0.0', mice: { bundle: { patch: 'cordis.patch.yml' } } }))
     await writeFile(join(defaults, 'cordis.patch.yml'), script
       ? '- id: ptc-runtime\n  config:\n    executionMode: vm-script\n    scriptPersistence: false\n'
       : '- id: ptc-runtime\n  config:\n    executionMode: per-call\n')
@@ -62,12 +62,12 @@ it.skipIf(process.platform !== 'darwin').each([
     await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '插件', exact: true }).click()
     const plugins = page.locator('[data-plugin-panel]')
     await plugins.getByRole('button', { name: '更多', exact: true }).waitFor()
-    expect(await page.locator('[data-plugin-package="@deepseek-ai/dsh-cua-bundle"]').count()).toBe(0)
+    expect(await page.locator('[data-plugin-package="@mice-ai/mice-cua-bundle"]').count()).toBe(0)
     await plugins.getByRole('button', { name: '更多', exact: true }).click()
     // The installation ships the bundle off; the Experimental plugins list offers it without an installation step.
-    const card = page.locator('[data-plugin-package="@deepseek-ai/dsh-cua-bundle"]')
-    await plugins.locator('[data-plugin-group="more"] [data-plugin-package="@deepseek-ai/dsh-cua-bundle"]').waitFor()
-    const listed = (await scaffold.ctx.pluginManager.listBundles()).find(bundle => bundle.name === '@deepseek-ai/dsh-cua-bundle')
+    const card = page.locator('[data-plugin-package="@mice-ai/mice-cua-bundle"]')
+    await plugins.locator('[data-plugin-group="more"] [data-plugin-package="@mice-ai/mice-cua-bundle"]').waitFor()
+    const listed = (await scaffold.ctx.pluginManager.listBundles()).find(bundle => bundle.name === '@mice-ai/mice-cua-bundle')
     expect(listed).toMatchObject({ availability: 'installation', optional: true, enabled: false, installed: false })
     expect(listed).not.toHaveProperty('listedByDefault')
     let toggle = card.getByRole('switch', { name: '启用 自动电脑操作', exact: true })
@@ -85,9 +85,9 @@ it.skipIf(process.platform !== 'darwin').each([
     expect(originalRuntime.programFormat).toBe(script ? 'script' : 'function-body')
     expect(scaffold.ctx.get('computerUse')).toBeUndefined()
     const profileManifest = () => readProfileManifest('scaffold', join(scaffold.harnessHome, 'profiles/scaffold'))
-    const selected = () => profileManifest().dsh?.profile?.bundles
+    const selected = () => profileManifest().mice?.profile?.bundles
     const dependencies = profileManifest().dependencies
-    expect(selected()).not.toContain('@deepseek-ai/dsh-cua-bundle')
+    expect(selected()).not.toContain('@mice-ai/mice-cua-bundle')
 
     const enabling = Promise.withResolvers<undefined>()
     const setEnabled = scaffold.ctx.pluginManager.setBundleEnabled.bind(scaffold.ctx.pluginManager)
@@ -101,7 +101,7 @@ it.skipIf(process.platform !== 'darwin').each([
       await toggle.click()
       await card.getByRole('status').getByText('正在应用 自动电脑操作 的更改', { exact: true }).waitFor()
       await compareOrRefreshGolden(fileURLToPath(new URL('./expected/cua-permissions/enabling.expected.md', import.meta.url)),
-        await captureStableAria(page, '[data-plugin-package="@deepseek-ai/dsh-cua-bundle"] [role="status"]', scaffold.workspaceCwd), webSnapshotMode())
+        await captureStableAria(page, '[data-plugin-package="@mice-ai/mice-cua-bundle"] [role="status"]', scaffold.workspaceCwd), webSnapshotMode())
     } finally {
       enabling.resolve(undefined)
       enableCall.mockRestore()
@@ -117,7 +117,7 @@ it.skipIf(process.platform !== 'darwin').each([
       await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd), webSnapshotMode())
     expect(await setup.getByRole('group', { name: '新会话默认模式', exact: true }).count()).toBe(0)
     expect(scaffold.ctx.agentPresets.defaultId).toBe(initialDefault)
-    expect(selected()).toContain('@deepseek-ai/dsh-cua-bundle')
+    expect(selected()).toContain('@mice-ai/mice-cua-bundle')
     expect(profileManifest().dependencies).toEqual(dependencies)
     expect(await card.getByText('实验性', { exact: true }).count()).toBe(1)
     expect(await card.textContent()).not.toContain('将 PTC 模式改为可持久化')

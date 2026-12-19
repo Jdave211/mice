@@ -7,7 +7,7 @@ import { EventEmitter } from 'node:events'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@mice-ai/cordis'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SharedTextureHostMessage } from '../src/types.ts'
 import * as plugin from '../src/shared-texture.ts'
@@ -27,10 +27,10 @@ const native = {
   }),
   close: vi.fn((_native: object) => {}),
 }
-const fixtureDirectory = mkdtempSync(join(tmpdir(), 'dsh-shared-texture-hop-'))
+const fixtureDirectory = mkdtempSync(join(tmpdir(), 'mice-shared-texture-hop-'))
 const hopPath = join(fixtureDirectory, 'hop.cjs')
-Object.assign(globalThis, { __dshSharedTextureHopFixture: native })
-writeFileSync(hopPath, 'module.exports = globalThis.__dshSharedTextureHopFixture\n')
+Object.assign(globalThis, { __miceSharedTextureHopFixture: native })
+writeFileSync(hopPath, 'module.exports = globalThis.__miceSharedTextureHopFixture\n')
 afterAll(() => { rmSync(fixtureDirectory, { recursive: true, force: true }) })
 
 const originalProcess = process
@@ -97,7 +97,7 @@ const reply = (requestId: number, body: { value?: unknown; error?: string }): vo
 }
 const sent = (): SharedTextureHostMessage[] => send.mock.calls.map(([message]) => message)
 const operations = (): string[] => sent().map(message => message.request.op)
-const capabilitiesValue = { supported: true, pid: 77, hop: { addon: hopPath }, ingress: { endpoint: 'ai.deepseek.shared-texture.x' } }
+const capabilitiesValue = { supported: true, pid: 77, hop: { addon: hopPath }, ingress: { endpoint: 'ai.compat.shared-texture.x' } }
 
 /** Answer the capability query a Host operation issues before connecting. */
 async function answerCapabilities(value: unknown = capabilitiesValue): Promise<void> {
@@ -169,7 +169,7 @@ describe('native sink', () => {
     const textures = await service()
     await sinkConnected(textures)
     expect(loadHop).toHaveBeenCalledExactlyOnceWith(hopPath)
-    expect(native.connect).toHaveBeenCalledExactlyOnceWith('ai.deepseek.shared-texture.x', expect.any(Function))
+    expect(native.connect).toHaveBeenCalledExactlyOnceWith('ai.compat.shared-texture.x', expect.any(Function))
     expect(await textures.nativeSink()).toBe(native.connections[0]!.sink)
     expect(operations()).toEqual(['capabilities'])
   })
@@ -196,7 +196,7 @@ describe('native sink', () => {
     await answerCapabilities()
     expect(await next).toBe(native.connections[1]!.sink)
     expect(operations()).toEqual(['capabilities', 'capabilities'])
-    expect(native.connect.mock.calls[1]?.[0]).toBe('ai.deepseek.shared-texture.x')
+    expect(native.connect.mock.calls[1]?.[0]).toBe('ai.compat.shared-texture.x')
   })
 
   it('refuses when Desktop reports textures unsupported or no hop or ingress, or the hop cannot connect', async () => {

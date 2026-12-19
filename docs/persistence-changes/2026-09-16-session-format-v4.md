@@ -28,59 +28,59 @@ baseline: false
 changes:
   - root: "SessionHeader"
     previous: "2026-09-11-initial"
-    after: "1a3440e3577382704d42a6263aa463504eb74c566734a55e9503a63efcd02445"
+    after: "a5f83a7e7e9fc3e173f616eba1cdaa55f8be1c323f154ec9017b07f862e6b483"
     decision: version-bump
   - root: "event:agent/inbox/spliced"
     previous: "2026-09-14-image-offload"
-    after: "1506a9b8224986c83015ae99d2cb5ede705538c58c063d6a48ef6d761a31ba6c"
+    after: "43ca6c5d373e3a224d279fdbf5ffa2973040102a0a0f4a1f43b8631cdc3217dd"
     decision: version-bump
   - root: "event:assistant/attempt"
     previous: "2026-09-14-image-offload"
-    after: "15d5dfdd822aa35e115afd74a8982825a493880457774e6850bc1520b50875e4"
+    after: "dbec43680f02bdf8d92df56422a5d78e742ba03d73a510ced50a922d0c4c3e0d"
     decision: version-bump
   - root: "event:assistant/message"
     previous: "2026-09-14-image-offload"
-    after: "1033093edd0db80ff410e00830b523405e00bb0c7684948e531ff65095799625"
+    after: "9affe27d66615faf8153ace8c669e913e51d5fdb708963ae186ef1caba7cb9d9"
     decision: version-bump
   - root: "event:compaction/summary"
     previous: "2026-09-14-image-offload"
-    after: "e2f9a41e0989f54ed8cee80f8db2bcf9d60a5c810dc9d45b83fa050b9dce7602"
+    after: "65bcf672ba3ec1701f33d4a4db03de9ff0d4fa9959bb40b1acc079b7bbcfb333"
     decision: version-bump
   - root: "event:developer/message"
     previous: null
-    after: "eef4ef54dc7a133d47448a4ee822e45a351314923ef5f66db34c8b24e4b32d80"
+    after: "32f9d9761d9fe8b5b0d94ba6a65029883ed27efdfb056c52807b2195b8e7eeb5"
     decision: version-bump
   - root: "event:request/header"
     previous: "2026-09-11-initial"
-    after: "4208123b50df5006b181481ab45fcf1cde807b88d3fd4d340090bc2e202fac41"
+    after: "a7302a11b8ae35524e95658a6b6eb6b0a31481d245e601ed6525d85a529fa8c2"
     decision: version-bump
   - root: "event:session/title-llm-request"
     previous: "2026-09-14-image-offload"
-    after: "fa8f7d3ebf08a76c7f7a8b0781873c4d819b964da5dbb52cd3cdfa5da34f452d"
+    after: "70cb8cbd43f230f361f24be5dcb1b92b8b0ae9874ec8ef14cab9bbc94dc1f527"
     decision: version-bump
   - root: "event:system/message"
     previous: "2026-09-14-image-offload"
-    after: "69081694be231d56fd9580ba14645fd5e35373202605d5c5c841a9435b5fa3b1"
+    after: "69896476cd2d9d4943076337cd1a0a7998ca261e83354735fda4e8ef76982e52"
     decision: version-bump
   - root: "event:team/message/queued"
     previous: "2026-09-14-image-offload"
-    after: "21fb6a90d5068f6a0003b7ab316ed2f56342477146a65c00db0f13c4d8df667d"
+    after: "97b8cde2d838d34e6c9f78466906bc5deb5d5f7aed6cb1b99f228a76be23e59e"
     decision: version-bump
   - root: "event:tool/ptc-dispatch"
     previous: "2026-09-14-image-offload"
-    after: "100f6dca1468538239522cde3533e5bd721d0f1a7b50bea8b0eb533ea6c96163"
+    after: "0c7321045ba31833d77c8b80871551c5456ea056f00939b6aa794b630adf2f94"
     decision: version-bump
   - root: "event:tool/result"
     previous: "2026-09-14-image-offload"
-    after: "7c9f44e90a0058f4cc532ae20dad0c10afa6eba22e70a6c79fc79490bad64397"
+    after: "d4a99040dfbafa8189e148a77d72c03b430813aa5b4a76568013ed587bb79587"
     decision: version-bump
   - root: "event:turn/end"
     previous: "2026-09-14-image-offload"
-    after: "0f8512903d94f57a4748fa1a2092e64342856796684e6b8343db685b192745ce"
+    after: "97f5ef82b2f16a026f6d1e1f5b768f68da224db3c4a11b6638f932e38a133433"
     decision: version-bump
   - root: "event:user/message"
     previous: "2026-09-14-image-offload"
-    after: "3f72db3d87a0c5c43e68be467b4cca728eaf5adc1d5d2b6975ff42bfbd961761"
+    after: "80f0cdf0ba633f9ee6761ace9750688ede16cb70f786ed716343b4b360c561c3"
     decision: version-bump
 ```
 

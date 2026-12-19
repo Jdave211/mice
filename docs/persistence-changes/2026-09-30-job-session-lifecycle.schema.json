@@ -1,29 +1,29 @@
 {
   "formatVersion": 2,
   "roots": [
-    {"key":"event:job/registered","kind":"event","event":"job/registered","surface":false,"digest":"f5520c1d261ca86ea03735799c311a0a9ede8babb588cf0a65422576d2ee0ad1"},
-    {"key":"event:job/settled","kind":"event","event":"job/settled","surface":false,"digest":"edd37b1e4974af648633014435572089b1e8fb71910468a0767a7e28fdd22abf"}
+    {"key":"event:job/registered","kind":"event","event":"job/registered","surface":false,"digest":"999b23e9be2684f2bd1d1baa29429ab510389769b9cd46f806d39d7f51f42c45"},
+    {"key":"event:job/settled","kind":"event","event":"job/settled","surface":false,"digest":"a412d9d2d0c8dd5df177da885e90828747d8e24d50fd0db3b6a541127d3d32f5"}
   ],
   "types": [],
   "nodes": {
-    "0657d3ca5ac4e7bf": {"kind":"primitive","type":"number"},
-    "1ebc6f9ff3aa9e3a": {"kind":"literal","value":"completed"},
-    "24a8188c4d61b70a": {"kind":"literal","value":"job/registered"},
-    "347de3380f2da308": {"kind":"literal","value":"job/settled"},
-    "39cf2d3ff8bac81c": {"kind":"object","properties":[{"name":"callId","type":"4cd48f3e5108bd6e","optional":false},{"name":"rootCallId","type":"4cd48f3e5108bd6e","optional":false}],"indices":[]},
-    "4cd48f3e5108bd6e": {"kind":"primitive","type":"string"},
-    "5cb63db9fe57dc09": {"kind":"literal","value":"teardown"},
-    "611d82d2dc50df70": {"kind":"object","properties":[{"name":"cause","type":"750a2b129d67704d","optional":false},{"name":"detail","type":"4cd48f3e5108bd6e","optional":true},{"name":"finishedAt","type":"0657d3ca5ac4e7bf","optional":false},{"name":"jobId","type":"4cd48f3e5108bd6e","optional":false},{"name":"kind","type":"4cd48f3e5108bd6e","optional":false},{"name":"label","type":"4cd48f3e5108bd6e","optional":false},{"name":"owner","type":"4cd48f3e5108bd6e","optional":false},{"name":"producerReported","type":"aa93010d0e521ad7","optional":false},{"name":"startedAt","type":"0657d3ca5ac4e7bf","optional":false},{"name":"status","type":"c2f49004d9ae38a9","optional":false},{"name":"toolCall","type":"39cf2d3ff8bac81c","optional":true}],"indices":[]},
-    "6cf082d0fb6034de": {"kind":"literal","value":"producer"},
-    "750a2b129d67704d": {"kind":"union","types":["5cb63db9fe57dc09","6cf082d0fb6034de","bab6865794007548"]},
-    "aa93010d0e521ad7": {"kind":"primitive","type":"boolean"},
-    "b57a2889408de36e": {"kind":"literal","value":"failed"},
-    "bab6865794007548": {"kind":"literal","value":"kill"},
-    "c2f49004d9ae38a9": {"kind":"union","types":["1ebc6f9ff3aa9e3a","b57a2889408de36e","ef226a90ddac6cd8"]},
-    "dacf3d5f3e4ff619": {"kind":"literal","value":true},
-    "e3056e0dda3a379e": {"kind":"object","properties":[{"name":"jobId","type":"4cd48f3e5108bd6e","optional":false},{"name":"kind","type":"4cd48f3e5108bd6e","optional":false},{"name":"label","type":"4cd48f3e5108bd6e","optional":false},{"name":"owner","type":"4cd48f3e5108bd6e","optional":false},{"name":"startedAt","type":"0657d3ca5ac4e7bf","optional":false},{"name":"toolCall","type":"39cf2d3ff8bac81c","optional":true}],"indices":[]},
-    "edd37b1e4974af64": {"kind":"object","properties":[{"name":"data","type":"611d82d2dc50df70","optional":false},{"name":"ignorable","type":"dacf3d5f3e4ff619","optional":true},{"name":"seq","type":"0657d3ca5ac4e7bf","optional":false},{"name":"time","type":"0657d3ca5ac4e7bf","optional":false},{"name":"type","type":"347de3380f2da308","optional":false}],"indices":[]},
-    "ef226a90ddac6cd8": {"kind":"literal","value":"killed"},
-    "f5520c1d261ca86e": {"kind":"object","properties":[{"name":"data","type":"e3056e0dda3a379e","optional":false},{"name":"ignorable","type":"dacf3d5f3e4ff619","optional":true},{"name":"seq","type":"0657d3ca5ac4e7bf","optional":false},{"name":"time","type":"0657d3ca5ac4e7bf","optional":false},{"name":"type","type":"24a8188c4d61b70a","optional":false}],"indices":[]}
+    "08535bb426bf799f": {"kind":"literal","value":"kill"},
+    "1943cdd296b1872e": {"kind":"literal","value":"killed"},
+    "253045580d6fcef8": {"kind":"literal","value":"job/registered"},
+    "29d2ef67ec26ff8b": {"kind":"literal","value":true},
+    "30ed3efe1ddbc494": {"kind":"literal","value":"teardown"},
+    "3c274a70d3fe1565": {"kind":"object","properties":[{"name":"cause","type":"686d73ee64580ae4","optional":false},{"name":"detail","type":"51960070aa95e98b","optional":true},{"name":"finishedAt","type":"ca1252cf2077ba59","optional":false},{"name":"jobId","type":"51960070aa95e98b","optional":false},{"name":"kind","type":"51960070aa95e98b","optional":false},{"name":"label","type":"51960070aa95e98b","optional":false},{"name":"owner","type":"51960070aa95e98b","optional":false},{"name":"producerReported","type":"8fb2e91bec699fed","optional":false},{"name":"startedAt","type":"ca1252cf2077ba59","optional":false},{"name":"status","type":"681e822dbaffd247","optional":false},{"name":"toolCall","type":"b28adac8a95f527f","optional":true}],"indices":[]},
+    "51960070aa95e98b": {"kind":"primitive","type":"string"},
+    "65fd0edf7514f44d": {"kind":"literal","value":"completed"},
+    "681e822dbaffd247": {"kind":"union","types":["1943cdd296b1872e","65fd0edf7514f44d","ff213e43afd6a658"]},
+    "686d73ee64580ae4": {"kind":"union","types":["08535bb426bf799f","30ed3efe1ddbc494","d43041a6f64f2200"]},
+    "8fb2e91bec699fed": {"kind":"primitive","type":"boolean"},
+    "9922e15203f5b88f": {"kind":"object","properties":[{"name":"jobId","type":"51960070aa95e98b","optional":false},{"name":"kind","type":"51960070aa95e98b","optional":false},{"name":"label","type":"51960070aa95e98b","optional":false},{"name":"owner","type":"51960070aa95e98b","optional":false},{"name":"startedAt","type":"ca1252cf2077ba59","optional":false},{"name":"toolCall","type":"b28adac8a95f527f","optional":true}],"indices":[]},
+    "999b23e9be2684f2": {"kind":"object","properties":[{"name":"data","type":"9922e15203f5b88f","optional":false},{"name":"ignorable","type":"29d2ef67ec26ff8b","optional":true},{"name":"seq","type":"ca1252cf2077ba59","optional":false},{"name":"time","type":"ca1252cf2077ba59","optional":false},{"name":"type","type":"253045580d6fcef8","optional":false}],"indices":[]},
+    "a412d9d2d0c8dd5d": {"kind":"object","properties":[{"name":"data","type":"3c274a70d3fe1565","optional":false},{"name":"ignorable","type":"29d2ef67ec26ff8b","optional":true},{"name":"seq","type":"ca1252cf2077ba59","optional":false},{"name":"time","type":"ca1252cf2077ba59","optional":false},{"name":"type","type":"b702565c95acf59a","optional":false}],"indices":[]},
+    "b28adac8a95f527f": {"kind":"object","properties":[{"name":"callId","type":"51960070aa95e98b","optional":false},{"name":"rootCallId","type":"51960070aa95e98b","optional":false}],"indices":[]},
+    "b702565c95acf59a": {"kind":"literal","value":"job/settled"},
+    "ca1252cf2077ba59": {"kind":"primitive","type":"number"},
+    "d43041a6f64f2200": {"kind":"literal","value":"producer"},
+    "ff213e43afd6a658": {"kind":"literal","value":"failed"}
   }
 }

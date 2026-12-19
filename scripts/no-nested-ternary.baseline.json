@@ -245,7 +245,7 @@
     "92cb12ab458eadb935a1893a8e59525454ccb31fcc3f8cf0be7275eb410a637b": 1,
     "dac40b00400f4491545b5fb4ae6d1e6ac5bbefa4edbcad223c4e64b49c906fb9": 1
   },
-  "apps/web/tests/deepseek-messages-settings.e2e.ts": {
+  "apps/web/tests/compat-messages-settings.e2e.ts": {
     "1c97716003b4730552cbe8b8bbecd5d9b80939b0c4428a37050432445672e6a9": 1,
     "fc237db0ee1e746876546483696c5d9e6e07a2a5b3f537e32cd1447a23b6a33e": 1
   },
@@ -331,15 +331,15 @@
   "native/system/test/package-matrix.test.js": {
     "d59c3e8f678d3dade82d5ab85306bb59c2347fccab54e64e93a4ca4323262f94": 1
   },
-  "packages/account/deepseek-account/src/index.ts": {
+  "packages/account/compat-account/src/index.ts": {
     "032ccb43787d83b6152fdde6966790930766f03745450cd67fafc826574491a0": 1
   },
-  "packages/account/deepseek-account/tests/notifications.spec.ts": {
+  "packages/account/compat-account/tests/notifications.spec.ts": {
     "9e1b667ded6d400f1fafd626a7dc0ecb53785e2cc253414afaa95f117c1a950b": 1,
     "bec979dbb2ef4ad42dcd3330e5d994cc170f7bce429606e61258f0995d7ac079": 1,
     "f11339fdb1d8563c9115c5f8521bff4be0223e2b6b1086f1cdee1ac22d298bd3": 1
   },
-  "packages/account/deepseek-account/tests/origins.spec.ts": {
+  "packages/account/compat-account/tests/origins.spec.ts": {
     "1319e06bcc2c9f9791609f0f603b103cd37c402eff1f21d396f8b482e0330bcc": 1,
     "2e2f26db02b9681b863911d0ffdee4b5d1c0f7c2522d34a11f60680242ac4d29": 1,
     "b222830409f3e4185c0fb7f27b462d49a6cd254b6a3d8e6c0ec3733a01d338b4": 1
@@ -2091,13 +2091,13 @@
   "packages/experimental/cua/tests/run-code-composition.spec.ts": {
     "081b4ec66eb7dcdbec649edbf9cd72f056012b2e603ae461eb3945ac043df549": 1
   },
-  "packages/experimental/deepseek-chat-import/src/client/ImportSessions.tsx": {
+  "packages/experimental/compat-chat-import/src/client/ImportSessions.tsx": {
     "a0e028f711e0d009befe89d0aa3cce31727a8826fb4471c1f54d7bf7b52a1418": 1
   },
-  "packages/experimental/deepseek-chat-import/src/conversation.ts": {
+  "packages/experimental/compat-chat-import/src/conversation.ts": {
     "4543b0aaf31e9f057713d3c86d10efd73dd2b3ec015bda9eee17e93bf086f54c": 1
   },
-  "packages/experimental/deepseek-chat-import/tests/resume.host.spec.ts": {
+  "packages/experimental/compat-chat-import/tests/resume.host.spec.ts": {
     "daa6a8adbff4fdc13720db489c6b247fbae63a0b05d9e3d97b62f4526012d938": 1
   },
   "packages/experimental/forge-github/src/graphql.ts": {
@@ -2620,34 +2620,34 @@
   "packages/jobs/tool-jobs/src/index.ts": {
     "b3d88af2ca130585952533c3ff64fa98b35f390575716a431e4b6ce7757b0887": 1
   },
-  "packages/llm/llm-deepseek/src/config.ts": {
+  "packages/llm/llm-compat/src/config.ts": {
     "8180cd847f095c4383037bd59c4886c8822cf25fcff86dd542a8d5bb652f9611": 1
   },
-  "packages/llm/llm-deepseek/src/files-api.ts": {
+  "packages/llm/llm-compat/src/files-api.ts": {
     "4f208f4b8ed17927a292630787813b20363fb119f7c41573547f00405beb3cd9": 1,
     "8fef58351a841324031cfdeeae0c3671902e2beaa86227f3b63670d4fd3954f7": 1
   },
-  "packages/llm/llm-deepseek/src/listing.ts": {
+  "packages/llm/llm-compat/src/listing.ts": {
     "84cac04da394082e64633e4cc223c2f6731df916aab62f8ab0498b1c61627095": 1,
     "a74ae47bcc8d36919ec419af9be736551f9153281df3423c62ad855a01da0bba": 1
   },
-  "packages/llm/llm-deepseek/src/model-info.ts": {
+  "packages/llm/llm-compat/src/model-info.ts": {
     "a1a4a0da0f9a07f90888d116831aeca29e39108e133ffcd902078d91bb42ac42": 1,
     "c6ba9c5ebb790f9601b10196b0c112c2675210dbb5352f08b3e56d0f46f77331": 1,
     "eca4666df95956884d541922b0452e3149e0c73f3741c5fed9334ff301df34b4": 1
   },
-  "packages/llm/llm-deepseek/src/serialize.ts": {
+  "packages/llm/llm-compat/src/serialize.ts": {
     "6ed14e43f4f66acfc8c095be5e85c851dcd9ac1b9aa9e72be4cf6817d756b6f6": 1,
     "7f2f9e0757dddad3210a4ce1be914222c994381403aa5f21e3f484bcb027bf1b": 1
   },
-  "packages/llm/llm-deepseek/src/transport.ts": {
+  "packages/llm/llm-compat/src/transport.ts": {
     "c8c21407d6ea42bd5fcfbee0a6864697407677a17fd0da57752f7ea7b87c7afc": 1
   },
-  "packages/llm/llm-deepseek/tests/adapter.e2e.ts": {
+  "packages/llm/llm-compat/tests/adapter.e2e.ts": {
     "6b8126bab751df74400abc720bda168d03c5f0b25b92977d2fa5513cceaaf43b": 2,
     "b7a8bfcfa9c65f928895350811f6d1958b48e323f2195d27a77dc0222451d3f2": 1
   },
-  "packages/llm/llm-deepseek/tests/serialize.spec.ts": {
+  "packages/llm/llm-compat/tests/serialize.spec.ts": {
     "a0b792bba742fbf4097e24e94360189caecda287137b8710a882819dd3a091b5": 1,
     "d6c71bceaed0199c2670ac2224acecf36fd5e504e2d84cb6bf9a433dd7e5b23e": 1
   },
@@ -2658,7 +2658,7 @@
     "bb3d73be65867ef064602a24838217643d27683f3dc607e02c932bac19d661c7": 1,
     "c45bed56b0b1257cc11292227725934adcbf54013916a8df034fe72dd60cf10c": 1
   },
-  "packages/llm/plugin-package-inventory-deepseek/src/index.ts": {
+  "packages/llm/plugin-package-inventory-compat/src/index.ts": {
     "76b1ae71385a799fec32596431c5f00a9c0f319bfbe89268502c02d0f6419384": 1
   },
   "packages/llm/token-meter/tests/measurement-projection.spec.ts": {
@@ -2961,7 +2961,7 @@
   "packages/subagent/subagent-codex/src/run.ts": {
     "5978b4164e446b44163468407042be8069807cf71a55857047e1159a71aeaf60": 1
   },
-  "packages/subagent/subagent-dsh-sdk/src/run.ts": {
+  "packages/subagent/subagent-mice-sdk/src/run.ts": {
     "7b6aff0d9094a2e725f27c568ac3caafd8cc499086400620470a31f85594144e": 1
   },
   "packages/subagent/subagent/src/continuation-messages.ts": {
@@ -3096,10 +3096,10 @@
   "packages/web/tool-web/src/search.ts": {
     "73cdb56510c9542adc3c6897552c2d893f6d787197292a104cc458a7e584c246": 1
   },
-  "packages/web/web-deepseek-api/src/transport.ts": {
+  "packages/web/web-compat-api/src/transport.ts": {
     "367dd0387cfd75b6792e1154e75aafee10ea30e07456e4eec4291eddd43932ee": 1
   },
-  "packages/web/web-deepseek-api/tests/credential-resolution.spec.ts": {
+  "packages/web/web-compat-api/tests/credential-resolution.spec.ts": {
     "b16f851942f31ee3b0e3a9bb014eccfdaf20eec4dd371d3595bda9919036ef03": 1
   },
   "packages/workflow/workflow-ptc/src/host.ts": {

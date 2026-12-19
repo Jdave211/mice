@@ -50,7 +50,7 @@ async function run(command: string, args: readonly string[], cwd: string, enviro
   })
 }
 
-/** Workspace packages declaring `dsh.native`; development loads them in place, so they build in their own directories. */
+/** Workspace packages declaring `mice.native`; development loads them in place, so they build in their own directories. */
 function workspaceNativePackages(): NativePackageBuild[] {
   const packages = join(REPOSITORY_ROOT, 'packages')
   return readdirSync(packages, { withFileTypes: true }).filter(group => group.isDirectory())
@@ -71,24 +71,24 @@ async function launchElectron(): Promise<void> {
   const require = createRequire(import.meta.url)
   const electron: unknown = require('electron')
   if (typeof electron !== 'string') throw new Error('desktop development: electron executable is unavailable')
-  const mainPort = debugPort('DSH_DESKTOP_MAIN_INSPECT_PORT', 9229)
-  const rendererPort = debugPort('DSH_DESKTOP_RENDERER_DEBUG_PORT', 9222)
-  const hostPort = debugPort('DSH_DESKTOP_HOST_INSPECT_PORT', 9230)
+  const mainPort = debugPort('MICE_DESKTOP_MAIN_INSPECT_PORT', 9229)
+  const rendererPort = debugPort('MICE_DESKTOP_RENDERER_DEBUG_PORT', 9222)
+  const hostPort = debugPort('MICE_DESKTOP_HOST_INSPECT_PORT', 9230)
   const { home, userData } = prepareDevelopmentState(APP_ROOT)
   const environment: NodeJS.ProcessEnv = {
     ...process.env,
-    DSH_HOME: home,
-    DSH_DESKTOP_PRIMARY_RUNTIME_DIR: process.env.DSH_DESKTOP_PRIMARY_RUNTIME_DIR ?? developmentRuntimeDirectory(),
-    DSH_DESKTOP_HOST_INSPECT_PORT: String(hostPort),
-    DSH_DESKTOP_OPEN_DEVTOOLS: process.env.DSH_DESKTOP_OPEN_DEVTOOLS ?? '1',
+    MICE_HOME: home,
+    MICE_DESKTOP_PRIMARY_RUNTIME_DIR: process.env.MICE_DESKTOP_PRIMARY_RUNTIME_DIR ?? developmentRuntimeDirectory(),
+    MICE_DESKTOP_HOST_INSPECT_PORT: String(hostPort),
+    MICE_DESKTOP_OPEN_DEVTOOLS: process.env.MICE_DESKTOP_OPEN_DEVTOOLS ?? '1',
     ELECTRON_ENABLE_LOGGING: process.env.ELECTRON_ENABLE_LOGGING ?? '1',
   }
-  console.log(`desktop development: DSH_HOME=${home}`)
+  console.log(`desktop development: MICE_HOME=${home}`)
   console.log(`desktop development: userData=${userData}`)
   console.log(`desktop development: inspectors main=${String(mainPort)}, renderer=${String(rendererPort)}, host=${String(hostPort)}`)
   if (process.platform === 'darwin') {
     const executable = prepareDevelopmentApp({ electron, appRoot: APP_ROOT, directory: DEVELOPMENT_ROOT, home, userData,
-      mainPort, rendererPort, hostPort, openDevtools: environment.DSH_DESKTOP_OPEN_DEVTOOLS! })
+      mainPort, rendererPort, hostPort, openDevtools: environment.MICE_DESKTOP_OPEN_DEVTOOLS! })
     await run(executable, [], APP_ROOT, environment)
     return
   }

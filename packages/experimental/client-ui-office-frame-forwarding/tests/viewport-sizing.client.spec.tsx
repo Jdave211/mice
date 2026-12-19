@@ -49,7 +49,7 @@ test.each([
   expect(new Set(settled.slice(-4)).size).toBe(1)
   expect(f.area()).toBe(scroll)
   expect(screen.queryByRole('alert')).toBeNull()
-  expect(f.view.baseElement.querySelector('[data-office-surface]')?.getAttribute('data-dsh-frame-mount')).toBe('video')
+  expect(f.view.baseElement.querySelector('[data-office-surface]')?.getAttribute('data-mice-frame-mount')).toBe('video')
   if (kind === 'presentation') {
     expect(Number.parseFloat(content.style.height)).toBeCloseTo(313)
     expect(screen.getByRole('tab', { name: 'First' }).getAttribute('aria-selected')).toBe('true')

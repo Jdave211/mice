@@ -78,7 +78,7 @@ describe.skipIf(process.platform === 'win32')('web e2e: DingTalk plugin account'
   let tripwire: ReturnType<typeof watchConsole>
 
   beforeAll(async () => {
-    binDir = await mkdtemp(join(tmpdir(), 'dsh-dingtalk-e2e-'))
+    binDir = await mkdtemp(join(tmpdir(), 'mice-dingtalk-e2e-'))
     await writeFile(join(binDir, 'dws'), DWS)
     await chmod(join(binDir, 'dws'), 0o755)
     // Stand-in skills keep the row from downloading the release's skills archive.
@@ -114,7 +114,7 @@ describe.skipIf(process.platform === 'win32')('web e2e: DingTalk plugin account'
     await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '插件', exact: true }).click()
     const panel = page.locator('[data-plugin-panel]')
     await panel.getByRole('button', { name: '查看 钉钉', exact: true }).click({ timeout: 20_000 })
-    const section = panel.locator('[data-connector-account-key="@deepseek-ai/dsh-dingtalk"]')
+    const section = panel.locator('[data-connector-account-key="@mice-ai/mice-dingtalk"]')
     await expect.poll(() => section.getAttribute('data-connector-account'), { timeout: 20_000 }).toBe('disconnected')
     expect(await panel.locator('[data-plugin-detail]').getByText('未连接', { exact: true }).count()).toBe(2)
 

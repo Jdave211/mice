@@ -1,26 +1,26 @@
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import PersistedSessionDataService from '@mice-ai/mice-session-data-persisted'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import { executeToolFixture } from '@mice-ai/mice-tool-testkit'
+import * as NativeToolRegistry from '@mice-ai/mice-tool-registry-native'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { Client, InMemoryTransport } from '@modelcontextprotocol/client'
-import { Context } from '@deepseek-ai/cordis'
-import AttachmentStore, { AttachmentError } from '@deepseek-ai/dsh-attachment'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ImageAttachmentLimits, ImageAttachmentRef, SaveImageAttachment, StoredImageAttachment } from '@deepseek-ai/dsh-attachment'
-import { type ToolCallId, LlmAdapter, LlmRuntime } from '@deepseek-ai/dsh-llm'
-import type { ContentBlock } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
-import type { PostToolDecision } from '@deepseek-ai/dsh-tools'
-import { McpToolRegistrationError, publicToolName, syncTools, type ToolBridgeOptions } from '@deepseek-ai/dsh-mcp-client/src/tools.ts'
-import { McpStatusCell } from '@deepseek-ai/dsh-mcp-client/src/status.ts'
+import { Context } from '@mice-ai/cordis'
+import AttachmentStore, { AttachmentError } from '@mice-ai/mice-attachment'
+import type { AttachmentId } from '@mice-ai/mice-attachment/types'
+import { brandString } from '@mice-ai/mice-brand'
+import type { ImageAttachmentLimits, ImageAttachmentRef, SaveImageAttachment, StoredImageAttachment } from '@mice-ai/mice-attachment'
+import { type ToolCallId, LlmAdapter, LlmRuntime } from '@mice-ai/mice-llm'
+import type { ContentBlock } from '@mice-ai/mice-llm'
+import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@mice-ai/mice-llm'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import ToolRuntime from '@mice-ai/mice-tools'
+import type { JsonValue } from '@mice-ai/mice-util-values'
+import type { PostToolDecision } from '@mice-ai/mice-tools'
+import { McpToolRegistrationError, publicToolName, syncTools, type ToolBridgeOptions } from '@mice-ai/mice-mcp-client/src/tools.ts'
+import { McpStatusCell } from '@mice-ai/mice-mcp-client/src/status.ts'
 import { AjvJsonSchemaValidator } from '@modelcontextprotocol/client/validators/ajv'
-import { createTransport } from '@deepseek-ai/dsh-mcp-client/src/transport.ts'
-import { Config } from '@deepseek-ai/dsh-mcp-client'
+import { createTransport } from '@mice-ai/mice-mcp-client/src/transport.ts'
+import { Config } from '@mice-ai/mice-mcp-client'
 
 const testToolSignal = new AbortController().signal
 
@@ -52,6 +52,7 @@ function createMockClient(tools: MockTool[], callResult: MockCallResult = { cont
     listTools,
     callTool,
     getServerCapabilities: (): object => ({ tools: {} }),
+    setRequestHandler: vi.fn(),
     setNotificationHandler: vi.fn(),
     connect: vi.fn().mockResolvedValue(undefined),
     close: vi.fn().mockResolvedValue(undefined),

@@ -20,7 +20,7 @@ Bearer tokens and secret header or environment rows go to the credentials servic
 
 The tab offers stdio servers. Before a local command starts, a risk confirmation names the command and states that it runs on this computer with the person's permissions, outside the sandbox: when a local command is saved, unless its server is switched off, and when a local command is switched on. Custom servers are not connectors: they are rows of the profile and keep running while the Connectors bundle is off.
 
-The Host service registers each OAuth server row that is on with [`dsh-mcp-account`](../../../../packages/mcp/mcp-account/README.md) under the key `mcp:<name>`, without a bundle package, and with copy that names the server, so its account's display and operations come from the Host like a connector's. Its status in its list row, and its account section on its page, render through the `connector.account` Factory of [`ui-connector-account`](../../../../packages/client/ui-connector-account/README.md).
+The Host service registers each OAuth server row that is on with [`mice-mcp-account`](../../../../packages/mcp/mcp-account/README.md) under the key `mcp:<name>`, without a bundle package, and with copy that names the server, so its account's display and operations come from the Host like a connector's. Its status in its list row, and its account section on its page, render through the `connector.account` Factory of [`ui-connector-account`](../../../../packages/client/ui-connector-account/README.md).
 
 ## Alternatives considered
 
@@ -30,7 +30,7 @@ The Host service registers each OAuth server row that is on with [`dsh-mcp-accou
 
 **Listing from the manager.** `list()` would need the switched-off rows, which the manager does not hold, and a field that tells a row's server from a plugin's, both for this one caller.
 
-**Registering the accounts from the row plugin.** The manager package would depend on `dsh-mcp-account`, which depends on the manager, and the copy that names the server belongs to Connectors.
+**Registering the accounts from the row plugin.** The manager package would depend on `mice-mcp-account`, which depends on the manager, and the copy that names the server belongs to Connectors.
 
 **No stdio from the browser.** Local servers are a main reason to add a custom server, and Desktop runs its page on the Host computer; the confirmation names the command instead.
 

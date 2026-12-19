@@ -5,132 +5,132 @@
 /:
   en: aa0f6a31440050d2
   zh: 388fc575115b9a4f
-/deepseek-ai-dsh-tool-bash:
-  en: 76af715ac8c82942
-  zh: d24ef2eef9e8f386
-/deepseek-ai-dsh-tool-bash/summary:
-  en: fea9162fe27f9091
-  zh: 267c460b81aeddf6
-/deepseek-ai-dsh-tool-bash/table-of-contents:
+/mice-ai-mice-tool-bash:
+  en: 00c0f02f158bc926
+  zh: b0bef6444b8e8dc3
+/mice-ai-mice-tool-bash/summary:
+  en: 3906b8bf5cea72e3
+  zh: c1fe2fd401346a3c
+/mice-ai-mice-tool-bash/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-tool-bash/use-this-package:
-  en: b38c1a304e18185c
-  zh: 05275ff8d127c9c0
-/deepseek-ai-dsh-tool-bash/use-this-package/minimal-configuration:
-  en: 9a16909fc013c6e5
-  zh: ba740dbce3cd2e93
-/deepseek-ai-dsh-tool-bash/use-this-package/running-a-command:
+/mice-ai-mice-tool-bash/use-this-package:
+  en: 8e0c1bca600adf43
+  zh: eff9155a1fc358c9
+/mice-ai-mice-tool-bash/use-this-package/minimal-configuration:
+  en: 2ec4f56879251917
+  zh: 10439f6e8c031073
+/mice-ai-mice-tool-bash/use-this-package/running-a-command:
   en: 7610fa7c373e339a
   zh: e3001ca072f53734
-/deepseek-ai-dsh-tool-bash/use-this-package/running-long-commands-in-the-background:
-  en: a5eecea7bb7a75e8
-  zh: fae7f08e0e11594e
-/deepseek-ai-dsh-tool-bash/use-this-package/foreground-commands-as-jobs:
+/mice-ai-mice-tool-bash/use-this-package/running-long-commands-in-the-background:
+  en: 58af0bfb09ba4267
+  zh: 64766206c62d9304
+/mice-ai-mice-tool-bash/use-this-package/foreground-commands-as-jobs:
   en: d6da2d08afdca324
   zh: 606b7b1da7447874
-/deepseek-ai-dsh-tool-bash/use-this-package/sandboxed-execution-and-escalation:
-  en: db24fe6f5a2ea5d7
-  zh: 890d7a88bbb11e11
-/deepseek-ai-dsh-tool-bash/use-this-package/running-in-a-remote-execution-environment:
-  en: e2223be16eefd13c
-  zh: 7c10a9c98936db32
-/deepseek-ai-dsh-tool-bash/use-this-package/remote-background-commands:
-  en: 4f27e325be1548f2
-  zh: 496fa74d96e705a8
-/deepseek-ai-dsh-tool-bash/use-this-package/remote-confinement:
-  en: c813be0945571b28
-  zh: e8661986da3ce5dc
-/deepseek-ai-dsh-tool-bash/use-this-package/what-can-go-wrong:
-  en: 52c02853f32bf6f9
-  zh: 77355e3df066527b
-/deepseek-ai-dsh-tool-bash/understand-the-implementation:
+/mice-ai-mice-tool-bash/use-this-package/sandboxed-execution-and-escalation:
+  en: 478b5237ed73968a
+  zh: a893a59a9716e7fa
+/mice-ai-mice-tool-bash/use-this-package/running-in-a-remote-execution-environment:
+  en: 29aac995db66f3a8
+  zh: e151c9bd0b2d6f3b
+/mice-ai-mice-tool-bash/use-this-package/remote-background-commands:
+  en: 99a0c564ec077e45
+  zh: e3bcd404d7959372
+/mice-ai-mice-tool-bash/use-this-package/remote-confinement:
+  en: 81fb996aeede29ad
+  zh: 97041dd78d77bbfd
+/mice-ai-mice-tool-bash/use-this-package/what-can-go-wrong:
+  en: 9300a37cac07e9c5
+  zh: 3c7340baa81cc9a6
+/mice-ai-mice-tool-bash/understand-the-implementation:
   en: 165313776a851b51
   zh: 828f48807036aff0
-/deepseek-ai-dsh-tool-bash/understand-the-implementation/design-philosophy:
-  en: d48955a059276d4a
-  zh: f1372910a64afcc1
-/deepseek-ai-dsh-tool-bash/understand-the-implementation/source-map:
+/mice-ai-mice-tool-bash/understand-the-implementation/design-philosophy:
+  en: 18739331579e2ecf
+  zh: f973fd9335451b97
+/mice-ai-mice-tool-bash/understand-the-implementation/source-map:
   en: 53c99357332a1385
   zh: cb2b84949bb144db
-/deepseek-ai-dsh-tool-bash/understand-the-implementation/request-resolution:
+/mice-ai-mice-tool-bash/understand-the-implementation/request-resolution:
   en: 4ec549c109066c2b
   zh: 5a6b2aba23f53bf1
-/deepseek-ai-dsh-tool-bash/understand-the-implementation/rendering-story:
-  en: 167c045d6a6278cc
-  zh: 3f17ee8d31e0bbad
-/deepseek-ai-dsh-tool-bash/further-exploration:
-  en: 15b7464d9a8ddd6a
-  zh: 471dba4b69e29aab
-/deepseek-ai-dsh-tool-bash/model-experience:
+/mice-ai-mice-tool-bash/understand-the-implementation/rendering-story:
+  en: f2eb062af85aac02
+  zh: 084b57c4c0603a7d
+/mice-ai-mice-tool-bash/further-exploration:
+  en: bc0f6c4a73201f1d
+  zh: 55e0f1b16e479c56
+/mice-ai-mice-tool-bash/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
-/deepseek-ai-dsh-tool-bash/model-experience/system-prompt:
+/mice-ai-mice-tool-bash/model-experience/system-prompt:
   en: cf78b9dd5596495f
   zh: bd44560f8c2435e8
-/deepseek-ai-dsh-tool-bash/model-experience/system-prompt/what-the-model-sees:
+/mice-ai-mice-tool-bash/model-experience/system-prompt/what-the-model-sees:
   en: f8173d0103e0c6b6
   zh: ed8b92539ee74156
-/deepseek-ai-dsh-tool-bash/model-experience/system-prompt/what-the-model-sees/bash-guidance:
+/mice-ai-mice-tool-bash/model-experience/system-prompt/what-the-model-sees/bash-guidance:
   en: 2d65d6ca9b82df1d
   zh: 016a14eee33eba62
-/deepseek-ai-dsh-tool-bash/model-experience/system-prompt/token-effect:
+/mice-ai-mice-tool-bash/model-experience/system-prompt/token-effect:
   en: a38d59e3e6d8a1c9
   zh: 96d60abecd38307b
-/deepseek-ai-dsh-tool-bash/model-experience/system-prompt/kv-cache-effect:
+/mice-ai-mice-tool-bash/model-experience/system-prompt/kv-cache-effect:
   en: 06f29b209347522f
   zh: 4dd39a5a3b738c59
-/deepseek-ai-dsh-tool-bash/model-experience/tool-schemas:
+/mice-ai-mice-tool-bash/model-experience/tool-schemas:
   en: 3039bc5e7a796b21
   zh: 6b7a9eaf69c9ea53
-/deepseek-ai-dsh-tool-bash/model-experience/tool-schemas/what-the-model-sees:
-  en: d1ac6102f35ec68c
-  zh: 43d7e605b95096c5
-/deepseek-ai-dsh-tool-bash/model-experience/tool-schemas/token-effect:
+/mice-ai-mice-tool-bash/model-experience/tool-schemas/what-the-model-sees:
+  en: d4e8b84f7ee416f9
+  zh: bdf67d85a8906657
+/mice-ai-mice-tool-bash/model-experience/tool-schemas/token-effect:
   en: cdbd4262314e6856
   zh: e8c12c0cf5492386
-/deepseek-ai-dsh-tool-bash/model-experience/tool-schemas/kv-cache-effect:
+/mice-ai-mice-tool-bash/model-experience/tool-schemas/kv-cache-effect:
   en: 8b821a8b34948af9
   zh: 858244c080bfc5cb
-/deepseek-ai-dsh-tool-bash/model-experience/foreground-result:
+/mice-ai-mice-tool-bash/model-experience/foreground-result:
   en: d83f1f25a3719c54
   zh: 445ca808e28dc936
-/deepseek-ai-dsh-tool-bash/model-experience/foreground-result/what-the-model-sees:
-  en: 2001580cde263dd7
-  zh: 4837015573117cc1
-/deepseek-ai-dsh-tool-bash/model-experience/foreground-result/token-effect:
+/mice-ai-mice-tool-bash/model-experience/foreground-result/what-the-model-sees:
+  en: a85f6e2bbf26c8e7
+  zh: 0f6c28d5f62f6c98
+/mice-ai-mice-tool-bash/model-experience/foreground-result/token-effect:
   en: b2018adbda15b8a7
   zh: 79521073a45c7f80
-/deepseek-ai-dsh-tool-bash/model-experience/foreground-result/kv-cache-effect:
+/mice-ai-mice-tool-bash/model-experience/foreground-result/kv-cache-effect:
   en: f5d5f97a153f7c70
   zh: 31911b4f3506d6c8
-/deepseek-ai-dsh-tool-bash/model-experience/background-job-context-and-results:
+/mice-ai-mice-tool-bash/model-experience/background-job-context-and-results:
   en: 38ce70c1818a5694
   zh: ed3ad10f12ed1b8e
-/deepseek-ai-dsh-tool-bash/model-experience/background-job-context-and-results/what-the-model-sees:
-  en: a6c97bde7a028d06
-  zh: ef33527ba8153555
-/deepseek-ai-dsh-tool-bash/model-experience/background-job-context-and-results/token-effect:
+/mice-ai-mice-tool-bash/model-experience/background-job-context-and-results/what-the-model-sees:
+  en: 3422ac8fc122bf0c
+  zh: 043de91fb7a73b7c
+/mice-ai-mice-tool-bash/model-experience/background-job-context-and-results/token-effect:
   en: 3a0d2d43640158d6
   zh: 45ae711aedaa1d41
-/deepseek-ai-dsh-tool-bash/model-experience/background-job-context-and-results/kv-cache-effect:
+/mice-ai-mice-tool-bash/model-experience/background-job-context-and-results/kv-cache-effect:
   en: f5d5f97a153f7c70
   zh: 31911b4f3506d6c8
-/deepseek-ai-dsh-tool-bash/model-experience/tool-errors:
+/mice-ai-mice-tool-bash/model-experience/tool-errors:
   en: 2d4f2c8605eccab3
   zh: 67f1f0218f73c6bf
-/deepseek-ai-dsh-tool-bash/model-experience/tool-errors/what-the-model-sees:
-  en: bb0e8e33fc89bcfd
-  zh: 6bdd799aeac736b9
-/deepseek-ai-dsh-tool-bash/model-experience/tool-errors/token-effect:
+/mice-ai-mice-tool-bash/model-experience/tool-errors/what-the-model-sees:
+  en: f173d268e4665e96
+  zh: 99ebf036d876d7ce
+/mice-ai-mice-tool-bash/model-experience/tool-errors/token-effect:
   en: a3a78ef476ec5e56
   zh: dd2c8ad0f69e8ff1
-/deepseek-ai-dsh-tool-bash/model-experience/tool-errors/kv-cache-effect:
+/mice-ai-mice-tool-bash/model-experience/tool-errors/kv-cache-effect:
   en: f5d5f97a153f7c70
   zh: 31911b4f3506d6c8
-/deepseek-ai-dsh-tool-bash/known-limitations-and-deferred-work:
-  en: 40da6358557a94a2
-  zh: b74b67344bebec48
-/deepseek-ai-dsh-tool-bash/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-tool-bash/known-limitations-and-deferred-work:
+  en: 287abecd0f28dd17
+  zh: 462158feac360b62
+/mice-ai-mice-tool-bash/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

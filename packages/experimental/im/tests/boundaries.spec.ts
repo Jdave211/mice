@@ -13,12 +13,12 @@ const root = process.cwd()
  * One adapter package specifier. Assembled from parts rather than written out, because the sibling guard in
  * `types.spec.ts` rejects that package-name pattern anywhere in this package, this guard included.
  */
-const ADAPTER_SPECIFIER = new RegExp(`${['@deepseek-ai', 'cordis-plugin-im-adapter'].join('/')}-[a-z0-9-]+`)
+const ADAPTER_SPECIFIER = new RegExp(`${['@mice-ai', 'cordis-plugin-im-adapter'].join('/')}-[a-z0-9-]+`)
 
 /** The package directories allowed to import an adapter, each limited to its own platform's adapter. */
 const ALLOWED: Readonly<Record<string, string>> = {
-  'packages/experimental/im-connector-lark/': `${['@deepseek-ai', 'cordis-plugin-im-adapter'].join('/')}-lark`,
-  'packages/experimental/im-connector-qq/': `${['@deepseek-ai', 'cordis-plugin-im-adapter'].join('/')}-qq`,
+  'packages/experimental/im-connector-lark/': `${['@mice-ai', 'cordis-plugin-im-adapter'].join('/')}-lark`,
+  'packages/experimental/im-connector-qq/': `${['@mice-ai', 'cordis-plugin-im-adapter'].join('/')}-qq`,
 }
 
 /** One import, re-export or dynamic import, capturing its module specifier. */
@@ -75,7 +75,7 @@ describe('package boundaries', () => {
 
   it('mounts no adapter in the IM bundle patch: the connector runs one per bot', () => {
     const patch = readFileSync(resolve(root, 'packages/experimental/im-bundle/cordis.patch.yml'), 'utf8')
-    expect(patch).toContain('dsh-im-connector-lark')
+    expect(patch).toContain('mice-im-connector-lark')
     expect(ADAPTER_SPECIFIER.test(patch)).toBe(false)
   })
 })

@@ -3,13 +3,13 @@ description: "自适应目录选择器：在 Host 面激活时采样 Web GUI Hos
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-host-directory-picker-auto
+# @mice-ai/mice-host-directory-picker-auto
 
 [English](README.md) | 中文
 
 ## 概述
 
-`dsh-host-directory-picker-auto` 每次 Host 面激活时选择一种目录拾取交互（正常启动只激活一次）。在该次激活中，Host 面采样 Host 处境，并把匹配的 native 或 browse 后端作为内存 Loader 条目挂载。它把这一选择以一个结构化全局量的形式通告给每个渲染出的页面。随后它的浏览器面在两个常驻注册的 surface Factory 之间做出选择，并通过统一的 `directory.browser` 填充 `ui-workspace` 的三个 directory-flow slot。不新增任何目录选择请求。该选择在本次激活内固定；Host 面之后再次激活会重新采样，而已打开的页面保留自己收到的通告。
+`mice-host-directory-picker-auto` 每次 Host 面激活时选择一种目录拾取交互（正常启动只激活一次）。在该次激活中，Host 面采样 Host 处境，并把匹配的 native 或 browse 后端作为内存 Loader 条目挂载。它把这一选择以一个结构化全局量的形式通告给每个渲染出的页面。随后它的浏览器面在两个常驻注册的 surface Factory 之间做出选择，并通过统一的 `directory.browser` 填充 `ui-workspace` 的三个 directory-flow slot。不新增任何目录选择请求。该选择在本次激活内固定；Host 面之后再次激活会重新采样，而已打开的页面保留自己收到的通告。
 
 ## 目录
 
@@ -66,11 +66,11 @@ kind: "package-reference"
 `src/advertisement.ts` 由两个面共享，拥有完整的 wire 契约：
 
 ```ts
-export const DIRECTORY_PICKER_BACKEND_KEY = '__DSH_DIRECTORY_PICKER_BACKEND__'
+export const DIRECTORY_PICKER_BACKEND_KEY = '__MICE_DIRECTORY_PICKER_BACKEND__'
 export interface DirectoryPickerAdvertisement { readonly kind: 'native' | 'browse' }
 ```
 
-Host 面通过 `webserver/index-inject` 监听器追加 `{ kind: 'global', name: DIRECTORY_PICKER_BACKEND_KEY, value: { kind } }`，因此该值像 `__DSH_BOOT__` 一样，在后续脚本行之前随每个渲染出的 index 页面一起到达。它可 JSON 序列化，并在 Host 面的单次激活内固定。`__DSH_DIRECTORY_PICKER__` 是桌面 preload 的桥对象，绝不能复用于此处。
+Host 面通过 `webserver/index-inject` 监听器追加 `{ kind: 'global', name: DIRECTORY_PICKER_BACKEND_KEY, value: { kind } }`，因此该值像 `__MICE_BOOT__` 一样，在后续脚本行之前随每个渲染出的 index 页面一起到达。它可 JSON 序列化，并在 Host 面的单次激活内固定。`__MICE_DIRECTORY_PICKER__` 是桌面 preload 的桥对象，绝不能复用于此处。
 
 ### 浏览器选择生命周期
 

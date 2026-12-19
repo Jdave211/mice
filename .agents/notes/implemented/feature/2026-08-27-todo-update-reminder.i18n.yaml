@@ -3,29 +3,29 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-08-27-todo-update-reminder.md
 /agent-note-todo-update-reminders-from-durable-session-history:
-  en: 4d90257e24062c7b
-  zh: 9e1e38106d63fbd6
+  en: bfac01e2b2f1b825
+  zh: 1ad194482498ef92
 /agent-note-todo-update-reminders-from-durable-session-history/problem:
   en: dd60edf7a13da77a
   zh: 3004e0f59d21c643
 /agent-note-todo-update-reminders-from-durable-session-history/decision:
-  en: 5416a2a55bfcd5f7
-  zh: fd7ac1ba349ae65d
+  en: e022815488dd883b
+  zh: 57d138e0b36eccf1
 /agent-note-todo-update-reminders-from-durable-session-history/scheduling-authority:
-  en: d6687f0e401a0d6d
-  zh: 0d2fba053a3ca48a
+  en: 1b65d51640a0026b
+  zh: 9664d31347757bef
 /agent-note-todo-update-reminders-from-durable-session-history/model-context:
   en: fcc138d67da7d857
   zh: 4ff7bf8d85debbd5
 /agent-note-todo-update-reminders-from-durable-session-history/package-ownership:
-  en: ebf2e12e57585bf2
-  zh: f4eb625b98e2cc4c
+  en: 2c1a2984b54e4b58
+  zh: 82a4baca2b5871ec
 /agent-note-todo-update-reminders-from-durable-session-history/verification:
   en: 451a228b5ad26d04
   zh: de41b368ef25130f
 /agent-note-todo-update-reminders-from-durable-session-history/alternatives-considered:
-  en: c9d8be10ba933ddb
-  zh: b6f2c0a79108f7b0
+  en: 15008a07687d567b
+  zh: 553c2e374e4ef0f2
 /agent-note-todo-update-reminders-from-durable-session-history/consequences:
   en: 8c7e42284bf8e0c6
   zh: 012bdb69248c27ee

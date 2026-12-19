@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import { h, normalize, type Element, type UserRef } from '@deepseek-ai/cordis-plugin-im-core'
+import type { Context } from '@mice-ai/cordis'
+import { h, normalize, type Element, type UserRef } from '@mice-ai/cordis-plugin-im-core'
 import { ImChatKey, ImMessageKey, ImSourceId, type ImChat, type ImConfig, type ImMessage } from '../src/api.ts'
 import { ImError } from '../src/error.ts'
 import type { HostResolver } from '../src/media-source.ts'
@@ -108,7 +108,7 @@ function config(overrides: Partial<ImConfig['media']> = {}): ImConfig {
     retryIntervalMs: 5000, platformTimeoutMs: 30000, compositionWarnMs: 30000,
     media: { download: true, maxBytes: 1048576, maxItems: 9, timeoutMs: 30000, source: { file: false, internal: false }, ...overrides },
     send: { maxMediaBytes: 1048576, operationTimeoutMs: 30000 },
-    tools: { readOnly: false, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.dsh/im' },
+    tools: { readOnly: false, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.mice/im' },
   }
 }
 

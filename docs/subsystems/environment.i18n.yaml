@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/environment.md
 /execution-environments:
-  en: ad606a775100f24f
-  zh: 91979f99b9a94d6e
+  en: 66bb981e98e710f2
+  zh: f3fbd00e499e8ad3
 /execution-environments/registry:
-  en: 7a4da3332403b9cf
-  zh: 5f57255873af1802
+  en: 48500c15094feebd
+  zh: 77423459489e28c7
 /execution-environments/definitions-and-runs:
-  en: 4f97d020e2eba43a
-  zh: 72757323d42759be
+  en: 7b573c2b2fc22e89
+  zh: a20516c0c3eb6574
 /execution-environments/handshake:
   en: 9ee100dec8e8a034
   zh: 36a0262c11fdc65e
 /execution-environments/sandbox-policy:
-  en: 6b87b70863078a16
-  zh: 1d7e251e4f9cafd0
+  en: 3b6d8c2276f74584
+  zh: 63c50260f9ee2e70

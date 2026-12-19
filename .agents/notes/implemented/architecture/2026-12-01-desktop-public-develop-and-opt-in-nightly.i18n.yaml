@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-12-01-desktop-public-develop-and-opt-in-nightly.md
 /agent-note-public-desktop-development-updates-and-opt-in-nightly-builds:
-  en: 4be4afe8be1a1fd9
-  zh: b2ab1dab5e4da92f
+  en: 352a087f73537ab8
+  zh: 724c9776788bfe0b
 /agent-note-public-desktop-development-updates-and-opt-in-nightly-builds/problem:
   en: c4529642cd6a3223
   zh: 2e624b8b61051676
 /agent-note-public-desktop-development-updates-and-opt-in-nightly-builds/decision:
-  en: f252848ff61070b4
-  zh: 11bee65ca8b7bc75
+  en: dcc9cc0d3434023a
+  zh: 31f07038c7d57267
 /agent-note-public-desktop-development-updates-and-opt-in-nightly-builds/alternatives-considered:
   en: cd96055e877facfe
   zh: 56b43ef2aa6c3ed1
 /agent-note-public-desktop-development-updates-and-opt-in-nightly-builds/consequences:
-  en: d708160e0b5d6547
-  zh: e4210a34189c91c4
+  en: 00e1491e8e950a92
+  zh: 50570ee7634b2c43
 /agent-note-public-desktop-development-updates-and-opt-in-nightly-builds/deferred:
   en: 6fa104d84fcb1bb2
   zh: ffe0380e8fc61b7c

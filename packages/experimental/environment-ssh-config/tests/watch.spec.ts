@@ -56,7 +56,7 @@ async function change(file: string, reported: Promise<unknown>): Promise<void> {
 
 /** A watch whose change and failure reports are recorded; `next()` resolves at the first change report after the call. */
 async function setup(): Promise<{ watch: DirectoryWatch; failures: [string, unknown][]; next: () => Promise<undefined> }> {
-  root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-ssh-watch-')))
+  root = await realpath(await mkdtemp(join(tmpdir(), 'mice-ssh-watch-')))
   const failures: [string, unknown][] = []
   let report = Promise.withResolvers<undefined>()
   watch = new DirectoryWatch(() => {

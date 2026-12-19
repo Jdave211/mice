@@ -1,8 +1,8 @@
 /** One Remote connection and retained bodies shared by every Office tab. */
-import type { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { FrameForwardingClient } from '@deepseek-ai/dsh-frame-forwarding/client'
-import { randomUUID } from '@deepseek-ai/dsh-util-crypto'
+import type { Context } from '@mice-ai/cordis'
+import { brandString } from '@mice-ai/mice-brand'
+import type { FrameForwardingClient } from '@mice-ai/mice-frame-forwarding/client'
+import { randomUUID } from '@mice-ai/mice-util-crypto'
 import type { OfficeClientId, OfficeDocumentEvent, OfficeRetentionFrame } from '../types.ts'
 import { OfficeConnection } from './connection.ts'
 import { RetainedOfficeViews } from './retained-views.ts'

@@ -2,24 +2,24 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write apps/cli/README.md
-/deepseek-ai-dsh:
-  en: ebdc75fa0da18801
-  zh: 5c6cd2554b8f8a98
-/deepseek-ai-dsh/entry-modes:
-  en: 248ccafae1878adf
-  zh: 959bdf591a4d6b7a
-/deepseek-ai-dsh/app-arguments:
-  en: cc03e6b75206661b
-  zh: 99e41f4143198352
-/deepseek-ai-dsh/profiles:
-  en: 29780d0a95f34884
-  zh: 4c117833b0394659
-/deepseek-ai-dsh/optional-overlays:
-  en: bedb55bd3a80599c
-  zh: a381da5cd5db885b
-/deepseek-ai-dsh/installed-payload:
+/mice-ai-mice:
+  en: e5ed3347c0e4fb14
+  zh: 4e247de5b734bd63
+/mice-ai-mice/entry-modes:
+  en: 446f0c5ff67eb814
+  zh: 1f1ee3f5c8641160
+/mice-ai-mice/app-arguments:
+  en: 4653b119a32fa5ea
+  zh: 4c378a224005c726
+/mice-ai-mice/profiles:
+  en: ab14221120cc9f51
+  zh: 5c800e3ca3d4a549
+/mice-ai-mice/optional-overlays:
+  en: 90039d063580b517
+  zh: 25ad0b0784e1e60e
+/mice-ai-mice/installed-payload:
   en: c8f1ae2b3a9a1850
   zh: 924081b10f6bdc99
-/deepseek-ai-dsh/development:
-  en: 0a289c1235869927
-  zh: a1f473f70036ad37
+/mice-ai-mice/development:
+  en: 03f941e668b0e7cf
+  zh: a90a05e6b857f02f

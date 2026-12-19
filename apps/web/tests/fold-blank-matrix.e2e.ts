@@ -13,16 +13,16 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import type { StreamChunk } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ReplayEntry } from '@deepseek-ai/dsh-llm-replay'
+import type { StreamChunk } from '@mice-ai/mice-llm'
+import { brandString } from '@mice-ai/mice-brand'
+import { type ToolCallId, createAssistantMessage, createUserMessage } from '@mice-ai/mice-llm'
+import type { ReplayEntry } from '@mice-ai/mice-llm-replay'
 import {
   SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq, type SessionEvent, type SessionHeader,
-} from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-system-prompt'
-import { sessionFixtureName } from '@deepseek-ai/dsh-session-snapshot'
-import { snapshotSubagentDescriptor } from '@deepseek-ai/dsh-subagent'
+} from '@mice-ai/mice-session'
+import type {} from '@mice-ai/mice-system-prompt'
+import { sessionFixtureName } from '@mice-ai/mice-session-snapshot'
+import { snapshotSubagentDescriptor } from '@mice-ai/mice-subagent'
 import { createChatScrollFixture, type ChatScrollFixture } from './chat-scroll-fixture.ts'
 import { launchWebScaffold, parseSeedFixture, seedSession, watchConsole, webSnapshotMode, type WebScaffold } from './scaffold.ts'
 import { newEnglishPage, openSettings, showSessionPanel } from './support.ts'
@@ -568,7 +568,7 @@ async function createChild(scaffold: WebScaffold, parentId: SessionId, scenario:
     { type: 'subagent/descriptor', data: snapshotSubagentDescriptor({
       mode: 'continuable', provider: 'spawn', label: CHILD_LABEL,
     }) },
-    { type: 'model/selection', data: { provider: 'deepseek-official', model: 'deepseek-v4-flash' } },
+    { type: 'model/selection', data: { provider: 'compat-official', model: 'compat-v4-flash' } },
     ...parsed.events.slice(firstUser + 1),
   ]
   const events = ordered.map((event, seq) => ({ ...event, seq: SessionSeq(seq), time: createdAt + seq })) as SessionEvent[]
@@ -873,7 +873,7 @@ describe.skipIf(MODE === 'record')('web e2e: blank area after next-message foldi
 
   for (const scenario of CASES) {
     it(scenario.id, async () => {
-      const replayDir = await mkdtemp(join(tmpdir(), 'dsh-fold-matrix-'))
+      const replayDir = await mkdtemp(join(tmpdir(), 'mice-fold-matrix-'))
       let world: World | undefined
       try {
         world = await openWorld(browser, scenario, replayDir)

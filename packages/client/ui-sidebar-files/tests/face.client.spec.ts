@@ -1,9 +1,9 @@
 /** Directory subscriptions and read settlements through the face's real store actions. */
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import type { Mock } from 'vitest'
-import { RemoteError } from '@deepseek-ai/dsh-client-test-runtime'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { WorkspaceDirectoryListing } from '@deepseek-ai/dsh-api-workspace-files/types'
+import { RemoteError } from '@mice-ai/mice-client-test-runtime'
+import type { SessionId } from '@mice-ai/mice-session/types'
+import type { WorkspaceDirectoryListing } from '@mice-ai/mice-api-workspace-files/types'
 import { canOpenOf, createList, filesFace } from '../src/client/face.ts'
 import type { FilesInjected, TabTypeRegistry, WorkspaceFilesListRemote } from '../src/client/face.ts'
 import { childPath } from '../src/client/store.ts'
@@ -12,8 +12,8 @@ import type { DirLevel } from '../src/client/store.ts'
 import { DirectoryNode } from '../src/client/directory-node.ts'
 import { memoryBook, scriptedSearch } from './search-fixture.client.ts'
 import { scriptedList } from './scripted-list.client.ts'
-import { sessionFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
-import type { PaneId, TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
+import { sessionFileAddress } from '@mice-ai/mice-util-workspace-path'
+import type { PaneId, TabId } from '@mice-ai/mice-client-ui-dockkit/client'
 
 const SESSION = 's-1' as SessionId
 const ROOT = '/work/app'
@@ -408,7 +408,7 @@ describe('filesFace', () => {
     const stream = await h.watches.forPath(ROOT)
     // The Remote face's bundle throws its own copy of the class, which fails `instanceof` in this one.
     stream.fail(Object.assign(new Error('no entry at "/work/app"'), {
-      isDSHRemoteError: true, code: 'workspace-file/not-found', details: { path: ROOT },
+      isMiceRemoteError: true, code: 'workspace-file/not-found', details: { path: ROOT },
     }))
     expect((await h.waitForList(0)).path).toBe(ROOT)
     await h.settle({ ok: true, value: LEVEL })
@@ -566,7 +566,7 @@ describe('filesFace pane records follow the tabs that drew them', () => {
     h.attach()
     h.face.hold(PANE, ROOT)()
     await h.leave()
-    h.face.bodyDrawn(PANE, 'dsh-resource://file/session/s-1/a.ts', null)
+    h.face.bodyDrawn(PANE, 'mice-resource://file/session/s-1/a.ts', null)
     h.face.currentDrawn(PANE, null)
     h.face.navigatorDrawn(PANE, null, true)
     h.face.toggleDrawn(PANE, null)

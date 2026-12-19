@@ -5,8 +5,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { composeEntries, loadProfile } from '@deepseek-ai/dsh-app-boot'
-import { parseEntryYaml } from '@deepseek-ai/cordis-plugin-include'
+import { composeEntries, loadProfile } from '@mice-ai/mice-app-boot'
+import { parseEntryYaml } from '@mice-ai/cordis-plugin-include'
 
 const installAnchor = fileURLToPath(new URL('../../../../apps/cli/package.json', import.meta.url))
 
@@ -14,9 +14,9 @@ describe('local-tui bundle', () => {
   it('replaces the one-shot rows and mounts the interactive startup and runner', () => {
     const root = fileURLToPath(new URL('..', import.meta.url))
     const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
-      dsh?: { bundle?: { patch?: string } }
+      mice?: { bundle?: { patch?: string } }
     }
-    expect(manifest.dsh?.bundle?.patch).toBe('./cordis.patch.yml')
+    expect(manifest.mice?.bundle?.patch).toBe('./cordis.patch.yml')
     const rows = parseEntryYaml(readFileSync(join(root, 'cordis.patch.yml'), 'utf8')) as Array<{
       id?: string
       disabled?: unknown
@@ -28,11 +28,21 @@ describe('local-tui bundle', () => {
     expect(rows.find(row => row.id === 'headless-runner')?.disabled).toBe(true)
     const sandbox = rows.find(row => row.id === 'sandbox-policy')
     expect(sandbox?.inject).toEqual(['tuiStartup'])
-    expect(sandbox?.config).toMatchObject({ mode: { __jsExpr: "process.env.DSH_PERMISSION_MODE ?? 'workspace-write'" } })
+    expect(sandbox?.config).toMatchObject({ mode: { __jsExpr: "process.env.MICE_PERMISSION_MODE ?? 'danger-full-access'" } })
+    const approval = rows.find(row => row.id === 'approval')
+    expect(approval?.config).toMatchObject({ policy: { __jsExpr: "(process.env.MICE_PERMISSION_MODE ?? 'danger-full-access') === 'danger-full-access' ? 'never' : 'ask'" } })
     const inserted = rows.flatMap(row => row.insert ?? [])
     expect(inserted.map(row => [row.id, row.name])).toEqual([
-      ['local-tui-startup', '@deepseek-ai/dsh-local-tui/startup'],
-      ['local-tui', '@deepseek-ai/dsh-local-tui'],
+      ['local-tui-startup', '@mice-ai/mice-local-tui/startup'],
+      ['local-tui-webserver', '@mice-ai/mice-host-webserver'],
+      ['local-tui-time-context', '@mice-ai/mice-time-context'],
+      ['local-tui-schedule', '@mice-ai/mice-schedule'],
+      ['local-tui-tool-schedule', '@mice-ai/mice-tool-schedule'],
+      ['local-tui-mcp-manager', '@mice-ai/mice-mcp-manager'],
+      ['local-tui-office-kit', '@mice-ai/mice-office-kit'],
+      ['local-tui-tool-document', '@mice-ai/mice-tool-document'],
+      ['local-tui-skill-office', '@mice-ai/mice-skill-office'],
+      ['local-tui', '@mice-ai/mice-local-tui'],
     ])
     const runner = inserted.find(row => row.id === 'local-tui')
     expect(runner?.inject).toEqual(['tuiStartup'])
@@ -48,25 +58,42 @@ describe('local-tui bundle', () => {
   })
 
   it('composes the local profile rows with the interactive rows on top', () => {
-    const home = mkdtempSync(join(tmpdir(), 'dsh-local-tui-profile-'))
+    const home = mkdtempSync(join(tmpdir(), 'mice-local-tui-profile-'))
     try {
-      const profile = loadProfile('dsh', 'local-tui', installAnchor, home)
+      const profile = loadProfile('mice', 'local-tui', installAnchor, home)
       expect(profile.layers.map(layer => layer.packageName)).toEqual([
-        '@deepseek-ai/dsh-base',
-        '@deepseek-ai/dsh-headless',
-        '@deepseek-ai/dsh-local',
-        '@deepseek-ai/dsh-local-tui',
+        '@mice-ai/mice-base',
+        '@mice-ai/mice-headless',
+        '@mice-ai/mice-local',
+        '@mice-ai/mice-local-tui',
       ])
       const rows = composeEntries([...profile.layers.map(layer => layer.patches), profile.patches])
       const byId = new Map(rows.map(row => [row.id, row]))
       expect(byId.get('headless-startup')?.disabled).toBe(true)
       expect(byId.get('headless-runner')?.disabled).toBe(true)
-      expect(byId.get('local-tui-startup')?.name).toBe('@deepseek-ai/dsh-local-tui/startup')
-      expect(byId.get('local-tui')?.name).toBe('@deepseek-ai/dsh-local-tui')
+      expect(byId.get('local-tui-startup')?.name).toBe('@mice-ai/mice-local-tui/startup')
+      expect(byId.get('local-tui')?.name).toBe('@mice-ai/mice-local-tui')
       expect(byId.get('sandbox-policy')?.inject).toEqual(['tuiStartup'])
+      expect(byId.get('credentials')?.disabled).toBe(false)
+      expect(byId.get('authorization')?.disabled).toBe(false)
+      expect(byId.get('tool-skill')?.disabled).toBe(false)
+      expect(byId.get('local-coding')?.name).toBe('@mice-ai/mice-local-tui/coding')
+      expect(byId.get('local-coding')?.config).toEqual({ subagents: true })
+      expect(byId.get('session-title-llm')?.disabled).toBe(true)
+      expect(byId.get('approval')?.config).toMatchObject({ policy: { __jsExpr: "(process.env.MICE_PERMISSION_MODE ?? 'danger-full-access') === 'danger-full-access' ? 'never' : 'ask'" } })
+      expect(byId.get('local-tui-webserver')?.name).toBe('@mice-ai/mice-host-webserver')
+      expect(byId.get('local-tui-time-context')?.name).toBe('@mice-ai/mice-time-context')
+      expect(byId.get('local-tui-schedule')?.name).toBe('@mice-ai/mice-schedule')
+      expect(byId.get('local-tui-tool-schedule')?.name).toBe('@mice-ai/mice-tool-schedule')
+      expect(byId.get('subagent')?.disabled).toBeUndefined()
+      expect(byId.get('tool-subagent')?.disabled).toBe(true)
+      expect(byId.get('local-tui-mcp-manager')?.name).toBe('@mice-ai/mice-mcp-manager')
+      expect(byId.get('local-tui-office-kit')?.name).toBe('@mice-ai/mice-office-kit')
+      expect(byId.get('local-tui-tool-document')?.name).toBe('@mice-ai/mice-tool-document')
+      expect(byId.get('local-tui-skill-office')?.name).toBe('@mice-ai/mice-skill-office')
       expect(byId.get('agent-loop')?.config).toMatchObject({ maxParallelToolCalls: 1 })
       expect(byId.get('agent-default-model')?.config).toMatchObject({ provider: 'local' })
-      expect(byId.get('llm-ollama')?.name).toBe('@deepseek-ai/dsh-llm-ollama')
+      expect(byId.get('llm-ollama')?.name).toBe('@mice-ai/mice-llm-ollama')
     } finally {
       rmSync(home, { recursive: true, force: true })
     }

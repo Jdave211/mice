@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-09-14-unattended-browser-terminal-reclamation.md
 /agent-note-two-hour-reclamation-of-unattended-browser-terminals:
-  en: 7d9283383e551b42
-  zh: c9d9ed029a0afcf2
+  en: 5aa04dd3efe664c5
+  zh: 962fdbb6f18b1de9
 /agent-note-two-hour-reclamation-of-unattended-browser-terminals/problem:
   en: bd5cfc222df1a98c
   zh: b58a3570a98298ee
 /agent-note-two-hour-reclamation-of-unattended-browser-terminals/decision:
-  en: b5ba6ad815f8255f
-  zh: 5da86fa7f2f26840
+  en: 53998b902e41b775
+  zh: 7b9179f2b9e10023
 /agent-note-two-hour-reclamation-of-unattended-browser-terminals/alternatives-considered:
   en: 165fedee22bdb52e
   zh: 6b9b7054ddb2a3a9

@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.4/model-listing-refresh/guide.md
 /:
-  en: 87b8371f353630ce
-  zh: 545cd66ec2055405
+  en: b9d9276445748dcd
+  zh: 003177c345dbbb04
 /model-listings-refresh-automatically:
-  en: f4613eb3beef2045
-  zh: 7c1301d90456a6c2
+  en: fe48f0d8c7b47728
+  zh: fcd8ff4527ae748b
 /model-listings-refresh-automatically/change:
-  en: 6ed436b9f0a93aef
-  zh: 16a09e92ba786d89
+  en: 2c48ec94177029c9
+  zh: 48169200153c2230
 /model-listings-refresh-automatically/migration:
   en: e479027c4c4811df
   zh: 7cc7cde8aa4e0135

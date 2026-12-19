@@ -8,10 +8,10 @@
  */
 import { createElement } from 'react'
 import type { ReactElement } from 'react'
-import type { DirectoryListing } from '@deepseek-ai/dsh-api-remotes/client'
-import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { DirectoryListing } from '@mice-ai/mice-api-remotes/client'
+import type { TranslateNS } from '@mice-ai/mice-client-ui-slots/client'
 // Type-only: the owner contract of the directory-flow holes.
-import type { DirectoryFlowOwnerProps } from '@deepseek-ai/dsh-client-ui-workspace/client'
+import type { DirectoryFlowOwnerProps } from '@mice-ai/mice-client-ui-workspace/client'
 import {
   DirectoryBrowser,
   type DirectoryBrowserCreate,

@@ -1,22 +1,22 @@
 /**
- * DingTalk plugin: installs dws and its upstream skills from the pinned release into the DSH cache, registers dws and
+ * DingTalk plugin: installs dws and its upstream skills from the pinned release into the MICE cache, registers dws and
  * its account with `ctx.cliAccounts`, which tells the model dws's absolute path once both are installed and shows the
  * account on the Plugins page, and registers the `dingtalk` skill once its root is published. In a profile, the
  * release in place replaces the earlier ones in that profile's cache directory. The CLI's sign-in is shared with the
  * user's own terminal.
- * @module @deepseek-ai/dsh-dingtalk
+ * @module @mice-ai/mice-dingtalk
  */
 
 /* jscpd:ignore-start -- CLI app plugins compose the same Service, registry, and skill-loading imports. */
 import { join } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import * as SkillFilesystem from '@deepseek-ai/dsh-skill-filesystem'
-import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
+import type { Context } from '@mice-ai/cordis'
+import z from '@mice-ai/schemastery'
+import * as SkillFilesystem from '@mice-ai/mice-skill-filesystem'
+import { MAX_TIMER_DELAY_MS } from '@mice-ai/mice-timeout'
 // Declares `Context.profileContext`, the launcher-provided profile that owns the downloads.
-import type {} from '@deepseek-ai/dsh-app-boot'
-import type {} from '@deepseek-ai/dsh-cli-account'
-import type {} from '@deepseek-ai/dsh-skill'
+import type {} from '@mice-ai/mice-app-boot'
+import type {} from '@mice-ai/mice-cli-account'
+import type {} from '@mice-ai/mice-skill'
 import { createPerform } from './account.ts'
 import { dictionaries, type DingtalkTextKey } from './locales.ts'
 import { copy, DINGTALK_PACKAGE, operations, presentAccount } from './presentation.ts'

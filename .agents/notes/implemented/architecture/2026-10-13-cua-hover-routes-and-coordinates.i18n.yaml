@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-13-cua-hover-routes-and-coordinates.md
 /agent-note-background-hover-and-screenshot-coordinates:
-  en: 2abcb6476c2995eb
-  zh: 007a05272fc7f366
+  en: fa4364655976d935
+  zh: 6401835496970a6a
 /agent-note-background-hover-and-screenshot-coordinates/problem:
   en: f96bf1ebc0719fb0
   zh: e9a1144f0e76572d
 /agent-note-background-hover-and-screenshot-coordinates/decision:
-  en: 36188669cfa9af11
-  zh: f1f0cba1ebb18f49
+  en: a85aed171f18d507
+  zh: 6c564dd9c491cdca
 /agent-note-background-hover-and-screenshot-coordinates/alternatives-considered:
-  en: 5fc4beaf79761c50
-  zh: 4948333b0020be28
+  en: 745da25a8096cf40
+  zh: 04d51efbe75ecaaa
 /agent-note-background-hover-and-screenshot-coordinates/consequences:
   en: 07a67707e1df59f8
   zh: 459c4f2629cd3190

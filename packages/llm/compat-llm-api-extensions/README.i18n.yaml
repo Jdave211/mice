@@ -1,0 +1,31 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/llm/compat-llm-api-extensions/README.md
+/:
+  en: 5316f5b4d447ab23
+  zh: 444aa2a258a34b13
+/mice-ai-mice-compat-llm-api-extensions:
+  en: 8c9cf762c48509a5
+  zh: 28c2a4a58a0b2f80
+/mice-ai-mice-compat-llm-api-extensions/summary:
+  en: 7aabe858857bb0a5
+  zh: a9228fcfdb8e35fd
+/mice-ai-mice-compat-llm-api-extensions/table-of-contents:
+  en: 6b7f62c318c9aad6
+  zh: 5e22d58884e60c87
+/mice-ai-mice-compat-llm-api-extensions/service:
+  en: 4a868e4a115e7f27
+  zh: 86486d5251266459
+/mice-ai-mice-compat-llm-api-extensions/model-experience:
+  en: ee791cac0c3f91e8
+  zh: 07016d3359f9d852
+/mice-ai-mice-compat-llm-api-extensions/model-experience/kv-cache-effect:
+  en: 2a9a9c06d56e455d
+  zh: 2ae8aaa4ce4b8667
+/mice-ai-mice-compat-llm-api-extensions/known-limitations-and-deferred-work:
+  en: 6df6592623a617a0
+  zh: 3a75d2633ed2b7ce
+/mice-ai-mice-compat-llm-api-extensions/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: e88aeb617ffb74ea

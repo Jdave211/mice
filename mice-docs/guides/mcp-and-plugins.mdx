@@ -3,6 +3,10 @@ title: "MCP and plugins"
 description: "Register MCP servers by pasting configuration and manage profile plugins from the terminal."
 ---
 
+## Connect a curated tool
+
+Use `/connect` for one-command setup of curated remote tools such as GitHub, Linear, Notion, Slack, Gmail, Google Calendar, and Google Drive. Mice stores tokens and app-client secrets in the local credential store, writes one managed MCP server row per connection, and runs OAuth browser sign-in when needed. See [Connectors and tools](/guides/connectors) for the catalog, setup steps, and security notes.
+
 ## Paste an MCP server config
 
 Paste a Claude/Cursor-style config in regular chat and Mice detects it before calling the model:
@@ -22,7 +26,7 @@ Plugins (4) · add|remove · enable|disable <bundle> · rows · toggle <row> · 
 
 › /plugin rows subagent
 Plugin rows (1) · /plugin toggle <entryId|module>
-  [ ] tool-subagent  @deepseek-ai/dsh-tool-subagent
+  [ ] tool-subagent  bundled Mice subagent tool row
 
 › /plugin toggle subagent
 ✓ plugin tool-subagent (applied)

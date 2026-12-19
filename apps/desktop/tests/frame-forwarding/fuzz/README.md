@@ -24,21 +24,21 @@ A failed check prints the input in hex and aborts, so libFuzzer keeps the input 
 Visual Studio 2022 with the C++ AddressSanitizer component provides the toolchain. From the repository root:
 
 ```powershell
-$root = Join-Path $env:TEMP 'dsh-frame-forwarding-fuzz'
+$root = Join-Path $env:TEMP 'mice-frame-forwarding-fuzz'
 New-Item -ItemType Directory -Force "$root\src" | Out-Null
 git archive --output "$root\src.tar" HEAD packages/experimental/frame-forwarding/native
 tar -x -f "$root\src.tar" -C "$root\src"
 apps/desktop/tests/frame-forwarding/fuzz/run-windows.ps1 -NativeDir "$root\src\packages\experimental\frame-forwarding\native" -MaxTotalTime 600
 ```
 
-The script locates `vcvarsall.bat`, builds with `/fsanitize=address /fsanitize=fuzzer` because MSVC rejects the comma-separated form, puts the directory holding `clang_rt.asan_dynamic-x86_64.dll` on `PATH`, and runs each target with `-timeout=10 -rss_limit_mb=2048`. `-Build` or `-Run` performs one of the two steps. Binaries, the generated corpus, logs, and crash artifacts go under `%TEMP%\dsh-frame-forwarding-fuzz\work`.
+The script locates `vcvarsall.bat`, builds with `/fsanitize=address /fsanitize=fuzzer` because MSVC rejects the comma-separated form, puts the directory holding `clang_rt.asan_dynamic-x86_64.dll` on `PATH`, and runs each target with `-timeout=10 -rss_limit_mb=2048`. `-Build` or `-Run` performs one of the two steps. Binaries, the generated corpus, logs, and crash artifacts go under `%TEMP%\mice-frame-forwarding-fuzz\work`.
 
 ## Run on macOS
 
 Apple clang ships no libFuzzer, so the script uses Homebrew LLVM. From the repository root:
 
 ```bash
-d=$(mktemp -d /tmp/dsh-frame-forwarding-fuzz.XXXXXX)
+d=$(mktemp -d /tmp/mice-frame-forwarding-fuzz.XXXXXX)
 git archive HEAD packages/experimental/frame-forwarding/native | tar -x -C "$d"
 CXX=/opt/homebrew/opt/llvm/bin/clang++ bash apps/desktop/tests/frame-forwarding/fuzz/run-macos.sh \
   --native "$d/packages/experimental/frame-forwarding/native" --work "$d/work" --max-total-time 600

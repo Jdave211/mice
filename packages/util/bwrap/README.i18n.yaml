@@ -3,53 +3,53 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/util/bwrap/README.md
 /:
-  en: 8be59d61f458f86d
-  zh: e277ee43d570553a
-/deepseek-ai-dsh-util-bwrap:
-  en: be905acecfdb5a12
-  zh: 95a700feba6c1cfc
-/deepseek-ai-dsh-util-bwrap/summary:
-  en: b01c4eb615ad1b79
-  zh: 7b9d6f5680edc626
-/deepseek-ai-dsh-util-bwrap/table-of-contents:
+  en: 91d1174c756e6956
+  zh: a2187cdb1e4b4c69
+/mice-ai-mice-util-bwrap:
+  en: a9951847ec64540f
+  zh: 2fd1a6ff0ae22e3d
+/mice-ai-mice-util-bwrap/summary:
+  en: 3c13a3a011a86fcd
+  zh: 4f7eb5de009cb954
+/mice-ai-mice-util-bwrap/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-util-bwrap/use-this-package:
-  en: 808c3fc5c8c544bf
-  zh: 815c1e2a139bb45b
-/deepseek-ai-dsh-util-bwrap/use-this-package/when-to-use-it:
-  en: 2bd5cd7616a07dc2
-  zh: d7a816bc1aff3f0a
-/deepseek-ai-dsh-util-bwrap/use-this-package/entry-point:
+/mice-ai-mice-util-bwrap/use-this-package:
+  en: 32f4f449b1a13a64
+  zh: 2bf56821a6208443
+/mice-ai-mice-util-bwrap/use-this-package/when-to-use-it:
+  en: bfdd595928b1527e
+  zh: ea9f5cb2c76e3654
+/mice-ai-mice-util-bwrap/use-this-package/entry-point:
   en: fa1a11036528c5d8
   zh: d560944127bba6bd
-/deepseek-ai-dsh-util-bwrap/use-this-package/failures:
+/mice-ai-mice-util-bwrap/use-this-package/failures:
   en: f784cbfe172d7fa4
   zh: 140386a3dad2380d
-/deepseek-ai-dsh-util-bwrap/understand-the-implementation:
+/mice-ai-mice-util-bwrap/understand-the-implementation:
   en: 446aee39841723d2
   zh: da01f0b7a2506afe
-/deepseek-ai-dsh-util-bwrap/understand-the-implementation/profile-arguments:
-  en: d986b534f1ef213a
-  zh: ab476c33e20e7fb3
-/deepseek-ai-dsh-util-bwrap/understand-the-implementation/diagnostics:
-  en: 9e9fc5e8ff816a15
-  zh: cfa923752cd365ce
-/deepseek-ai-dsh-util-bwrap/understand-the-implementation/source-map:
+/mice-ai-mice-util-bwrap/understand-the-implementation/profile-arguments:
+  en: 7ee7d4401349b7bb
+  zh: f542e0db31f54f0d
+/mice-ai-mice-util-bwrap/understand-the-implementation/diagnostics:
+  en: b1ba92b9379e46fa
+  zh: 3360ccad794e4e00
+/mice-ai-mice-util-bwrap/understand-the-implementation/source-map:
   en: fd174d7e3289cced
   zh: 3a0d7e47ee61e25a
-/deepseek-ai-dsh-util-bwrap/further-exploration:
-  en: 9ba5c63c8ba97e40
-  zh: 0e74df79751754bd
-/deepseek-ai-dsh-util-bwrap/model-experience:
-  en: 0142a78ebbd22ab9
-  zh: a4bbd7317d175785
-/deepseek-ai-dsh-util-bwrap/model-experience/kv-cache-effect:
+/mice-ai-mice-util-bwrap/further-exploration:
+  en: 6cbf54fe741fe2d4
+  zh: fe3ccbf54a29aa8d
+/mice-ai-mice-util-bwrap/model-experience:
+  en: b6d23ecd2bea3025
+  zh: 0dc31a6196547a8a
+/mice-ai-mice-util-bwrap/model-experience/kv-cache-effect:
   en: e290ccc9b3c92c08
   zh: 9aa1a0ebe51d9773
-/deepseek-ai-dsh-util-bwrap/known-limitations-and-deferred-work:
-  en: c45e4a979557f8c8
-  zh: 031b432c6f6cde09
-/deepseek-ai-dsh-util-bwrap/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-util-bwrap/known-limitations-and-deferred-work:
+  en: e1990681ccb1a6b4
+  zh: 1999641124210991
+/mice-ai-mice-util-bwrap/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

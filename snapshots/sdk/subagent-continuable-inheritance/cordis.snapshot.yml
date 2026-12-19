@@ -1,29 +1,29 @@
 # Keyless counterpart to subagent-continuable-inheritance.cordis.yml: replace
 # the live adapter with replay and switch the root session to read-only at
 # creation.
-- id: llm-deepseek
-  name: '@deepseek-ai/dsh-llm-deepseek-api-key'
+- id: llm-compat
+  name: '@mice-ai/mice-llm-compat-api-key'
   disabled: true
 
 - id: agent-default-model
-  name: '@deepseek-ai/dsh-agent-default-model'
+  name: '@mice-ai/mice-agent-default-model'
   config:
-    provider: deepseek-official
-    model: deepseek-v4-flash
+    provider: compat-official
+    model: compat-v4-flash
 
 - id: session-persistence-jsonl
-  name: '@deepseek-ai/dsh-session-persistence-jsonl'
+  name: '@mice-ai/mice-session-persistence-jsonl'
   config:
-    root: !!js dshHomePath('sessions')
+    root: !!js miceHomePath('sessions')
     compression: none
 
 - id: agent-instructions
-  name: '@deepseek-ai/dsh-agent-instructions'
+  name: '@mice-ai/mice-agent-instructions'
   config:
     maxBytes: 65536
 
 - id: system-prompt
-  name: '@deepseek-ai/dsh-system-prompt'
+  name: '@mice-ai/mice-system-prompt'
   config:
     personaPrefix: |
       You are a coding assistant powered by the {{model}} model. Your bash tool runs under a file sandbox — a `[sandbox: file access denied …]` result is policy, not a command bug.
@@ -31,7 +31,7 @@
       Verify your work by running the code or tests. Keep answers brief and factual.
 
 - id: sandbox
-  name: '@deepseek-ai/dsh-sandbox-local'
+  name: '@mice-ai/mice-sandbox-local'
   config:
     runnerCommand:
       - bash
@@ -43,13 +43,13 @@
 
 - insert:
     - id: llm-replay
-      name: '@deepseek-ai/dsh-llm-replay'
+      name: '@mice-ai/mice-llm-replay'
       config:
         providers:
-          - id: deepseek-official
-            name: DeepSeek
+          - id: compat-official
+            name: Mice
             models:
-              - id: deepseek-v4-flash
-              - id: deepseek-v4-pro
+              - id: compat-v4-flash
+              - id: compat-v4-pro
     - id: parent-sandbox-override
       name: '../../../packages/test-support/session-snapshot/tests/fixtures/parent-sandbox-override.ts'

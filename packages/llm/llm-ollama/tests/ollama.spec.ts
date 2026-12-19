@@ -1,12 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { OllamaAdapter, OllamaClient, normalizeOllamaBaseURL, readLocalModelSelection, writeLocalModelSelection } from '@deepseek-ai/dsh-llm-ollama'
+import { OllamaAdapter, OllamaClient, normalizeOllamaBaseURL, pickInstalledModel, readLocalModelSelection, writeLocalModelSelection } from '@mice-ai/mice-llm-ollama'
 import { OllamaRequestError } from '../src/client.ts'
-import { ReasoningEffortId } from '@deepseek-ai/dsh-llm'
+import { ReasoningEffortId } from '@mice-ai/mice-llm'
 
 let server: Server
 let base: string
@@ -123,6 +123,47 @@ describe('OllamaClient', () => {
     expect(requests.map(request => request.path)).toEqual(['/api/pull', '/api/delete'])
     expect(requests[0]?.body).toEqual({ model: 'qwen3.5:9b', stream: true })
     expect(requests[1]?.body).toEqual({ model: 'qwen3.5:9b' })
+  })
+})
+
+describe('OllamaClient local auto-start', () => {
+  it('starts a loopback server after a connection failure and retries once', async () => {
+    let attempts = 0
+    const fetchImpl: typeof fetch = async () => {
+      attempts += 1
+      if (attempts === 1) throw new TypeError('fetch failed')
+      return new Response(JSON.stringify({ models: [{ name: 'qwen3.5:4b' }] }), { status: 200, headers: { 'content-type': 'application/json' } })
+    }
+    const startServer = vi.fn(async () => undefined)
+    const client = new OllamaClient('http://127.0.0.1:11434', fetchImpl, { autoStart: true, startServer })
+    expect(await client.listTags()).toEqual([{ name: 'qwen3.5:4b' }])
+    expect(startServer).toHaveBeenCalledTimes(1)
+    expect(startServer).toHaveBeenCalledWith('http://127.0.0.1:11434', fetchImpl)
+    expect(attempts).toBe(2)
+  })
+
+  it('does not auto-start when disabled or when the endpoint is remote', async () => {
+    const fetchImpl: typeof fetch = async () => { throw new TypeError('fetch failed') }
+    const startServer = vi.fn(async () => undefined)
+    const disabled = new OllamaClient('http://127.0.0.1:11434', fetchImpl, { autoStart: false, startServer })
+    await expect(disabled.listTags()).rejects.toBeInstanceOf(OllamaRequestError)
+    expect(startServer).not.toHaveBeenCalled()
+    const remote = new OllamaClient('http://192.0.2.1:11434', fetchImpl, { autoStart: true, startServer })
+    await expect(remote.listTags()).rejects.toBeInstanceOf(OllamaRequestError)
+    expect(startServer).not.toHaveBeenCalled()
+  })
+
+  it('reports server-start failure with the original connection error', async () => {
+    const fetchImpl: typeof fetch = async () => { throw new TypeError('fetch failed') }
+    const startServer = vi.fn(async () => { throw new Error('Ollama is not installed or was not found') })
+    const client = new OllamaClient('http://127.0.0.1:11434', fetchImpl, { autoStart: true, startServer })
+    await expect(client.listTags()).rejects.toThrow(/could not reach Ollama.*Ollama is not installed/)
+  })
+
+  it('chooses a generation model before embedding helpers when discovering installed models', () => {
+    expect(pickInstalledModel([{ id: 'nomic-embed-text:latest' }, { id: 'qwen3.5:4b' }])).toBe('qwen3.5:4b')
+    expect(pickInstalledModel([{ id: 'nomic-embed-text:latest' }])).toBe('nomic-embed-text:latest')
+    expect(pickInstalledModel([])).toBeUndefined()
   })
 })
 
@@ -397,6 +438,115 @@ describe('OllamaAdapter', () => {
     expect(ends.map(block => block.name)).toEqual(['read'])
   })
 
+  it('serializes Ollama chat requests and cancels queued requests without blocking later work', async () => {
+    let activeChats = 0
+    let maxActiveChats = 0
+    const started: string[] = []
+    const releases: Array<() => void> = []
+    handler = (url, body, res) => {
+      if (url.pathname === '/api/show') {
+        res.writeHead(200, { 'content-type': 'application/json' })
+        res.end(JSON.stringify({ capabilities: ['completion', 'tools'] }))
+        return
+      }
+      const messages = (body as { messages?: Array<{ role?: string; content?: string }> }).messages ?? []
+      const prompt = messages.find(message => message.role === 'user')?.content ?? ''
+      started.push(prompt)
+      activeChats += 1
+      maxActiveChats = Math.max(maxActiveChats, activeChats)
+      res.writeHead(200, { 'content-type': 'application/x-ndjson' })
+      res.write(`${JSON.stringify({ message: { content: `reply:${prompt}` }, done: false })}\n`)
+      releases.push(() => {
+        activeChats -= 1
+        res.end(`${JSON.stringify({ message: {}, done: true, done_reason: 'stop' })}\n`)
+      })
+    }
+    const waitFor = async (predicate: () => boolean): Promise<void> => {
+      for (let attempt = 0; attempt < 100 && !predicate(); attempt += 1) {
+        await new Promise(resolve => setTimeout(resolve, 5))
+      }
+      expect(predicate()).toBe(true)
+    }
+    const a = adapter()
+    const collect = async (prompt: string, signal?: AbortSignal): Promise<string> => {
+      let text = ''
+      for await (const chunk of a.stream({
+        provider: 'local', model: 'qwen3.5:9b',
+        messages: [{ role: 'user', content: [{ type: 'text', text: prompt }] }],
+        ...(signal === undefined ? {} : { signal }),
+      } as never)) {
+        if (chunk.type === 'text-delta') text += chunk.text
+      }
+      return text
+    }
+    const first = collect('first')
+    await waitFor(() => started.length === 1)
+    const queuedController = new AbortController()
+    const cancelled = collect('cancelled', queuedController.signal)
+    await new Promise(resolve => setTimeout(resolve, 20))
+    expect(started).toEqual(['first'])
+    queuedController.abort()
+    await expect(cancelled).rejects.toMatchObject({ code: 'ABORTED' })
+    const third = collect('third')
+    await new Promise(resolve => setTimeout(resolve, 20))
+    expect(started).toEqual(['first'])
+    releases[0]?.()
+    expect(await first).toBe('reply:first')
+    await waitFor(() => started.length === 2)
+    expect(started).toEqual(['first', 'third'])
+    releases[1]?.()
+    expect(await third).toBe('reply:third')
+    expect(maxActiveChats).toBe(1)
+    const alreadyAborted = new AbortController()
+    alreadyAborted.abort()
+    await expect(collect('never', alreadyAborted.signal)).rejects.toMatchObject({ code: 'ABORTED' })
+    expect(started).toEqual(['first', 'third'])
+  })
+
+  it('releases the chat queue after an active stream is aborted', async () => {
+    let chats = 0
+    let notifyClosed!: () => void
+    const closed = new Promise<void>((resolve) => { notifyClosed = resolve })
+    handler = (url, _body, res) => {
+      if (url.pathname === '/api/show') {
+        res.writeHead(200, { 'content-type': 'application/json' })
+        res.end(JSON.stringify({ capabilities: ['completion', 'tools'] }))
+        return
+      }
+      chats += 1
+      if (chats === 1) {
+        res.writeHead(200, { 'content-type': 'application/x-ndjson' })
+        res.write(`${JSON.stringify({ message: { content: 'partial' }, done: false })}\n`)
+        res.on('close', () => { notifyClosed() })
+        return
+      }
+      res.writeHead(200, { 'content-type': 'application/x-ndjson' })
+      res.end(streamBody([
+        { message: { content: 'after abort' }, done: false },
+        { message: {}, done: true, done_reason: 'stop' },
+      ]))
+    }
+    const a = adapter()
+    const controller = new AbortController()
+    const consume = async (): Promise<void> => {
+      for await (const chunk of a.stream({
+        provider: 'local', model: 'qwen3.5:9b', messages: [], signal: controller.signal,
+      } as never)) {
+        if (chunk.type === 'text-delta') controller.abort()
+      }
+    }
+    await expect(consume()).rejects.toMatchObject({ code: 'ABORTED' })
+    await closed
+    let text = ''
+    for await (const chunk of a.stream({
+      provider: 'local', model: 'qwen3.5:9b', messages: [{ role: 'user', content: [{ type: 'text', text: 'next' }] }],
+    } as never)) {
+      if (chunk.type === 'text-delta') text += chunk.text
+    }
+    expect(chats).toBe(2)
+    expect(text).toBe('after abort')
+  })
+
   it('classifies HTTP errors, empty responses, and malformed streams', async () => {
     const a = adapter()
     handler = (url, _body, res) => {
@@ -432,7 +582,7 @@ describe('OllamaAdapter', () => {
 
 describe('local model selection helpers', () => {
   it('reads and writes the selected model atomically', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'dsh-ollama-selection-'))
+    const dir = mkdtempSync(join(tmpdir(), 'mice-ollama-selection-'))
     try {
       const file = join(dir, 'nested', 'local-model.json')
       expect(await readLocalModelSelection(file)).toBeUndefined()

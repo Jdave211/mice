@@ -1,7 +1,7 @@
 /** Shared shell settings storage; reads have no side effects and fields fail independently. */
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { withFileLock, writeFileAtomic } from '@deepseek-ai/dsh-atomic-write'
+import { withFileLock, writeFileAtomic } from '@mice-ai/mice-atomic-write'
 import { z } from 'zod'
 
 /** Current generation written on startup initialization, legacy migration, and explicit UI saves. */
@@ -89,7 +89,7 @@ export function isDesktopUpdateChannel(value: unknown): value is DesktopUpdatePr
 
 /**
  * Resolve the document shared by shell preferences and update channels.
- * @param userData - Electron userData, independent of Host and DSH_HOME.
+ * @param userData - Electron userData, independent of Host and MICE_HOME.
  * @returns Settings file path without filesystem changes.
  */
 function desktopSettingsPath(userData: string): string {
@@ -100,7 +100,7 @@ function desktopSettingsPath(userData: string): string {
 export class DesktopSettingsFile {
   readonly path: string
 
-  /** @param userData - Electron userData, independent of Host and DSH_HOME. */
+  /** @param userData - Electron userData, independent of Host and MICE_HOME. */
   constructor(userData: string) { this.path = desktopSettingsPath(userData) }
 
   /** @returns Fresh file and field states; performs no creation or repair. */

@@ -1,6 +1,6 @@
 {
-  "name": "DeepSeek Harness",
-  "short_name": "DSH",
+  "name": "Mice",
+  "short_name": "MICE",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

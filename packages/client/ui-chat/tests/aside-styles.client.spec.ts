@@ -24,7 +24,7 @@ describe('Chat aside layer', () => {
   })
 
   it('reaches across the Conversation body\'s end inset, so it spans the scrollport whatever room the body keeps free', () => {
-    expect(declarationsOf('.asideSlot')).toContain('margin-inline-end: calc(-1 * var(--dsh-chat-end-inset, 0px))')
+    expect(declarationsOf('.asideSlot')).toContain('margin-inline-end: calc(-1 * var(--mice-chat-end-inset, 0px))')
   })
 
   it('is the inline-size query container whose width the dock probe reads as 100cqw', () => {
@@ -43,8 +43,8 @@ describe('Chat aside layer', () => {
 
   it('publishes the end gutter as the end inset plus half of what the transcript column leaves of the rest, never negative', () => {
     expect(declarationsOf('.asideSlot')).toContain(
-      '--dsh-chat-aside-gutter: calc(var(--dsh-chat-end-inset, 0px)'
-      + ' + max(0px, (100% - var(--dsh-chat-end-inset, 0px) - var(--dsh-chat-content-width, 100%)) / 2))',
+      '--mice-chat-aside-gutter: calc(var(--mice-chat-end-inset, 0px)'
+      + ' + max(0px, (100% - var(--mice-chat-end-inset, 0px) - var(--mice-chat-content-width, 100%)) / 2))',
     )
     // The declaration, evaluated for a layer `frame` wide: without an inset it is the centered column's gutter.
     const gutter = (frame: number, content: number, inset: number): number => inset + Math.max(0, (frame - inset - content) / 2)
@@ -57,18 +57,18 @@ describe('Chat aside layer', () => {
 describe('Chat View against the lengths the Conversation publishes for live layout', () => {
   it('resets the published heights and the end inset at the transcript frame, which reads none of them', () => {
     expect(declarationsOf('.root')).toEqual(expect.arrayContaining([
-      '--dsh-composer-height: initial', '--dsh-conversation-viewport-height: initial', '--dsh-chat-end-inset: initial',
+      '--mice-composer-height: initial', '--mice-conversation-viewport-height: initial', '--mice-chat-end-inset: initial',
     ]))
     // Nothing below the frame's transcript root consumes either measurement.
-    const readers = [...css.matchAll(/var\(--dsh-(?:composer-height|conversation-viewport-height)/g)]
+    const readers = [...css.matchAll(/var\(--mice-(?:composer-height|conversation-viewport-height)/g)]
     expect(readers).toHaveLength(1)
     expect(declarationsOf('.toBottomSlot:is(:global([data-conversation-scroll]) *)'))
-      .toContain('bottom: calc(var(--dsh-composer-height, 152px) + 16px)')
+      .toContain('bottom: calc(var(--mice-composer-height, 152px) + 16px)')
   })
 
   it('reads the end inset the Conversation body publishes and derives none of its own', () => {
     const aside = declarationsOf('.asideSlot')
-    expect(aside.some(declaration => /^--dsh-chat-end-inset(-resolved)?:/.test(declaration))).toBe(false)
-    expect(aside).toContain('margin-inline-end: calc(-1 * var(--dsh-chat-end-inset, 0px))')
+    expect(aside.some(declaration => /^--mice-chat-end-inset(-resolved)?:/.test(declaration))).toBe(false)
+    expect(aside).toContain('margin-inline-end: calc(-1 * var(--mice-chat-end-inset, 0px))')
   })
 })

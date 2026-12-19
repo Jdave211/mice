@@ -1,25 +1,25 @@
-import { Context } from '@deepseek-ai/cordis'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { LocalBashExecutor } from '@deepseek-ai/dsh-bash-local'
-import * as BashEnvPlugin from '@deepseek-ai/dsh-shell-env'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import * as ToolBash from '@deepseek-ai/dsh-tool-bash'
-import * as ToolTodo from '@deepseek-ai/dsh-tool-todo'
-import * as LlmDeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import TokenMeter from '@deepseek-ai/dsh-token-meter'
-import ToolResultPruner from '@deepseek-ai/dsh-compaction-tool-result-pruner'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import * as SessionCheckpointPolicy from '@deepseek-ai/dsh-session-checkpoint-policy'
-import { BasicCompactionEngine } from '@deepseek-ai/dsh-compaction-basic'
-import type { BasicCompactionConfig } from '@deepseek-ai/dsh-compaction-basic'
+import { Context } from '@mice-ai/cordis'
+import type { SessionEvent } from '@mice-ai/mice-session'
+import type { Agent } from '@mice-ai/mice-agent'
+import AgentLoop from '@mice-ai/mice-agent-loop'
+import { mountAgentLoopTestDependencies } from '@mice-ai/mice-agent-loop-testkit'
+import { LocalBashExecutor } from '@mice-ai/mice-bash-local'
+import * as BashEnvPlugin from '@mice-ai/mice-shell-env'
+import LocalSubprocessRuntime from '@mice-ai/mice-subprocess-local'
+import * as ToolBash from '@mice-ai/mice-tool-bash'
+import * as ToolTodo from '@mice-ai/mice-tool-todo'
+import * as LlmMice from '@mice-ai/mice-llm-compat-api-key'
+import MiceAuth from '@mice-ai/mice-compat-auth'
+import TokenMeter from '@mice-ai/mice-token-meter'
+import ToolResultPruner from '@mice-ai/mice-compaction-tool-result-pruner'
+import * as JsonlSessionPersistence from '@mice-ai/mice-session-persistence-jsonl'
+import * as SessionCheckpointPolicy from '@mice-ai/mice-session-checkpoint-policy'
+import { BasicCompactionEngine } from '@mice-ai/mice-compaction-basic'
+import type { BasicCompactionConfig } from '@mice-ai/mice-compaction-basic'
 
 /**
  * Shared harness for the headless-agent e2e suites: the full plugin stack
- * with the real DeepSeek adapter and the real bash + todo_write tools. Lives
+ * with the real Mice adapter and the real bash + todo_write tools. Lives
  * outside the *.e2e.ts pattern so importing it never re-registers another
  * file's tests.
  */
@@ -51,13 +51,13 @@ export interface CodingHarnessOptions {
    */
   compact?: BasicCompactionConfig
   /**
-   * Test-only context capacity advertised for `deepseek-v4-flash`. Automatic
+   * Test-only context capacity advertised for `compat-v4-flash`. Automatic
    * pressure scales the message budget left after the request's reserved
    * output tokens, so this capacity must exceed the advertised output cap.
    */
   modelContextWindow?: number
   /**
-   * Test-only per-request output cap advertised for `deepseek-v4-flash`, which
+   * Test-only per-request output cap advertised for `compat-v4-flash`, which
    * the adapter forwards as `max_tokens` and pressure excludes from the
    * capacity above.
    */
@@ -71,11 +71,11 @@ export async function codingHarness(workdir: string, options: CodingHarnessOptio
     systemPrompt: { personaPrefix: options.personaPrefix ?? '' },
   })
   await ctx.plugin(AgentLoop, { agents: [] })
-  await ctx.plugin(DeepSeekAuth)
-  await ctx.plugin(LlmDeepSeek, {
+  await ctx.plugin(MiceAuth)
+  await ctx.plugin(LlmMice, {
     ...options.modelContextWindow === undefined && options.modelMaxTokens === undefined ? {} : {
       models: [{
-        id: 'deepseek-v4-flash',
+        id: 'compat-v4-flash',
         ...options.modelContextWindow === undefined ? {} : { contextWindow: options.modelContextWindow },
         ...options.modelMaxTokens === undefined ? {} : { maxTokens: options.modelMaxTokens },
       }],

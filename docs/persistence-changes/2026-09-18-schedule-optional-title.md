@@ -28,7 +28,7 @@ baseline: false
 changes:
   - root: "event:schedule/change"
     previous: "2026-09-11-initial"
-    after: "a0a2e5c42e1c929445ecd1cd70f49be6b66441894ec72c08e8ae332821d4a3cb"
+    after: "a9b999b954a519d8a65ab1d4ff5bc54ebae0e2b00b4cd28e8633525d10e587c2"
     decision: same-version
 ```
 

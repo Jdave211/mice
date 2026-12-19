@@ -10,7 +10,7 @@ A tool that needs files or programs on another machine can only run against a Se
 
 ## Decision
 
-[`dsh-environment`](../../../../packages/experimental/environment/README.md) (`ctx.environments`) splits one tool call into three parts:
+[`mice-environment`](../../../../packages/experimental/environment/README.md) (`ctx.environments`) splits one tool call into three parts:
 
 1. **Remote I/O**: the tool sends the source text of a self-contained function to the execution daemon, which evaluates it in a fresh `node:vm` context on one of its worker threads, with the remote machine's `fs`, `path`, a shell-free `exec` and basic JavaScript utilities such as timers, `Buffer` and `URL`.
 2. **Host state**: the function reaches host handlers supplied with its definition through `env.origin`, an RPC back to the main runtime, or the tool changes state after the call returns.
@@ -18,7 +18,7 @@ A tool that needs files or programs on another machine can only run against a Se
 
 The daemon has no plugin system and no tool-specific code. Each definition ships its own function, so plugin changes never require a daemon update; the daemon is one bundled file needing only Node. The original resident-process decision used a Unix listener, an exclusive startup lock and one replaceable worker per host connection to permit reconnection after a dropped path or blocked run. That process-lifecycle decision is superseded by [transport process ownership](2026-11-23-environment-transport-process-ownership.md); the function-I/O and origin-callback decisions remain active. Runs in flight when a connection ends fail and are never replayed.
 
-Providers choose opaque, stable handles and user-facing display names. The registry stores metadata separately from transports and uses one execution protocol for all environments; SSH configuration discovery composes the single-SSH provider, while local execution uses a managed process. Origin callbacks belong to the originating dsh and to the connection that owns each run.
+Providers choose opaque, stable handles and user-facing display names. The registry stores metadata separately from transports and uses one execution protocol for all environments; SSH configuration discovery composes the single-SSH provider, while local execution uses a managed process. Origin callbacks belong to the originating mice and to the connection that owns each run.
 
 ### Registry changes carry no payload
 
@@ -66,7 +66,7 @@ The request peer's cancellation bookkeeping matches the [SSH helper](../../../..
 - **A subset of the Harness runtime on the remote machine.** Rejected: plugins would need to be installed on the host, the remote machine or both, and the remote runtime would need updating with them.
 - **A native daemon with its own plugin interface, restarted on every plugin change.** Rejected: it needs a second plugin system, and restarts would interrupt every remote run.
 - **A daemon tied to one SSH session's standard input and output.** Originally rejected because it exits on disconnection and each transport needs a launch path. This rejection is superseded by [transport process ownership](2026-11-23-environment-transport-process-ownership.md), which assigns launch and persistence to transports.
-- **Reusing the `dsh-ssh` helper as the transport.** Originally rejected because its connection- or lease-scoped cleanup conflicted with the resident-process decision. [Transport process ownership](2026-11-23-environment-transport-process-ownership.md) supersedes that resident requirement; a `ctx.ssh.connectStream` provider remains an independent transport choice.
+- **Reusing the `mice-ssh` helper as the transport.** Originally rejected because its connection- or lease-scoped cleanup conflicted with the resident-process decision. [Transport process ownership](2026-11-23-environment-transport-process-ownership.md) supersedes that resident requirement; a `ctx.ssh.connectStream` provider remains an independent transport choice.
 - **Refusing a second host connection.** Originally rejected because a lingering or blocked connection could prevent reconnection. The per-connection process model in [transport process ownership](2026-11-23-environment-transport-process-ownership.md) supersedes the shared listener's admission decision.
 - **Per-call handlers.** Handlers could close over the host objects of each call. Rejected by the author: callers with per-call host state define per call. The same rejection originally covered per-call handles; [runner handle selection](2026-11-26-environment-runner-selects-handle.md) supersedes that part.
 - **Evaluating functions on the daemon's main thread.** Rejected: the `node:vm` `timeout` option bounds only synchronous evaluation, and a blocked main thread stops the protocol and every other run of the connection.

@@ -5,16 +5,23 @@
  * signal. A provider timeout remains a backstop for direct service callers.
  */
 
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@mice-ai/cordis'
 import TurndownService from 'turndown'
 import { gfm } from '@joplin/turndown-plugin-gfm'
-import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
-import type { GenericCallView, ToolResult, WebFetchResultView } from '@deepseek-ai/dsh-tools'
-import type { AgentToolRegistry } from '@deepseek-ai/dsh-tools/pipeline'
-import type { WebFetchBody, WebFetchResult } from '@deepseek-ai/dsh-web'
-import { assertNever, type JsonValue } from '@deepseek-ai/dsh-util-values'
+import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@mice-ai/mice-tools'
+import type { GenericCallView, ToolResult, WebFetchResultView } from '@mice-ai/mice-tools'
+import type { AgentToolRegistry } from '@mice-ai/mice-tools/pipeline'
+import type { WebFetchBody, WebFetchResult } from '@mice-ai/mice-web'
+import { assertNever, type JsonValue } from '@mice-ai/mice-util-values'
 import { EXTERNAL_WEB_CONTENT_NOTICE } from './trust.ts'
 import { addWhenRouteReady } from './readiness.ts'
+
+/**
+ * Default cap on source characters processed by `web_fetch` for one result.
+ * Kept separate from the output cap so script-heavy HTML heads do not consume
+ * the whole read budget before readable page content is converted.
+ */
+export const DEFAULT_FETCH_MAX_INPUT_CHARS = 1_000_000
 
 /**
  * The shared HTML→markdown converter: turndown over its bundled domino DOM,
@@ -30,9 +37,25 @@ const turndown = new TurndownService({
   bulletListMarker: '-',
 })
 turndown.use(gfm)
+/** Whether one element sits inside an article or main content region. */
+function insideContentRegion(node: HTMLElement): boolean {
+  let parent = node.parentElement
+  while (parent !== null) {
+    if (parent.nodeName === 'ARTICLE' || parent.nodeName === 'MAIN') return true
+    parent = parent.parentElement
+  }
+  return false
+}
+
+/** ARIA landmark roles whose contents are page chrome, not article content. */
+const CHROME_ROLES = new Set(['navigation', 'banner', 'contentinfo', 'search', 'complementary'])
 turndown.addRule('removeNonVisibleContent', {
   filter(node) {
     if (['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'IFRAME', 'OBJECT', 'EMBED'].includes(node.nodeName)) return true
+    if (['NAV', 'FOOTER', 'ASIDE'].includes(node.nodeName)) return true
+    if (node.nodeName === 'HEADER' && !insideContentRegion(node)) return true
+    const role = node.getAttribute('role')?.trim().toLowerCase()
+    if (role !== undefined && CHROME_ROLES.has(role)) return true
     if (node.hasAttribute('hidden') || node.getAttribute('aria-hidden')?.toLowerCase() === 'true') return true
     if (node.nodeName === 'INPUT' && node.getAttribute('type')?.toLowerCase() === 'hidden') return true
     const declarations = node.getAttribute('style')?.split(';') ?? []
@@ -100,7 +123,7 @@ turndown.addRule('tableRowWithoutSpanExpansion', {
  * Validate value constraints the schema DSL can't express: a non-blank `url`.
  * Throws `ToolArgsError` otherwise. No timeout parameter — the tool-call budget
  * is deployment policy declared via `fetchTimeoutMs` config and enforced by
- * `@deepseek-ai/dsh-tool-call-timeout-policy`, not a model argument.
+ * `@mice-ai/mice-tool-call-timeout-policy`, not a model argument.
  *
  * @param args - the schema-validated `web_fetch` arguments.
  * @returns the arguments as the seam's request fields.
@@ -282,42 +305,45 @@ interface RenderedFetch {
 /**
  * Render a fetch result to its bounded model-facing text and effective
  * truncation. The single source of both the `render` text and the fetch card's
- * `truncated`, so the card never disagrees with the text the model saw. The cap
- * limits the source prefix processed synchronously, then applies again where the
- * complete output — header, rendered body, and footer — is known.
+ * `truncated`, so the card never disagrees with the text the model saw. The
+ * input cap limits source characters processed synchronously; the separate
+ * output cap bounds the complete output — header, rendered body, and footer.
  *
  * Package-internal: the only callers are {@link formatFetchOutput} and
  * {@link fetchMetaFromValue}, both reached through the tool registry, which
  * deep-freezes the result value before calling `output.render` and
  * `output.presentationMeta`. The conversion is memoized per
- * `(result, maxOutputChars)` so the synchronous DOM parse and turndown walk run
- * once, not twice, on that same frozen value. Keeping it unexported means no
- * caller can mutate a cached input or the returned {@link RenderedFetch}, so the
- * memo needs no defensive copy.
+ * `(result, maxOutputChars, maxInputChars)` so the synchronous DOM parse and
+ * turndown walk run once, not twice, on that same frozen value. Keeping it
+ * unexported means no caller can mutate a cached input or the returned
+ * {@link RenderedFetch}, so the memo needs no defensive copy.
  *
  * @param result - the seam's fetch outcome.
  * @param maxOutputChars - cap on the complete returned string; a cut body gets
  *   the same fetch-something-narrower notice as provider-side truncation.
+ * @param maxInputChars - cap on source characters converted synchronously.
  * @returns the complete `Fetched <url> (HTTP <status>)`-headed text and whether
- *   the provider, a source cut, or the cap trimmed the content.
+ *   the provider, a source cut, or the output cap trimmed the content.
  */
-function renderFetchOutput(result: WebFetchResult, maxOutputChars: number): RenderedFetch {
-  const byCap = renderCache.get(result) ?? new Map<number, RenderedFetch>()
-  const cached = byCap.get(maxOutputChars)
+function renderFetchOutput(result: WebFetchResult, maxOutputChars: number, maxInputChars: number): RenderedFetch {
+  const byCap = renderCache.get(result) ?? new Map<string, RenderedFetch>()
+  const cacheKey = `${maxOutputChars}:${maxInputChars}`
+  const cached = byCap.get(cacheKey)
   if (cached !== undefined) return cached
-  const computed = computeFetchOutput(result, maxOutputChars)
-  byCap.set(maxOutputChars, computed)
+  const computed = computeFetchOutput(result, maxOutputChars, maxInputChars)
+  byCap.set(cacheKey, computed)
   renderCache.set(result, byCap)
   return computed
 }
 
 /**
  * Per-result memo for {@link renderFetchOutput}, keyed first on the frozen
- * result value so a garbage-collected result drops its entry, then on the output
- * cap (a deployment constant per registration). Collapses the registry's twin
- * `render`/`presentationMeta` calls into one HTML→markdown conversion.
+ * result value so a garbage-collected result drops its entry, then on the input
+ * and output caps (deployment constants per registration). Collapses the
+ * registry's twin `render`/`presentationMeta` calls into one HTML→markdown
+ * conversion.
  */
-const renderCache = new WeakMap<WebFetchResult, Map<number, RenderedFetch>>()
+const renderCache = new WeakMap<WebFetchResult, Map<string, RenderedFetch>>()
 
 /**
  * The uncached conversion behind {@link renderFetchOutput}. Separated so the
@@ -325,11 +351,12 @@ const renderCache = new WeakMap<WebFetchResult, Map<number, RenderedFetch>>()
  *
  * @param result - the seam's fetch outcome.
  * @param maxOutputChars - cap on the complete returned string.
+ * @param maxInputChars - cap on source characters converted synchronously.
  * @returns the bounded text and effective truncation.
  */
-function computeFetchOutput(result: WebFetchResult, maxOutputChars: number): RenderedFetch {
+function computeFetchOutput(result: WebFetchResult, maxOutputChars: number, maxInputChars: number): RenderedFetch {
   const header = `Fetched ${result.url} (HTTP ${result.statusCode})\n\n${EXTERNAL_WEB_CONTENT_NOTICE}\n\n`
-  const rendered = renderBody(result.body, maxOutputChars)
+  const rendered = renderBody(result.body, maxInputChars)
   const prefix = `${header}${rendered.text}`
   const truncated = result.truncated || rendered.sourceTruncated || prefix.length > maxOutputChars
   const full = `${prefix}${truncated ? TRUNCATION_FOOTER : ''}`
@@ -343,10 +370,15 @@ function computeFetchOutput(result: WebFetchResult, maxOutputChars: number): Ren
  *
  * @param result - the seam's fetch outcome.
  * @param maxOutputChars - cap on the complete returned string.
+ * @param maxInputChars - cap on source characters converted synchronously.
  * @returns the complete text from {@link renderFetchOutput}.
  */
-export function formatFetchOutput(result: WebFetchResult, maxOutputChars: number): string {
-  return renderFetchOutput(result, maxOutputChars).text
+export function formatFetchOutput(
+  result: WebFetchResult,
+  maxOutputChars: number,
+  maxInputChars: number = DEFAULT_FETCH_MAX_INPUT_CHARS,
+): string {
+  return renderFetchOutput(result, maxOutputChars, maxInputChars).text
 }
 
 /**
@@ -389,10 +421,20 @@ export interface WebFetchMeta {
  * @param value - the canonical `web_fetch` output value (the seam's result shape).
  * @param maxOutputChars - the deployment's output cap, the same one
  *   {@link formatFetchOutput} applies to the render text.
+ * @param maxInputChars - the deployment's source conversion cap, the same one
+ *   {@link formatFetchOutput} applies to the render text.
  * @returns the URL, status code, and effective truncation flag.
  */
-export function fetchMetaFromValue(value: WebFetchResult, maxOutputChars: number): JsonValue {
-  return { url: value.url, statusCode: value.statusCode, truncated: renderFetchOutput(value, maxOutputChars).truncated }
+export function fetchMetaFromValue(
+  value: WebFetchResult,
+  maxOutputChars: number,
+  maxInputChars: number = DEFAULT_FETCH_MAX_INPUT_CHARS,
+): JsonValue {
+  return {
+    url: value.url,
+    statusCode: value.statusCode,
+    truncated: renderFetchOutput(value, maxOutputChars, maxInputChars).truncated,
+  }
 }
 
 /**
@@ -444,12 +486,18 @@ export function presentFetchResult(args: { url: string }, result: ToolResult): W
  * @param ctx - context whose `tools` and `systemPrompt` registries receive the
  *   registrations; both are effect-scoped and unregister on plugin dispose.
  * @param timeoutMs - the cooperative tool-call budget (ms) attached as the tool's
- *   `ToolDefinition.timeoutMs` for `@deepseek-ai/dsh-tool-call-timeout-policy` to enforce.
+ *   `ToolDefinition.timeoutMs` for `@mice-ai/mice-tool-call-timeout-policy` to enforce.
  * @param maxOutputChars - cap on the complete rendered tool output (see
- *   {@link formatFetchOutput}) and on source characters converted synchronously.
+ *   {@link formatFetchOutput}).
+ * @param maxInputChars - cap on source characters converted synchronously.
  * @returns the registry holding `web_fetch`; `get('web_fetch', agent)` reports whether that Agent currently has it.
  */
-export function applyWebFetchTool(ctx: Context, timeoutMs: number, maxOutputChars: number): AgentToolRegistry {
+export function applyWebFetchTool(
+  ctx: Context,
+  timeoutMs: number,
+  maxOutputChars: number,
+  maxInputChars: number = DEFAULT_FETCH_MAX_INPUT_CHARS,
+): AgentToolRegistry {
   const tools = addWhenRouteReady(ctx, defineTool({
     name: 'web_fetch',
     environment: 'independent',
@@ -488,8 +536,8 @@ export function applyWebFetchTool(ctx: Context, timeoutMs: number, maxOutputChar
           truncated: { type: 'boolean', required: true },
         },
       },
-      render: (_args, value) => [{ type: 'text', text: formatFetchOutput(value, maxOutputChars) }],
-      presentationMeta: (_args, value) => fetchMetaFromValue(value, maxOutputChars),
+      render: (_args, value) => [{ type: 'text', text: formatFetchOutput(value, maxOutputChars, maxInputChars) }],
+      presentationMeta: (_args, value) => fetchMetaFromValue(value, maxOutputChars, maxInputChars),
     },
     timeoutMs,
     // Provider reads do not mutate parent-agent state.

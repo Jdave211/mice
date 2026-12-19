@@ -5,54 +5,54 @@
 /:
   en: a94eb1470c498a2c
   zh: cdd5faa0a8fcb562
-/deepseek-ai-dsh-fs:
-  en: c4c564fe43efe006
-  zh: 736312b9959f58bc
-/deepseek-ai-dsh-fs/summary:
-  en: ac24e6ad53b50d3f
-  zh: b2489c715e5cf711
-/deepseek-ai-dsh-fs/table-of-contents:
+/mice-ai-mice-fs:
+  en: 3cfa9a539c210847
+  zh: 68f0586fc4e2bcba
+/mice-ai-mice-fs/summary:
+  en: ff031be1b9c216fb
+  zh: f528750513091e40
+/mice-ai-mice-fs/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-fs/use-this-package:
-  en: 130aa12ccf7a1752
-  zh: 22d69bb7b5793fc9
-/deepseek-ai-dsh-fs/use-this-package/choosing-and-mounting-a-backend:
-  en: 8e2f904a21ba4dfb
-  zh: 76d9ce7503c84a5c
-/deepseek-ai-dsh-fs/use-this-package/what-the-service-lets-you-do:
-  en: 37170f96c2697d80
-  zh: f4b409e6c1e67f8d
-/deepseek-ai-dsh-fs/understand-the-implementation:
+/mice-ai-mice-fs/use-this-package:
+  en: bc48d2934103bc36
+  zh: 4a49bcfe8bb6b935
+/mice-ai-mice-fs/use-this-package/choosing-and-mounting-a-backend:
+  en: 94c5dea5c5e244bd
+  zh: c7ac8c93e61d3842
+/mice-ai-mice-fs/use-this-package/what-the-service-lets-you-do:
+  en: a61599e8bdee08da
+  zh: 075ba0c5e35be052
+/mice-ai-mice-fs/understand-the-implementation:
   en: 7e13d669ecc96d59
   zh: b5fe7ae65812d926
-/deepseek-ai-dsh-fs/understand-the-implementation/design-philosophy:
-  en: 955232f787df6d64
-  zh: ab572b040ab3554e
-/deepseek-ai-dsh-fs/understand-the-implementation/source-map:
+/mice-ai-mice-fs/understand-the-implementation/design-philosophy:
+  en: d4c2a0a1efe80c60
+  zh: 8cceab14421888c7
+/mice-ai-mice-fs/understand-the-implementation/source-map:
   en: 8ab63fdfa9f95759
   zh: bb88918900d7458b
-/deepseek-ai-dsh-fs/understand-the-implementation/how-a-call-flows:
+/mice-ai-mice-fs/understand-the-implementation/how-a-call-flows:
   en: 3cefede64907731c
   zh: 529ef3851c2fb5c1
-/deepseek-ai-dsh-fs/understand-the-implementation/the-fs-policy-events:
+/mice-ai-mice-fs/understand-the-implementation/the-fs-policy-events:
   en: 9addf6fbfab04db1
   zh: b29942be20c13558
-/deepseek-ai-dsh-fs/understand-the-implementation/invariants:
+/mice-ai-mice-fs/understand-the-implementation/invariants:
   en: 15b98bc9800b6eae
   zh: 434d9dd05fa1a332
-/deepseek-ai-dsh-fs/further-exploration:
-  en: faca30b042b7f72d
-  zh: e436ca4c5bbfd3e4
-/deepseek-ai-dsh-fs/model-experience:
-  en: 8ef3a43a11a7e187
-  zh: 0fee346e68f6e2ac
-/deepseek-ai-dsh-fs/model-experience/kv-cache-effect:
+/mice-ai-mice-fs/further-exploration:
+  en: 54816a2fe56180f9
+  zh: f9889bf309d078a5
+/mice-ai-mice-fs/model-experience:
+  en: 6e2b5ff2c2f8c1c5
+  zh: cf182b87aad1d6a3
+/mice-ai-mice-fs/model-experience/kv-cache-effect:
   en: 40294c1c31b74824
   zh: 0857e9b4dd363e0a
-/deepseek-ai-dsh-fs/known-limitations-and-deferred-work:
-  en: 0c44899389afdfb4
-  zh: 16e237d728f25848
-/deepseek-ai-dsh-fs/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-fs/known-limitations-and-deferred-work:
+  en: 0319b921bcca3889
+  zh: 14936ba19ff4ebd9
+/mice-ai-mice-fs/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

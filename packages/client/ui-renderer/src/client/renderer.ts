@@ -2,7 +2,7 @@
 import { createElement, useLayoutEffect, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot, hydrateRoot, type Root } from 'react-dom/client'
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@mice-ai/cordis'
 import type { UiRendererService } from './index.ts'
 import { buildRenderApp } from './app.tsx'
 import { createDocumentPortal } from './document-portal.tsx'
@@ -22,7 +22,7 @@ function BootHandoff(props: { app: () => ReactNode; boot: BootSnapshot }): React
   if (ready) return props.app()
   return createElement('div', {
     className: props.boot.className,
-    'data-dsh-boot': '',
+    'data-mice-boot': '',
     dangerouslySetInnerHTML: { __html: props.boot.html },
   })
 }
@@ -32,7 +32,7 @@ function BootHandoff(props: { app: () => ReactNode; boot: BootSnapshot }): React
  * fresh root renders synchronously, so an uncaught initial render error fails the mount.
  */
 function mountApp(container: HTMLElement, app: () => ReactNode, errors: RootErrorCapture): Root {
-  const boot = container.querySelector<HTMLElement>(':scope > [data-dsh-boot]')
+  const boot = container.querySelector<HTMLElement>(':scope > [data-mice-boot]')
   if (boot !== null) {
     return hydrateRoot(container, createElement(BootHandoff, {
       app,

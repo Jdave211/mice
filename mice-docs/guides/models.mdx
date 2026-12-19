@@ -3,19 +3,21 @@ title: "Models and Ollama"
 description: "Switch local models, understand derived profiles, and control context and thinking."
 ---
 
-Mice routes every request through the native Ollama adapter (`/api/chat`, `/api/tags`, `/api/show`). It does not expose a cloud model route in the local profiles.
+Mice routes every request through the native Ollama adapter (`/api/chat`, `/api/tags`, `/api/show`). It does not expose a cloud model route in the local profiles. For a local loopback endpoint that is stopped, Mice starts the installed `ollama serve` automatically (disable with `MICE_OLLAMA_AUTOSTART=0`). If no selection exists, Mice automatically uses an installed generation model; download models explicitly with `mice models pull` or `mice models use`.
+
+For every local Ollama model family that can be downloaded and run on consumer hardware (up to 40 GB variants), see the [Models](/reference/models) catalog.
 
 ## Switch models
 
 ```sh
 mice models list              # installed models, * marks the active one
 mice models use qwen3.5:4b    # download if needed, then persist selection
-mice models current
+mice models current           # selected or auto-discovered installed model
 mice models info qwen3.5:4b   # size, context, capabilities, tool support
 mice models profile           # derived harness profile
 ```
 
-Inside a session, `/model <tag>` switches the active model for that session without changing the persisted selection.
+Inside a session, `/model <tag>` switches the active model for that session without changing the persisted selection. The model also knows Mice's harness commands through seeded local memory and an always-present self-knowledge prompt section, so asking it to delete a model points you to `/models delete <tag>` (or handles a verified non-current model with the CLI) instead of inventing a command. `/models recommend [task]` renders hardware-fit recommendation cards, `/models guide` shows the complete fit-grouped catalog, and `/models delete <tag>` removes an installed model and switches to another installed model when the active one is deleted. To download and switch from inside the terminal, run `/models use <tag>`: it downloads through Ollama if the model is missing, switches the session, and saves the default selection in `$MICE_HOME/local-model.json`. `/models pull <tag>` downloads without switching, and `/model use <tag>` downloads and switches for the current session only. Run `/model` for hints, or `/model available [filter]` to list curated downloadable models as grouped cards with download size, context, capabilities, machine RAM fit (`●` comfortable, `◐` tight, `○` needs more RAM), installed badges, and both in-session and shell commands. The CLI `mice models guide` and `mice models recommend [--task <task>]` use the same fit-grouped card layout with per-model install commands.
 
 ## Derived model profiles
 
@@ -41,13 +43,15 @@ Native tool templates are used when the model advertises tool support. Models wi
 When a local model has been unloaded (for example after `MICE_OLLAMA_KEEP_ALIVE=0` or Ollama's idle expiry), Mice distinguishes loading from thinking:
 
 ```text
-› summarize this repo
-  ✻ Waking qwen3.5:4b… 4s
+mice › summarize this repo
+  ✻ mice · Waking qwen3.5:4b… · 4s
   ✓ qwen3.5:4b awake in 4.2s
-  ✻ Thinking… 1s
+  ✻ mice · Thinking… · 1s
+  ▸ mice
+  This repository contains...
 ```
 
-The wake check uses Ollama `/api/ps`; when the model is already loaded, the turn goes straight to `Thinking…`. The wake time is also recorded as `wakeMs` on the turn trace span.
+The wake check uses Ollama `/api/ps`; when the model is already loaded, the turn goes straight to `✻ mice · Thinking…`. The wake time is also recorded as `wakeMs` on the turn trace span.
 
 ## Context and keep-alive
 
@@ -56,13 +60,13 @@ The local profile compacts early (threshold ratio `0.75`), keeps a small recent 
 ## Thinking output
 
 ```text
-› /think on
-✓ thinking on for this session
-› /think off
-✓ thinking off for this session
+mice › /think on
+✓ mice · thinking on for this session
+mice › /think off
+✓ mice · thinking off for this session
 ```
 
-When enabled, reasoning streams under a `thinking:` block before the answer. The default for smaller models is off to keep responses fast and focused.
+When enabled, reasoning streams under a `▸ mice · thinking` block before the answer. The default for smaller models is off to keep responses fast and focused.
 
 ## Evaluate a model
 

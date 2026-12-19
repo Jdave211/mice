@@ -2,24 +2,24 @@
 # replay delta plus the bridge and mods. The model script comes from the
 # scenario's committed session JSONL.
 
-- id: llm-deepseek
-  name: '@deepseek-ai/dsh-llm-deepseek-api-key'
+- id: llm-compat
+  name: '@mice-ai/mice-llm-compat-api-key'
   disabled: true
 
-- id: plugin-package-inventory-deepseek
+- id: plugin-package-inventory-compat
   disabled: true
 
 - id: session-title-llm
   disabled: true
 
 - id: session-persistence-jsonl
-  name: '@deepseek-ai/dsh-session-persistence-jsonl'
+  name: '@mice-ai/mice-session-persistence-jsonl'
   config:
-    root: !!js dshHomePath('sessions')
+    root: !!js miceHomePath('sessions')
     compression: none
 
 - id: sandbox
-  name: '@deepseek-ai/dsh-sandbox-local'
+  name: '@mice-ai/mice-sandbox-local'
   config:
     runnerCommand:
       - bash
@@ -31,31 +31,31 @@
 
 - insert:
     - id: claude-code-mods
-      name: '@deepseek-ai/dsh-experimental-claude-code-mods'
+      name: '@mice-ai/mice-experimental-claude-code-mods'
     - id: workspace-changes
-      name: '@deepseek-ai/dsh-workspace-changes'
+      name: '@mice-ai/mice-workspace-changes'
     - id: claude-code-mod-snapshot-guard
       name: './demo-mod.ts'
     - id: claude-code-mod-replay-theater
-      name: '@deepseek-ai/dsh-experimental-claude-code-mods/examples/replay-theater/index.ts'
+      name: '@mice-ai/mice-experimental-claude-code-mods/examples/replay-theater/index.ts'
     - id: claude-code-mod-token-weather
-      name: '@deepseek-ai/dsh-experimental-claude-code-mods/examples/token-weather/index.ts'
+      name: '@mice-ai/mice-experimental-claude-code-mods/examples/token-weather/index.ts'
     - id: llm-replay
-      name: '@deepseek-ai/dsh-llm-replay'
+      name: '@mice-ai/mice-llm-replay'
       config:
         providers:
-          - id: deepseek-official
-            name: DeepSeek
+          - id: compat-official
+            name: Mice
             models:
               # The live route's published facts, so replay reconstructs the recorded request header.
-              - id: deepseek-v4-flash
+              - id: compat-v4-flash
                 contextWindow: 1000000
                 defaultMaxTokens: 256000
                 reasoningEfforts: [off, low, high, max]
                 defaultReasoningEffort: max
-              - id: deepseek-v4-pro
-          - id: deepseek-messages
-            name: DeepSeek Messages
+              - id: compat-v4-pro
+          - id: compat-messages
+            name: Mice Messages
             models:
-              - id: deepseek-v4-flash
-              - id: deepseek-v4-pro
+              - id: compat-v4-flash
+              - id: compat-v4-pro

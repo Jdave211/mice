@@ -10,7 +10,7 @@ Mice is assembled from Cordis plugins in this repository. Product-facing docs ca
 1. `apps/cli` normalizes `mice` arguments (`mice-args.ts`) and maps `MICE_*` environment names to the internal launcher configuration.
 2. Profiles compose bundle patches for `local`, `local-tui`, `local-models`, and `local-web`.
 3. `packages/bundle/local` wires the Ollama adapter, lean tools, serial loop, compaction, tool budget, memory tools, and headless options.
-4. `packages/bundle/local-tui` mounts the interactive runner, plugins, MCP registration, browser controller, document conversion tool, memory tools, Context RAM, and trace recorder.
+4. `packages/bundle/local-tui` mounts the interactive runner, plugins, MCP manager and connector catalog (`/connect`), browser controller, local Office document tools, document conversion tool, memory tools, Context RAM, and trace recorder.
 
 ## Components
 
@@ -24,8 +24,18 @@ Mice is assembled from Cordis plugins in this repository. Product-facing docs ca
 | `packages/bundle/local-tui/src/context-ram.ts` | Bounded working-memory slot renderer |
 | `packages/bundle/local-tui/src/documents.ts` | PDF/DOCX/Markdown/HTML/TXT conversion tool |
 | `packages/bundle/local-tui/src/mcp-plugin.ts` | Paste-to-register MCP config |
+| `packages/bundle/local-tui/src/connectors.ts` | Curated remote connector catalog and `/connect` terminal layout |
+| `packages/bundle/local-tui/src/connector-control.ts` | Token/OAuth connector lifecycle over the local credential store, config editor, and MCP manager |
 | `packages/bundle/local-tui/src/serve-http.ts` | Persistent local static server tool |
 | `packages/bundle/local-tui/src/trace.ts` | JSONL span recorder |
+| `packages/bundle/local-tui/src/coding.ts` | Shared coding kit plugin mounted by `local` and `local-tui`: repo map, feedback hooks, coding playbook, and `swe-coding` skill |
+| `packages/bundle/local-tui/src/coding-skill.ts` | Bundled `swe-coding` skill instructions for repository feature/bug/test workflows |
+| `packages/bundle/local-tui/src/project-profile.ts` | Project language counts and inferred check commands from root manifests and `Makefile` |
+| `packages/bundle/local-tui/src/repo-map.ts` | Token-budgeted workspace repository map, symbol extraction, import links, project profile, and `repo_map` tool |
+| `packages/bundle/local-tui/src/edit-feedback.ts` | Post-edit syntax (TS/JS, JSON, Python, Go, Rust, shell) and local linter diagnostics |
+| `packages/bundle/local-tui/src/test-feedback.ts` | Structured failure summaries for failed verification commands and finished failed background `job_output` reads |
+| `packages/bundle/local-tui/src/workspace-files.ts` | Shared bounded workspace scanner and text-file filters |
+| `packages/bundle/local-tui/src/model-guidance.ts` | Connector, Office, harness, automation, and small-model playbook prompt sections |
 | `packages/web/web-search-playwright` | Headless Playwright search provider with serialized multi-query execution |
 | `packages/bundle/local-models` | Model manager and eval metrics/gates |
 

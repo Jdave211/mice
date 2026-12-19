@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-11-11-liveshare-owner-state-host-claim.md
 /agent-note-one-host-claims-the-liveshare-owner-state:
-  en: fe99c1b2c07f8b44
-  zh: 127e08e92ec5fefe
+  en: f1c60b036367f6d9
+  zh: 3fc8543c716dbb31
 /agent-note-one-host-claims-the-liveshare-owner-state/problem:
-  en: 547680b92db88db1
-  zh: 46db5e6498aa1a25
+  en: f09c55ed1b654369
+  zh: b20141b2182ff923
 /agent-note-one-host-claims-the-liveshare-owner-state/decision:
-  en: 16acf8f131c35b82
-  zh: afed5f4b4c0dcb7a
+  en: bc4a8836cacc4065
+  zh: b711237f09158728
 /agent-note-one-host-claims-the-liveshare-owner-state/alternatives-considered:
-  en: 451b3983c32e8c1d
-  zh: 3b44b6b8782db1be
+  en: 5df24a76bc0ead54
+  zh: 49cbf618db621850
 /agent-note-one-host-claims-the-liveshare-owner-state/consequences:
-  en: b88da2957ada40b3
-  zh: 2d624911e24755e5
+  en: 759909564afca57f
+  zh: b5dd2fba68ab262c

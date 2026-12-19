@@ -2,54 +2,54 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-09-13-liveshare-protocol-and-owner-surfaces.md
-/agent-note-liveshare-sharing-a-dsh-session-with-a-colleague:
-  en: e73b246e19c9b412
-  zh: c87594ad5eccbfb5
-/agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/problem:
-  en: 17bc15d382139909
-  zh: 3eff34b5ddea951e
-/agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/decision:
+/agent-note-liveshare-sharing-a-mice-session-with-a-colleague:
+  en: 8e5a03fb736b3d5e
+  zh: f13f1a2b78f6d25f
+/agent-note-liveshare-sharing-a-mice-session-with-a-colleague/problem:
+  en: fe9d94ad4ca999e0
+  zh: b45eac218b4e7ca6
+/agent-note-liveshare-sharing-a-mice-session-with-a-colleague/decision:
   en: a15c7c13f167e5ac
   zh: a15c7c13f167e5ac
-/agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/decision/what-a-share-is:
-  en: ff1dbb0f7c2355e4
-  zh: 3de92b2e6c5e9e15
-/agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/decision/what-a-reader-can-do:
-  en: 5652ed7f515a2a5d
-  zh: 993378f78f5a4120
-/agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/decision/two-driving-tiers:
+/agent-note-liveshare-sharing-a-mice-session-with-a-colleague/decision/what-a-share-is:
+  en: f80770ae88807857
+  zh: ae1b44bec085b498
+/agent-note-liveshare-sharing-a-mice-session-with-a-colleague/decision/what-a-reader-can-do:
+  en: add6e7999e636aae
+  zh: 42aaa2966510d5ff
+/agent-note-liveshare-sharing-a-mice-session-with-a-colleague/decision/two-driving-tiers:
   en: 0b9303333bf482ae
   zh: 8a2ffe660bbe8730
-/agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/decision/default-visibility:
-  en: 754705367c350b31
-  zh: e10b6541458c4a45
-/agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/decision/how-shared-work-stays-inside-its-grant:
-  en: fa3ab42895a16ce1
-  zh: 429be63cfb8e55a6
-/agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/decision/keeping-one-branch-across-retries:
+/agent-note-liveshare-sharing-a-mice-session-with-a-colleague/decision/default-visibility:
+  en: f9561a92b8eadabd
+  zh: f41dda3de05e8be2
+/agent-note-liveshare-sharing-a-mice-session-with-a-colleague/decision/how-shared-work-stays-inside-its-grant:
+  en: fdcdc3b37be14bb6
+  zh: 9d8002e29cdecfeb
+/agent-note-liveshare-sharing-a-mice-session-with-a-colleague/decision/keeping-one-branch-across-retries:
   en: 6b0369dafe34a5aa
   zh: aea9465216204122
-/agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/decision/who-the-owner-is:
-  en: 9623d5aa98e17a33
-  zh: 49350b64d26793d2
-/agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/decision/what-the-reader-sees-at-the-top:
-  en: 44d02a91cf0c5715
-  zh: dabbf6c59ff08e4a
-/agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/decision/when-the-connection-breaks:
+/agent-note-liveshare-sharing-a-mice-session-with-a-colleague/decision/who-the-owner-is:
+  en: e7bcca964460a745
+  zh: fb394c9724e8c8ad
+/agent-note-liveshare-sharing-a-mice-session-with-a-colleague/decision/what-the-reader-sees-at-the-top:
+  en: 0dec25da22368687
+  zh: 3a5150c2e6225e80
+/agent-note-liveshare-sharing-a-mice-session-with-a-colleague/decision/when-the-connection-breaks:
   en: 36ee6e090797806b
   zh: 21809a0cf990d905
-/agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/decision/how-the-served-page-is-exercised:
+/agent-note-liveshare-sharing-a-mice-session-with-a-colleague/decision/how-the-served-page-is-exercised:
   en: d9cbb8277862587c
   zh: 867fa6c4db95d09c
-/agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/decision/what-the-package-exposes:
-  en: 4a241ef71ad4acad
-  zh: 4fbf14e27bdc5f41
-/agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/alternatives-considered:
+/agent-note-liveshare-sharing-a-mice-session-with-a-colleague/decision/what-the-package-exposes:
+  en: f84c16ea29982989
+  zh: 8d21372b6e42aa42
+/agent-note-liveshare-sharing-a-mice-session-with-a-colleague/alternatives-considered:
   en: 2daeba6e763383e4
   zh: fe0fe3f7f4d546e7
-/agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/verification:
-  en: e9f4134e05ee4317
-  zh: f337eb396043106b
-/agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/consequences:
-  en: 8a6e06a9fba917e2
-  zh: 68a9d19b15119345
+/agent-note-liveshare-sharing-a-mice-session-with-a-colleague/verification:
+  en: 530ef9175c2ff4d4
+  zh: f3ec656499996804
+/agent-note-liveshare-sharing-a-mice-session-with-a-colleague/consequences:
+  en: a48d57ff4fe665c6
+  zh: 37dbef8e1ea6602f

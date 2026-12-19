@@ -15,6 +15,6 @@ Saved application records gain an optional `attributes` field. Grants saved sepa
 
 ## Migration
 
-1. Restart DSH with the updated Windows helper and all files from its build output. Restart every Host using the same profile.
+1. Restart MICE with the updated Windows helper and all files from its build output. Restart every Host using the same profile.
 2. Discover applications with `cua.listApps()` or `cua.findApps()` and pass the returned ID unchanged to `cua.getApp()`. Choose **Always allow** only if you want cross-conversation access.
 3. Verify that selecting the same application, or its launcher, in a new conversation reuses that saved decision. Review entries on the Computer Use plugin page; revoke any connected entry you no longer want.

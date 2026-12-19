@@ -1,19 +1,19 @@
 /** Client owner for forwarded Remote Event subscriptions and deliveries. */
 
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@mice-ai/cordis'
 import type {
   ConnectionGenerationSource,
   ConnectionHostInfo,
   ConnectionHandle,
-} from '@deepseek-ai/dsh-client-connection/client'
+} from '@mice-ai/mice-client-connection/client'
 import type {
   TypertClientEventListener,
   TypertOwnedValue,
   TypertRemoteEvent,
-} from '@deepseek-ai/dsh-typert-protocol'
-import { isRemoteJsonValue, isTypertOwnedValue } from '@deepseek-ai/dsh-typert-protocol'
-import { randomUUID } from '@deepseek-ai/dsh-util-crypto'
-import { hasPlainPrototype } from '@deepseek-ai/dsh-util-values'
+} from '@mice-ai/mice-typert-protocol'
+import { isRemoteJsonValue, isTypertOwnedValue } from '@mice-ai/mice-typert-protocol'
+import { randomUUID } from '@mice-ai/mice-util-crypto'
+import { hasPlainPrototype } from '@mice-ai/mice-util-values'
 import {
   REMOTE_EVENT_RESULT_ENDPOINT,
   REMOTE_EVENT_STREAM_ENDPOINT,

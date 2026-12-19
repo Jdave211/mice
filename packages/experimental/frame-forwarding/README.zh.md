@@ -3,7 +3,7 @@ description: "面向 Host 插件的原生帧转发：可转交通道让 producer
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-frame-forwarding
+# @mice-ai/mice-frame-forwarding
 
 [English](README.md) | 中文
 
@@ -72,7 +72,7 @@ Desktop 在 macOS 和 Windows 的安装包中预装帧接收器。预览 bundle 
 <a id="understand-the-implementation"></a>
 ## 实现说明
 
-工作区将[原生接收器](native/receiver.cc)和传输源码放在插件目录，由 Desktop 按目标架构编译。插件 npm 包不含原生源码和二进制文件。每个通道是一个稳定的监听端；每个 producer 连接拥有自己的 Mach 端口或管道实例、帧与分配、信用和中继状态，[通道记录](../../../.agents/notes/implemented/architecture/2026-10-18-frame-forwarding-channels.zh.md)持有交接的理由。producer 的 GPU 与 Chromium 的不同时，Windows 接收器把每一帧读回并上传到 Chromium 的 adapter，读回后即归还 producer 的信用；producer 标记为可替换的帧（`frame_replaceable`，由 `dsh_frame_forwarding_submit_latest` 设置）随后会替换尚未开始上传的已暂存可替换帧，而请求帧按顺序保持排队。
+工作区将[原生接收器](native/receiver.cc)和传输源码放在插件目录，由 Desktop 按目标架构编译。插件 npm 包不含原生源码和二进制文件。每个通道是一个稳定的监听端；每个 producer 连接拥有自己的 Mach 端口或管道实例、帧与分配、信用和中继状态，[通道记录](../../../.agents/notes/implemented/architecture/2026-10-18-frame-forwarding-channels.zh.md)持有交接的理由。producer 的 GPU 与 Chromium 的不同时，Windows 接收器把每一帧读回并上传到 Chromium 的 adapter，读回后即归还 producer 的信用；producer 标记为可替换的帧（`frame_replaceable`，由 `mice_frame_forwarding_submit_latest` 设置）随后会替换尚未开始上传的已暂存可替换帧，而请求帧按顺序保持排队。
 
 Windows 中继按分配保留跨 staging 槽使用的导入纹理，仅为同一 NT 对象且尺寸一致的帧复用。分配退役时先清除缓存导入再返还额度；未完成的 GPU 复制继续持有其源纹理直至完成。
 
@@ -106,7 +106,7 @@ Desktop 内部的共享纹理服务、Mach ingress 以及把句柄带进 Electro
 - GPU 进程退出、renderer 退出、已提交的导航或窗口关闭会让画面上的纹理失效并以 `lost` 关闭其通道；消费者需打开新通道才能继续。
 - 协议 1 的 producer 和接收器（例如 LibreOffice Kit 0.2.3 及更早的 SDK）会被拒绝；producer、接收器和引擎须一起升级。
 - 在 Windows 上，接收器打开每个 producer 进程以复制其帧句柄，因此 producer 必须以 Host 的用户身份、在不高于 Host 的完整性级别下运行。接收器无法打开权限高于 Host 的 producer，会在握手时关闭该连接，且 Host 不记录诊断。
-- Windows 上接收端只保留一个监听管道实例，把当前实例交给候选连接之后才打开下一个；因此 Host 用户的某个进程若每隔几毫秒就用错误凭据连接一次，可以让管道一直处于忙碌状态。producer 遇到忙碌的管道会一直重试到连接期限（默认 10 秒，或传给 `dsh_frame_forwarding_connect_with_options` 的超时）；只有管道名称连续 500 ms 不存在时才会提前放弃，而每次收到忙碌回复都会重新计时。因此这种风暴只有持续到期限才会让 producer 失败：报 `receiver unavailable`，传了超时则报 `connection cancelled or timed out`。再保留一个监听实例即可消除这段空档。
+- Windows 上接收端只保留一个监听管道实例，把当前实例交给候选连接之后才打开下一个；因此 Host 用户的某个进程若每隔几毫秒就用错误凭据连接一次，可以让管道一直处于忙碌状态。producer 遇到忙碌的管道会一直重试到连接期限（默认 10 秒，或传给 `mice_frame_forwarding_connect_with_options` 的超时）；只有管道名称连续 500 ms 不存在时才会提前放弃，而每次收到忙碌回复都会重新计时。因此这种风暴只有持续到期限才会让 producer 失败：报 `receiver unavailable`，传了超时则报 `connection cancelled or timed out`。再保留一个监听实例即可消除这段空档。
 - 在 Windows 上，当 producer 的 GPU 与 Chromium 的不同时，producer 为不可见视图收缩时只归还源分配，不归还中继目标与暂存 surface：它们按最大分配尺寸继续占用显存和 `maxBytes` 份额，直到连接结束。
 
 <a id="dev-note"></a>

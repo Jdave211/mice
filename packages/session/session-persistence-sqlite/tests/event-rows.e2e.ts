@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { LOADER_SMOKE_TEST_TIMEOUT_MS, runLoaderSmoke } from '@deepseek-ai/dsh-loader-smoke'
+import { LOADER_SMOKE_TEST_TIMEOUT_MS, runLoaderSmoke } from '@mice-ai/mice-loader-smoke'
 
 const driver = fileURLToPath(new URL('./fixtures/loader/driver.ts', import.meta.url))
 const configPath = fileURLToPath(new URL('./fixtures/loader/event-rows.patch.yml', import.meta.url))
@@ -67,7 +67,7 @@ describe('SQLite persistence through the production headless profile', () => {
       libBinScript: driver,
       configPath,
       tsconfigPath: repoTsconfig,
-      env: { DSH_TEST_COLD: '1' },
+      env: { MICE_TEST_COLD: '1' },
     })
   }, LOADER_SMOKE_TEST_TIMEOUT_MS)
 })

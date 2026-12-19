@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
-import { daemonLaunchArgv } from '@deepseek-ai/dsh-environment-local/src/launch.ts'
+import { daemonLaunchArgv } from '@mice-ai/mice-environment-local/src/launch.ts'
 import { RpcPeer } from '../src/protocol.ts'
 import { authRequest } from './fixtures/auth.ts'
 import { shipped } from './fixtures/definitions.ts'
@@ -47,8 +47,8 @@ describe('provider-owned stdio execution process', () => {
   })
 
   it('gives runs an absolute --ripgrep executable and refuses a relative one', async () => {
-    const { peer } = await started(['serve', '--stdio', '--ripgrep', '/opt/dsh/rg'])
-    await expect(peer.request('run', { run: 1, ...shipped('(_args, env) => env.ripgrep'), args: null })).resolves.toBe('/opt/dsh/rg')
+    const { peer } = await started(['serve', '--stdio', '--ripgrep', '/opt/mice/rg'])
+    await expect(peer.request('run', { run: 1, ...shipped('(_args, env) => env.ripgrep'), args: null })).resolves.toBe('/opt/mice/rg')
     const [program, ...launch] = daemonLaunchArgv(process.execPath, entry)
     const refused = spawn(program as string, [...launch, 'serve', '--stdio', '--ripgrep', 'rg'], { stdio: ['ignore', 'ignore', 'pipe'] })
     let stderr = ''
@@ -71,7 +71,7 @@ describe('provider-owned stdio execution process', () => {
     // Windows TerminateProcess does not deliver a catchable SIGTERM to the daemon.
     ...process.platform === 'win32' ? [] : [['SIGTERM', false] as const],
   ] as const)('drains exec descendants before exiting on %s (parent exits on TERM: %s)', async (stop, parentExits) => {
-    const directory = await mkdtemp(join(tmpdir(), 'dsh-environment-stdio-'))
+    const directory = await mkdtemp(join(tmpdir(), 'mice-environment-stdio-'))
     cleanups.push(() => rm(directory, { recursive: true, force: true }))
     const file = join(directory, 'pid')
     const { child, peer, exited } = await started()

@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-12-04-session-construction-over-data.md
 /agent-note-session-construction-consumes-session-data:
-  en: dc02c55af02d7692
-  zh: 0e5edad429716e7b
+  en: 74995671fd7cdc39
+  zh: 0444ac0cbe12159b
 /agent-note-session-construction-consumes-session-data/problem:
   en: eb37b5e1262c6069
   zh: 0bc0abfb16f7d6f1
@@ -21,8 +21,8 @@
   en: ba188a35edaa87c0
   zh: c579d461e0120115
 /agent-note-session-construction-consumes-session-data/consequences:
-  en: 4b1915cdfdecc911
-  zh: b7f6289d7903080f
+  en: 1feff9d2a569ba7a
+  zh: f1a839331a2ac9f7
 /agent-note-session-construction-consumes-session-data/related:
-  en: 5e1851b9eef9924e
-  zh: f780e6b49fc6102b
+  en: a486fff348fd1e97
+  zh: 3717399538f086ea

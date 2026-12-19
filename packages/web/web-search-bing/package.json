@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-web-search-bing",
+  "name": "@mice-ai/mice-web-search-bing",
   "description": "Keyless Bing HTML search provider for the Mice web capability (ctx.web)",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -19,9 +19,11 @@
       "default": "./lib/index.js"
     },
     "./src/*": "./src/*",
+    "./locale/*.json": "./locale/*.json",
     "./package.json": "./package.json"
   },
   "files": [
+    "locale/*.json",
     "lib/index.js",
     "lib/types/**/*.d.ts",
     "lib/types/**/*.d.ts.map",
@@ -30,18 +32,18 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-error": "workspace:*",
-    "@deepseek-ai/dsh-package-manifest": "workspace:*",
-    "@deepseek-ai/dsh-web": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-error": "workspace:*",
+    "@mice-ai/mice-package-manifest": "workspace:*",
+    "@mice-ai/mice-web": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@mice-ai/schemastery": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-error": "workspace:*",
-    "@deepseek-ai/dsh-package-manifest": "workspace:*",
-    "@deepseek-ai/dsh-web": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-error": "workspace:*",
+    "@mice-ai/mice-package-manifest": "workspace:*",
+    "@mice-ai/mice-web": "workspace:*"
   }
 }

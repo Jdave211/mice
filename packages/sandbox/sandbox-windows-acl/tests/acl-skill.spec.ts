@@ -1,9 +1,9 @@
 /** The bundled skill owns its registry candidate and extracted resource directory. */
 
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@mice-ai/cordis'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import SkillRegistry from '@deepseek-ai/dsh-skill'
+import SkillRegistry from '@mice-ai/mice-skill'
 import { describe, expect, it } from 'vitest'
 import { ACL_DIAGNOSIS_SKILL, registerAclDiagnosisSkill } from '../src/acl-skill.ts'
 
@@ -25,7 +25,7 @@ describe('bundled Windows ACL diagnosis skill', () => {
       expect(entry.description.length).toBeLessThanOrEqual(500)
       expect(entry).toMatchObject({
         source: 'bundled',
-        provider: 'dsh-windows-acl',
+        provider: 'mice-windows-acl',
         invocation: { modelInvocable: true, userInvocable: true },
       })
 

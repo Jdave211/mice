@@ -1,0 +1,69 @@
+{
+  "name": "@mice-ai/mice-web-compat-api",
+  "description": "Mice Search and Fetch API providers for the Mice web capability seam (ctx.web)",
+  "version": "0.2.3-alpha.4",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jdave211/mice.git",
+    "directory": "packages/web/web-compat-api"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-agent": "workspace:*",
+    "@mice-ai/mice-credentials": "workspace:*",
+    "@mice-ai/mice-error": "workspace:*",
+    "@mice-ai/mice-llm": "workspace:*",
+    "@mice-ai/mice-session": "workspace:*",
+    "@mice-ai/mice-web": "workspace:*",
+    "@mice-ai/mice-compat-auth": "workspace:*"
+  },
+  "dependencies": {
+    "@mice-ai/schemastery": "workspace:~"
+  },
+  "devDependencies": {
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-agent": "workspace:*",
+    "@mice-ai/mice-app-boot": "workspace:*",
+    "@mice-ai/mice-brand": "workspace:*",
+    "@mice-ai/mice-credentials": "workspace:*",
+    "@mice-ai/mice-credentials-local": "workspace:*",
+    "@mice-ai/mice-compat-account": "workspace:*",
+    "@mice-ai/mice-error": "workspace:*",
+    "@mice-ai/mice-http-proxy": "workspace:*",
+    "@mice-ai/mice-launch-environment": "workspace:*",
+    "@mice-ai/mice-llm": "workspace:*",
+    "@mice-ai/mice-llm-compat-account": "workspace:*",
+    "@mice-ai/mice-llm-compat-api-key": "workspace:*",
+    "@mice-ai/mice-session": "workspace:*",
+    "@mice-ai/mice-session-store": "workspace:*",
+    "@mice-ai/mice-session-projection": "workspace:*",
+    "@mice-ai/mice-web": "workspace:*",
+    "@mice-ai/mice-compat-auth": "workspace:*",
+    "@mice-ai/mice-session-data-persisted": "workspace:*",
+    "@mice-ai/mice-agent-loop-testkit": "workspace:*"
+  }
+}

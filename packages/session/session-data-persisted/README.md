@@ -3,13 +3,13 @@ description: "The persisted SessionData service for compositions and maintainers
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-session-data-persisted
+# @mice-ai/mice-session-data-persisted
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-session-data-persisted` lets Agents create new Sessions, resume stored Sessions for writing, read stored Sessions as snapshots, and start fork children with their complete inherited log. Each open Session keeps its events in memory, and the mounted session persistence backend stores them. Without a backend, created Sessions stay in memory and every open reports `SessionPersistenceNotFoundError`. Choose it for every composition that creates or resumes Agents; the shipped base and SDK bundles mount it. The main cost is one complete in-memory log per open Session.
+`mice-session-data-persisted` lets Agents create new Sessions, resume stored Sessions for writing, read stored Sessions as snapshots, and start fork children with their complete inherited log. Each open Session keeps its events in memory, and the mounted session persistence backend stores them. Without a backend, created Sessions stay in memory and every open reports `SessionPersistenceNotFoundError`. Choose it for every composition that creates or resumes Agents; the shipped base and SDK bundles mount it. The main cost is one complete in-memory log per open Session.
 
 ## Table of Contents
 
@@ -29,16 +29,16 @@ Mount this service beside the session store and a persistence backend. The Agent
 
 ### When to choose it
 
-Choose it whenever a composition mounts the Agent loop, which injects `sessionData`. It is the shipped provider of the `SessionDataService` definition in [`dsh-session-data`](../../core/session-data/README.md). AgentLoop tests that need no storage can mount `MemorySessionDataService` from [`dsh-agent-loop-testkit`](../../test-support/agent-loop-testkit/README.md) instead.
+Choose it whenever a composition mounts the Agent loop, which injects `sessionData`. It is the shipped provider of the `SessionDataService` definition in [`mice-session-data`](../../core/session-data/README.md). AgentLoop tests that need no storage can mount `MemorySessionDataService` from [`mice-agent-loop-testkit`](../../test-support/agent-loop-testkit/README.md) instead.
 
 ### Minimal configuration
 
 ```yaml
-- name: '@deepseek-ai/dsh-session-store'
-- name: '@deepseek-ai/dsh-session-persistence-jsonl'
+- name: '@mice-ai/mice-session-store'
+- name: '@mice-ai/mice-session-persistence-jsonl'
   config:
     root: /absolute/path/to/session-logs
-- name: '@deepseek-ai/dsh-session-data-persisted'
+- name: '@mice-ai/mice-session-data-persisted'
 ```
 
 The service has no configuration fields. It does not inject `sessionPersistence`: every `create` and `open` call resolves `ctx.sessionPersistence` in the service's isolation domain at call time. A backend can therefore load, unload, or reload without reloading this service, and data created while no backend is mounted stays in memory only.
@@ -53,7 +53,7 @@ The service has no configuration fields. It does not inject `sessionPersistence`
 
 `open(id, { mode: 'read' })` reads the complete stored log, releases the read handle before returning, and keeps interrupted-turn closers in memory only; a reader never writes to storage. The result is a read-only snapshot (`ReadonlyPersistedSessionData`) whose `persistedEventCount` counts only the stored events and whose `append` rejects with `SESSION_DATA_READONLY`. A stored log that fails Session validation rejects with `SESSION_DATA_CORRUPT`, carrying the validation message and cause.
 
-Both modes reject with `SessionPersistenceNotFoundError` from `dsh-session-persistence` when no backend is mounted or the backend reports the Session absent. Errors raised by the backend pass through unchanged.
+Both modes reject with `SessionPersistenceNotFoundError` from `mice-session-persistence` when no backend is mounted or the backend reports the Session absent. Errors raised by the backend pass through unchanged.
 
 ### Fork Session data
 
@@ -73,9 +73,9 @@ This section explains how the service divides work with storage; the observable 
 
 ### Design concept
 
-The service builds on the array-backed Session data in `dsh-session-data`. `ReadonlyPersistedSessionData` holds all persisted-data behavior: the creating context, an optional owned persistence write handle with a count of the events that handle already stores, `persistedEventCount` for data opened for reading, and the `fork` override, because forking needs the `sessionData` service of the creating context. `flush()` appends the unstored suffix, and a serial queue orders `flush()` and `close()`; both do nothing without a handle. The inherited `writable` flag separates the two kinds of instance: `PersistedSessionData`, which `create` and a write open return, only sets it. Crash repair runs above storage: the backend returns the physically valid log, and the service adds the interrupted-turn closers. After the Agent loop enters the Session into the store, the backend's `session/event` listener routes live events into the same write handle by Session id, so `flush()` covers only events appended before that point. Data keeps its creating context and resolves services in that isolation domain at call time, so it stays usable after this service's fiber reloads.
+The service builds on the array-backed Session data in `mice-session-data`. `ReadonlyPersistedSessionData` holds all persisted-data behavior: the creating context, an optional owned persistence write handle with a count of the events that handle already stores, `persistedEventCount` for data opened for reading, and the `fork` override, because forking needs the `sessionData` service of the creating context. `flush()` appends the unstored suffix, and a serial queue orders `flush()` and `close()`; both do nothing without a handle. The inherited `writable` flag separates the two kinds of instance: `PersistedSessionData`, which `create` and a write open return, only sets it. Crash repair runs above storage: the backend returns the physically valid log, and the service adds the interrupted-turn closers. After the Agent loop enters the Session into the store, the backend's `session/event` listener routes live events into the same write handle by Session id, so `flush()` covers only events appended before that point. Data keeps its creating context and resolves services in that isolation domain at call time, so it stays usable after this service's fiber reloads.
 
-`ReadonlyPersistedSessionData` and `PersistedSessionData` are defined in [`src/data.ts`](src/data.ts) and can be imported from the `@deepseek-ai/dsh-session-data-persisted/src/data.ts` subpath for implementation or test use. The plugin root exports only `PersistedSessionDataService`.
+`ReadonlyPersistedSessionData` and `PersistedSessionData` are defined in [`src/data.ts`](src/data.ts) and can be imported from the `@mice-ai/mice-session-data-persisted/src/data.ts` subpath for implementation or test use. The plugin root exports only `PersistedSessionDataService`.
 
 ### Source map
 
@@ -104,7 +104,7 @@ Read these pages when the package-level contract is not enough. They move from t
 <a id="model-experience"></a>
 ## Model Experience
 
-Indirectly, through the interrupted-turn closers that `dsh-session` defines, which a write open stores and a read open adds in memory.
+Indirectly, through the interrupted-turn closers that `mice-session` defines, which a write open stores and a read open adds in memory.
 
 #### KV Cache effect
 

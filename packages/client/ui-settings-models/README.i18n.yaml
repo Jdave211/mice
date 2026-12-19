@@ -3,59 +3,59 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/ui-settings-models/README.md
 /:
-  en: d1bc4d9ef67bfb19
-  zh: d095e4dc76f1c5e0
-/deepseek-ai-dsh-client-ui-settings-models:
-  en: 0db6fa836e1ff511
-  zh: 0e2968763e1fb7a5
-/deepseek-ai-dsh-client-ui-settings-models/summary:
-  en: 51252c1e9fa6da0a
-  zh: 227b54d7898417fa
-/deepseek-ai-dsh-client-ui-settings-models/table-of-contents:
+  en: e20b3130db036cc2
+  zh: 17030ddeeae5b60c
+/mice-ai-mice-client-ui-settings-models:
+  en: d0d6c857952fb560
+  zh: 8707882907af4229
+/mice-ai-mice-client-ui-settings-models/summary:
+  en: 6b9d535e44d7cbdc
+  zh: 07000b2506dde7ba
+/mice-ai-mice-client-ui-settings-models/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-client-ui-settings-models/use-this-package:
-  en: 2860318201a86096
-  zh: 0db16b337340d4c9
-/deepseek-ai-dsh-client-ui-settings-models/use-this-package/api-keys:
-  en: 5a79f06ed1bb265c
-  zh: 440b5386379b12b9
-/deepseek-ai-dsh-client-ui-settings-models/use-this-package/editing-a-provider:
-  en: 0c0a7780440ecf54
-  zh: 4105cc1adc754eb5
-/deepseek-ai-dsh-client-ui-settings-models/use-this-package/adding-and-deleting-providers:
+/mice-ai-mice-client-ui-settings-models/use-this-package:
+  en: 01f0fe96f09b4f84
+  zh: 95944070261f73d7
+/mice-ai-mice-client-ui-settings-models/use-this-package/api-keys:
+  en: 14374e2418231027
+  zh: 41d9e7c04a106125
+/mice-ai-mice-client-ui-settings-models/use-this-package/editing-a-provider:
+  en: 9c27299f7b65c5af
+  zh: d1f61a27b86a0210
+/mice-ai-mice-client-ui-settings-models/use-this-package/adding-and-deleting-providers:
   en: c5f9d20f0e469951
   zh: 2d25b6d0ad1fd925
-/deepseek-ai-dsh-client-ui-settings-models/use-this-package/first-run-dialogs:
-  en: 589397a35f82244e
-  zh: 342fbceee2c173a2
-/deepseek-ai-dsh-client-ui-settings-models/use-this-package/extension-slots:
-  en: 906a56fc8801d5ec
-  zh: aab5515be83ed613
-/deepseek-ai-dsh-client-ui-settings-models/understand-the-implementation:
+/mice-ai-mice-client-ui-settings-models/use-this-package/first-run-dialogs:
+  en: 8219f962d190543c
+  zh: 64cb1876aa5b5f47
+/mice-ai-mice-client-ui-settings-models/use-this-package/extension-slots:
+  en: 7fa542d874fe0ddf
+  zh: 4ec086df2871e822
+/mice-ai-mice-client-ui-settings-models/understand-the-implementation:
   en: 67733ee2be01bc6c
   zh: c25299102c1b77ef
-/deepseek-ai-dsh-client-ui-settings-models/understand-the-implementation/validation:
-  en: 7ebb4f43b619d8dd
-  zh: 3cdb6dd893cb8c8e
-/deepseek-ai-dsh-client-ui-settings-models/understand-the-implementation/concurrency-and-credentials:
+/mice-ai-mice-client-ui-settings-models/understand-the-implementation/validation:
+  en: 47a312f5e8da1689
+  zh: 0761bd45742c90db
+/mice-ai-mice-client-ui-settings-models/understand-the-implementation/concurrency-and-credentials:
   en: 6e04c00818f014cd
   zh: 2d57f8d8944e67ed
-/deepseek-ai-dsh-client-ui-settings-models/understand-the-implementation/onboarding-coordinator:
-  en: dc515a31212e477a
-  zh: 770ba77cd9a69f73
-/deepseek-ai-dsh-client-ui-settings-models/further-exploration:
-  en: 20abd8b98b6c20e2
-  zh: 6dfda7955ce5f33f
-/deepseek-ai-dsh-client-ui-settings-models/model-experience:
+/mice-ai-mice-client-ui-settings-models/understand-the-implementation/onboarding-coordinator:
+  en: 5ec973e425ebd1aa
+  zh: 92fbd958f3b8b432
+/mice-ai-mice-client-ui-settings-models/further-exploration:
+  en: c5213d430772ac43
+  zh: e0601d8fb1c862d0
+/mice-ai-mice-client-ui-settings-models/model-experience:
   en: 3120df665299c634
   zh: 1d9f365d091d0d2a
-/deepseek-ai-dsh-client-ui-settings-models/model-experience/kv-cache-effect:
+/mice-ai-mice-client-ui-settings-models/model-experience/kv-cache-effect:
   en: ca75c51c89c2c9b0
   zh: 9779c98fff4c949a
-/deepseek-ai-dsh-client-ui-settings-models/known-limitations-and-deferred-work:
-  en: 7299ff86a4b2d235
-  zh: d69ff67f2c1e14d4
-/deepseek-ai-dsh-client-ui-settings-models/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-client-ui-settings-models/known-limitations-and-deferred-work:
+  en: 51cc5822919efdf9
+  zh: 7164acc95f80fa2f
+/mice-ai-mice-client-ui-settings-models/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

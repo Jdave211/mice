@@ -3,14 +3,14 @@ import { mkdir, mkdtemp, rm, readdir, readFile, stat, writeFile } from 'node:fs/
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { DatabaseSync } from 'node:sqlite'
-import { Context } from '@deepseek-ai/cordis'
-import { SessionId, SessionLogOffset, SessionSeq, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionHeader } from '@deepseek-ai/dsh-session'
+import { Context } from '@mice-ai/cordis'
+import { SessionId, SessionLogOffset, SessionSeq, SESSION_FORMAT_VERSION } from '@mice-ai/mice-session'
+import type { SessionEvent, SessionHeader } from '@mice-ai/mice-session'
 import { SessionAlreadyExistsError, SessionAlreadyOwnedError, SessionFormatUnsupportedError, SessionHandleClosedError,
-  SessionPersistenceCorruptionError, SessionPersistenceNotFoundError } from '@deepseek-ai/dsh-session-persistence'
+  SessionPersistenceCorruptionError, SessionPersistenceNotFoundError } from '@mice-ai/mice-session-persistence'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { z } from 'zod'
-import { createLiveSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { createLiveSession, MemorySessionDataService } from '@mice-ai/mice-agent-loop-testkit'
 import { SessionWriteLease } from '../src/lease.ts'
 import { SqliteSessionPersistence } from '../src/persistence.ts'
 import * as plugin from '../src/index.ts'
@@ -34,7 +34,7 @@ async function fixture() {
   return { root: fixture.root, ctx, storage }
 }
 async function raw(publish: () => Promise<void> = async () => {}, failedClose = false) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-sqlite-failures-')), path = join(root, 'events.sqlite')
+  const root = await mkdtemp(join(tmpdir(), 'mice-sqlite-failures-')), path = join(root, 'events.sqlite')
   const report = vi.fn()
   const logs = sqliteLogs(path, root, { publish, report })
   onTestFinished(async () => {
@@ -140,7 +140,7 @@ it.each([
   ['replace', false],
   ['report', true],
 ] as const)('classifies a non-database SQLite file under %s recovery', async (recovery, refuses) => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-segment-corrupt-db-'))
+  const root = await mkdtemp(join(tmpdir(), 'mice-segment-corrupt-db-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   const path = join(root, 'sessions.sqlite')
   await writeFile(path, 'not a database')
@@ -650,7 +650,7 @@ it('refuses a missing parent Session row before appending and preserves the comm
 
 it('reports listener failures and joins successful consumer teardown through the owning scope', async () => {
   const { logs } = await raw()
-  const { SessionStore } = await import('@deepseek-ai/dsh-session-store')
+  const { SessionStore } = await import('@mice-ai/mice-session-store')
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await ctx.plugin(SessionStore)
@@ -794,7 +794,7 @@ it.each([1, 2])('reports %i owned lease release failures', async (failures) => {
 })
 
 it('refuses initializing a missing database under report recovery', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-sqlite-report-')), path = join(root, 'events.sqlite')
+  const root = await mkdtemp(join(tmpdir(), 'mice-sqlite-report-')), path = join(root, 'events.sqlite')
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   const logs = sqliteLogs(path, root, { recovery: 'report' })
   onTestFinished(async () => { await logs.close().catch(() => undefined) })

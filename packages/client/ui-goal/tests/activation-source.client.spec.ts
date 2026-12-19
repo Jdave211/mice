@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { RemoteResult } from '@deepseek-ai/dsh-api-remotes/client'
-import type { GoalActivationChanged, GoalId, GoalProjection, GoalView } from '@deepseek-ai/dsh-goal/client'
-import { RemoteError } from '@deepseek-ai/dsh-client-test-runtime'
+import { brandString } from '@mice-ai/mice-brand'
+import { createSnapshotStore } from '@mice-ai/mice-client-store'
+import type { RemoteResult } from '@mice-ai/mice-api-remotes/client'
+import type { GoalActivationChanged, GoalId, GoalProjection, GoalView } from '@mice-ai/mice-goal/client'
+import { RemoteError } from '@mice-ai/mice-client-test-runtime'
 import { createGoalActivationSource } from '../src/client/activation-source.ts'
 
 const GOAL_ID = brandString<GoalId>('g-1')

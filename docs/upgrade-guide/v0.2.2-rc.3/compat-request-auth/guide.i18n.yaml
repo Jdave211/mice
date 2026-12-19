@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-rc.3/compat-request-auth/guide.md
+/:
+  en: 0b8ff8a03aa0a329
+  zh: 8213f0f5c858a6f0
+/mice-consumers-authenticate-through-ctx-compatauth:
+  en: 8c37fc9b32df1f86
+  zh: 027d8ddd2817ba60
+/mice-consumers-authenticate-through-ctx-compatauth/change:
+  en: a5a0a9f943d70332
+  zh: e359249b000aff53
+/mice-consumers-authenticate-through-ctx-compatauth/migration:
+  en: 135d5206e9f2bc4f
+  zh: 81cb0d2b26a78522

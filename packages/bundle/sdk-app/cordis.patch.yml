@@ -1,4 +1,4 @@
-# The SDK application over dsh-base. Stdout belongs exclusively to JSON-RPC.
+# The SDK application over mice-base. Stdout belongs exclusively to JSON-RPC.
 
 - id: system-prompt
   config:
@@ -10,19 +10,19 @@
 
 - id: typert-loader
   config:
-    packages: ['@deepseek-ai/dsh-file-reference']
+    packages: ['@mice-ai/mice-file-reference']
 
 - insert:
     - id: sdk-app-startup
-      name: '@deepseek-ai/dsh-sdk-app'
+      name: '@mice-ai/mice-sdk-app'
       config:
         profile: sdk
 
     - id: sdk-jsonrpc-server
-      name: '@deepseek-ai/dsh-sdk-jsonrpc-server'
+      name: '@mice-ai/mice-sdk-jsonrpc-server'
       inject: [sdkAppStartup, loader]
       config:
-        maxTokensAsSuccess: !!js "process.env.DSH_MAX_TOKENS_AS_SUCCESS === undefined ? true : JSON.parse(process.env.DSH_MAX_TOKENS_AS_SUCCESS)"
+        maxTokensAsSuccess: !!js "process.env.MICE_MAX_TOKENS_AS_SUCCESS === undefined ? true : JSON.parse(process.env.MICE_MAX_TOKENS_AS_SUCCESS)"
         # Clients prompt right after initialize; MCP servers that connect within
         # this wait reach the first prompt, and later ones join afterwards.
         startupWaitMs: 5000
@@ -37,13 +37,13 @@
 # omit both skills with an action-cards patch setting config.enabled to false.
 - insert:
     - id: action-cards
-      name: '@deepseek-ai/dsh-action-cards'
+      name: '@mice-ai/mice-action-cards'
     - id: creation-recommendations
-      name: '@deepseek-ai/dsh-creation-recommendations'
+      name: '@mice-ai/mice-creation-recommendations'
     - id: plugin-recommendations
-      name: '@deepseek-ai/dsh-plugin-recommendations'
+      name: '@mice-ai/mice-plugin-recommendations'
 
-# DSH_PRIMARY_RUNTIME names the primary runtime; the packaged launcher fills it
+# MICE_PRIMARY_RUNTIME names the primary runtime; the packaged launcher fills it
 # from its download cache when unset, and an empty value opts out. Each row can
 # be patched independently. Office skills and the Office tools always load, and
 # the skills use their packaged assets. With a primary runtime the skills select
@@ -51,76 +51,76 @@
 # select `user` and direct the model to the user's Python.
 - insert:
     - id: office-kit
-      name: '@deepseek-ai/dsh-office-kit'
+      name: '@mice-ai/mice-office-kit'
       config:
-        outputDirectory: !!js dshHomePath('office-kit', 'outputs')
+        outputDirectory: !!js miceHomePath('office-kit', 'outputs')
 
     # The Office tools stay registered without Kit; calls report the service's unavailable error.
     - id: tool-document
-      name: '@deepseek-ai/dsh-tool-document'
+      name: '@mice-ai/mice-tool-document'
 
     - id: workspace-dependencies
-      name: '@deepseek-ai/dsh-tool-workspace-dependencies'
-      disabled: !!js "!process.env.DSH_PRIMARY_RUNTIME"
+      name: '@mice-ai/mice-tool-workspace-dependencies'
+      disabled: !!js "!process.env.MICE_PRIMARY_RUNTIME"
       config:
-        source: !!js "process.getBuiltinModule('node:path').resolve(process.env.DSH_PRIMARY_RUNTIME ?? '')"
+        source: !!js "process.getBuiltinModule('node:path').resolve(process.env.MICE_PRIMARY_RUNTIME ?? '')"
 
     - id: skill-office
-      name: '@deepseek-ai/dsh-skill-office'
+      name: '@mice-ai/mice-skill-office'
       config:
-        pythonEnvironment: !!js "process.env.DSH_PRIMARY_RUNTIME ? 'workspace-dependencies' : 'user'"
+        pythonEnvironment: !!js "process.env.MICE_PRIMARY_RUNTIME ? 'workspace-dependencies' : 'user'"
 
-# The skill catalog lists dsh-doc, as the Desktop standard, PTC, and Creator
+# The skill catalog lists mice-doc, as the Desktop standard, PTC, and Creator
 # presets do; its instructions load only when the model calls `skill`. The
-# path resolves through this package's `@deepseek-ai/dsh-agent-preset`
+# path resolves through this package's `@mice-ai/mice-agent-preset`
 # dependency, which no plugin row names.
 - id: skill-filesystem
   config:
     customSkillDirs:
-      - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-agent-preset/package.json')), 'skills')
+      - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@mice-ai/mice-agent-preset/package.json')), 'skills')
 
 # Share native desktop tools and model context without starting a Web server.
 - insert:
     - id: connection
-      name: '@deepseek-ai/dsh-client-connection'
+      name: '@mice-ai/mice-client-connection'
 
     - id: file-upload
-      name: '@deepseek-ai/dsh-client-file-upload'
+      name: '@mice-ai/mice-client-file-upload'
 
     - id: workspace
-      name: '@deepseek-ai/dsh-workspace'
+      name: '@mice-ai/mice-workspace'
 
     - id: schedule
-      name: '@deepseek-ai/dsh-schedule'
+      name: '@mice-ai/mice-schedule'
       inject: [sdkSessionActivation]
 
     - id: time-context
-      name: '@deepseek-ai/dsh-time-context'
+      name: '@mice-ai/mice-time-context'
 
     - id: tool-schedule
-      name: '@deepseek-ai/dsh-tool-schedule'
+      name: '@mice-ai/mice-tool-schedule'
 
     - id: tool-ask-user
-      name: '@deepseek-ai/dsh-tool-ask-user'
+      name: '@mice-ai/mice-tool-ask-user'
 
     - id: present
-      name: '@deepseek-ai/dsh-tool-present'
+      name: '@mice-ai/mice-tool-present'
 
     - id: file-reference-local
-      name: '@deepseek-ai/dsh-file-reference-local'
+      name: '@mice-ai/mice-file-reference-local'
 
     - id: deliverable-file-references
-      name: '@deepseek-ai/dsh-deliverable-file-references'
+      name: '@mice-ai/mice-deliverable-file-references'
 
 # Runtime inspection, as the Desktop standard and Creator presets expose it.
 # The runner mounts the registry and its Host providers once per process; the
 # directory lists no Client providers because the SDK serves no browser.
 - insert:
     - id: cordis-host-runner
-      name: '@deepseek-ai/dsh-cordis-host-runner'
+      name: '@mice-ai/mice-cordis-host-runner'
 
     - id: tool-cordis
-      name: '@deepseek-ai/dsh-tool-cordis'
+      name: '@mice-ai/mice-tool-cordis'
 
 # The shared MCP server fleet that Desktop mounts on its Host: servers that
 # the `mcp-manager` row's `servers` configures, plus servers that installed
@@ -130,5 +130,5 @@
 # row `mcp-account` and connects OAuth servers only with a saved grant.
 - insert:
     - id: mcp-manager
-      name: '@deepseek-ai/dsh-mcp-manager'
+      name: '@mice-ai/mice-mcp-manager'
       inject: [credentials]

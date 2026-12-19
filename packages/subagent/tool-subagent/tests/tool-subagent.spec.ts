@@ -1,36 +1,36 @@
-import { ToolExecutionPipeline } from '@deepseek-ai/dsh-tools/pipeline'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { ToolExecutionPipeline } from '@mice-ai/mice-tools/pipeline'
+import { executeToolFixture } from '@mice-ai/mice-tool-testkit'
 import { mountWorkingDirectoryFixture } from '../../subagent/tests/working-directory-fixture.ts'
 import { liveConfig } from '../../../settings/settings/tests/live-config.ts'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId, ReasoningEffortId } from '@deepseek-ai/dsh-llm/types'
-import { TOOL_ABORTED_BEFORE_DISPATCH } from '@deepseek-ai/dsh-tools'
-import { assembleContextFor } from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { createUnpublishedSession, MemorySessionDataService, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import type { SubagentStartRequest } from '@deepseek-ai/dsh-subagent'
-import * as SubagentSpawn from '@deepseek-ai/dsh-subagent-spawn-in-process'
+import { Context } from '@mice-ai/cordis'
+import Loader from '@mice-ai/cordis-plugin-loader'
+import { brandString } from '@mice-ai/mice-brand'
+import type { ToolCallId, ReasoningEffortId } from '@mice-ai/mice-llm/types'
+import { TOOL_ABORTED_BEFORE_DISPATCH } from '@mice-ai/mice-tools'
+import { assembleContextFor } from '@mice-ai/mice-agent'
+import type { Agent } from '@mice-ai/mice-agent'
+import AgentLoop from '@mice-ai/mice-agent-loop'
+import { createUnpublishedSession, MemorySessionDataService, mountAgentLoopTestDependencies } from '@mice-ai/mice-agent-loop-testkit'
+import * as JsonlSessionPersistence from '@mice-ai/mice-session-persistence-jsonl'
+import SubagentRuntime from '@mice-ai/mice-subagent'
+import type { SubagentStartRequest } from '@mice-ai/mice-subagent'
+import * as SubagentSpawn from '@mice-ai/mice-subagent-spawn-in-process'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { loadStoredSession } from '../../subagent/tests/persistence-helpers.ts'
 import * as mock from './scripted-provider.ts'
 import type { Config as toolConfig } from '../src/index.ts'
 import * as tool from '../src/index.ts'
 import SubagentModelSelectionConfig from '../src/model-selection-settings.ts'
-import * as Cordis from '@deepseek-ai/cordis'
-import * as Brand from '@deepseek-ai/dsh-brand'
-import * as Subagent from '@deepseek-ai/dsh-subagent'
-import * as Tools from '@deepseek-ai/dsh-tools'
-import * as Schemastery from '@deepseek-ai/schemastery'
-import { type SessionId } from '@deepseek-ai/dsh-session'
+import * as Cordis from '@mice-ai/cordis'
+import * as Brand from '@mice-ai/mice-brand'
+import * as Subagent from '@mice-ai/mice-subagent'
+import * as Tools from '@mice-ai/mice-tools'
+import * as Schemastery from '@mice-ai/schemastery'
+import { type SessionId } from '@mice-ai/mice-session'
 import {
   callSubagent,
   disposeSetupProvider,
@@ -58,14 +58,14 @@ async function delegationGuidance(ctx: Context, agent?: Agent): Promise<string[]
 }
 
 /**
- * Drives the REAL plugin body: mounts `dsh-tool-subagent` on a real
+ * Drives the REAL plugin body: mounts `mice-tool-subagent` on a real
  * `ToolRuntime` + `SubagentRuntime`, with a package-local scripted child
  * boundary, and invokes the registered `subagent` tool through
  * `ctx.tools.execute`. Everything downstream of the child boundary is the
  * shipping code path.
  */
 
-describe('dsh-tool-subagent', () => {
+describe('mice-tool-subagent', () => {
 
   it('rejects configured child agent options at mount when the provider cannot apply them', async () => {
     await expect(setup(
@@ -822,7 +822,7 @@ describe('dsh-tool-subagent', () => {
 
 })
 
-describe('dsh-tool-subagent local activation', () => {
+describe('mice-tool-subagent local activation', () => {
   const fixtures: { ctx: Context; root: string }[] = []
   afterEach(async () => {
     for (const { ctx, root } of fixtures.splice(0)) {
@@ -834,7 +834,7 @@ describe('dsh-tool-subagent local activation', () => {
   /** Boot the real continuable stack without any model-facing follow-up adapter. */
   async function continuableSetup(modelSelection = false) {
     const ctx = new Context()
-    const root = mkdtempSync(path.join(tmpdir(), 'dsh-tool-subagent-continuable-'))
+    const root = mkdtempSync(path.join(tmpdir(), 'mice-tool-subagent-continuable-'))
     fixtures.push({ ctx, root })
     await mountAgentLoopTestDependencies(ctx)
     await ctx.plugin(JsonlSessionPersistence, { root })
@@ -1081,7 +1081,7 @@ describe('depth budget configuration', () => {
   })
 })
 
-function admittedMessages(assembly: import('@deepseek-ai/dsh-system-prompt').PromptAssembly) {
+function admittedMessages(assembly: import('@mice-ai/mice-system-prompt').PromptAssembly) {
   return assembly.systemUpdates(false).map(update => update.message)
 }
 
@@ -1092,8 +1092,8 @@ function admittedMessages(assembly: import('@deepseek-ai/dsh-system-prompt').Pro
  */
 async function secondToolCopy(): Promise<typeof tool> {
   const shared = new Map<string, object>([
-    ['@deepseek-ai/cordis', Cordis], ['@deepseek-ai/dsh-brand', Brand],
-    ['@deepseek-ai/dsh-subagent', Subagent], ['@deepseek-ai/dsh-tools', Tools], ['@deepseek-ai/schemastery', Schemastery],
+    ['@mice-ai/cordis', Cordis], ['@mice-ai/mice-brand', Brand],
+    ['@mice-ai/mice-subagent', Subagent], ['@mice-ai/mice-tools', Tools], ['@mice-ai/schemastery', Schemastery],
   ])
   for (const [id, namespace] of shared) vi.doMock(id, () => namespace)
   vi.resetModules()

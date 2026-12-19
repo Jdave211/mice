@@ -1,7 +1,7 @@
 /**
  * Test-only Node-API addon for the shared-texture native e2e. It creates and inspects real textures (an IOSurface on
  * macOS, an anonymous file-mapping section on Windows) whose identity survives a process hop, creates a shared
- * Direct3D 11 texture on Windows whose adapter Main reads, drives the hop's `dsh_shared_texture_sink_v2` from native
+ * Direct3D 11 texture on Windows whose adapter Main reads, drives the hop's `mice_shared_texture_sink_v2` from native
  * threads the way an in-process consumer does, and sends raw DSTX present messages that the hop itself refuses to
  * produce. On Windows it also suspends and resumes another process and replaces a texture with one that takes over
  * its handle value.
@@ -227,7 +227,7 @@ napi_value release_texture(napi_env env, napi_callback_info info) {
 /** Sink probe: holds a sink reference and reports sink results to JavaScript. */
 struct Report { std::string type; double tag; int code; std::string error; bool has_error; bool invalidated; };
 struct Probe {
-  dsh_shared_texture_sink_v2* sink = nullptr;
+  mice_shared_texture_sink_v2* sink = nullptr;
   napi_threadsafe_function events = nullptr;
   std::atomic<bool> attached{true};
   void post(Report* report) { if (napi_call_threadsafe_function(events, report, napi_tsfn_nonblocking) != napi_ok) delete report; }
@@ -278,12 +278,12 @@ napi_value attach(napi_env env, napi_callback_info info) {
   napi_get_cb_info(env, info, &count, args, nullptr, nullptr);
   void* data = nullptr;
   if (count < 2 || napi_get_value_external(env, args[0], &data) != napi_ok || !data) return fail(env, "Expected a sink external");
-  auto sink = static_cast<dsh_shared_texture_sink_v2*>(data);
-  uint32_t version = DSH_SHARED_TEXTURE_SINK_VERSION;
+  auto sink = static_cast<mice_shared_texture_sink_v2*>(data);
+  uint32_t version = MICE_SHARED_TEXTURE_SINK_VERSION;
   napi_valuetype type = napi_undefined;
   if (count == 3) napi_typeof(env, args[2], &type);
   if (type == napi_number) napi_get_value_uint32(env, args[2], &version);
-  if (sink->magic != DSH_SHARED_TEXTURE_SINK_MAGIC || sink->version != version) return fail(env, "Unexpected sink ABI");
+  if (sink->magic != MICE_SHARED_TEXTURE_SINK_MAGIC || sink->version != version) return fail(env, "Unexpected sink ABI");
   auto probe = std::make_shared<Probe>();
   probe->sink = sink;
   napi_value name;
@@ -332,10 +332,10 @@ napi_value present(napi_env env, napi_callback_info info) {
   }
   std::thread([probe, inputs] {
     for (const auto& input : inputs) {
-      dsh_shared_texture_frame_v2 frame{input.handle, input.width, input.height, input.timeout, input.format,
+      mice_shared_texture_frame_v2 frame{input.handle, input.width, input.height, input.timeout, input.format,
         input.metadata.empty() ? nullptr : input.metadata.data(), input.metadata.size()};
       auto request = new Request{probe, input.tag, input.block_ms};
-      dsh_shared_texture_callbacks_v2 callbacks{request, on_delivered, on_settled};
+      mice_shared_texture_callbacks_v2 callbacks{request, on_delivered, on_settled};
       char error[256] = {0};
       const int code = probe->sink->present(probe->sink->ctx, &frame, &callbacks, error, sizeof(error));
       if (code != 0) delete request;

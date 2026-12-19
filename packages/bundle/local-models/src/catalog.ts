@@ -3,7 +3,7 @@
  * Sizes and context windows reflect the Ollama library listings at the time
  * of this release; current installed state always comes from the local Ollama
  * API. This catalog never triggers a download.
- * @module @deepseek-ai/dsh-local-models/catalog
+ * @module @mice-ai/mice-local-models/catalog
  */
 
 /** One curated Ollama model choice. */

@@ -8,8 +8,8 @@
  * generates Typert declarations before package compilation, then type-checks every package project
  * and both aggregate programs without bundling.
  *
- * `--stage-dsh-docs` (added by `pnpm run build` and `build:official`) installs the published
- * documentation subset into the `@deepseek-ai/dsh` package tree after every step passes. The
+ * `--stage-mice-docs` (added by `pnpm run build` and `build:official`) installs the published
+ * documentation subset into the `@mice-ai/mice` package tree after every step passes. The
  * package has no `prepack` hook: packing it publishes the tree the latest complete build wrote,
  * and `release:pack` refuses to run while the package's own `docs/` lacks the staged tree.
  *
@@ -47,7 +47,7 @@ import {
 import type { TypeScriptCompiler } from './typescript-compiler.ts'
 import { runAggregate } from './run-gates.ts'
 import type { Gate } from './run-gates.ts'
-import { stagePublishedDshDocs } from './stage-dsh-docs.ts'
+import { stagePublishedMiceDocs } from './stage-mice-docs.ts'
 
 /**
  * Steps one build invocation runs: every artifact and check, only artifacts, only aggregate checks,
@@ -62,8 +62,8 @@ export interface BuildArguments {
   readonly profile: string | undefined
   /** Run build steps without overlap, including when a concurrency override is set. */
   readonly serial: boolean
-  /** Install the published documentation subset for `@deepseek-ai/dsh` as a final artifact step. */
-  readonly stageDshDocs: boolean
+  /** Install the published documentation subset for `@mice-ai/mice` as a final artifact step. */
+  readonly stageMiceDocs: boolean
   /** Type-check with the official compiler of the other TypeScript major; `typecheck` scope only. */
   readonly crossCheck: boolean
 }
@@ -84,7 +84,7 @@ export function parseBuildArguments(args: readonly string[]): BuildArguments {
       profile: { type: 'string' },
       scope: { type: 'string' },
       serial: { type: 'boolean', default: false },
-      'stage-dsh-docs': { type: 'boolean', default: false },
+      'stage-mice-docs': { type: 'boolean', default: false },
     },
     allowPositionals: false,
   })
@@ -95,8 +95,8 @@ export function parseBuildArguments(args: readonly string[]): BuildArguments {
   if ((scope === 'check' || scope === 'typecheck') && values.profile !== undefined) {
     throw new Error(`build: --profile selects artifact values and does not apply to --scope ${scope}`)
   }
-  if (values['stage-dsh-docs'] && scope !== 'complete' && scope !== 'artifacts') {
-    throw new Error(`build: --stage-dsh-docs installs build output and does not apply to --scope ${scope}`)
+  if (values['stage-mice-docs'] && scope !== 'complete' && scope !== 'artifacts') {
+    throw new Error(`build: --stage-mice-docs installs build output and does not apply to --scope ${scope}`)
   }
   // A build that emitted with another compiler than its default would leave artifacts nobody asked for.
   if (values['cross-check'] && scope !== 'typecheck') {
@@ -106,7 +106,7 @@ export function parseBuildArguments(args: readonly string[]): BuildArguments {
     scope,
     profile: values.profile,
     serial: values.serial,
-    stageDshDocs: values['stage-dsh-docs'],
+    stageMiceDocs: values['stage-mice-docs'],
     crossCheck: values['cross-check'],
   }
 }
@@ -231,7 +231,7 @@ async function main(): Promise<number> {
   if (!process.features.typescript) {
     throw new Error('build: Node.js TypeScript type stripping is unavailable in this Node.js process; remove --no-experimental-strip-types from NODE_OPTIONS or use a Node.js build with TypeScript support')
   }
-  const { scope, profile, serial, stageDshDocs, crossCheck } = parseBuildArguments(process.argv.slice(2))
+  const { scope, profile, serial, stageMiceDocs, crossCheck } = parseBuildArguments(process.argv.slice(2))
   const root = resolve(import.meta.dirname, '..')
   const name = scope === 'complete' ? 'build' : scope === 'typecheck' ? 'typecheck' : `build:${scope}`
   // Resolved once, before any step starts; each compiler step starts the result.
@@ -254,9 +254,9 @@ async function main(): Promise<number> {
   const gates = buildGates(root, scope, compiler, environment, serial)
   const exitCode = await runAggregate(name, gates, workers(gates))
   if (exitCode !== 0) return exitCode
-  if (stageDshDocs) {
+  if (stageMiceDocs) {
     const started = performance.now()
-    await stagePublishedDshDocs()
+    await stagePublishedMiceDocs()
     console.log(`build: staged published docs into apps/cli/docs in ${((performance.now() - started) / 1000).toFixed(1)}s`)
   }
   const record = writeClientBuildRecord(root, clientEnvironment)

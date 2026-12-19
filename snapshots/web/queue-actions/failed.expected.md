@@ -3,5 +3,5 @@
   - paragraph: Queue submission to retry
 - button "Add files or run commands"
 - 'button "Access mode, current: Workspace Write"': Workspace Write
-- button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash
+- button "Select model, current Mice-V4-Flash": Mice-V4-Flash
 - button "Queue message"

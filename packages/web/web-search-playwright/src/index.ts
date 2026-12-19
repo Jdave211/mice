@@ -1,11 +1,11 @@
 /**
  * Register the headless Playwright browser search provider in `ctx.web`.
- * @module @deepseek-ai/dsh-web-search-playwright
+ * @module @mice-ai/mice-web-search-playwright
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type {} from '@deepseek-ai/dsh-web'
+import type { Context } from '@mice-ai/cordis'
+import z from '@mice-ai/schemastery'
+import type {} from '@mice-ai/mice-web'
 import { PlaywrightSearchProvider, SEARCH_ENGINES, type SearchEngine } from './provider.ts'
 
 export {
@@ -50,14 +50,14 @@ export const Config: z<Config> = z.object({
  * @param config - validated provider options.
  */
 export function apply(ctx: Context, config: Config): void {
-  const configured = process.env.MICE_SEARCH_ENGINE ?? process.env.DSH_SEARCH_ENGINE
+  const configured = process.env.MICE_SEARCH_ENGINE
   let engine: SearchEngine = config.engine ?? 'startpage'
   if (configured !== undefined && configured.trim() !== '') {
     const candidate = configured.trim().toLowerCase()
     if ((SEARCH_ENGINES as readonly string[]).includes(candidate)) engine = candidate as SearchEngine
     else throw new Error(`web-search-playwright: MICE_SEARCH_ENGINE must be one of ${SEARCH_ENGINES.join(', ')}`)
   }
-  const executablePath = config.executablePath ?? process.env.MICE_BROWSER_EXECUTABLE ?? process.env.DSH_BROWSER_EXECUTABLE
+  const executablePath = config.executablePath ?? process.env.MICE_BROWSER_EXECUTABLE
   const provider = new PlaywrightSearchProvider({
     engine,
     timeoutMs: config.timeoutMs ?? 20_000,

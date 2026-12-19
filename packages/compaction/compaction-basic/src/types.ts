@@ -1,16 +1,16 @@
 /**
  * Configuration vocabulary for the replay-aware basic compaction backend.
  *
- * @module @deepseek-ai/dsh-compaction-basic/types
+ * @module @mice-ai/mice-compaction-basic/types
  */
 
-declare module '@deepseek-ai/dsh-llm/types' {
+declare module '@mice-ai/mice-llm/types' {
   interface LlmRequestPurposeMap {
     'compaction': true
   }
 }
 
-import type { LlmCallConfig } from '@deepseek-ai/dsh-llm'
+import type { LlmCallConfig } from '@mice-ai/mice-llm'
 
 /** Policy fields shared by the default policy and exact model overrides. */
 export interface CompactionPolicyConfig {

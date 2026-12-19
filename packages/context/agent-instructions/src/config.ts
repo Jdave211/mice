@@ -1,12 +1,12 @@
 /**
  * Configuration normalization for workspace instruction discovery and rendering.
  *
- * @module @deepseek-ai/dsh-agent-instructions/config
+ * @module @mice-ai/mice-agent-instructions/config
  */
 
 import { relative } from 'node:path'
-import z from '@deepseek-ai/schemastery'
-import { resolveAgentsHome, resolveDshHome } from '@deepseek-ai/dsh-home-paths'
+import z from '@mice-ai/schemastery'
+import { resolveAgentsHome, resolveMiceHome } from '@mice-ai/mice-home-paths'
 
 const DEFAULT_PROJECT_ROOT_MARKERS = ['.git'] as const
 const DEFAULT_INSTRUCTION_FILE_CANDIDATES = ['AGENTS.md', 'CLAUDE.md'] as const
@@ -48,7 +48,7 @@ export const Config: z<Config> = z.object({
 
 /** Normalized instruction discovery configuration. */
 export interface ResolvedDiscoveryConfig {
-  dshHome: string
+  miceHome: string
   agentsHome: string
   projectRootMarkers: string[]
   instructionFileCandidates: string[]
@@ -110,19 +110,19 @@ export function resolveConfig(config: Config): ResolvedConfig {
  * Resolve the subset of configuration used before instruction content is rendered.
  *
  * The harness home comes from the process environment through
- * {@link resolveDshHome}; the row cannot point instruction loading at a second
+ * {@link resolveMiceHome}; the row cannot point instruction loading at a second
  * root that other harness consumers would not share. An owner that already
- * resolved the homes passes them as `dshHome` and `agentsHome`, which are
+ * resolved the homes passes them as `miceHome` and `agentsHome`, which are
  * normalized here so discovery and reconciliation use the same values.
  * @param config - optional discovery controls plus the already-resolved homes.
  * @returns normalized home, root markers, and instruction candidates.
  */
 export function resolveDiscoveryConfig(
   config: Pick<Config, 'projectRootMarkers' | 'instructionFileCandidates' | 'localInstructionFileCandidates'>
-    & { dshHome?: string; agentsHome?: string },
+    & { miceHome?: string; agentsHome?: string },
 ): ResolvedDiscoveryConfig {
   return {
-    dshHome: resolveDshHome(config.dshHome),
+    miceHome: resolveMiceHome(config.miceHome),
     agentsHome: resolveAgentsHome(config.agentsHome),
     projectRootMarkers: config.projectRootMarkers ?? [...DEFAULT_PROJECT_ROOT_MARKERS],
     instructionFileCandidates: resolveInstructionFileCandidates(

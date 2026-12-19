@@ -9,11 +9,11 @@ English | [中文](guide.zh.md)
 
 ## Change
 
-In 0.2.3-alpha.2, the Web and Desktop shells put React 18.3 into the browser module table, and DSH packages compiled against `@types/react` 18.3. They now provide React 19.3 and compile against `@types/react` 19.3. DSH no longer supports React 18.
+In 0.2.3-alpha.2, the Web and Desktop shells put React 18.3 into the browser module table, and MICE packages compiled against `@types/react` 18.3. They now provide React 19.3 and compile against `@types/react` 19.3. MICE no longer supports React 18.
 
 A client plugin that imports `react`, `react/jsx-runtime`, `react-dom`, or `react-dom/client` from the [shared module table](../../../../packages/client/web/README.md#the-shared-module-table) runs on React 19. Elements created by a bundled React 18 copy do not render under React 19. Code that uses an API React 19 removes fails at runtime; the [React 19 upgrade guide](https://react.dev/blog/2024/04/25/react-19-upgrade-guide) lists them. Those most likely in plugins are `ReactDOM.render`, `findDOMNode`, `unmountComponentAtNode`, `react-dom/test-utils`, string refs, legacy context, and `defaultProps` or `propTypes` on function components. A ref is an ordinary prop, so read `element.props.ref`; reading `element.ref` logs a warning.
 
-TypeScript code sees the React 19 types: the global `JSX` namespace is gone, `useRef` requires an argument, a callback ref must not return a value other than a cleanup function, and `FC` returns `ReactNode | Promise<ReactNode>`. [`SlotComponent`](../../../../packages/client/ui-slots/src/client/index.ts) accepts that return type, so a component annotated with `FC` registers through `ctx.slots.register` without a cast. `@deepseek-ai/dsh-client-test-runtime` now requires `react` and `react-dom` `^19.3.1` as peers, where it required `^18.2.0`.
+TypeScript code sees the React 19 types: the global `JSX` namespace is gone, `useRef` requires an argument, a callback ref must not return a value other than a cleanup function, and `FC` returns `ReactNode | Promise<ReactNode>`. [`SlotComponent`](../../../../packages/client/ui-slots/src/client/index.ts) accepts that return type, so a component annotated with `FC` registers through `ctx.slots.register` without a cast. `@mice-ai/mice-client-test-runtime` now requires `react` and `react-dom` `^19.3.1` as peers, where it required `^18.2.0`.
 
 ## Migration
 

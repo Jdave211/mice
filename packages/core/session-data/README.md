@@ -3,13 +3,13 @@ description: "Session data layer for package authors: the read-only and writable
 kind: "package-library"
 ---
 
-# @deepseek-ai/dsh-session-data
+# @mice-ai/mice-session-data
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-session-data` defines what a Session is built from: `ReadonlySessionData` and `SessionData` carry one Session's header, inherited cut, and event log, plus the write handle that stores appended events. Any data evaluates a state definition over its own log incrementally and forks child data at an inclusive event. `SessionDataService` is the abstract `ctx.sessionData` service whose provider creates and opens data. The package is a library with no plugin row; it also augments the `Session` and `SessionStore` interfaces with `readonlyView`, `prepare`, and `create`.
+`mice-session-data` defines what a Session is built from: `ReadonlySessionData` and `SessionData` carry one Session's header, inherited cut, and event log, plus the write handle that stores appended events. Any data evaluates a state definition over its own log incrementally and forks child data at an inclusive event. `SessionDataService` is the abstract `ctx.sessionData` service whose provider creates and opens data. The package is a library with no plugin row; it also augments the `Session` and `SessionStore` interfaces with `readonlyView`, `prepare`, and `create`.
 
 ## Table of Contents
 
@@ -26,13 +26,13 @@ English | [中文](README.zh.md)
 
 ### When to use it
 
-Reach for this package when code implements Session storage or reads Session data directly. The [Session Store](../session-store/README.md) builds its `Session` and `SessionStore` on it, AgentLoop creates and resumes Sessions through `ctx.sessionData`, Session Query observes cold sessions through read-only data, and the Session Controller forks through `SessionData.fork`. Applications mount a provider plugin such as [`dsh-session-data-persisted`](../../session/session-data-persisted/README.md); this package itself registers nothing.
+Reach for this package when code implements Session storage or reads Session data directly. The [Session Store](../session-store/README.md) builds its `Session` and `SessionStore` on it, AgentLoop creates and resumes Sessions through `ctx.sessionData`, Session Query observes cold sessions through read-only data, and the Session Controller forks through `SessionData.fork`. Applications mount a provider plugin such as [`mice-session-data-persisted`](../../session/session-data-persisted/README.md); this package itself registers nothing.
 
 ### Entry point
 
 ```ts
-import { ArraySessionData, SessionDataService, SESSION_DATA_READONLY } from '@deepseek-ai/dsh-session-data'
-import type { ReadonlySessionData, SessionData, SessionStateDefinition } from '@deepseek-ai/dsh-session-data'
+import { ArraySessionData, SessionDataService, SESSION_DATA_READONLY } from '@mice-ai/mice-session-data'
+import type { ReadonlySessionData, SessionData, SessionStateDefinition } from '@mice-ai/mice-session-data'
 ```
 
 `ctx.sessionData.create(id, meta?, options?)` builds and validates a new Session's header and seed; `create(header, options?)` accepts a complete header instead and returns writable `SessionData` that no Session has been built from yet. `ctx.sessionData.open(id, { mode: 'write' })` returns writable data for a stored Session resumed for writing; `open(id, { mode: 'read' })` returns a `ReadonlySessionData` snapshot whose `persistedEventCount` counts only stored events.
@@ -48,7 +48,7 @@ import type { ReadonlySessionData, SessionData, SessionStateDefinition } from '@
 A `SessionStateDefinition` is a key, the state of the empty log, and a pure transition. `evaluateState(definition)` returns the state at the current log end: the first call for a definition object starts from `definition.init(header, inheritedEventCount)` and applies every committed event in order; later calls with the same object apply only the events appended since. Each data object keeps its own folds, keyed by the definition object, and a view shares its source's folds.
 
 ```ts
-import type { ReadonlySessionData, SessionStateDefinition } from '@deepseek-ai/dsh-session-data'
+import type { ReadonlySessionData, SessionStateDefinition } from '@mice-ai/mice-session-data'
 
 declare const session: { readonlyView(): ReadonlySessionData }
 
@@ -75,11 +75,11 @@ The definer owns the definition and passes the same object on every read. `apply
 | `SESSION_DATA_READONLY` | `append` is called on read-only data |
 | `SESSION_DATA_SERVICE_UNAVAILABLE` | Array data rejects `fork`, or provider data cannot reach a `sessionData` service in its context |
 
-A stored Session that is absent, or a missing persistence backend, surfaces `SessionPersistenceNotFoundError` from `dsh-session-persistence` through the provider. Forking at an event the data does not contain raises `SessionForkError` with code `INVALID_BOUNDARY` from `dsh-session`.
+A stored Session that is absent, or a missing persistence backend, surfaces `SessionPersistenceNotFoundError` from `mice-session-persistence` through the provider. Forking at an event the data does not contain raises `SessionForkError` with code `INVALID_BOUNDARY` from `mice-session`.
 
 ### Module augmentation
 
-Loading the package root augments the definitions that `dsh-session` declares: `Session.readonlyView(): ReadonlySessionData` and `SessionStore.prepare(data, options): Session`. `prepare` constructs synchronously without taking ownership, flushing, entering, or announcing; its caller flushes the data and runs the lifecycle. It takes the shared `SessionConstructionOptions` `{ mode: 'create' | 'restore' }`. `Session.fromData(data, options)` is the static class constructor over the same data and mode. A program that calls these members must import this package and declare the dependency; importing only types from `dsh-session` does not expose them.
+Loading the package root augments the definitions that `mice-session` declares: `Session.readonlyView(): ReadonlySessionData` and `SessionStore.prepare(data, options): Session`. `prepare` constructs synchronously without taking ownership, flushing, entering, or announcing; its caller flushes the data and runs the lifecycle. It takes the shared `SessionConstructionOptions` `{ mode: 'create' | 'restore' }`. `Session.fromData(data, options)` is the static class constructor over the same data and mode. A program that calls these members must import this package and declare the dependency; importing only types from `mice-session` does not expose them.
 
 <a id="understand-the-implementation"></a>
 ## Understand the implementation
@@ -102,9 +102,9 @@ Loading the package root augments the definitions that `dsh-session` declares: `
 <a id="further-exploration"></a>
 ## Further Exploration
 
-- [`dsh-session`](../session/README.md) — the event, header, and interface definitions the data carries.
-- [`dsh-session-store`](../session-store/README.md) — `Session` and `ctx.sessions`, built on this data, and the two kernel state definitions.
-- [`dsh-session-data-persisted`](../../session/session-data-persisted/README.md) — the provider that stores events through the mounted persistence backend.
+- [`mice-session`](../session/README.md) — the event, header, and interface definitions the data carries.
+- [`mice-session-store`](../session-store/README.md) — `Session` and `ctx.sessions`, built on this data, and the two kernel state definitions.
+- [`mice-session-data-persisted`](../../session/session-data-persisted/README.md) — the provider that stores events through the mounted persistence backend.
 - [Sessions subsystem](../../../docs/subsystems/session.md#session-data) — the data section of the Session reference.
 
 -----

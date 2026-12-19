@@ -1,11 +1,11 @@
 /** Client ownership of side creation and its outcome notice. */
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import type {} from '@deepseek-ai/dsh-api-session-controller/client'
-import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type {} from '@deepseek-ai/dsh-client-ui-sidechat/remote'
+import type { Context } from '@mice-ai/cordis'
+import type {} from '@mice-ai/mice-api-remotes/client'
+import type {} from '@mice-ai/mice-api-session-controller/client'
+import type {} from '@mice-ai/mice-client-ui-sidebar-right/client'
+import { createSnapshotStore } from '@mice-ai/mice-client-store'
+import type { SessionId } from '@mice-ai/mice-session/types'
+import type {} from '@mice-ai/mice-client-ui-sidechat/remote'
 import { sidechatAddress } from './resource.ts'
 
 /** Transient outcome rendered by the root overlay; `serial` restarts the Toast for a repeated notice. */

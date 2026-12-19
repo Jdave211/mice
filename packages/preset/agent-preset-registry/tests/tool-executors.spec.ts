@@ -1,22 +1,22 @@
 /** Root registry plugins follow the Loader-owned preset revision lifetime. */
-import { executeModelToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeModelToolFixture } from '@mice-ai/mice-tool-testkit'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import AgentPreset from '@deepseek-ai/dsh-agent-preset'
-import FsLocal from '@deepseek-ai/dsh-fs-local'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
-import { PtcRuntime, type PtcRunRequest, type PtcRunResult } from '@deepseek-ai/dsh-ptc-runtime'
-import * as PtcPlugin from '@deepseek-ai/dsh-tool-registry-ptc'
-import { NativeToolRegistry } from '@deepseek-ai/dsh-tool-registry-native'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
+import Include from '@mice-ai/cordis-plugin-include'
+import AgentPreset from '@mice-ai/mice-agent-preset'
+import FsLocal from '@mice-ai/mice-fs-local'
+import WorkingDirectory from '@mice-ai/mice-working-directory'
+import { PtcRuntime, type PtcRunRequest, type PtcRunResult } from '@mice-ai/mice-ptc-runtime'
+import * as PtcPlugin from '@mice-ai/mice-tool-registry-ptc'
+import { NativeToolRegistry } from '@mice-ai/mice-tool-registry-native'
+import type { Context } from '@mice-ai/cordis'
+import type { Agent } from '@mice-ai/mice-agent'
 import { expect, it, onTestFinished } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
-import { defineTool } from '@deepseek-ai/dsh-tools'
+import { brandString } from '@mice-ai/mice-brand'
+import type { ToolCallId } from '@mice-ai/mice-llm/types'
+import { defineTool } from '@mice-ai/mice-tools'
 import { agentOn, declare, harness } from './harness.ts'
 
 /** Native root with one entry of its own, `root_label`, which answers with the root's label. */
@@ -160,7 +160,7 @@ class ProgramFixture extends PtcRuntime {
 }
 
 it.each([true, false])('loads cordis.yml root registry presets with runtime availability %s', async (hasRuntime) => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-root-registry-packages-'))
+  const root = await mkdtemp(join(tmpdir(), 'mice-root-registry-packages-'))
   const ctx = await harness()
   onTestFinished(async () => {
     try { await ctx.fiber.dispose() } finally { await rm(root, { recursive: true, force: true }) }

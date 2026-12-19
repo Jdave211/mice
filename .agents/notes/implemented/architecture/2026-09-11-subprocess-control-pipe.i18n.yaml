@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-11-subprocess-control-pipe.md
 /agent-note-subprocess-control-pipe:
-  en: dca4818e974b5b20
-  zh: c4d2bd1dbb65e62e
+  en: ce1d13c20724a40a
+  zh: 058c255ec9769691
 /agent-note-subprocess-control-pipe/problem:
   en: 64028c0449b6699c
   zh: 6ad143bac0ce23bf
 /agent-note-subprocess-control-pipe/decision:
-  en: 69dfe0cce4199d64
-  zh: 80e2b847f9119372
+  en: 36a5f8edf38c58e7
+  zh: 1b0bc5584f1677c2
 /agent-note-subprocess-control-pipe/alternatives-considered:
   en: 8c677c2cf3cb15bd
   zh: 4fccc1d9da7f041a

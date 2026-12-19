@@ -1,15 +1,15 @@
 ---
-description: "面向 dsh 的小模型 Web preset 组合包：在 dsh-web-app 与 dsh-local 之上声明精简串行工具集的 local agent preset，并将其设为默认。"
+description: "面向 mice 的小模型 Web preset 组合包：在 mice-web-app 与 mice-local 之上声明精简串行工具集的 local agent preset，并将其设为默认。"
 kind: "package-bundle"
 ---
 
-# `@deepseek-ai/dsh-local-web`
+# `@mice-ai/mice-local-web`
 
 [English](README.md) | 中文
 
 ## 概述
 
-使用 `local-web` profile 可在浏览器 harness 中运行小模型。该组合包叠在 `dsh-web-app` 与 `dsh-local` 之上，插入一个 `local` agent preset，包含精简 persona（角色提示）、精简串行工作区工具、小窗口压缩、待办提醒以及有界的 `web_search`/`web_fetch`，并将其选为默认 preset。宿主模型路由使用来自 `@deepseek-ai/dsh-local` 的原生 Ollama 适配器与选择文件；`dsh local-models use <model>` 可切换模型。
+使用 `local-web` profile 可在浏览器 harness 中运行小模型。该组合包叠在 `mice-web-app` 与 `mice-local` 之上，插入一个 `local` agent preset，包含精简 persona（角色提示）、精简串行工作区工具、小窗口压缩、待办提醒以及有界的 `web_search`/`web_fetch`，并将其选为默认 preset。宿主模型路由使用来自 `@mice-ai/mice-local` 的原生 Ollama 适配器与选择文件；`mice local-models use <model>` 可切换模型。
 
 ## 目录
 
@@ -27,15 +27,15 @@ kind: "package-bundle"
 使用本地 profile 模板启动浏览器界面：
 
 ```sh
-dsh --profile local-web
+mice --profile local-web
 ```
 
-`local-web` profile 模板依次叠放 `dsh-base`、`dsh-web-app`、`dsh-local` 与 `dsh-local-web`。`local` preset 会出现在 preset 选择器中，并作为新会话默认值。用 `DSH_OLLAMA_URL` 配置本地 Ollama 端点，用 `dsh local-models use <model>` 配置持久模型，用 `DSH_LOCAL_MODEL` 覆盖单次运行模型，用 `DSH_LOCAL_CONTEXT_WINDOW` 设置后备上下文窗口，并用 `DSH_SEARXNG_URL` 配置搜索。
+`local-web` profile 模板依次叠放 `mice-base`、`mice-web-app`、`mice-local` 与 `mice-local-web`。`local` preset 会出现在 preset 选择器中，并作为新会话默认值。用 `MICE_OLLAMA_URL` 配置本地 Ollama 端点，用 `mice local-models use <model>` 配置持久模型，用 `MICE_LOCAL_MODEL` 覆盖单次运行模型，用 `MICE_LOCAL_CONTEXT_WINDOW` 设置后备上下文窗口，并用 `MICE_SEARXNG_URL` 配置搜索。
 
 <a id="understand-the-implementation"></a>
 ## 理解实现
 
-补丁把 `agent-preset-registry` 的 `default` 设为 `local`，并插入一个 `@deepseek-ai/dsh-agent-preset` 配置项，其 `plugins` 声明精简 persona、按平台启用的 `bash`/`pwsh`（禁用后台提升）、由宿主策略提供先读后写且 `applyPatch: false` 的 `tool-fs`、有界的 `tool-fs-search`、包含提前压缩与工具结果裁剪的 `compaction` 组、带提醒的 `tool-todo`，以及同时启用搜索与抓取的 `tool-web`。来自 `dsh-base` 与 `dsh-local` 的宿主配置项提供这些工具所需的共享服务、`local` 模型路由、SearXNG 提供方与默认模型选择。
+补丁把 `agent-preset-registry` 的 `default` 设为 `local`，并插入一个 `@mice-ai/mice-agent-preset` 配置项，其 `plugins` 声明精简 persona、按平台启用的 `bash`/`pwsh`（禁用后台提升）、由宿主策略提供先读后写且 `applyPatch: false` 的 `tool-fs`、有界的 `tool-fs-search`、包含提前压缩与工具结果裁剪的 `compaction` 组、带提醒的 `tool-todo`，以及同时启用搜索与抓取的 `tool-web`。来自 `mice-base` 与 `mice-local` 的宿主配置项提供这些工具所需的共享服务、`local` 模型路由、SearXNG 提供方与默认模型选择。
 
 <a id="model-experience"></a>
 ## 模型体验

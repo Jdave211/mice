@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-api-remotes",
+  "name": "@mice-ai/mice-api-remotes",
   "description": "Remote BFF assembly for application-selected Host capabilities",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/api/remotes"
   },
   "type": "module",
@@ -30,10 +30,10 @@
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json"
   },
-  "dsh": {
+  "mice": {
     "client": {
       "inject": [
-        "@deepseek-ai/dsh-api-gateway"
+        "@mice-ai/mice-api-gateway"
       ],
       "platform": "web",
       "immediately": true
@@ -55,60 +55,60 @@
     "src"
   ],
   "dependencies": {
-    "@deepseek-ai/dsh-deque": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*"
+    "@mice-ai/mice-deque": "workspace:*",
+    "@mice-ai/mice-util-values": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-scope": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-scope": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-agent-preset-registry": "workspace:*",
-    "@deepseek-ai/dsh-api-gateway": "workspace:*",
-    "@deepseek-ai/dsh-api-job-controller": "workspace:*",
-    "@deepseek-ai/dsh-api-session-controller": "workspace:*",
-    "@deepseek-ai/dsh-api-settings-controller": "workspace:*",
-    "@deepseek-ai/dsh-api-workspace-controller": "workspace:*",
-    "@deepseek-ai/dsh-api-workspace-files": "workspace:*",
-    "@deepseek-ai/dsh-client-connection": "workspace:*",
-    "@deepseek-ai/dsh-client-file-upload": "workspace:*",
-    "@deepseek-ai/dsh-commands": "workspace:*",
-    "@deepseek-ai/dsh-cordis-host-runner": "workspace:*",
-    "@deepseek-ai/dsh-credentials": "workspace:*",
-    "@deepseek-ai/dsh-file-reference": "workspace:*",
-    "@deepseek-ai/dsh-goal": "workspace:*",
-    "@deepseek-ai/dsh-host-plugin-inventory": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-message-feedback": "workspace:*",
-    "@deepseek-ai/dsh-permission-presets": "workspace:*",
-    "@deepseek-ai/dsh-schedule": "workspace:*",
-    "@deepseek-ai/dsh-scope": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-store": "workspace:*",
-    "@deepseek-ai/dsh-session-reference": "workspace:*",
-    "@deepseek-ai/dsh-settings": "workspace:*",
-    "@deepseek-ai/dsh-subagent": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/dsh-user-approval": "workspace:*",
-    "@deepseek-ai/dsh-user-questions": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
+    "@mice-ai/mice-agent": "workspace:*",
+    "@mice-ai/mice-agent-preset-registry": "workspace:*",
+    "@mice-ai/mice-api-gateway": "workspace:*",
+    "@mice-ai/mice-api-job-controller": "workspace:*",
+    "@mice-ai/mice-api-session-controller": "workspace:*",
+    "@mice-ai/mice-api-settings-controller": "workspace:*",
+    "@mice-ai/mice-api-workspace-controller": "workspace:*",
+    "@mice-ai/mice-api-workspace-files": "workspace:*",
+    "@mice-ai/mice-client-connection": "workspace:*",
+    "@mice-ai/mice-client-file-upload": "workspace:*",
+    "@mice-ai/mice-commands": "workspace:*",
+    "@mice-ai/mice-cordis-host-runner": "workspace:*",
+    "@mice-ai/mice-credentials": "workspace:*",
+    "@mice-ai/mice-file-reference": "workspace:*",
+    "@mice-ai/mice-goal": "workspace:*",
+    "@mice-ai/mice-host-plugin-inventory": "workspace:*",
+    "@mice-ai/mice-llm": "workspace:*",
+    "@mice-ai/mice-message-feedback": "workspace:*",
+    "@mice-ai/mice-permission-presets": "workspace:*",
+    "@mice-ai/mice-schedule": "workspace:*",
+    "@mice-ai/mice-scope": "workspace:*",
+    "@mice-ai/mice-session": "workspace:*",
+    "@mice-ai/mice-session-store": "workspace:*",
+    "@mice-ai/mice-session-reference": "workspace:*",
+    "@mice-ai/mice-settings": "workspace:*",
+    "@mice-ai/mice-subagent": "workspace:*",
+    "@mice-ai/mice-typert-protocol": "workspace:*",
+    "@mice-ai/mice-user-approval": "workspace:*",
+    "@mice-ai/mice-user-questions": "workspace:*",
+    "@mice-ai/cordis": "workspace:~",
     "zod": "4.6.6",
-    "@deepseek-ai/dsh-command-feedback": "workspace:*",
-    "@deepseek-ai/dsh-api-terminal-controller": "workspace:*",
-    "@deepseek-ai/dsh-plugin-manager": "workspace:*",
-    "@deepseek-ai/dsh-mcp-manager": "workspace:*",
-    "@deepseek-ai/dsh-plugin-market": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-connector-account": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-plugin-manager": "workspace:*",
-    "@deepseek-ai/dsh-office-kit": "workspace:*",
-    "@deepseek-ai/dsh-deepseek-account": "workspace:*",
-    "@deepseek-ai/dsh-client-product-analytics": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-session-status": "workspace:*",
-    "@deepseek-ai/dsh-agent-team": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-trajectory": "workspace:*",
-    "@deepseek-ai/dsh-web": "workspace:*",
-    "@deepseek-ai/dsh-action-cards": "workspace:*",
-    "@deepseek-ai/dsh-plugin-recommendations": "workspace:*"
+    "@mice-ai/mice-command-feedback": "workspace:*",
+    "@mice-ai/mice-api-terminal-controller": "workspace:*",
+    "@mice-ai/mice-plugin-manager": "workspace:*",
+    "@mice-ai/mice-mcp-manager": "workspace:*",
+    "@mice-ai/mice-plugin-market": "workspace:*",
+    "@mice-ai/mice-client-ui-connector-account": "workspace:*",
+    "@mice-ai/mice-client-ui-plugin-manager": "workspace:*",
+    "@mice-ai/mice-office-kit": "workspace:*",
+    "@mice-ai/mice-compat-account": "workspace:*",
+    "@mice-ai/mice-client-product-analytics": "workspace:*",
+    "@mice-ai/mice-client-ui-session-status": "workspace:*",
+    "@mice-ai/mice-agent-team": "workspace:*",
+    "@mice-ai/mice-client-ui-trajectory": "workspace:*",
+    "@mice-ai/mice-web": "workspace:*",
+    "@mice-ai/mice-action-cards": "workspace:*",
+    "@mice-ai/mice-plugin-recommendations": "workspace:*"
   }
 }

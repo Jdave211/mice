@@ -3,13 +3,13 @@ description: "文件系统提供方共享的 ctx.fs 文件规则：基于机器�
 kind: "package-library"
 ---
 
-# @deepseek-ai/dsh-util-file-operations
+# @mice-ai/mice-util-file-operations
 
 [English](README.md) | 中文
 
 ## 概述
 
-使用 `dsh-util-file-operations` 让 `ctx.fs` 提供方遵循 `dsh-fs-local` 的文件规则：realpath 身份、版本防护、原子发布、UTF-8 文本检查、字面量编辑、补丁、删除与移动。`fileOperation` 使用某台机器的 `node:fs/promises` 与 `node:path` 执行一个请求。它只引用自身参数与 JavaScript 全局对象，因此执行环境也可以在文件所在的机器上从其源码文本运行它。`fileOperations` 在该函数的任意 runner 之上构建 `FileSystem` 方法。加锁、监听、主目录展开与原生发布步骤仍归提供方负责。
+使用 `mice-util-file-operations` 让 `ctx.fs` 提供方遵循 `mice-fs-local` 的文件规则：realpath 身份、版本防护、原子发布、UTF-8 文本检查、字面量编辑、补丁、删除与移动。`fileOperation` 使用某台机器的 `node:fs/promises` 与 `node:path` 执行一个请求。它只引用自身参数与 JavaScript 全局对象，因此执行环境也可以在文件所在的机器上从其源码文本运行它。`fileOperations` 在该函数的任意 runner 之上构建 `FileSystem` 方法。加锁、监听、主目录展开与原生发布步骤仍归提供方负责。
 
 ## 目录
 
@@ -29,7 +29,7 @@ kind: "package-library"
 
 ### 何时使用
 
-[`dsh-fs-local`](../../fs/fs-local/README.zh.md) 与 [`dsh-fs-env`](../../fs/fs-env/README.zh.md) 是当前的消费方。`dsh-fs-local` 在自身进程中运行 `fileOperation`，传入 Windows 发布钩子与自己的暂存名称，并在每次变更外持有每目标锁。`dsh-fs-env` 把 `fileOperation` 交给 `ctx.environments.define()`，使每个请求在已注册的执行环境中运行，并向 `fileOperations` 传入 `maxTextUnits`。本库只提供单台机器上的规则；函数在哪里运行、并发变更如何排序，由提供方决定。
+[`mice-fs-local`](../../fs/fs-local/README.zh.md) 与 [`mice-fs-env`](../../fs/fs-env/README.zh.md) 是当前的消费方。`mice-fs-local` 在自身进程中运行 `fileOperation`，传入 Windows 发布钩子与自己的暂存名称，并在每次变更外持有每目标锁。`mice-fs-env` 把 `fileOperation` 交给 `ctx.environments.define()`，使每个请求在已注册的执行环境中运行，并向 `fileOperations` 传入 `maxTextUnits`。本库只提供单台机器上的规则；函数在哪里运行、并发变更如何排序，由提供方决定。
 
 ### 入口
 
@@ -41,7 +41,7 @@ import * as path from 'node:path'
 import {
   fileOperation, fileOperationError, fileOperations,
   type FileOperationRequest, type FileOperationResults,
-} from '@deepseek-ai/dsh-util-file-operations'
+} from '@mice-ai/mice-util-file-operations'
 
 async function run<R extends FileOperationRequest>(request: R, signal?: AbortSignal): Promise<FileOperationResults[R['op']]> {
   try {
@@ -59,7 +59,7 @@ const target = await files.resolve('notes.txt')
 await files.writeText(target, 'hello\n', { kind: 'createIfAbsent' })
 ```
 
-每个方法返回 [`dsh-fs`](../../fs/fs/README.zh.md) 定义的 `FileSystem` 结果。每个文件系统失败都以带稳定 `FS_*` 错误码的 `FsError` 拒绝；不带此类错误码的抛出值属于缺陷，原样传播。`env.hooks` 中的 `FileOperationHooks` 可加入原生发布步骤（如 Windows DACL 复制与保留安全描述符的替换），覆盖暂存名称与不替换的链接发布，并提供测试用的检查点；省略的钩子使用可移植的 `node:fs/promises` 行为。
+每个方法返回 [`mice-fs`](../../fs/fs/README.zh.md) 定义的 `FileSystem` 结果。每个文件系统失败都以带稳定 `FS_*` 错误码的 `FsError` 拒绝；不带此类错误码的抛出值属于缺陷，原样传播。`env.hooks` 中的 `FileOperationHooks` 可加入原生发布步骤（如 Windows DACL 复制与保留安全描述符的替换），覆盖暂存名称与不替换的链接发布，并提供测试用的检查点；省略的钩子使用可移植的 `node:fs/promises` 行为。
 
 有两个 `env` 字段服务于执行环境中的运行，在承载进程中的提供方两者都省略。`env.limits.maxMessageBytes` 限制列出、读取、编辑或 `load` 返回的文本，按每个 UTF-16 单元两个字节再加 4096 字节余量计算；更大的结果以 `FS_TOO_LARGE` 失败。`env.sandbox` 携带该次运行的模式与 `canWrite(path)`：移动在发布目标之前询问源文件能否删除，不能则以 `FS_SANDBOX_DENIED` 失败，因此被拒绝的源文件不会留下副本。环境的文件守卫以 `SANDBOX_DENIED` 错误码拒绝的发布或删除同样以 `FS_SANDBOX_DENIED` 失败，并保留守卫的消息。`fileOperations` 的 `maxTextUnits` 选项以 UTF-16 单元计，限制补丁或带 hunk 的移动所加载的文本与打补丁后的文本之和；超出时以 `FS_TOO_LARGE` 失败。
 
@@ -85,7 +85,7 @@ await files.writeText(target, 'hello\n', { kind: 'createIfAbsent' })
 
 ### runner 上的方法
 
-`fileOperations` 的多数方法只发送一个请求。补丁与移动先以 `load` 加载源文本；其 hunk 在调用进程中用 [`dsh-fs-patch`](../../fs/fs-patch/README.zh.md) 的 `applyHunks` 应用，随后的 `store` 或 `move` 请求以加载时的版本为防护，因此中途发生变化的文件以 `FS_STALE_VERSION` 失败。
+`fileOperations` 的多数方法只发送一个请求。补丁与移动先以 `load` 加载源文本；其 hunk 在调用进程中用 [`mice-fs-patch`](../../fs/fs-patch/README.zh.md) 的 `applyHunks` 应用，随后的 `store` 或 `move` 请求以加载时的版本为防护，因此中途发生变化的文件以 `FS_STALE_VERSION` 失败。
 
 </details>
 
@@ -96,9 +96,9 @@ await files.writeText(target, 'hello\n', { kind: 'createIfAbsent' })
 
 阅读以下页面，了解这些规则实现的约定以及运行它们的提供方。
 
-- [dsh-fs](../../fs/fs/README.zh.md)——`ctx.fs` 约定、结果与错误码。
-- [dsh-fs-local](../../fs/fs-local/README.zh.md)——在每目标锁下运行这些规则的宿主后端。
-- [dsh-fs-env](../../fs/fs-env/README.zh.md)——在已注册的执行环境中运行这些规则的提供方。
+- [mice-fs](../../fs/fs/README.zh.md)——`ctx.fs` 约定、结果与错误码。
+- [mice-fs-local](../../fs/fs-local/README.zh.md)——在每目标锁下运行这些规则的宿主后端。
+- [mice-fs-env](../../fs/fs-env/README.zh.md)——在已注册的执行环境中运行这些规则的提供方。
 - [文件系统子系统](../../../docs/subsystems/filesystem.zh.md)——提供方约定、策略事件与错误分类体系。
 
 -----
@@ -106,7 +106,7 @@ await files.writeText(target, 'hello\n', { kind: 'createIfAbsent' })
 <a id="model-experience"></a>
 ## 模型体验
 
-通过 `dsh-tool-fs` 间接产生影响；它渲染运行这些规则的提供方给出的结果与 `FsError` 消息。
+通过 `mice-tool-fs` 间接产生影响；它渲染运行这些规则的提供方给出的结果与 `FsError` 消息。
 
 #### KV Cache 影响
 

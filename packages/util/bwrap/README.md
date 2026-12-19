@@ -1,15 +1,15 @@
 ---
-description: "Bubblewrap (bwrap) arguments and stderr diagnostics that confine a Linux command's file writes under a read-only or workspace-write sandbox policy; used by dsh-sandbox-local and the dsh-environment daemon."
+description: "Bubblewrap (bwrap) arguments and stderr diagnostics that confine a Linux command's file writes under a read-only or workspace-write sandbox policy; used by mice-sandbox-local and the mice-environment daemon."
 kind: "package-library"
 ---
 
-# @deepseek-ai/dsh-util-bwrap
+# @mice-ai/mice-util-bwrap
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-Use `dsh-util-bwrap` to run a Linux command under Bubblewrap (`bwrap`) so that it writes only where a sandbox policy allows. `bwrapRunnerArgv` returns the `bwrap` program and profile arguments that precede `--` and the command; `bwrapProfileArgs` returns the profile arguments alone. `BWRAP_DENIAL_SIGNATURES` and `BWRAP_RUNNER_FAILURE_RULES` let a caller tell a write the profile denied from a Bubblewrap failure that stopped the command from running. [`dsh-sandbox-local`](../../sandbox/sandbox-local/README.md) imports this library for its Linux `bwrap` runner, and the daemon of [`dsh-environment`](../../experimental/environment/README.md) imports it for the commands of a confined run; the library registers no service.
+Use `mice-util-bwrap` to run a Linux command under Bubblewrap (`bwrap`) so that it writes only where a sandbox policy allows. `bwrapRunnerArgv` returns the `bwrap` program and profile arguments that precede `--` and the command; `bwrapProfileArgs` returns the profile arguments alone. `BWRAP_DENIAL_SIGNATURES` and `BWRAP_RUNNER_FAILURE_RULES` let a caller tell a write the profile denied from a Bubblewrap failure that stopped the command from running. [`mice-sandbox-local`](../../sandbox/sandbox-local/README.md) imports this library for its Linux `bwrap` runner, and the daemon of [`mice-environment`](../../experimental/environment/README.md) imports it for the commands of a confined run; the library registers no service.
 
 ## Table of Contents
 
@@ -25,18 +25,18 @@ Use `dsh-util-bwrap` to run a Linux command under Bubblewrap (`bwrap`) so that i
 <a id="use-this-package"></a>
 ## Use this package
 
-Import the builders when you construct a Bubblewrap invocation yourself. Mount [`dsh-sandbox-local`](../../sandbox/sandbox-local/README.md) instead when a command needs a runner chosen for the current platform, a functional probe, and fail-closed behavior.
+Import the builders when you construct a Bubblewrap invocation yourself. Mount [`mice-sandbox-local`](../../sandbox/sandbox-local/README.md) instead when a command needs a runner chosen for the current platform, a functional probe, and fail-closed behavior.
 
 ### When to use it
 
-`dsh-sandbox-local` uses this library at three call sites: the `bwrap` rung of its Linux runner chain, the probe that decides whether that rung is usable, and the profile arguments it appends to an operator-configured `runnerCommand`. The `dsh-environment` daemon uses it at two: the wrap of each command of a confined run, which carries both diagnostic constants, and the probe behind the runners its handshake reports. The Bubblewrap end-to-end suites run the same read-only profile to decide whether the host can run `bwrap`.
+`mice-sandbox-local` uses this library at three call sites: the `bwrap` rung of its Linux runner chain, the probe that decides whether that rung is usable, and the profile arguments it appends to an operator-configured `runnerCommand`. The `mice-environment` daemon uses it at two: the wrap of each command of a confined run, which carries both diagnostic constants, and the probe behind the runners its handshake reports. The Bubblewrap end-to-end suites run the same read-only profile to decide whether the host can run `bwrap`.
 
 ### Entry point
 
 ```ts
 import { spawnSync } from 'node:child_process'
-import { matchesSignature } from '@deepseek-ai/dsh-sandbox'
-import { BWRAP_DENIAL_SIGNATURES, bwrapProfileArgs } from '@deepseek-ai/dsh-util-bwrap'
+import { matchesSignature } from '@mice-ai/mice-sandbox'
+import { BWRAP_DENIAL_SIGNATURES, bwrapProfileArgs } from '@mice-ai/mice-util-bwrap'
 
 const policy = { mode: 'read-only', workspaceRoot: '/home/me/project' } as const
 const command = ['bash', '-c', 'echo hi > /home/me/project/denied.txt']
@@ -64,11 +64,11 @@ The profile restricts file writes and process visibility; the rest of the host f
 
 `--ro-bind / /` makes the host tree readable and read-only. `--dev /dev` mounts a fresh `/dev`. `--unshare-pid` with `--proc /proc` gives the command a private PID namespace: the command manages its own descendants but cannot see host processes, so procfs links such as `/proc/1/root` cannot bypass the read-only mounts. `--die-with-parent` kills the sandboxed processes when the process that started `bwrap` dies. The [historical private-PID note](../../../.agents/notes/archived/bug-fix/2026-08-06-bwrap-private-pid-namespace.md) records why the PID namespace is private.
 
-Under `workspace-write`, `--tmpfs /tmp` replaces `/tmp` with an empty file system that disappears when the command exits, and one `--bind` per root makes the workspace root and each explicit extra directory writable. `workspaceWritableRoots` from [`dsh-sandbox`](../../sandbox/sandbox/README.md) supplies those roots canonical and deduplicated, and raises `SandboxInvalidRootError` for an unusable extra directory.
+Under `workspace-write`, `--tmpfs /tmp` replaces `/tmp` with an empty file system that disappears when the command exits, and one `--bind` per root makes the workspace root and each explicit extra directory writable. `workspaceWritableRoots` from [`mice-sandbox`](../../sandbox/sandbox/README.md) supplies those roots canonical and deduplicated, and raises `SandboxInvalidRootError` for an unusable extra directory.
 
 ### Diagnostics
 
-`BWRAP_DENIAL_SIGNATURES` holds the `EROFS` text that a write to a read-only bind produces. `BWRAP_RUNNER_FAILURE_RULES` matches Bubblewrap's `bwrap: ` diagnostic prefix without an exit-code gate, because Bubblewrap does not reserve an exit status for its own failures. The `RunnerFailureRule` JSDoc in [`dsh-sandbox`](../../sandbox/sandbox/src/index.ts) defines how a consumer applies a rule.
+`BWRAP_DENIAL_SIGNATURES` holds the `EROFS` text that a write to a read-only bind produces. `BWRAP_RUNNER_FAILURE_RULES` matches Bubblewrap's `bwrap: ` diagnostic prefix without an exit-code gate, because Bubblewrap does not reserve an exit status for its own failures. The `RunnerFailureRule` JSDoc in [`mice-sandbox`](../../sandbox/sandbox/src/index.ts) defines how a consumer applies a rule.
 
 ### Source map
 
@@ -95,7 +95,7 @@ Read the provider first, then the sandbox contract it implements.
 <a id="model-experience"></a>
 ## Model Experience
 
-Indirectly, through [`dsh-sandbox-local`](../../sandbox/sandbox-local/README.md), which carries these denial and runner-failure signatures on each wrapped command, and [`dsh-bash-sandbox`](../../shell/bash-sandbox/README.md), which renders the resulting facts; the profile arguments stay outside context.
+Indirectly, through [`mice-sandbox-local`](../../sandbox/sandbox-local/README.md), which carries these denial and runner-failure signatures on each wrapped command, and [`mice-bash-sandbox`](../../shell/bash-sandbox/README.md), which renders the resulting facts; the profile arguments stay outside context.
 
 #### KV Cache effect
 
@@ -108,7 +108,7 @@ No direct invalidation; the named consumers own any request-prefix changes.
 
 These limits describe what the profile and its diagnostics do not cover. They are current package constraints, not a task backlog.
 
-- **No availability check** — The builders assume that `bwrap` is on `PATH` and that the host allows the namespaces Bubblewrap needs. `dsh-sandbox-local` probes the host before it selects the `bwrap` runner.
+- **No availability check** — The builders assume that `bwrap` is on `PATH` and that the host allows the namespaces Bubblewrap needs. `mice-sandbox-local` probes the host before it selects the `bwrap` runner.
 - **Reads and network are unconfined** — The profile confines file writes and hides host processes; it leaves file reads, network access, and other host resources unconfined.
 - **Signature-only runner-failure rule** — The rule has no exit-code gate, so a wrapped command that exits nonzero and prints a stderr line containing `bwrap: `, such as a failed nested `bwrap`, is classified as a Bubblewrap failure.
 

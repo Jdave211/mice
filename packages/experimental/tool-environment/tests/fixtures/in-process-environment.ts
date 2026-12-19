@@ -1,7 +1,7 @@
 /** Test environment whose daemon serves the protocol in this process; its `env.cwd` is this process's directory. */
 import { PassThrough } from 'node:stream'
-import type { Context } from '@deepseek-ai/cordis'
-import { serveConnection } from '@deepseek-ai/dsh-environment/src/daemon.ts'
+import type { Context } from '@mice-ai/cordis'
+import { serveConnection } from '@mice-ai/mice-environment/src/daemon.ts'
 
 /**
  * Register an environment served in this process.

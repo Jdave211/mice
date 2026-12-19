@@ -3,13 +3,13 @@ description: "Handle IM chat slash commands (`/stop`, `/clear`, `/new`, `/status
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-im-session-commands
+# @mice-ai/mice-im-session-commands
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-Execute slash commands in IM chats without sending the command text to the model. `/stop` cancels running turns bound to the chat, `/clear` and `/new` reset the session whose home is the chat to a fresh context, `/status` reports session identity, model, run state, queued messages, and last activity age, `/help` lists available commands, and configured passthrough commands such as `/compact` run against the `dsh` command registry. The plugin registers at the head of the `im/message` waterfall, replies directly in the chat, and forwards non-command messages to the next listener. Privileged commands can be restricted to configured administrator user ids.
+Execute slash commands in IM chats without sending the command text to the model. `/stop` cancels running turns bound to the chat, `/clear` and `/new` reset the session whose home is the chat to a fresh context, `/status` reports session identity, model, run state, queued messages, and last activity age, `/help` lists available commands, and configured passthrough commands such as `/compact` run against the `mice` command registry. The plugin registers at the head of the `im/message` waterfall, replies directly in the chat, and forwards non-command messages to the next listener. Privileged commands can be restricted to configured administrator user ids.
 
 ## Table of Contents
 
@@ -25,11 +25,11 @@ Execute slash commands in IM chats without sending the command text to the model
 <a id="use-this-package"></a>
 ## Use this package
 
-Mount `@deepseek-ai/dsh-im-session-commands` alongside `@deepseek-ai/dsh-im`. Because it registers its `im/message` listener with `{ prepend: true }`, commands it handles never reach downstream routing strategies. The shipped [IM profile](../im-bundle/README.md) mounts it with the default configuration below.
+Mount `@mice-ai/mice-im-session-commands` alongside `@mice-ai/mice-im`. Because it registers its `im/message` listener with `{ prepend: true }`, commands it handles never reach downstream routing strategies. The shipped [IM profile](../im-bundle/README.md) mounts it with the default configuration below.
 
 ```yaml
 - id: im-session-commands
-  name: '@deepseek-ai/dsh-im-session-commands'
+  name: '@mice-ai/mice-im-session-commands'
   config:
     allow: all
     admins: []
@@ -48,7 +48,7 @@ Mount `@deepseek-ai/dsh-im-session-commands` alongside `@deepseek-ai/dsh-im`. Be
 | `locale` | `'zh'` | Reply language (`'zh'` or `'en'`) |
 | `retentionMs` | 7 days | Minimum age before recorded command receipts expire |
 
-See the generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-im-session-commands) for the complete schema.
+See the generated [configuration catalog](../../../docs/config-catalog.md#mice-aimice-im-session-commands) for the complete schema.
 
 ### Commands
 
@@ -105,7 +105,7 @@ Target sessions are selected from `ctx.im.sessions.forChat(chat)`: if the messag
 <a id="model-experience"></a>
 ## Model Experience
 
-Indirectly, through `ctx.commands` when executing configured `passthrough` commands (by default `/compact`, which delegates to `dsh-compaction` and runs a summarize model request), while built-in commands answer in the chat without calling a model.
+Indirectly, through `ctx.commands` when executing configured `passthrough` commands (by default `/compact`, which delegates to `mice-compaction` and runs a summarize model request), while built-in commands answer in the chat without calling a model.
 
 #### KV Cache effect
 
@@ -115,7 +115,7 @@ Independent for built-in commands: they start no model request, and a reset only
 
 <a id="known-limitations-and-deferred-work"></a>
 
-The following constraints apply to `@deepseek-ai/dsh-im-session-commands`:
+The following constraints apply to `@mice-ai/mice-im-session-commands`:
 
 - **Group commands require addressing the bot** — an unaddressed `/stop` in a group chat is ignored by this plugin and passed to downstream listeners.
 - **`/stop` cancels all running sessions targeted in the chat or thread** — it does not accept a session id or task number argument to stop a single session selectively.

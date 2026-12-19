@@ -1,6 +1,6 @@
 /** The shared bot state: one Host stream while watched, its failures and retries, mutations, checks and provisioning. */
 import { expect, it } from 'vitest'
-import { RemoteError } from '@deepseek-ai/dsh-client-test-runtime'
+import { RemoteError } from '@mice-ai/mice-client-test-runtime'
 import { ImBotsModel } from '../src/client/model.ts'
 import type { ImBotView, ImProvisionFrame } from '../src/types.ts'
 import { bot, fakeHost, fakeRemote, snapshot, streamOf } from './fixtures.client.ts'
@@ -108,7 +108,7 @@ it('checks readiness through the caller signal and reads dispatcher choices', as
   remote.check.mockResolvedValueOnce({ ok: false, error: new RemoteError('imConnector/unavailable', 'off', {}) })
   await expect(bots.check(bot.id, new AbortController().signal)).rejects.toMatchObject({ code: 'imConnector/unavailable' })
   expect(await bots.dispatchChoices()).toEqual({
-    presets: [{ id: 'im', name: 'IM' }], providers: [{ id: 'deepseek', name: 'DeepSeek', models: [{ id: 'v4', name: 'V4' }] }],
+    presets: [{ id: 'im', name: 'IM' }], providers: [{ id: 'compat', name: 'Mice', models: [{ id: 'v4', name: 'V4' }] }],
   })
 })
 

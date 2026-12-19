@@ -1,16 +1,16 @@
 /** Composer menu grouping, localized labels, descriptions, and icons. */
 import type { ComponentType } from 'react'
-import type { InputTriggerCandidate } from '@deepseek-ai/dsh-client-ui-input-trigger/client'
+import type { InputTriggerCandidate } from '@mice-ai/mice-client-ui-input-trigger/client'
 import {
   IconCompactOutlineRegular, IconDownloadOutlineRegular,
   IconGoalOutlineRegular, IconPaperPlaneOutlineRegular, IconPlanOutlineRegular,
   PermissionIconFullAccessRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { IconProps } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { TranslateNS } from '@deepseek-ai/dsh-client-locale/client'
-import type { CommandDescriptor } from '@deepseek-ai/dsh-commands/types'
+} from '@mice-ai/mice-client-ui-primitives/client'
+import type { IconProps } from '@mice-ai/mice-client-ui-primitives/client'
+import type { TranslateNS } from '@mice-ai/mice-client-locale/client'
+import type { CommandDescriptor } from '@mice-ai/mice-commands/types'
 import type { CommandKey } from './locales.ts'
-import { builtinCommandName, type BuiltinCommandName } from '@deepseek-ai/dsh-commands/builtin'
+import { builtinCommandName, type BuiltinCommandName } from '@mice-ai/mice-commands/builtin'
 
 /** The menu's two sections. */
 export type MenuSection = 'add' | 'commands'

@@ -17,13 +17,14 @@
  */
 
 import { Client } from '@modelcontextprotocol/client'
-import type { Context } from '@deepseek-ai/cordis'
-import { assertNever, deepEqualJson, type JsonValue } from '@deepseek-ai/dsh-util-values'
+import type { Context } from '@mice-ai/cordis'
+import { assertNever, deepEqualJson, type JsonValue } from '@mice-ai/mice-util-values'
 import type { ServerContext } from './server-context.ts'
-import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
+import { MAX_TIMER_DELAY_MS } from '@mice-ai/mice-timeout'
 import { withDeadline } from './deadline.ts'
 import {
-  eventStreamRefused, McpAuthorizationRequired, McpLocalError, mcpRequestError, McpToolError, oauthFailure, sessionRejected,
+  eventStreamRefused, isPermanentStartupFailure, McpAuthorizationRequired, McpLocalError,
+  mcpRequestError, McpToolError, oauthFailure, sessionRejected,
 } from './diagnostic.ts'
 import type { McpOAuthCredentials, McpOAuthGrant } from './oauth-credentials.ts'
 import type { McpStatusCell } from './status.ts'
@@ -35,6 +36,7 @@ import { McpSessionRefused, McpToolRegistrationError, syncTools } from './tools.
 import { McpToolLoader } from './tool-loading.ts'
 import type { McpToolSend, ToolDisposers } from './tools.ts'
 import type { Config } from './index.ts'
+import { answerMcpElicitation } from './elicitation.ts'
 
 /** Automatic reconnect policy for one MCP server connection. */
 export interface ReconnectConfig {
@@ -382,10 +384,11 @@ export function startConnection(
 
   async function connectGeneration(): Promise<void> {
     if (isStopped()) return
-    const client = new Client({ name: 'dsh-mcp-client', version: '0.0.1' }, {
-      capabilities: {}, versionNegotiation: { mode: 'auto' },
+    const client = new Client({ name: 'mice-mcp-client', version: '0.0.1' }, {
+      capabilities: { elicitation: { form: {} } }, versionNegotiation: { mode: 'auto' },
       listChanged: { tools: { autoRefresh: false, debounceMs: 0, onChanged: () => { void refreshTools() } } },
     })
+    client.setRequestHandler('elicitation/create', async request => await answerMcpElicitation(ctx, config.serverName, request))
     const record: Generation = { wire: new McpGeneration(client, config.closeTimeoutMs, error => diagnostic(error, 'cleanup')) }
     current = record
     status.opened()
@@ -487,8 +490,14 @@ export function startConnection(
         status.update({ state: 'waiting-authorization', reason: failure.reason, lastError: failure.message })
         return
       }
-      ctx.logger.warn(`${label}: connection attempt failed: ${diagnostic(error, 'startup')}`)
-      scheduleReconnect(diagnostic(error, 'startup'))
+      const diagnosticText = diagnostic(error, 'startup')
+      if (isPermanentStartupFailure(error)) {
+        ctx.logger.error(`${label}: ${diagnosticText} — not retrying a permanent connection failure`)
+        status.update({ state: 'failed', reason: 'gave-up', lastError: diagnosticText })
+        return
+      }
+      ctx.logger.warn(`${label}: connection attempt failed: ${diagnosticText}`)
+      scheduleReconnect(diagnosticText)
     }
   }
 

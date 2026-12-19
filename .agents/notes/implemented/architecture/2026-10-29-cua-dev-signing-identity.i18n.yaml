@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-29-cua-dev-signing-identity.md
 /agent-note-development-signing-identity-for-source-built-cua-helpers:
-  en: 472c4efd47184a32
-  zh: 49f64628531970e9
+  en: 8054f7bb96d4fc78
+  zh: 59b04e6983321301
 /agent-note-development-signing-identity-for-source-built-cua-helpers/problem:
-  en: a24857a312482724
-  zh: dbac75d363670e86
+  en: 1102e802e1ff659d
+  zh: a0c7a536693dbfa7
 /agent-note-development-signing-identity-for-source-built-cua-helpers/decision:
-  en: d2265f9ec5fb7a79
-  zh: 05da2479b024a4bb
+  en: ffc586e6b45ebea3
+  zh: 7f84ed2840ca2cc6
 /agent-note-development-signing-identity-for-source-built-cua-helpers/alternatives-considered:
-  en: e30db5bc9c7aab43
-  zh: fa84883b5527334e
+  en: e271054c5dc707c5
+  zh: ef224cd33dd90aac
 /agent-note-development-signing-identity-for-source-built-cua-helpers/consequences:
-  en: fb0e8fe44890bdf9
-  zh: d9e9ace1a4c10060
+  en: 772933e6bba1228b
+  zh: b4d397d1d91b47a1

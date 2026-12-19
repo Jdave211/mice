@@ -35,5 +35,5 @@ export interface SharedTextureClientExport {
  * without a shell global have none.
  */
 export interface SharedTextureHostExport {
-  readonly dshDesktop?: { readonly textures?: SharedTextureClientExport }
+  readonly miceDesktop?: { readonly textures?: SharedTextureClientExport }
 }

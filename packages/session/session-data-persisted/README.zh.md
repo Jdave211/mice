@@ -3,13 +3,13 @@ description: "面向组合与维护者的持久化 SessionData 服务说明，�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-session-data-persisted
+# @mice-ai/mice-session-data-persisted
 
 [English](README.md) | 中文
 
 ## 概述
 
-`dsh-session-data-persisted` 让 agent（智能体）创建新 Session、以写入方式恢复已存储 Session、以快照方式读取已存储 Session，并以完整继承日志启动 fork 子会话。每个打开的 Session 都把事件保留在内存中，由已挂载的会话持久化后端存储。没有后端时，创建的 Session 仅留在内存中，每次打开都报告 `SessionPersistenceNotFoundError`。每个创建或恢复 agent 的组合都应选择本包；随产品交付的 base 与 SDK bundle 会挂载它。主要代价是每个打开的 Session 在内存中持有一份完整日志。
+`mice-session-data-persisted` 让 agent（智能体）创建新 Session、以写入方式恢复已存储 Session、以快照方式读取已存储 Session，并以完整继承日志启动 fork 子会话。每个打开的 Session 都把事件保留在内存中，由已挂载的会话持久化后端存储。没有后端时，创建的 Session 仅留在内存中，每次打开都报告 `SessionPersistenceNotFoundError`。每个创建或恢复 agent 的组合都应选择本包；随产品交付的 base 与 SDK bundle 会挂载它。主要代价是每个打开的 Session 在内存中持有一份完整日志。
 
 ## 目录
 
@@ -29,16 +29,16 @@ kind: "package-reference"
 
 ### 何时选择
 
-只要组合挂载了注入 `sessionData` 的 Agent 循环，就选择本包。它是 [`dsh-session-data`](../../core/session-data/README.zh.md) 中 `SessionDataService` 定义的随产品交付提供方。不需要存储的 AgentLoop 测试可以改为挂载 [`dsh-agent-loop-testkit`](../../test-support/agent-loop-testkit/README.zh.md) 的 `MemorySessionDataService`。
+只要组合挂载了注入 `sessionData` 的 Agent 循环，就选择本包。它是 [`mice-session-data`](../../core/session-data/README.zh.md) 中 `SessionDataService` 定义的随产品交付提供方。不需要存储的 AgentLoop 测试可以改为挂载 [`mice-agent-loop-testkit`](../../test-support/agent-loop-testkit/README.zh.md) 的 `MemorySessionDataService`。
 
 ### 最小配置
 
 ```yaml
-- name: '@deepseek-ai/dsh-session-store'
-- name: '@deepseek-ai/dsh-session-persistence-jsonl'
+- name: '@mice-ai/mice-session-store'
+- name: '@mice-ai/mice-session-persistence-jsonl'
   config:
     root: /absolute/path/to/session-logs
-- name: '@deepseek-ai/dsh-session-data-persisted'
+- name: '@mice-ai/mice-session-data-persisted'
 ```
 
 本服务没有配置字段。它不注入 `sessionPersistence`：每次 `create` 与 `open` 调用都在调用时于服务所在的隔离域中解析 `ctx.sessionPersistence`。因此后端可以加载、卸载或重载而无需重载本服务；没有挂载后端时创建的数据仅留在内存中。
@@ -53,7 +53,7 @@ kind: "package-reference"
 
 `open(id, { mode: 'read' })` 读取完整的已存储日志，在返回前释放读句柄，并把中断轮次的结束事件仅保留在内存中；读取方从不写入存储。结果是只读快照（`ReadonlyPersistedSessionData`），其 `persistedEventCount` 只统计已存储事件，其 `append` 以 `SESSION_DATA_READONLY` 拒绝。未通过 Session 校验的已存储日志以 `SESSION_DATA_CORRUPT` 拒绝，并携带校验消息与原因。
 
-没有挂载后端或后端报告 Session 不存在时，两种模式都以 `dsh-session-persistence` 的 `SessionPersistenceNotFoundError` 拒绝。后端抛出的错误原样传出。
+没有挂载后端或后端报告 Session 不存在时，两种模式都以 `mice-session-persistence` 的 `SessionPersistenceNotFoundError` 拒绝。后端抛出的错误原样传出。
 
 ### 对 Session 数据执行 fork
 
@@ -73,9 +73,9 @@ kind: "package-reference"
 
 ### 设计理念
 
-本服务建立在 `dsh-session-data` 的数组支撑 Session 数据之上。`ReadonlyPersistedSessionData` 包含全部持久化数据行为：创建它的上下文、一个可选的自有持久化写句柄及该句柄已存储事件的计数、为读取而打开的数据的 `persistedEventCount`，以及对 `fork` 的覆写，因为 fork 需要创建上下文的 `sessionData` 服务。`flush()` 追加尚未存储的后缀，一个串行队列为 `flush()` 与 `close()` 排序；没有句柄时两者都不做任何事。继承来的 `writable` 标志区分两种实例：`create` 和写打开返回的 `PersistedSessionData` 只置位该标志。崩溃修复在存储之上运行：后端返回物理有效的日志，本服务添加中断轮次的结束事件。Agent 循环把 Session 放入 Store 之后，后端的 `session/event` 监听器按 Session id 把实时事件路由到同一个写句柄，因此 `flush()` 只覆盖该时刻之前追加的事件。数据保留其创建上下文，并在调用时于该隔离域中解析服务，因此本服务的 fiber 重载后数据仍可使用。
+本服务建立在 `mice-session-data` 的数组支撑 Session 数据之上。`ReadonlyPersistedSessionData` 包含全部持久化数据行为：创建它的上下文、一个可选的自有持久化写句柄及该句柄已存储事件的计数、为读取而打开的数据的 `persistedEventCount`，以及对 `fork` 的覆写，因为 fork 需要创建上下文的 `sessionData` 服务。`flush()` 追加尚未存储的后缀，一个串行队列为 `flush()` 与 `close()` 排序；没有句柄时两者都不做任何事。继承来的 `writable` 标志区分两种实例：`create` 和写打开返回的 `PersistedSessionData` 只置位该标志。崩溃修复在存储之上运行：后端返回物理有效的日志，本服务添加中断轮次的结束事件。Agent 循环把 Session 放入 Store 之后，后端的 `session/event` 监听器按 Session id 把实时事件路由到同一个写句柄，因此 `flush()` 只覆盖该时刻之前追加的事件。数据保留其创建上下文，并在调用时于该隔离域中解析服务，因此本服务的 fiber 重载后数据仍可使用。
 
-`ReadonlyPersistedSessionData` 与 `PersistedSessionData` 定义在 [`src/data.ts`](src/data.ts)，实现或测试可从 `@deepseek-ai/dsh-session-data-persisted/src/data.ts` 子路径导入。插件根入口只导出 `PersistedSessionDataService`。
+`ReadonlyPersistedSessionData` 与 `PersistedSessionData` 定义在 [`src/data.ts`](src/data.ts)，实现或测试可从 `@mice-ai/mice-session-data-persisted/src/data.ts` 子路径导入。插件根入口只导出 `PersistedSessionDataService`。
 
 ### 源码地图
 
@@ -104,7 +104,7 @@ kind: "package-reference"
 <a id="model-experience"></a>
 ## 模型体验
 
-通过 `dsh-session` 定义的中断轮次结束事件间接影响；写入打开会存储这些事件，读取打开则仅在内存中添加它们。
+通过 `mice-session` 定义的中断轮次结束事件间接影响；写入打开会存储这些事件，读取打开则仅在内存中添加它们。
 
 #### KV Cache 影响
 

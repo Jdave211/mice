@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-12-03-message-feedback-live-sessions.md
 /agent-note-message-feedback-is-recorded-and-read-only-through-live-sessions:
-  en: f139b159fa8f4c87
-  zh: 64174315f0c39f66
+  en: 14153a6c1f84c746
+  zh: 60f8477c687fed5e
 /agent-note-message-feedback-is-recorded-and-read-only-through-live-sessions/problem:
-  en: 945d520d3f0efa13
-  zh: 7d08bde3aeb065ff
+  en: 3d85145e6e9e8f15
+  zh: 9abd0a694881a511
 /agent-note-message-feedback-is-recorded-and-read-only-through-live-sessions/decision:
-  en: 91dd1a22748b12d0
-  zh: f04fcd8b750a65dc
+  en: 36808602a31434a6
+  zh: 299f48e1390e54bb
 /agent-note-message-feedback-is-recorded-and-read-only-through-live-sessions/alternatives-considered:
   en: 7298b055716a1e64
   zh: 9eadcd7cef385194
 /agent-note-message-feedback-is-recorded-and-read-only-through-live-sessions/consequences:
-  en: db7ebf2309e9844c
-  zh: 11955dada74aa8f6
+  en: e733a37591e08cdb
+  zh: 218dd7a806b0e312

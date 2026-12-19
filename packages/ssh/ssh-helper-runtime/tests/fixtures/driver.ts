@@ -2,14 +2,14 @@
 import assert from 'node:assert/strict'
 import { writeFile } from 'node:fs/promises'
 import { basename } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import { boot } from '@deepseek-ai/dsh-app-boot'
-import type { SubprocessHandle } from '@deepseek-ai/dsh-subprocess'
-import type {} from '@deepseek-ai/dsh-ssh'
-import type {} from '@deepseek-ai/dsh-fs-ssh'
-import type {} from '@deepseek-ai/dsh-subprocess-ssh'
-import type {} from '@deepseek-ai/dsh-sandbox-ssh'
-import type {} from '@deepseek-ai/dsh-ptc-runtime-node'
+import { Context } from '@mice-ai/cordis'
+import { boot } from '@mice-ai/mice-app-boot'
+import type { SubprocessHandle } from '@mice-ai/mice-subprocess'
+import type {} from '@mice-ai/mice-ssh'
+import type {} from '@mice-ai/mice-fs-ssh'
+import type {} from '@mice-ai/mice-subprocess-ssh'
+import type {} from '@mice-ai/mice-sandbox-ssh'
+import type {} from '@mice-ai/mice-ptc-runtime-node'
 
 const [configPath, reportPath, sandbox] = process.argv.slice(2)
 if (configPath === undefined || reportPath === undefined || !['required', 'unavailable', 'portable'].includes(sandbox ?? '')) throw new Error('Artifact driver requires config, report, and expected sandbox availability')
@@ -55,7 +55,7 @@ try {
   assert.equal(await completed(ordinary), 'ordinary')
   assert.equal(ordinary.collected.stderr?.readFrom(0).text, 'diagnostic')
   checks.push('managed-process-output')
-  if (process.env.DSH_VERIFY_NO_NODE === '1') {
+  if (process.env.MICE_VERIFY_NO_NODE === '1') {
     assert.equal(await completed(ctx.subprocess.spawn({ ...options, argv: ['/bin/sh', '-c', 'set -e; if command -v node; then exit 90; fi; test ! -e /usr/bin/node; test ! -e /usr/local/bin/node; printf no-node'] })), 'no-node')
     checks.push('target-has-no-node')
   }
@@ -108,7 +108,7 @@ try {
   assert(result.output.filter(block => block.type === 'text').map(block => block.text).join('').includes('worker-output'))
   assert.equal(await ctx.fs.readText(await ctx.fs.resolve(`${root}/ptc.txt`)), 'embedded')
   const locked = await runtime.run(runtime.resolve({
-    program: 'const fs=await import("node:fs"); const {tryLockExclusive}=await import("@deepseek-ai/node-addon-system/flock"); const fd=fs.openSync("native-lock","w"); let lock; try { await tryLockExclusive(fd); lock="locked" } finally { fs.closeSync(fd) } '
+    program: 'const fs=await import("node:fs"); const {tryLockExclusive}=await import("@mice-ai/node-addon-system/flock"); const fd=fs.openSync("native-lock","w"); let lock; try { await tryLockExclusive(fd); lock="locked" } finally { fs.closeSync(fd) } '
       + complete('lock'),
     bindings: [], cwd: root, sandboxPolicy: policy, stateOwner,
   }))
@@ -127,7 +127,7 @@ try {
   checks.push('embedded-ptc-and-deadline')
 
   if (sandbox === 'required') {
-    const runner = process.env.DSH_EXPECT_SANDBOX_RUNNER
+    const runner = process.env.MICE_EXPECT_SANDBOX_RUNNER
     if (runner !== undefined) {
       const invocation = await ctx.sandbox.confine(['/bin/sh', '-c', 'true'], { mode: 'read-only', workspaceRoot: root })
       assert.equal(basename(invocation.argv[0]!), runner)

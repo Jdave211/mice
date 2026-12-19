@@ -22,7 +22,7 @@
 namespace hop {
 namespace {
 
-constexpr char kEndpointPrefix[] = "ai.deepseek.shared-texture.";
+constexpr char kEndpointPrefix[] = "ai.compat.shared-texture.";
 constexpr mach_msg_id_t kWakeId = 0x44535457;  // "DSTW"
 
 constexpr size_t round4(size_t value) { return (value + 3) & ~size_t{3}; }

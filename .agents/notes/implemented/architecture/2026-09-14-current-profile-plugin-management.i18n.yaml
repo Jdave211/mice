@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-14-current-profile-plugin-management.md
 /agent-note-current-profile-plugin-management-shares-cli-transactions:
-  en: 86224d16fc754163
-  zh: 1c9948a6f80f2544
+  en: 7575bb3d655466b2
+  zh: 6e187e9a67a52552
 /agent-note-current-profile-plugin-management-shares-cli-transactions/problem:
   en: 6bb727a659ba1503
   zh: d2ebf5c8164a807e
 /agent-note-current-profile-plugin-management-shares-cli-transactions/decision:
-  en: d2e13562b5aef903
-  zh: 07face30189c07fc
+  en: 1a81d7b2398d9e0f
+  zh: 019be29cd6e2cb1c
 /agent-note-current-profile-plugin-management-shares-cli-transactions/alternatives-considered:
-  en: 30c609de89084351
-  zh: 27f2747ad9d9b752
+  en: 280d4ce01243c8b0
+  zh: 34c2f7a39e5d7361
 /agent-note-current-profile-plugin-management-shares-cli-transactions/consequences:
   en: a51baa71aa3fe3f4
   zh: 291db9e4ba5723d2

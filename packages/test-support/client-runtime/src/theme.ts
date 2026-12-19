@@ -1,9 +1,9 @@
 /**
  * Fixed theme snapshots for hand-built component props and the Slot test renderer.
- * @module @deepseek-ai/dsh-client-test-runtime/src/theme
+ * @module @mice-ai/mice-client-test-runtime/src/theme
  */
-import type { GlobalStandardProps } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { ThemeDefinition, ThemeSnapshot } from '@deepseek-ai/dsh-client-ui-theme/client'
+import type { GlobalStandardProps } from '@mice-ai/mice-client-ui-slots/client'
+import type { ThemeDefinition, ThemeSnapshot } from '@mice-ai/mice-client-ui-theme/client'
 
 /** The theme Hook every Slot component receives. */
 export type ThemeStandardProps = Pick<GlobalStandardProps, 'useTheme'>

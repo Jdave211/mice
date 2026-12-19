@@ -7,20 +7,20 @@ import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, parse, join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { EnvironmentHandle } from '@deepseek-ai/dsh-environment'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { Session } from '@deepseek-ai/dsh-session-store'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as ToolEnvironment from '@deepseek-ai/dsh-tool-environment'
-import type { ToolEnvironmentHost, ToolEnvironmentSelection } from '@deepseek-ai/dsh-tool-environment'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
+import { Context } from '@mice-ai/cordis'
+import { createUnpublishedSession, MemorySessionDataService } from '@mice-ai/mice-agent-loop-testkit'
+import { brandString } from '@mice-ai/mice-brand'
+import type { EnvironmentHandle } from '@mice-ai/mice-environment'
+import { HarnessError } from '@mice-ai/mice-error'
+import LocalFileSystem from '@mice-ai/mice-fs-local'
+import type { SessionId } from '@mice-ai/mice-session'
+import type { Session } from '@mice-ai/mice-session-store'
+import SessionProjectionRegistry from '@mice-ai/mice-session-projection'
+import SystemPrompt from '@mice-ai/mice-system-prompt'
+import * as ToolEnvironment from '@mice-ai/mice-tool-environment'
+import type { ToolEnvironmentHost, ToolEnvironmentSelection } from '@mice-ai/mice-tool-environment'
+import ToolRuntime from '@mice-ai/mice-tools'
+import WorkingDirectory from '@mice-ai/mice-working-directory'
 import { EnvironmentOptionService } from '../src/index.ts'
 import { inProcessRegistry, runFailure } from './fixtures/in-process-registry.ts'
 
@@ -162,7 +162,7 @@ describe('state', () => {
 describe('listDirectories', () => {
   /** Create the temporary directory the reads below walk. */
   async function bench(): Promise<{ remote: EnvironmentOptionService; root: string }> {
-    directory = await realpath(await mkdtemp(join(tmpdir(), 'dsh-client-ui-environment-')))
+    directory = await realpath(await mkdtemp(join(tmpdir(), 'mice-client-ui-environment-')))
     await mkdir(join(directory, 'alpha'))
     await mkdir(join(directory, 'beta'))
     await writeFile(join(directory, 'notes.txt'), 'readme\n')
@@ -416,7 +416,7 @@ describe('clearSelection', () => {
 
 describe('a Session\'s recorded selection', () => {
   it('keeps the local directory and records the host and directory the tool-environment service validated', async () => {
-    directory = await realpath(await mkdtemp(join(tmpdir(), 'dsh-environment-selection-')))
+    directory = await realpath(await mkdtemp(join(tmpdir(), 'mice-environment-selection-')))
     await mkdir(join(directory, 'project'))
     local = directory
     const ctx = new Context()

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { SessionId } from '@deepseek-ai/dsh-session'
+import { SessionId } from '@mice-ai/mice-session'
 import {
   ImChatKey, ImMessageKey, ImSourceId, splitKey,
   type ImActivity, type ImConfig, type ImOutcome, type ImOutputRenderer,
@@ -23,7 +23,7 @@ function files(dir: string): string[] {
   })
 }
 
-describe('dsh-im contracts', () => {
+describe('mice-im contracts', () => {
   it('resolves the configuration defaults', () => {
     const config = parse({})
     expect(SourceConfig({ id: 'main', bot: 'qq:1' })).toEqual({ id: 'main', bot: 'qq:1', chats: [], users: [], writable: false, store: 'all' })
@@ -34,7 +34,7 @@ describe('dsh-im contracts', () => {
     })
     expect(config.send).toEqual({ maxMediaBytes: 10485760, operationTimeoutMs: 30000 })
     expect(config.tools).toEqual({
-      readOnly: false, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.dsh/im',
+      readOnly: false, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.mice/im',
     })
     expect(config.retentionMs).toBe(30 * 86400000)
     expect(config.compositionWarnMs).toBe(30000)

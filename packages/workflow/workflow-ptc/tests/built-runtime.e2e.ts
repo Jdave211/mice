@@ -21,25 +21,25 @@ describe.skipIf(!built)('built workflow PTC runtime', () => {
     const driverRoot = await mkdtemp(join(packageRoot, '.built-runtime-'))
     let root: string | undefined
     try {
-      root = await mkdtemp(join(homedir(), '.dsh-built-workflow-'))
+      root = await mkdtemp(join(homedir(), '.mice-built-workflow-'))
       const cwd = join(root, 'workspace')
       const outside = join(root, 'outside.txt')
       await mkdir(cwd)
       await writeFile(outside, 'unchanged')
       const driver = join(driverRoot, 'driver.mjs')
       await writeFile(driver, `
-import { Context } from '@deepseek-ai/cordis'
-import PtcWorkflowEngine from '@deepseek-ai/dsh-workflow-ptc'
-import { createLiveSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@mice-ai/cordis'
+import PtcWorkflowEngine from '@mice-ai/mice-workflow-ptc'
+import { createLiveSession, MemorySessionDataService } from '@mice-ai/mice-agent-loop-testkit'
 const ctx = new Context()
 try {
   for (const name of ['session-store', 'session-projection', 'agent', 'system-prompt', 'fs-local', 'working-directory', 'subprocess-local', 'sandbox-local']) {
-    await ctx.plugin((await import('@deepseek-ai/dsh-' + name)).default, {})
+    await ctx.plugin((await import('@mice-ai/mice-' + name)).default, {})
   }
   await ctx.plugin(MemorySessionDataService)
-  await ctx.plugin((await import('@deepseek-ai/dsh-sandbox-policy')).default, { mode: 'read-only', workspaceRoot: process.argv[2] })
-  await ctx.plugin((await import('@deepseek-ai/dsh-ptc-runtime-node')).default, {})
-  await ctx.plugin((await import('@deepseek-ai/dsh-subagent')).default, {})
+  await ctx.plugin((await import('@mice-ai/mice-sandbox-policy')).default, { mode: 'read-only', workspaceRoot: process.argv[2] })
+  await ctx.plugin((await import('@mice-ai/mice-ptc-runtime-node')).default, {})
+  await ctx.plugin((await import('@mice-ai/mice-subagent')).default, {})
   let selectedStarts = 0
   ctx.subagents.registerProvider({
     name: 'built-selected',

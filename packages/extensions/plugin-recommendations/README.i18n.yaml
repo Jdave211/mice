@@ -5,45 +5,45 @@
 /:
   en: 4afb0a8ae73c91cc
   zh: 91fcce1c95ff04fd
-/deepseek-ai-dsh-plugin-recommendations:
-  en: be5d25a9293babda
-  zh: 237b629f2543f9bc
-/deepseek-ai-dsh-plugin-recommendations/summary:
-  en: 520aaf6217d609a2
-  zh: f19f2dcad940a091
-/deepseek-ai-dsh-plugin-recommendations/table-of-contents:
+/mice-ai-mice-plugin-recommendations:
+  en: 6b6fbd614d12ae95
+  zh: 17469d50ad98a38e
+/mice-ai-mice-plugin-recommendations/summary:
+  en: 1085c65513c63e48
+  zh: a70be45da3a57116
+/mice-ai-mice-plugin-recommendations/table-of-contents:
   en: d152484eb41ac6b4
   zh: 59094206ec49ad20
-/deepseek-ai-dsh-plugin-recommendations/use-this-package:
-  en: 68046104fda265ed
-  zh: 826dbff62b98d080
-/deepseek-ai-dsh-plugin-recommendations/use-this-package/outcomes-and-recovery:
-  en: 6df9bdbdfddf5f50
-  zh: 97a39838811548be
-/deepseek-ai-dsh-plugin-recommendations/understand-the-implementation:
-  en: 30e632fb42338252
-  zh: 7ccabcf036e06601
-/deepseek-ai-dsh-plugin-recommendations/further-exploration:
-  en: f57d3dc1da179deb
-  zh: c788eeecd8acaf60
-/deepseek-ai-dsh-plugin-recommendations/model-experience:
+/mice-ai-mice-plugin-recommendations/use-this-package:
+  en: fd487841a1a9eca2
+  zh: f2cb87e1a1bd4fc4
+/mice-ai-mice-plugin-recommendations/use-this-package/outcomes-and-recovery:
+  en: d27cea814d3000b8
+  zh: 3f8075d5093d5160
+/mice-ai-mice-plugin-recommendations/understand-the-implementation:
+  en: 86358e07b83d00b5
+  zh: 5335b17af68b4eb2
+/mice-ai-mice-plugin-recommendations/further-exploration:
+  en: 20bb0dca6d44a781
+  zh: 103aaae87b1d8b11
+/mice-ai-mice-plugin-recommendations/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
-/deepseek-ai-dsh-plugin-recommendations/model-experience/official-plugin-recommendations:
+/mice-ai-mice-plugin-recommendations/model-experience/official-plugin-recommendations:
   en: 79e932b35e50619a
   zh: 821b4d95d6ce1d22
-/deepseek-ai-dsh-plugin-recommendations/model-experience/official-plugin-recommendations/what-the-model-sees:
-  en: d2fc396cab3dc9b8
-  zh: 608d06ee19bd7d3b
-/deepseek-ai-dsh-plugin-recommendations/model-experience/official-plugin-recommendations/token-effect:
-  en: 3deeb1c795dbd38c
-  zh: 7a33f2ef283edd73
-/deepseek-ai-dsh-plugin-recommendations/model-experience/official-plugin-recommendations/kv-cache-effect:
-  en: 1ec45a21d19d6d3f
-  zh: 68dce7e6f445b1bd
-/deepseek-ai-dsh-plugin-recommendations/known-limitations-and-deferred-work:
-  en: 0a158b9e682032c2
-  zh: d304a79cf200db0b
-/deepseek-ai-dsh-plugin-recommendations/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-plugin-recommendations/model-experience/official-plugin-recommendations/what-the-model-sees:
+  en: 08e270d5ed7f7987
+  zh: 8a2cb3724db755b8
+/mice-ai-mice-plugin-recommendations/model-experience/official-plugin-recommendations/token-effect:
+  en: 99b28b18ca615ff7
+  zh: 0924197a6aa17977
+/mice-ai-mice-plugin-recommendations/model-experience/official-plugin-recommendations/kv-cache-effect:
+  en: d33d1f16211b1953
+  zh: 8769f1e0f99158df
+/mice-ai-mice-plugin-recommendations/known-limitations-and-deferred-work:
+  en: d8a70a39e5eb2039
+  zh: e58d711be7febcaa
+/mice-ai-mice-plugin-recommendations/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: e88aeb617ffb74ea

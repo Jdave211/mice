@@ -3,21 +3,25 @@
  * renders streaming assistant text and tool trace, routes slash commands and
  * approval prompts through {@link LineInput}, and preserves the Session across
  * turns and process restarts through the ordinary Agent registry.
- * @module @deepseek-ai/dsh-local-tui/app
+ * @module @mice-ai/mice-local-tui/app
  */
 
 import { mkdir, writeFile } from 'node:fs/promises'
+import { totalmem } from 'node:os'
 import { dirname } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import { dshHomePath } from '@deepseek-ai/dsh-home-paths'
-import type {} from '@deepseek-ai/dsh-tools'
-import type { Agent, AgentHandle, AssistantStreamFrame } from '@deepseek-ai/dsh-agent'
-import { createUserMessage, ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import type { LlmModelInfo, LlmResolvedModelInfo } from '@deepseek-ai/dsh-llm'
-import { extractTextContent } from '@deepseek-ai/dsh-llm/message'
-import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
-import type { ApprovalOutcome } from '@deepseek-ai/dsh-user-approval'
-import type { ApprovalRequestEvent } from '@deepseek-ai/dsh-user-approval/types'
+import type { Context } from '@mice-ai/cordis'
+import { miceHomePath } from '@mice-ai/mice-home-paths'
+import type {} from '@mice-ai/mice-tools'
+import type { Agent, AgentHandle, AssistantStreamFrame } from '@mice-ai/mice-agent'
+import type { SubagentRunEndInfo, SubagentRunInfo } from '@mice-ai/mice-subagent'
+import type {} from '@mice-ai/mice-system-prompt'
+import { createUserMessage, ReasoningEffortId } from '@mice-ai/mice-llm'
+import type { LlmModelInfo, LlmResolvedModelInfo } from '@mice-ai/mice-llm'
+import { extractTextContent } from '@mice-ai/mice-llm/message'
+import type { Session, SessionEvent } from '@mice-ai/mice-session'
+import type {} from '@mice-ai/mice-session-title'
+import type { ApprovalOutcome } from '@mice-ai/mice-user-approval'
+import type { ApprovalRequestEvent } from '@mice-ai/mice-user-approval/types'
 import type { LineInput, TuiOutput } from './line-input.ts'
 import { extractMcpPaste } from './mcp-plugin.ts'
 import type { MemoryStoreControl } from './memory.ts'
@@ -25,6 +29,8 @@ import type { BrowserControl } from './browser-plugin.ts'
 import { ContextRam } from './context-ram.ts'
 import { formatTraceSpans, type TraceRecorder, type TraceSpan, type TraceSpanKind } from './trace.ts'
 import type { ModelWakeProbe } from './model-wake.ts'
+import { DOWNLOADABLE_MODEL_OPTIONS, renderDownloadableModels, renderModelGuide, renderModelRecommendations } from './model-options.ts'
+import { CONNECTOR_CATALOG, renderConnectorCatalog, type ConnectorConnectCallbacks, type ConnectorControl } from './connectors.ts'
 import {
   DEFAULT_TASK_MODE,
   TASK_MODES,
@@ -49,12 +55,33 @@ import {
   type Palette,
 } from './render.ts'
 
+declare module '@mice-ai/mice-llm' {
+  interface MessageSourceMap {
+    /** Per-turn working-memory context injected alongside the clean human prompt. */
+    'mice-context-ram': { kind: 'mice-context-ram'; form: 'notice'; summary: string }
+  }
+}
+
+/** One progress update emitted while downloading a local model. */
+export interface ModelPullProgress {
+  /** Provider status text such as `pulling manifest`. */
+  status?: string
+  /** Total bytes expected, when known. */
+  total?: number
+  /** Bytes downloaded so far, when known. */
+  completed?: number
+}
+
 /** Model catalog operations the interactive commands need from `ctx.llm`. */
 export interface ModelCatalog {
   /** List models advertised by one provider route. */
   listModels(provider: string): Promise<readonly LlmModelInfo[]>
   /** Resolve exact metadata for one provider/model pair. */
   resolveModelInfo(provider: string, model: string, signal?: AbortSignal): Promise<LlmResolvedModelInfo>
+  /** Download one model when the provider supports local model pulls. */
+  pullModel?(model: string, onProgress: (progress: ModelPullProgress) => void, signal?: AbortSignal): Promise<void>
+  /** Delete one installed local model when the provider supports model deletion. */
+  deleteModel?(model: string, signal?: AbortSignal): Promise<void>
 }
 
 /** Minimal view of the scoped tool registry used for listing and mode restrictions. */
@@ -183,15 +210,66 @@ export interface TuiAppOptions {
   readonly initialMode?: TaskMode | undefined
   /** Optional tool-control override; defaults to the Agent's scoped registry. */
   readonly tools?: ToolControl | undefined
+  /** Persist one local model tag as the default selection; optional. */
+  readonly persistModelSelection?: ((model: string) => Promise<void>) | undefined
+  /** Optional connector catalog lifecycle for `/connect`; omitted when the profile has no MCP manager. */
+  readonly connectors?: ConnectorControl | undefined
   /** Optional structured span recorder for local tracing. */
   readonly traceRecorder?: TraceRecorder | undefined
   /** Optional local Ollama wake probe used to separate model load time from thinking. */
   readonly modelWake?: ModelWakeProbe | undefined
   /** Poll interval for wake probing in milliseconds; defaults to 350. */
   readonly wakePollMs?: number | undefined
+  /** Optional session-title service used to display generated titles in the banner. */
+  readonly sessionTitle?: { get(session: Session): { readonly title: string } | undefined } | undefined
 }
 
-type Phase = 'starting' | 'idle' | 'running' | 'asking' | 'exiting'
+type Phase = 'starting' | 'idle' | 'running' | 'downloading' | 'deleting' | 'connecting' | 'asking' | 'exiting'
+
+function formatTransferBytes(bytes: number): string {
+  if (bytes >= 1e9) return `${(bytes / 1e9).toFixed(1)} GB`
+  if (bytes >= 1e6) return `${Math.round(bytes / 1e6)} MB`
+  return `${Math.max(0, Math.round(bytes / 1e3))} KB`
+}
+
+interface ToolActivity {
+  readonly displayName: string
+  readonly workingLabel: string
+}
+
+function parseMcpToolName(name: string): { server: string; tool: string } | undefined {
+  if (!name.startsWith('mcp__')) return undefined
+  const rest = name.slice('mcp__'.length)
+  const separator = rest.indexOf('__')
+  if (separator <= 0 || separator + 2 >= rest.length) return undefined
+  return { server: rest.slice(0, separator), tool: rest.slice(separator + 2) }
+}
+
+function connectorDisplayName(server: string): string {
+  return CONNECTOR_CATALOG.find(connector => connector.id === server)?.name ?? server
+}
+
+function toolActivity(name: string, rawArguments = ''): ToolActivity {
+  const parsed = parseMcpToolName(name)
+  if (parsed !== undefined) {
+    const connector = connectorDisplayName(parsed.server)
+    if (parsed.tool === 'load_tools') {
+      return {
+        displayName: `${connector} MCP · load tools`,
+        workingLabel: `Loading ${connector} MCP tools…`,
+      }
+    }
+    return {
+      displayName: `${connector} MCP · ${parsed.tool}`,
+      workingLabel: `Contacting ${connector} MCP server (${parsed.tool})…`,
+    }
+  }
+  const detail = compactText(previewToolArguments(rawArguments), 80)
+  return {
+    displayName: name,
+    workingLabel: detail === '' ? `Running ${name}…` : `Running ${name} (${detail})…`,
+  }
+}
 
 function pasteBalanced(text: string): boolean {
   let depth = 0
@@ -270,6 +348,8 @@ export class TuiApp {
   private turnWakeMs: number | undefined
   private readonly recentSpans: TraceSpan[] = []
   private spanCounter = 0
+  private sessionTitleValue: string | undefined
+  private announcedTitle: string | undefined
   private activeTurnStatus: 'ok' | 'error' = 'ok'
   private stepSpan: ActiveSpan | undefined
   private compactionSpan: ActiveSpan | undefined
@@ -282,13 +362,29 @@ export class TuiApp {
   private streamedText = false
   private turnErrorReported = false
   private pendingLine: PendingLine | undefined
+  private backgroundTurnActive = false
+  private readonly activeSubagents = new Map<string, {
+    readonly id: string
+    readonly startedAt: number
+    name?: string
+    label?: string
+  }>()
+  private readonly cataloguedSubagents = new Map<string, { readonly name: string; readonly label: string }>()
+  private subagentTimer: ReturnType<typeof setInterval> | undefined
+  private subagentFrame = 0
+  private subagentClock = 0
+  private modelPullController: AbortController | undefined
+  private connectorController: AbortController | undefined
   private pasteBuffer: string[] | undefined
   private readonly toolNames = new Map<string, string>()
+  private readonly toolLabels = new Map<string, string>()
+  private readonly streamToolNames = new Map<string, string>()
   private readonly modelInfoCache = new Map<string, ModelInfoCache>()
   private work: {
     startedAt: number
     frame: number
     timer: ReturnType<typeof setInterval> | undefined
+    baseLabel: string
     label: string
     drawn: boolean
   } | undefined
@@ -309,6 +405,14 @@ export class TuiApp {
     this.traceRecorder = options.traceRecorder
     this.modelWake = options.modelWake
     this.wakePollMs = options.wakePollMs ?? 350
+    this.ctx.inject(['systemPrompt'], (inner) => {
+      inner.systemPrompt.context({
+        name: 'mice:subagent-findings',
+        order: inner.systemPrompt.getContextOrder('PLUGIN_CLIS') + 10,
+        interpolate: false,
+        text: assemble => this.subagentRuntimeContext(assemble.session),
+      })
+    })
   }
 
   /**
@@ -322,6 +426,8 @@ export class TuiApp {
       this.input.onInterrupt(() => { this.handleInterrupt() }),
       this.input.onClose(() => { if (this.phase !== 'exiting') void this.shutdown(0) }),
       this.ctx.on('approval/request', (request, next) => this.handleApproval(request, next)),
+      this.ctx.on('subagent/start', (info) => { this.handleSubagentStart(info) }),
+      this.ctx.on('subagent/end', (info) => { this.handleSubagentEnd(info) }),
     ]
     try {
       const handle = await this.options.openAgent(this.options.resumeSessionId)
@@ -350,8 +456,15 @@ export class TuiApp {
     this.agent = handle.agent
     const agent = handle.agent
     this.toolNames.clear()
+    this.toolLabels.clear()
+    this.streamToolNames.clear()
     this.contextRam.reset()
     if (agent.session.snapshotEvents().length > 0) this.contextRam.updateFromSession(agent.session)
+    this.sessionTitleValue = this.options.sessionTitle?.get(agent.session)?.title
+    this.announcedTitle = this.sessionTitleValue
+    this.activeSubagents.clear()
+    this.cataloguedSubagents.clear()
+    this.stopSubagentTimer()
     this.agentListeners = [
       this.ctx.on('agent/assistant-stream', ({ agent: subject, frame }) => {
         if (subject === agent) this.handleStreamFrame(frame)
@@ -409,8 +522,121 @@ export class TuiApp {
 
   private prompt(): void {
     if (this.phase !== 'idle') return
-    this.input.setPrompt(`${this.palette.bold(this.palette.cyan('›'))} `)
+    this.input.setPrompt(this.promptText())
     this.input.prompt()
+    if (this.activeSubagents.size > 0) this.startSubagentTimer()
+    else this.stopSubagentTimer()
+  }
+
+  private promptText(): string {
+    const base = `${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('›')} `
+    if (this.activeSubagents.size === 0) return base
+    const glyphs = ['✻', '✽', '✶', '✳', '✢']
+    const glyph = String(glyphs[this.subagentFrame % glyphs.length])
+    const elapsed = Math.max(0, Math.floor((Date.now() - this.subagentClock) / 1000))
+    const detail = compactText(this.subagentDisplayNames(), 36)
+    const count = this.activeSubagents.size
+    return `${this.palette.cyan(glyph)} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim(`· ${count} subagent${count === 1 ? '' : 's'} working`)} ${this.palette.dim(`(${detail}) · ${elapsed}s`)} ${this.palette.dim('›')} `
+  }
+
+  private subagentDisplayNames(): string {
+    return [...this.activeSubagents.values()]
+      .map(item => item.name ?? item.id)
+      .join(', ')
+  }
+
+  private subagentRuntimeContext(session: Session | undefined): string {
+    if (session === undefined || this.agent === undefined || session !== this.agent.session) return ''
+    const parts: string[] = []
+    if (this.activeSubagents.size > 0) {
+      parts.push(`Active background subagents (results arrive automatically; do not poll job_list or job_output): ${compactText(this.subagentDisplayNames(), 80)}`)
+    }
+    const findings = this.contextRam.snapshot().subagents
+    if (findings.length > 0) {
+      parts.push(`Recent completed subagent findings (do not poll jobs for them):\n${findings.join('\n')}`)
+    }
+    return parts.length === 0 ? '' : `<mice-subagents>\n${parts.join('\n')}\n</mice-subagents>`
+  }
+
+  private startSubagentTimer(): void {
+    if (this.subagentTimer !== undefined) return
+    const timer = setInterval(() => {
+      if (this.phase !== 'idle') return
+      this.subagentFrame = (this.subagentFrame + 1) % 5
+      this.input.setPrompt(this.promptText())
+      this.input.prompt(true)
+    }, 250)
+    timer.unref?.()
+    this.subagentTimer = timer
+  }
+
+  private stopSubagentTimer(): void {
+    if (this.subagentTimer === undefined) return
+    clearInterval(this.subagentTimer)
+    this.subagentTimer = undefined
+  }
+
+  private refreshSubagentPrompt(): void {
+    if (this.work !== undefined) {
+      this.work.label = this.withSubagentActivity(this.work.baseLabel)
+      if (this.phase === 'running' && this.output.isTTY === true) this.drawWork()
+    }
+    if (this.phase !== 'idle') return
+    this.input.setPrompt(this.promptText())
+    this.input.prompt(true)
+    if (this.activeSubagents.size > 0) this.startSubagentTimer()
+    else this.stopSubagentTimer()
+  }
+
+  private withSubagentActivity(label: string): string {
+    if (this.activeSubagents.size === 0) return label
+    const count = this.activeSubagents.size
+    return `${label} · ${count} subagent${count === 1 ? '' : 's'} working (${compactText(this.subagentDisplayNames(), 36)})`
+  }
+
+  private handleSubagentStart(info: SubagentRunInfo): void {
+    if (this.agent === undefined || info.parentSessionId !== this.agent.session.id) return
+    const id = String(info.id)
+    const known = this.cataloguedSubagents.get(id)
+    const active = {
+      id,
+      startedAt: Date.now(),
+      ...(known === undefined ? {} : { name: known.name, label: known.label }),
+    }
+    this.activeSubagents.set(String(info.runId), active)
+    this.subagentFrame = 0
+    this.subagentClock = Math.min(...[...this.activeSubagents.values()].map(item => item.startedAt))
+    this.refreshSubagentPrompt()
+  }
+
+  private handleSubagentEnd(info: SubagentRunEndInfo): void {
+    if (this.agent === undefined || info.parentSessionId !== this.agent.session.id) return
+    const key = String(info.runId)
+    const active = this.activeSubagents.get(key)
+    const id = String(info.id)
+    const known = this.cataloguedSubagents.get(id)
+    const name = active?.name ?? known?.name ?? id
+    const label = active?.label ?? known?.label
+    this.activeSubagents.delete(key)
+    if (this.activeSubagents.size === 0) this.stopSubagentTimer()
+    else this.subagentClock = Math.min(...[...this.activeSubagents.values()].map(item => item.startedAt))
+    this.clearWork()
+    if (this.phase !== 'exiting') {
+      this.ensureNewline()
+      const mark = info.stopReason === 'completed' ? this.palette.green('✓') : this.palette.yellow('!')
+      this.write(`  ${mark} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('· subagent')} ${this.palette.cyan(name)} ${this.palette.dim(`finished (${info.stopReason})${label === undefined ? '' : ` · ${label}`}`)}\n`)
+      const output = info.lastAssistantMessage === undefined
+        ? ''
+        : extractTextContent(info.lastAssistantMessage).trim()
+      if (output !== '') {
+        const shown = output.length > 6000 ? `${output.slice(0, 5990)}…` : output
+        this.write(`${this.palette.cyan('▸')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim(`· ${name}`)}\n`)
+        const formatted = formatMarkdownText(shown, this.palette)
+        this.write(formatted.endsWith('\n') ? formatted : `${formatted}\n`)
+      }
+      if (this.phase === 'running' && this.work === undefined) this.startWork(this.thinkingLabel())
+      else if (this.phase === 'idle') this.refreshSubagentPrompt()
+    }
   }
 
   private async showBanner(resumed: boolean): Promise<void> {
@@ -420,16 +646,25 @@ export class TuiApp {
     const model = selection?.model ?? 'unknown'
     const info = await this.getModelInfo(provider, model)
     const toolCount = this.toolControl()?.getAll().length
+    const title = this.sessionTitleValue ?? this.options.sessionTitle?.get(agent.session)?.title
+    if (title !== undefined) {
+      this.sessionTitleValue = title
+      this.announcedTitle = title
+    }
     this.write(renderBanner({
       model,
       provider,
       contextWindow: info?.context?.contextWindow,
       cwd: this.agentCwd(agent),
       sessionId: agent.session.id,
+      ...(title === undefined ? {} : { title }),
       resumed,
       taskMode: this.mode,
       toolCount,
-    }, this.palette))
+    }, this.palette, {
+      ...(this.output.columns === undefined ? {} : { columns: this.output.columns }),
+      ...(process.env.HOME === undefined ? {} : { homeDirectory: process.env.HOME }),
+    }))
     if (resumed) this.renderHistory(agent.session)
   }
 
@@ -480,7 +715,11 @@ export class TuiApp {
     if (this.phase !== 'idle') {
       if (line.trim() !== '') {
         this.ensureNewline()
-        this.write(`${this.palette.dim('agent is running — Ctrl-C cancels')}\n`)
+        let status = 'agent is running — Ctrl-C cancels'
+        if (this.phase === 'downloading') status = 'downloading model — Ctrl-C cancels'
+        else if (this.phase === 'deleting') status = 'deleting model — Ctrl-C cancels'
+        else if (this.phase === 'connecting') status = 'connecting tool — Ctrl-C cancels'
+        this.write(`  ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim(`· ${status}`)}\n`)
       }
       return
     }
@@ -521,6 +760,7 @@ export class TuiApp {
 
   private handleInterrupt(): void {
     if (this.phase === 'exiting') return
+    this.input.clearInput()
     if (this.pasteBuffer !== undefined) {
       this.pasteBuffer = undefined
       this.ensureNewline()
@@ -528,7 +768,29 @@ export class TuiApp {
       this.prompt()
       return
     }
+    if (this.phase === 'downloading') {
+      this.clearWork()
+      this.ensureNewline()
+      this.write(`${this.palette.dim('^C cancelling download')}\n`)
+      this.modelPullController?.abort()
+      return
+    }
+    if (this.phase === 'deleting') {
+      this.clearWork()
+      this.ensureNewline()
+      this.write(`${this.palette.dim('^C cancelling deletion')}\n`)
+      this.modelPullController?.abort()
+      return
+    }
+    if (this.phase === 'connecting') {
+      this.clearWork()
+      this.ensureNewline()
+      this.write(`${this.palette.dim('^C cancelling connector')}\n`)
+      this.connectorController?.abort()
+      return
+    }
     if (this.phase === 'running' || this.phase === 'asking') {
+      this.clearWork()
       this.ensureNewline()
       this.write(`${this.palette.dim('^C cancelling')}\n`)
       this.agent?.cancel({ kind: 'user' })
@@ -551,6 +813,8 @@ export class TuiApp {
     this.step = 1
     this.markdown = createMarkdownStream(this.palette)
     this.toolNames.clear()
+    this.toolLabels.clear()
+    this.streamToolNames.clear()
     this.turnAnswerText = ''
     this.turnSourceUrls.clear()
     this.turnWakeMs = undefined
@@ -598,7 +862,7 @@ export class TuiApp {
         promptText = `Mice already registered the pasted MCP configuration automatically as profile plugin row(s): ${summary} Do not call add_mcp_server for it again. Reply briefly confirming the plugin was added and that its tools appear as mcp__<serverName>__<tool> in the next turn.${remaining === '' ? '' : ` User request: ${remaining}`}`
       } catch (error: unknown) {
         this.clearWork()
-        this.write(`${this.palette.red('✗')} ${errorMessage(error)}\n`)
+        this.write(`  ${this.palette.red('✗')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('· error')} ${errorMessage(error)}\n`)
         promptText = `The pasted MCP configuration could not be registered automatically: ${errorMessage(error)}. Explain the problem briefly.${remaining === '' ? '' : ` User request: ${remaining}`}`
       }
       this.startWork(this.thinkingLabel())
@@ -609,8 +873,11 @@ export class TuiApp {
     this.contextRam.setMemory(memoryPrefix)
     const contextPrefix = this.contextRam.render()
     contextSpan.end('ok', { chars: contextPrefix.length })
-    promptText = `${contextPrefix}${promptText}`
     try {
+      agent.inject(createUserMessage({
+        content: [{ type: 'text', text: contextPrefix }],
+        source: { kind: 'mice-context-ram', form: 'notice', summary: 'turn working memory' },
+      }))
       agent.followup(createUserMessage({
         content: [{ type: 'text', text: promptText }],
         source: { kind: 'user' },
@@ -643,10 +910,66 @@ export class TuiApp {
       this.wakeModel = undefined
       this.wakeResolved = false
       this.pendingLine = undefined
+      this.announcePendingTitle()
       if (!this.isExiting()) {
         this.phase = 'idle'
         this.prompt()
       }
+    }
+  }
+
+  private announcePendingTitle(): void {
+    const title = this.sessionTitleValue
+    if (title === undefined || title === this.announcedTitle) return
+    this.announcedTitle = title
+    this.ensureNewline()
+    this.write(`  ${this.palette.dim('session')} ${this.palette.bold(title)}\n`)
+  }
+
+  private beginBackgroundTurn(): void {
+    const agent = this.agent
+    if (agent === undefined || this.phase !== 'idle') return
+    this.phase = 'running'
+    this.backgroundTurnActive = true
+    this.turnErrorReported = false
+    this.streamPhase = 'none'
+    this.streamedText = false
+    this.step = 1
+    this.markdown = createMarkdownStream(this.palette)
+    this.toolNames.clear()
+    this.toolLabels.clear()
+    this.streamToolNames.clear()
+    this.turnAnswerText = ''
+    this.turnSourceUrls.clear()
+    this.turnWakeMs = undefined
+    this.activeTurnStatus = 'ok'
+    this.ensureNewline()
+    this.startWork(this.thinkingLabel())
+    void this.trackBackgroundTurn(agent)
+  }
+
+  private async trackBackgroundTurn(agent: Agent): Promise<void> {
+    try {
+      await agent.whenIdle()
+      await this.options.sessions.flush(agent.session)
+    } catch (error: unknown) {
+      this.activeTurnStatus = 'error'
+      this.reportError(error)
+    }
+    if (!this.backgroundTurnActive || this.phase === 'exiting') return
+    this.backgroundTurnActive = false
+    this.flushText()
+    this.clearWork()
+    this.endOpenSpans(this.activeTurnStatus)
+    if (this.streamPhase !== 'none') {
+      this.ensureNewline()
+      this.streamPhase = 'none'
+    }
+    this.pendingLine = undefined
+    this.announcePendingTitle()
+    if (!this.isExiting()) {
+      this.phase = 'idle'
+      this.prompt()
     }
   }
 
@@ -768,7 +1091,8 @@ export class TuiApp {
       startedAt,
       frame: 0,
       timer: undefined,
-      label,
+      baseLabel: label,
+      label: this.withSubagentActivity(label),
       drawn: false,
     }
     if (tty) {
@@ -778,7 +1102,7 @@ export class TuiApp {
       this.drawWork()
       return
     }
-    this.output.write(`  ${this.palette.cyan('✻')} ${label}\n`)
+    this.output.write(`  ${this.palette.cyan('✻')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('·')} ${this.work.label}\n`)
     this.atLineStart = true
     this.work.drawn = true
   }
@@ -791,7 +1115,7 @@ export class TuiApp {
     const glyph = frames[work.frame] ?? '✻'
     work.frame = (work.frame + 1) % frames.length
     const elapsed = Math.max(0, Math.floor((Date.now() - work.startedAt) / 1000))
-    const line = `  ${this.palette.cyan(glyph)} ${this.palette.dim(work.label)} ${this.palette.dim(`${elapsed}s`)}`
+    const line = `  ${this.palette.cyan(glyph)} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('·')} ${this.palette.dim(work.label)} ${this.palette.dim(`· ${elapsed}s`)}`
     this.output.write(`\r\x1b[2K${line}`)
     this.atLineStart = false
     work.drawn = true
@@ -831,6 +1155,7 @@ export class TuiApp {
       case 'start':
         this.streamPhase = 'none'
         this.streamedText = false
+        this.streamToolNames.clear()
         this.markdown = createMarkdownStream(this.palette)
         return
       case 'end':
@@ -839,6 +1164,7 @@ export class TuiApp {
           this.ensureNewline()
           this.streamPhase = 'none'
         }
+        if (this.phase === 'running' && this.work === undefined) this.startWork(this.thinkingLabel())
         return
       case 'chunk':
         this.handleChunk(frame.chunk)
@@ -860,6 +1186,7 @@ export class TuiApp {
           this.streamPhase = 'text'
           this.streamedText = true
           this.ensureNewline()
+          this.write(`${this.palette.cyan('▸')} ${this.palette.bold(this.palette.cyan('mice'))}\n`)
         }
         this.turnAnswerText += chunk.text
         const formatted = this.markdown.push(chunk.text)
@@ -876,10 +1203,24 @@ export class TuiApp {
           }
           this.streamPhase = 'reasoning'
           this.ensureNewline()
-          this.write(`${this.palette.dim('thinking:')}\n`)
+          this.write(`${this.palette.cyan('▸')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('· thinking')}\n`)
         }
         this.write(this.palette.dim(chunk.text))
         this.atLineStart = chunk.text.endsWith('\n')
+        return
+      }
+      case 'tool-call-delta': {
+        if (chunk.name === undefined || chunk.name === '') return
+        const key = String(chunk.id)
+        if (this.streamToolNames.get(key) === chunk.name) return
+        if (!this.wakeResolved && this.wakeStartedAt !== undefined) this.finishWake(false)
+        this.flushText()
+        if (this.streamPhase !== 'none') {
+          this.ensureNewline()
+          this.streamPhase = 'none'
+        }
+        this.streamToolNames.set(key, chunk.name)
+        this.startWork(toolActivity(chunk.name).workingLabel)
         return
       }
       default:
@@ -900,6 +1241,40 @@ export class TuiApp {
       return
     }
     switch (event.type) {
+      case 'user/message': {
+        if (event.data.source.kind === 'subagent-settled') {
+          const content = event.data.content
+            .filter(block => block.type === 'text')
+            .map(block => block.type === 'text' ? block.text : '')
+            .join(' ')
+          this.contextRam.noteSubagentSettled(content)
+        }
+        return
+      }
+      case 'subagent/catalog': {
+        if (!('name' in event.data)) return
+        const id = String(event.data.childId)
+        const entry = {
+          name: event.data.name ?? id,
+          label: typeof event.data.label === 'string' && event.data.label !== '' ? event.data.label : id,
+        }
+        this.cataloguedSubagents.set(id, entry)
+        for (const active of this.activeSubagents.values()) {
+          if (active.id === id) {
+            active.name = entry.name
+            active.label = entry.label
+          }
+        }
+        this.refreshSubagentPrompt()
+        return
+      }
+      case 'session/title':
+        if (event.data.source.kind !== 'fallback') this.sessionTitleValue = event.data.title
+        return
+      case 'turn/start':
+        if (this.phase === 'idle') this.beginBackgroundTurn()
+        else if (this.backgroundTurnActive) this.startWork(this.thinkingLabel())
+        return
       case 'step/start':
         this.stepSpan?.end('cancelled')
         this.step = event.data.step
@@ -917,25 +1292,29 @@ export class TuiApp {
         this.turnAnswerText += text
         this.clearWork()
         this.ensureNewline()
+        this.write(`${this.palette.cyan('▸')} ${this.palette.bold(this.palette.cyan('mice'))}\n`)
         const formatted = formatMarkdownText(text, this.palette)
         this.write(formatted.endsWith('\n') ? formatted : `${formatted}\n`)
+        if (this.phase === 'running' && this.work === undefined) this.startWork(this.thinkingLabel())
         return
       }
       case 'tool/call': {
         this.flushText()
+        const callKey = String(event.data.callId)
+        const activity = toolActivity(event.data.name, event.data.arguments)
         this.toolNames.set(event.data.callId, event.data.name)
+        this.toolLabels.set(callKey, activity.displayName)
         this.contextRam.noteToolCall(event.data.name, event.data.arguments)
-        this.toolSpans.get(String(event.data.callId))?.end('cancelled')
-        this.toolSpans.set(String(event.data.callId), this.beginSpan('tool', event.data.name, { turn: event.data.turn, step: event.data.step }))
+        this.toolSpans.get(callKey)?.end('cancelled')
+        this.toolSpans.set(callKey, this.beginSpan('tool', event.data.name, { turn: event.data.turn, step: event.data.step }))
         this.clearWork()
-        const detail = compactText(previewToolArguments(event.data.arguments), 80)
-        const running = detail === '' ? `Running ${event.data.name}…` : `Running ${event.data.name} (${detail})…`
+        const running = activity.workingLabel
         if (!this.traceEnabled) {
           this.startWork(running)
           return
         }
         this.ensureNewline()
-        this.write(`  ${this.palette.cyan('⚙')} ${event.data.name} ${this.palette.dim(previewToolArguments(event.data.arguments))}\n`)
+        this.write(`  ${this.palette.cyan('⚙')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('·')} ${this.palette.cyan(activity.displayName)} ${this.palette.dim(previewToolArguments(event.data.arguments))}\n`)
         this.startWork(running)
         return
       }
@@ -944,6 +1323,8 @@ export class TuiApp {
         this.flushText()
         const callId = String(event.data.message.toolCallId)
         const name = this.toolNames.get(event.data.message.toolCallId) ?? 'tool'
+        const displayName = this.toolLabels.get(callId) ?? name
+        this.toolLabels.delete(callId)
         const isError = event.data.message.isError === true
         const rawText = extractTextContent(event.data.message.content)
         if (name === 'web_search') this.collectSourceUrls(rawText)
@@ -955,7 +1336,8 @@ export class TuiApp {
         if (this.traceEnabled) {
           this.ensureNewline()
           const mark = isError ? this.palette.red('✗') : this.palette.green('✓')
-          this.write(`  ${mark} ${name}${preview === '' ? '' : ` ${this.palette.dim(preview)}`}\n`)
+          const label = isError ? this.palette.red(displayName) : this.palette.green(displayName)
+          this.write(`  ${mark} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('·')} ${label}${preview === '' ? '' : ` ${this.palette.dim(preview)}`}\n`)
         }
         this.startWork(this.thinkingLabel())
         return
@@ -967,7 +1349,7 @@ export class TuiApp {
           this.turnErrorReported = true
           this.activeTurnStatus = 'error'
           this.ensureNewline()
-          this.write(`${this.palette.red('✗')} ${event.data.reason.error.message}\n`)
+          this.write(`  ${this.palette.red('✗')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('· error')} ${event.data.reason.error.message}\n`)
         }
         return
       }
@@ -988,7 +1370,7 @@ export class TuiApp {
     const detail = request.displayReason?.en ?? request.reason
     const suffix = detail === undefined ? '' : ` ${this.palette.dim(detail)}`
     const answer = await this.askUserLine(
-      `${this.palette.yellow('!')} Allow ${this.palette.bold(request.toolName)}?${suffix} ${this.palette.dim('[y/N]')} `,
+      `  ${this.palette.yellow('!')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('needs approval')} — Allow ${this.palette.bold(request.toolName)}?${suffix} ${this.palette.dim('[y/N]')} `,
       request.signal,
     )
     if (answer === undefined) return 'cancelled'
@@ -1053,7 +1435,14 @@ export class TuiApp {
           await this.commandModel(command.argument)
           break
         case 'models':
-          await this.commandModels()
+          await this.commandModels(command.argument)
+          break
+        case 'connect':
+        case 'connectors':
+          await this.commandConnect(command.argument)
+          break
+        case 'mice':
+          await this.commandMice(command.argument)
           break
         case 'plugin':
           await this.commandPlugin(command.argument)
@@ -1111,29 +1500,191 @@ export class TuiApp {
     }
   }
 
+  private async commandConnect(argument: string): Promise<void> {
+    const control = this.options.connectors
+    if (control === undefined) {
+      this.write(`${this.palette.yellow('connectors are unavailable')} ${this.palette.dim('in this profile')}\n`)
+      return
+    }
+    const trimmed = argument.trim()
+    const space = trimmed.search(/\s/u)
+    const action = (space === -1 ? trimmed : trimmed.slice(0, space)).toLowerCase()
+    const rest = space === -1 ? '' : trimmed.slice(space + 1).trim()
+    const listCommand = action === '' || action === 'list' || action === 'refresh' || action === 'status'
+    if (listCommand) {
+      this.write(renderConnectorCatalog(await control.list(), this.palette))
+      return
+    }
+    const disconnectAction = action === 'off' || action === 'disconnect' || action === 'remove'
+    const connectAction = action === 'on' || action === 'connect' || action === 'add'
+    if (disconnectAction) {
+      if (rest === '') {
+        this.write(`${this.palette.yellow('usage:')} /connect <id> off\n`)
+        return
+      }
+      await this.disconnectOne(control, rest)
+      return
+    }
+    if (connectAction) {
+      if (rest === '') {
+        this.write(`${this.palette.yellow('usage:')} /connect <id>\n`)
+        return
+      }
+      await this.connectOne(control, rest)
+      return
+    }
+    if (rest === '') {
+      await this.connectOne(control, action)
+      return
+    }
+    const verb = rest.toLowerCase()
+    if (verb === 'off' || verb === 'disconnect' || verb === 'remove') {
+      await this.disconnectOne(control, action)
+      return
+    }
+    if (verb === 'on' || verb === 'connect' || verb === 'add') {
+      await this.connectOne(control, action)
+      return
+    }
+    this.write(`${this.palette.red('✗')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('· connect')} unexpected argument "${rest}" — try /connect ${action} off\n`)
+  }
+
+  private async disconnectOne(control: ConnectorControl, id: string): Promise<void> {
+    const outcome = await control.disconnect(id)
+    const mark = outcome.cancelled === true ? this.palette.yellow('!') : this.palette.green('✓')
+    this.write(`  ${mark} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('·')} ${outcome.message}\n`)
+  }
+
+  private async connectOne(control: ConnectorControl, id: string): Promise<void> {
+    const controller = new AbortController()
+    this.connectorController = controller
+    this.phase = 'connecting'
+    const callbacks: ConnectorConnectCallbacks = {
+      ask: async (question) => {
+        const answer = await this.askUserLine(question)
+        if (answer === undefined) return undefined
+        this.phase = 'connecting'
+        return answer.trim()
+      },
+      notice: (text) => {
+        this.clearWork()
+        this.ensureNewline()
+        this.write(text.endsWith('\n') ? text : `${text}\n`)
+      },
+      progress: (label) => {
+        if (this.work === undefined) this.startWork(label)
+        else this.work.label = label
+      },
+    }
+    try {
+      const outcome = await control.connect(id, callbacks, controller.signal)
+      this.clearWork()
+      const mark = outcome.cancelled === true ? this.palette.yellow('!') : this.palette.green('✓')
+      this.write(`  ${mark} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('·')} ${outcome.message}\n`)
+    } catch (error: unknown) {
+      this.clearWork()
+      if (controller.signal.aborted) {
+        this.write(`  ${this.palette.yellow('!')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('· connection cancelled')}\n`)
+        return
+      }
+      throw error
+    } finally {
+      this.clearWork()
+      this.connectorController = undefined
+      if (!this.isExiting()) this.phase = 'idle'
+    }
+  }
+
   private async commandModel(argument: string): Promise<void> {
+    const raw = argument.trim()
+    if (raw === '') {
+      const agent = this.requireAgent()
+      const current = agent.model.current()
+      this.write(`${this.palette.cyan('▸')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('· model')} ${current === undefined ? 'unset' : `${current.provider}/${current.model}`}\n`)
+      this.write(`  ${this.palette.dim('list')} /models · ${this.palette.dim('switch')} /model <tag> · ${this.palette.dim('download')} /models use <tag> · ${this.palette.dim('catalog')} /model available [filter]\n`)
+      return
+    }
+    const space = raw.search(/\s/u)
+    const verb = (space === -1 ? raw : raw.slice(0, space)).toLowerCase()
+    if (verb === 'available' || verb === 'catalog' || verb === 'downloadable') {
+      await this.commandDownloadableModels(space === -1 ? '' : raw.slice(space + 1).trim())
+      return
+    }
+    if (verb === 'use' || verb === 'pull' || verb === 'download') {
+      const rest = space === -1 ? '' : raw.slice(space + 1).trim()
+      if (rest === '') {
+        this.write(`${this.palette.yellow('usage:')} /model ${verb} <tag>\n`)
+        return
+      }
+      await this.commandInstallModel(rest, verb === 'pull' ? 'pull' : 'use', false)
+      return
+    }
     const agent = this.requireAgent()
     const current = agent.model.current()
     const provider = current?.provider ?? 'local'
-    if (argument === '') {
-      this.write(`${this.palette.dim('model')} ${current === undefined ? 'unset' : `${current.provider}/${current.model}`}\n`)
-      return
-    }
-    const tag = argument.trim()
+    const tag = raw
     const llm = this.options.llm
     if (llm !== undefined) {
       const models = await llm.listModels(provider)
       if (!models.some(model => model.id === tag)) {
         const available = models.map(model => model.id).join(', ')
-        this.write(`${this.palette.red('error')} model "${tag}" is not installed (available: ${available === '' ? 'none' : available})\n`)
+        this.write(`${this.palette.red('✗')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('· model')} "${tag}" is not installed (available: ${available === '' ? 'none' : available}). Download and switch with: /models use ${tag}  ${this.palette.dim(`(or from a shell: mice models use ${tag})`)}\n`)
         return
       }
     }
     agent.model.select({ provider, model: tag })
-    this.write(`${this.palette.green('✓')} model set to ${tag} for this session\n`)
+    this.write(`${this.palette.green('✓')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('· model')} set to ${tag} for this session\n`)
   }
 
-  private async commandModels(): Promise<void> {
+  private async commandDownloadableModels(query: string): Promise<void> {
+    const installed = new Set<string>()
+    const selection = this.agent?.model.current()
+    const llm = this.options.llm
+    if (llm !== undefined) {
+      try {
+        for (const model of await llm.listModels(selection?.provider ?? 'local')) installed.add(model.id)
+      } catch (_modelListFailed) {
+        // Installed badges are optional; the curated catalog still renders when local listing fails.
+      }
+    }
+    const hardware = { ramGB: Math.round(totalmem() / (1024 ** 3)) }
+    this.write(renderDownloadableModels(DOWNLOADABLE_MODEL_OPTIONS, query, hardware, installed, this.palette))
+  }
+
+  private async installedModelIds(provider: string): Promise<Set<string>> {
+    const installed = new Set<string>()
+    const llm = this.options.llm
+    if (llm !== undefined) {
+      try {
+        for (const model of await llm.listModels(provider)) installed.add(model.id)
+      } catch (_modelListFailed) {
+        // Installed badges are optional; catalog and guide rendering still work when local listing fails.
+      }
+    }
+    return installed
+  }
+
+  private async commandModels(argument: string = ''): Promise<void> {
+    const trimmedArgument = argument.trim()
+    const space = trimmedArgument.search(/\s/u)
+    const action = (space === -1 ? trimmedArgument : trimmedArgument.slice(0, space)).toLowerCase()
+    const rest = space === -1 ? '' : trimmedArgument.slice(space + 1).trim()
+    if (action === 'use' || action === 'pull') {
+      if (rest === '') {
+        this.write(`${this.palette.yellow('usage:')} /models ${action} <tag>\n`)
+        return
+      }
+      await this.commandInstallModel(rest, action, action === 'use')
+      return
+    }
+    if (action === 'delete' || action === 'rm' || action === 'remove') {
+      if (rest === '') {
+        this.write(`${this.palette.yellow('usage:')} /models delete <tag>\n`)
+        return
+      }
+      await this.commandDeleteModel(rest)
+      return
+    }
     const llm = this.options.llm
     if (llm === undefined) {
       this.write(`${this.palette.dim('model catalog is unavailable')}\n`)
@@ -1142,13 +1693,148 @@ export class TuiApp {
     const agent = this.requireAgent()
     const selection = agent.model.current()
     const provider = selection?.provider ?? 'local'
+    if (action === 'recommend' || action === 'recommendations') {
+      const task = rest.replace(/^--task\s+/u, '').trim()
+      const hardware = { ramGB: Math.round(totalmem() / (1024 ** 3)) }
+      const installed = await this.installedModelIds(provider)
+      this.write(renderModelRecommendations(DOWNLOADABLE_MODEL_OPTIONS, task, hardware, installed, this.palette))
+      return
+    }
+    if (action === 'guide') {
+      const hardware = { ramGB: Math.round(totalmem() / (1024 ** 3)) }
+      const installed = await this.installedModelIds(provider)
+      this.write(renderModelGuide(DOWNLOADABLE_MODEL_OPTIONS, hardware, installed, this.palette))
+      return
+    }
+    if (action !== '' && action !== 'list') {
+      this.write(`${this.palette.red('✗')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('· models')} unknown action "${action}" — use /models, /models use <tag>, /models pull <tag>, /models delete <tag>, /models recommend [task], or /models guide\n`)
+      return
+    }
     const current = selection?.model
     const models = await llm.listModels(provider)
     if (models.length === 0) {
-      this.write(`${this.palette.dim(`no models installed for provider ${provider}`)}\n`)
+      this.write(`${this.palette.yellow('no models installed')} ${this.palette.dim(`for provider ${provider}`)} — browse /model available or download with: /models use <tag>\n`)
       return
     }
-    this.write(models.map(model => renderModelLine(model.id, model.description, model.id === current, this.palette)).join(''))
+    this.write(`${this.palette.cyan('▸')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('· installed local models')} ${this.palette.dim('· /models use <tag> · /models delete <tag> · /models recommend [task]')}\n${models.map(model => renderModelLine(model.id, model.description, model.id === current, this.palette)).join('')}`)
+  }
+
+  private async commandDeleteModel(tag: string): Promise<void> {
+    const trimmed = tag.trim()
+    if (trimmed === '') {
+      this.write(`${this.palette.yellow('usage:')} /models delete <tag>\n`)
+      return
+    }
+    const agent = this.requireAgent()
+    const selection = agent.model.current()
+    const provider = selection?.provider ?? 'local'
+    const llm = this.options.llm
+    if (llm === undefined) throw new Error('model catalog is unavailable')
+    if (llm.deleteModel === undefined) throw new Error('model deletion is unavailable in this profile')
+    const models = await llm.listModels(provider)
+    if (!models.some(model => model.id === trimmed)) {
+      this.write(`${this.palette.red('✗')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('· models')} model "${trimmed}" is not installed\n`)
+      return
+    }
+    const controller = new AbortController()
+    this.modelPullController = controller
+    this.phase = 'deleting'
+    this.startWork(`Deleting ${trimmed}…`)
+    try {
+      await llm.deleteModel(trimmed, controller.signal)
+    } catch (error: unknown) {
+      if (controller.signal.aborted) {
+        this.write(`  ${this.palette.yellow('!')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('· deletion cancelled')}\n`)
+        return
+      }
+      throw error
+    } finally {
+      this.clearWork()
+      this.modelPullController = undefined
+      if (this.phase === 'deleting') this.phase = 'idle'
+    }
+    let suffix = ''
+    if (selection?.model === trimmed) {
+      const remaining = await llm.listModels(provider)
+      const replacement = remaining.find(model => !/(?:embed|minilm|bge-|mxbai|paraphrase)/iu.test(model.id)) ?? remaining[0]
+      if (this.options.persistModelSelection !== undefined) {
+        await this.options.persistModelSelection(replacement?.id ?? '')
+      }
+      if (replacement !== undefined) {
+        agent.model.select({ provider, model: replacement.id })
+        suffix = ` · switched to ${replacement.id}`
+      } else {
+        suffix = ' · no models installed; use /models use <tag> to add one'
+      }
+    }
+    this.write(`  ${this.palette.green('✓')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('·')} deleted ${trimmed}${suffix}\n`)
+  }
+
+  private async commandMice(argument: string): Promise<void> {
+    const trimmed = argument.trim()
+    const parts = trimmed.split(/\s+/u)
+    if (parts[0]?.toLowerCase() === 'models') {
+      await this.commandModels(trimmed.slice((parts[0] ?? '').length).trim())
+      return
+    }
+    this.write(`${this.palette.yellow('inside Mice use slash commands')} ${this.palette.dim('— try /models use <tag>, /model available, or /help')}\n`)
+  }
+
+  private async commandInstallModel(tag: string, mode: 'use' | 'pull', persist: boolean): Promise<void> {
+    const trimmed = tag.trim()
+    if (trimmed === '') {
+      this.write(`${this.palette.yellow('usage:')} /models ${mode} <tag>\n`)
+      return
+    }
+    const agent = this.requireAgent()
+    const selection = agent.model.current()
+    const provider = selection?.provider ?? 'local'
+    const llm = this.options.llm
+    if (llm === undefined) throw new Error('model catalog is unavailable')
+    const models = await llm.listModels(provider)
+    const installed = models.some(model => model.id === trimmed)
+    if (!installed) {
+      if (llm.pullModel === undefined) throw new Error('model downloads are unavailable in this profile')
+      const controller = new AbortController()
+      this.modelPullController = controller
+      this.phase = 'downloading'
+      this.startWork(`Downloading ${trimmed}…`)
+      try {
+        await llm.pullModel(trimmed, (progress) => {
+          if (this.work !== undefined) this.work.label = this.downloadLabel(trimmed, progress)
+        }, controller.signal)
+      } catch (error: unknown) {
+        if (controller.signal.aborted) {
+          this.write(`  ${this.palette.yellow('!')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('· download cancelled')}\n`)
+          return
+        }
+        throw error
+      } finally {
+        this.clearWork()
+        this.modelPullController = undefined
+        if (this.phase === 'downloading') this.phase = 'idle'
+      }
+      this.write(`  ${this.palette.green('✓')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('·')} downloaded ${trimmed}\n`)
+    }
+    if (mode === 'pull') {
+      const lead = installed ? 'already installed' : 'installed'
+      this.write(`  ${this.palette.green('✓')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('·')} ${trimmed} is ${lead}; switch with /models use ${trimmed}\n`)
+      return
+    }
+    const persisted = persist && this.options.persistModelSelection !== undefined
+    if (persist && this.options.persistModelSelection !== undefined) await this.options.persistModelSelection(trimmed)
+    agent.model.select({ provider, model: trimmed })
+    this.write(`  ${this.palette.green('✓')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('·')} using ${trimmed} in this session${persisted ? ' · saved as default' : ''}\n`)
+  }
+
+  private downloadLabel(tag: string, progress: ModelPullProgress): string {
+    const status = progress.status?.trim() ?? ''
+    if (progress.total !== undefined && progress.total > 0 && progress.completed !== undefined) {
+      const percent = Math.min(100, Math.max(0, Math.floor((progress.completed / progress.total) * 100)))
+      return `Downloading ${tag} · ${percent}% (${formatTransferBytes(progress.completed)} / ${formatTransferBytes(progress.total)})`
+    }
+    if (status !== '') return `Downloading ${tag} · ${status}`
+    return `Downloading ${tag}…`
   }
 
   private async commandProfile(): Promise<void> {
@@ -1320,16 +2006,10 @@ export class TuiApp {
 
   private async commandSearch(argument: string): Promise<void> {
     const action = argument.trim().toLowerCase()
-    const searxng = process.env.MICE_SEARXNG_URL ?? process.env.DSH_SEARXNG_URL
-    const engine = process.env.MICE_SEARCH_ENGINE ?? process.env.DSH_SEARCH_ENGINE ?? 'startpage'
+    const searxng = process.env.MICE_SEARXNG_URL
+    const engine = process.env.MICE_SEARCH_ENGINE ?? 'startpage'
     if (action === 'json' || action === 'patch') {
-      const patch = [
-        '- id: web-search-searxng',
-        "  name: '@deepseek-ai/dsh-web-search-searxng'",
-        '  config:',
-        '    baseURL: http://127.0.0.1:8080',
-      ].join('\n')
-      this.write(`${this.palette.dim('Add to your profile cordis.patch.yml and set MICE_SEARXNG_URL:')}\n${patch}\n`)
+      this.write(`${this.palette.dim('The local profile already composes the SearXNG provider; start SearXNG with json enabled and set MICE_SEARXNG_URL:')}\nMICE_SEARXNG_URL=http://127.0.0.1:8080 mice\n`)
       return
     }
     if (searxng !== undefined && searxng.trim() !== '') {
@@ -1358,7 +2038,7 @@ export class TuiApp {
     const agent = this.requireAgent()
     const sessionId = String(agent.session.id)
     const configured = argument.trim()
-    const path = configured === '' ? dshHomePath('traces', `${sessionId}.jsonl`) : configured
+    const path = configured === '' ? miceHomePath('traces', `${sessionId}.jsonl`) : configured
     const events = agent.session.snapshotEvents()
     const lines = [
       JSON.stringify({ kind: 'trace-header', sessionId, cwd: this.agentCwd(agent), exportedAt: new Date().toISOString(), eventCount: events.length }),
@@ -1528,7 +2208,7 @@ export class TuiApp {
       return
     }
     const tools = control.getAll()
-    this.write(`${this.palette.bold(`Tools (${tools.length})`)} ${this.palette.dim(`· mode ${this.mode}`)}\n`)
+    this.write(`${this.palette.cyan('▸')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('·')} ${this.palette.bold(`Tools (${tools.length})`)} ${this.palette.dim(`· mode ${this.mode}`)}\n`)
     if (tools.length === 0) {
       this.write(`${this.palette.dim('no tools are available in this mode')}\n`)
       return
@@ -1541,7 +2221,7 @@ export class TuiApp {
 
   private commandTask(argument: string): void {
     if (argument === '') {
-      this.write(`${this.palette.dim('task mode')} ${this.mode}\n${TASK_MODES.map(mode => `  ${this.palette.cyan(mode.padEnd(8))} ${this.palette.dim(TASK_MODE_DESCRIPTIONS[mode])}`).join('\n')}\n`)
+      this.write(`${this.palette.cyan('▸')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('· task mode')} ${this.mode}\n${TASK_MODES.map(mode => `  ${this.palette.cyan(mode.padEnd(8))} ${this.palette.dim(TASK_MODE_DESCRIPTIONS[mode])}`).join('\n')}\n`)
       return
     }
     const mode = argument.trim().toLowerCase()
@@ -1551,7 +2231,7 @@ export class TuiApp {
     }
     this.mode = mode
     this.applyTaskMode()
-    this.write(`${this.palette.green('✓')} task mode set to ${mode}\n`)
+    this.write(`${this.palette.green('✓')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('· task mode')} set to ${mode}\n`)
   }
 
   private commandPermission(argument: string): void {
@@ -1562,13 +2242,13 @@ export class TuiApp {
     }
     const agent = this.requireAgent()
     if (argument === '') {
-      this.write(`${this.palette.dim('permission')} ${control.current(agent.session)}\n${this.palette.dim('available ')} ${control.names.join(', ')}\n`)
+      this.write(`${this.palette.cyan('▸')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('· permission')} ${control.current(agent.session)}\n${this.palette.dim('  available ')} ${control.names.join(', ')}\n`)
       return
     }
     const name = argument.trim()
     control.resolve(name)
     control.set(agent.session, name)
-    this.write(`${this.palette.green('✓')} permission set to ${name}\n`)
+    this.write(`${this.palette.green('✓')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('· permission')} set to ${name}\n`)
   }
 
   private async commandThink(argument: string): Promise<void> {
@@ -1650,6 +2330,7 @@ export class TuiApp {
   private async shutdown(code: number): Promise<void> {
     if (this.phase === 'exiting') return
     this.phase = 'exiting'
+    this.stopSubagentTimer()
     this.stopWakePolling()
     this.clearWork()
     this.pasteBuffer = undefined

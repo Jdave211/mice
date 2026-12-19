@@ -18,7 +18,7 @@ The pi-ai dependency changes from 1.3.0 to 1.8.0. Its catalog removes 310 chat m
 | `google` | `gemini-2.5-computer-use-preview-10-2025`, `gemini-3.1-flash-lite-image`, `gemini-3.1-flash-lite-preview`, `gemini-3.1-flash-live-preview` |
 | `anthropic` | `claude-sonnet-4-5`, `claude-sonnet-4-5-20250929` |
 | `groq` | `llama-3.1-8b-instant`, `llama-3.3-70b-versatile`, `qwen/qwen3.6-27b` |
-| `qwen-token-plan`, `qwen-token-plan-cn` | `deepseek-v3.2`, `deepseek-v4-flash` |
+| `qwen-token-plan`, `qwen-token-plan-cn` | `compat-v3.2`, `compat-v4-flash` |
 | `ant-ling` | `Ling-2.6-1T`, `Ling-2.6-flash`, `Ring-2.6-1T` |
 | `xiaomi` and its token-plan routes | `mimo-v2.5`, `mimo-v2.5-pro`, `mimo-v2.5-pro-ultraspeed` |
 

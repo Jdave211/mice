@@ -3,31 +3,42 @@
  * (default `local`) backed by the local Ollama HTTP API, discovers installed
  * models dynamically, and offers model-management helpers for the local
  * profile commands.
- * @module @deepseek-ai/dsh-llm-ollama
+ * @module @mice-ai/mice-llm-ollama
  */
 
 import { totalmem } from 'node:os'
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type {} from '@deepseek-ai/dsh-attachment'
-import type {} from '@deepseek-ai/dsh-llm'
-import type {} from '@deepseek-ai/dsh-tools'
-import type {} from '@deepseek-ai/dsh-agent'
+import type { Context } from '@mice-ai/cordis'
+import z from '@mice-ai/schemastery'
+import type {} from '@mice-ai/mice-attachment'
+import type {} from '@mice-ai/mice-llm'
+import type {} from '@mice-ai/mice-tools'
+import type {} from '@mice-ai/mice-agent'
 import { OllamaAdapter } from './adapter.ts'
 import { normalizeOllamaBaseURL } from './client.ts'
 import { deriveModelProfile } from './model-profile.ts'
+import { pickInstalledModel } from './selection.ts'
 
 export {
   OllamaClient,
   OllamaRequestError,
   normalizeOllamaBaseURL,
 } from './client.ts'
+export type { OllamaClientOptions } from './client.ts'
+export {
+  ensureOllamaServer,
+  isLoopbackOllamaBaseURL,
+  isOllamaAutoStartEnabled,
+  ollamaServeEnvironment,
+  resolveOllamaBinary,
+} from './server.ts'
+export type { EnsureOllamaServerOptions, OllamaServerStatus } from './server.ts'
 export type { OllamaModelTag, OllamaPullProgress, OllamaShow } from './client.ts'
 export { OllamaAdapter } from './adapter.ts'
 export { deriveModelProfile } from './model-profile.ts'
 export type { ModelCategory, ModelProfile, ModelProfileHardware, ModelSizeTier, ToolCallMode } from './model-profile.ts'
 export type { OllamaAdapterOptions } from './adapter.ts'
 export {
+  pickInstalledModel,
   readLocalModelSelection,
   writeLocalModelSelection,
 } from './selection.ts'
@@ -43,7 +54,7 @@ export const inject = ['llm']
 export interface Config {
   /** Provider route key. Defaults to `local`. */
   provider?: string
-  /** Ollama root (without `/api`). Defaults to `$DSH_OLLAMA_URL`, then `$DSH_LOCAL_BASE_URL`, then `http://127.0.0.1:11434`. */
+  /** Ollama root (without `/api`). Defaults to `$MICE_OLLAMA_URL`, then `$MICE_LOCAL_BASE_URL`, then `http://127.0.0.1:11434`. */
   baseURL?: string
   /** Fallback context window when `/api/show` reports none. Defaults to 32768. */
   contextWindow?: number
@@ -51,6 +62,8 @@ export interface Config {
   maxTokens?: number
   /** Request thinking output from models that support it; omission keeps Ollama's default. */
   think?: boolean
+  /** Automatically start a loopback Ollama server when unreachable; defaults to `MICE_OLLAMA_AUTOSTART` or true. */
+  autoStart?: boolean
   /** Maximum tool calls executed per assistant response. Defaults to 1. */
   maxToolCallsPerStep?: number
   /** Ollama keep_alive duration sent with chat requests. Defaults to `15m`. */
@@ -63,14 +76,15 @@ export const Config: z<Config> = z.object({
   contextWindow: z.number().default(32768),
   maxTokens: z.number().default(4096),
   think: z.boolean(),
+  autoStart: z.boolean().default(true),
   maxToolCallsPerStep: z.number().default(1),
   keepAlive: z.string().default('15m'),
 })
 
 function resolveBaseURL(configBaseURL: string | undefined): string {
   const raw = configBaseURL
-    ?? process.env.DSH_OLLAMA_URL
-    ?? process.env.DSH_LOCAL_BASE_URL
+    ?? process.env.MICE_OLLAMA_URL
+    ?? process.env.MICE_LOCAL_BASE_URL
     ?? 'http://127.0.0.1:11434'
   return normalizeOllamaBaseURL(raw)
 }
@@ -100,6 +114,7 @@ export function apply(ctx: Context, config: Config): void {
     contextWindow,
     maxTokens,
     ...(config.think === undefined ? {} : { think: config.think }),
+    ...(config.autoStart === undefined ? {} : { autoStart: config.autoStart }),
     maxToolCallsPerStep,
     keepAlive,
     ...(attachments === undefined ? {} : { attachments }),
@@ -110,7 +125,15 @@ export function apply(ctx: Context, config: Config): void {
   ctx.inject(['tools'], (child) => {
     child.effect(() => {
       const stop = child.on('agent/created', async ({ agent }) => {
-        const selection = agent.model.current()
+        let selection = agent.model.current()
+        if (selection?.provider === provider && selection.model.trim() === '') {
+          const installed = pickInstalledModel(await adapter.listModels(provider))
+          if (installed === undefined) {
+            throw new Error('no local Ollama model is installed; run `mice models use qwen3.5:4b` to download and select one')
+          }
+          agent.model.select({ ...selection, model: installed })
+          selection = agent.model.current()
+        }
         if (selection?.provider !== provider) return
         let show: Awaited<ReturnType<typeof adapter.showMetadata>>
         try {

@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-10-29-shipped-fs-mutation-defaults.md
 /agent-note-shipped-filesystem-mutation-defaults:
-  en: ca322529f759f46a
-  zh: a8881e2284631255
+  en: 72c1c78839f2df41
+  zh: e6cc2353e56ad8ae
 /agent-note-shipped-filesystem-mutation-defaults/problem:
-  en: 57dcac3bdbcf1c21
-  zh: f5bf64888e6dd973
+  en: c447bbded9aafb39
+  zh: 9f9ec7468ff65d74
 /agent-note-shipped-filesystem-mutation-defaults/decision:
-  en: 73697cb1201df898
-  zh: 52c57f98f95b7470
+  en: 7b84955263cec4e4
+  zh: d7724d2e7466f039
 /agent-note-shipped-filesystem-mutation-defaults/alternatives-considered:
-  en: 1cd4dcb6033aaf70
-  zh: 2b9472dbebe47b2a
+  en: 9e9cf987ff6193a8
+  zh: e28c25630af259c1
 /agent-note-shipped-filesystem-mutation-defaults/consequences:
-  en: 3def7f0443b41d34
-  zh: 70df709d1fcbe8fa
+  en: f6b79bc33ed13682
+  zh: 814c8b40dad824e2
 /agent-note-shipped-filesystem-mutation-defaults/testing:
   en: 780fb9ea6063404a
   zh: a62ba3e62ec30af8

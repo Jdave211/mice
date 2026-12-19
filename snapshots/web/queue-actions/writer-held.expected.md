@@ -1,7 +1,7 @@
-- alert: This session is already in use, possibly by another running DSH instance (such as dsh web or the desktop app). Quit other running DSH instances and try again.
+- alert: This session is already in use, possibly by another running MICE instance (such as mice web or the desktop app). Quit other running MICE instances and try again.
 - textbox "Message or run a task, / commands, @ files or sessions":
   - paragraph: Queue submission to retry
 - button "Add files or run commands"
 - 'button "Access mode, current: Workspace Write"': Workspace Write
-- button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash
+- button "Select model, current Mice-V4-Flash": Mice-V4-Flash
 - button "Queue message"

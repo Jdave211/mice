@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/core-guidelines/frontend.md
 /f-frontend:
-  en: 7292cbefb8931e00
-  zh: 5a2631d96784a7e4
+  en: 6d3bb4af355e4599
+  zh: 448fd8bced12a2f1
 /f-frontend/f-1-use-css-and-browser-mechanisms-for-layout-and-animation-instead-of-real-time-js-calibration:
   en: 61c6399b05f4f35a
   zh: 89bdfef0ebd1c636
@@ -18,11 +18,11 @@
   en: ac1aa6c2584074b4
   zh: 4e9ffc1a29c91479
 /f-frontend/f-1-use-css-and-browser-mechanisms-for-layout-and-animation-instead-of-real-time-js-calibration/alternative:
-  en: 6bcf12d706cc6275
-  zh: c8409f0579db7813
+  en: 3e34623a201614f1
+  zh: 88a11eb921ac73e3
 /f-frontend/f-1-use-css-and-browser-mechanisms-for-layout-and-animation-instead-of-real-time-js-calibration/exception:
-  en: 40c1da51455d546f
-  zh: 5b89862318489fa0
+  en: 79a0a10acf39aacf
+  zh: 22254dbd9167cabb
 /f-frontend/f-1-use-css-and-browser-mechanisms-for-layout-and-animation-instead-of-real-time-js-calibration/note:
   en: 29af6b0c765e0a12
   zh: 32db61ac8ae63350

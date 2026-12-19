@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-session-format-v0-to-v1",
+  "name": "@mice-ai/mice-session-format-v0-to-v1",
   "description": "Frozen released-v0 Session codec and identity migration to v1",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/session/session-format-v0-to-v1"
   },
   "type": "module",
@@ -29,7 +29,7 @@
     "src"
   ],
   "license": "MIT",
-  "dsh": {
+  "mice": {
     "sessionFormatMigration": {
       "from": 0,
       "to": 1,
@@ -42,15 +42,15 @@
     }
   },
   "dependencies": {
-    "@deepseek-ai/dsh-session-format": "workspace:*",
-    "@deepseek-ai/dsh-util-time": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*"
+    "@mice-ai/mice-session-format": "workspace:*",
+    "@mice-ai/mice-util-time": "workspace:*",
+    "@mice-ai/mice-util-values": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-session": "workspace:*"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/mice-session": "workspace:*"
   }
 }

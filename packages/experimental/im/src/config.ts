@@ -1,5 +1,5 @@
-/** Operator configuration of dsh-im: deployment limits, and the schema of a provided admission rule. */
-import z from '@deepseek-ai/schemastery'
+/** Operator configuration of mice-im: deployment limits, and the schema of a provided admission rule. */
+import z from '@mice-ai/schemastery'
 import type { ImConfig } from './api.ts'
 
 export type { ImConfig, ImSourceConfig, ImSourceDispatch } from './api.ts'
@@ -69,7 +69,7 @@ export const Config = z.object({
     maxHistoryItems: z.natural().min(1).max(200).default(50),
     maxMembers: z.natural().min(1).max(1000).default(200),
     maxMemberPages: z.natural().min(1).max(100).default(10),
-    fileDir: z.string().default('.dsh/im'),
+    fileDir: z.string().default('.mice/im'),
   }),
 })
 

@@ -3,7 +3,7 @@ description: "通过一个提供方无关的服务注册代码托管提供方并
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-experimental-forge
+# @mice-ai/mice-experimental-forge
 
 [English](README.md) | 中文
 
@@ -28,8 +28,8 @@ kind: "package-reference"
 将注册表与至少一个提供方包一起挂载，例如 GitHub 提供方。
 
 ```yaml
-- name: '@deepseek-ai/dsh-experimental-forge'
-- name: '@deepseek-ai/dsh-experimental-forge-github'
+- name: '@mice-ai/mice-experimental-forge'
+- name: '@mice-ai/mice-experimental-forge-github'
 ```
 
 `ctx.forge.register(provider)` 是调用方 fiber 上的 effect，返回异步 disposer，取消并等待该次注册的调用结束。取消后到达的结果会被丢弃。该 disposer 还带有 `replace(provider)`：在一个同步步骤内用同一家族的另一个提供方替换已注册的提供方，供配置在运行期间变化的提供方使用；读取方不会遇到该家族没有提供方的时刻，被替换提供方的调用会被取消，列出其他家族主机的替换会抛错，已注册的提供方继续服务。一个提供方在其 `hosts` 列出的主机上服务一个 forge 家族，并用 `label`（例如 `GitHub`）和 `changeRequestNoun`（`pull-request` 或 `merge-request`）称呼自己；为同一家族注册第二个提供方，或注册一个列出了已注册提供方所列主机（不区分大小写）的提供方，都会抛错。注册、替换与撤销都会发出 `forge/providers-changed`；注册或替换提供方会立即轮询其已有监听。`repositoryFromRemote(url)` 与 `changeRequestFromUrl(url)` 返回服务该 URL 主机的提供方的匹配结果；`describe(forge)` 返回一个家族的 `ForgeDescription`，即它的 `label` 与 `changeRequestNoun`，没有提供方时返回 undefined。`changeRequestUrl(ref)`、`findByHead(repository, branch, signal)` 与 `readiness(repository, signal)` 委托给引用所属 forge 的提供方，没有注册提供方时抛错；`readiness` 只读取 forge 家族与主机（仓库同时给出这两项），报告提供方能否用当前凭据访问该主机；无法登录时还在 `signIn` 中给出让用户登录的 shell 命令。
@@ -50,7 +50,7 @@ kind: "package-reference"
 
 `fetchChecks(ref, signal)` 按需读取单个变更请求的完整检查，使用独立的 `fetchTimeoutMs` 时限，不占用轮询批次，也不向其监听方发布结果。读取失败时保留已有轮询快照。提供方未实现 `fetchChecks` 时返回 `unavailable`。调用方取消、提供方或服务销毁都会中止读取；销毁会等待读取结束。
 
-`ctx.forge.watch(ref, listener, options)` 同样是 effect。它监听变更请求的快照：第一个快照监听方会立即触发轮询；之后加入的监听方传入 `maxAgeMs`、最近一次结果比它更旧、且没有快照轮询在进行时，也会立即触发。`latest(ref)` 返回最近一次快照结果；只剩简报监听方时，这个结果仍然保留。`ctx.forge.watchBrief(ref, listener, known)` 监听变更请求的简报：标题、状态、草稿标记、可合并性、评审结论与检查汇总结果。变更请求有快照监听方时，轮询读取快照，简报监听方收到快照里的简报。否则轮询通过提供方的 `fetchBriefs` 读取简报；提供方没有该方法时读取快照。尚无监听方的变更请求迎来第一个简报监听方时会立即轮询，除非它用 `known` 传入自己已知的状态；这时首次轮询按“在 `known.fetchedAt` 读过一次”来安排，已合并的变更请求不轮询。每个 forge 同时最多有一次快照读取和一次简报读取在进行。每次读取包含该 forge 在对应层级上所有到期的变更请求，以及距上一次状态的等待已过半的变更请求，所以在不同时刻到期的变更请求会逐渐共用一次读取。打开状态的变更请求在检查未完成时每 `activeIntervalMs` 轮询一次，否则每 `idleIntervalMs` 轮询一次。状态第一次报告可合并性未知时，`activeIntervalMs` 后再轮询一次；再次报告未知的变更请求等待 `idleIntervalMs`，因为有些变更请求不会再报告其他值。已关闭的变更请求按 `idleIntervalMs` 轮询以检测重新打开；已合并的停止自动轮询。`refresh(ref)` 立即轮询一个被监听的变更请求，已结束的也包括在内；该 forge 在同一层级已有读取在进行时，等待其结束后立即再读一次。`refresh(ref, { maxAgeMs })` 要求不早于 `maxAgeMs` 的状态：任一层级最近一次轮询（正在进行或已结束）在 `maxAgeMs` 之内开始的变更请求不触动，已合并的也不触动。`expectChange(ref)` 预告一个被监听的变更请求即将变化，例如它的 head 分支刚被推送：立即轮询一次，之后每 `activeIntervalMs` 轮询一次，直到状态报告检查正在运行、或变更请求已关闭或已合并为止，最长持续 `idleIntervalMs`。读取失败后，重试间隔为 `activeIntervalMs` 按连续失败次数翻倍，最长 `maxBackoffMs`；该值必须大于或等于 `activeIntervalMs`；在此之前该变更请求不加入其他读取。简报读取失败只通知简报监听方，`latest(ref)` 不变；快照读取失败会通知两类监听方。注销提供方会让其被监听的变更请求以 `unavailable` 结束。两类监听方都离开后轮询停止。默认值见[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-experimental-forge)。
+`ctx.forge.watch(ref, listener, options)` 同样是 effect。它监听变更请求的快照：第一个快照监听方会立即触发轮询；之后加入的监听方传入 `maxAgeMs`、最近一次结果比它更旧、且没有快照轮询在进行时，也会立即触发。`latest(ref)` 返回最近一次快照结果；只剩简报监听方时，这个结果仍然保留。`ctx.forge.watchBrief(ref, listener, known)` 监听变更请求的简报：标题、状态、草稿标记、可合并性、评审结论与检查汇总结果。变更请求有快照监听方时，轮询读取快照，简报监听方收到快照里的简报。否则轮询通过提供方的 `fetchBriefs` 读取简报；提供方没有该方法时读取快照。尚无监听方的变更请求迎来第一个简报监听方时会立即轮询，除非它用 `known` 传入自己已知的状态；这时首次轮询按“在 `known.fetchedAt` 读过一次”来安排，已合并的变更请求不轮询。每个 forge 同时最多有一次快照读取和一次简报读取在进行。每次读取包含该 forge 在对应层级上所有到期的变更请求，以及距上一次状态的等待已过半的变更请求，所以在不同时刻到期的变更请求会逐渐共用一次读取。打开状态的变更请求在检查未完成时每 `activeIntervalMs` 轮询一次，否则每 `idleIntervalMs` 轮询一次。状态第一次报告可合并性未知时，`activeIntervalMs` 后再轮询一次；再次报告未知的变更请求等待 `idleIntervalMs`，因为有些变更请求不会再报告其他值。已关闭的变更请求按 `idleIntervalMs` 轮询以检测重新打开；已合并的停止自动轮询。`refresh(ref)` 立即轮询一个被监听的变更请求，已结束的也包括在内；该 forge 在同一层级已有读取在进行时，等待其结束后立即再读一次。`refresh(ref, { maxAgeMs })` 要求不早于 `maxAgeMs` 的状态：任一层级最近一次轮询（正在进行或已结束）在 `maxAgeMs` 之内开始的变更请求不触动，已合并的也不触动。`expectChange(ref)` 预告一个被监听的变更请求即将变化，例如它的 head 分支刚被推送：立即轮询一次，之后每 `activeIntervalMs` 轮询一次，直到状态报告检查正在运行、或变更请求已关闭或已合并为止，最长持续 `idleIntervalMs`。读取失败后，重试间隔为 `activeIntervalMs` 按连续失败次数翻倍，最长 `maxBackoffMs`；该值必须大于或等于 `activeIntervalMs`；在此之前该变更请求不加入其他读取。简报读取失败只通知简报监听方，`latest(ref)` 不变；快照读取失败会通知两类监听方。注销提供方会让其被监听的变更请求以 `unavailable` 结束。两类监听方都离开后轮询停止。默认值见[配置目录](../../../docs/config-catalog.zh.md#mice-aimice-experimental-forge)。
 
 提供方可以声明 `snapshotBatchSize` 与 `briefBatchSize`，即一次 `fetch` 轮询调用和一次 `fetchBriefs` 轮询调用最多读取同一主机的多少个变更请求；两者都必须是正安全整数，否则注册被拒绝。这时一次读取按主机（不区分大小写）对到期的变更请求分组，每这么多个调用提供方一次，依次调用，并在每次调用返回时发布它的结果；所以某次调用失败或超过时限时，只有它读取的变更请求失败。没有声明大小时，一次调用读取该 forge 所有到期的变更请求。等待调用期间失去最后一个监听方的变更请求不再读取；等待期间监听方改变了轮询读取内容的变更请求，由对应层级的读取来读。
 

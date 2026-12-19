@@ -20,7 +20,7 @@ import {
 import {
   confinedExec, daemonCapability, execFacts, runSandbox, runnerFailure, spawnFailure, type RunSandbox,
 } from './sandbox.ts'
-import type { SandboxExecutionPolicy } from '@deepseek-ai/dsh-sandbox'
+import type { SandboxExecutionPolicy } from '@mice-ai/mice-sandbox'
 import type { EnvironmentAuthMechanism, EnvironmentExecResult, EnvironmentSandboxCapability } from './types.ts'
 import { runWorker, type FromWorker, type ToWorker, type WorkerError } from './worker-loop.ts'
 
@@ -78,7 +78,7 @@ process.on('uncaughtException', handlers.uncaughtException);
 process.on('unhandledRejection', handlers.unhandledRejection);
 `
 
-const bannerPrefix = '// dsh-environment-daemon '
+const bannerPrefix = '// mice-environment-daemon '
 
 /**
  * Read this daemon's own identity. The version comes from the artifact banner this process runs, which is the only

@@ -11,10 +11,10 @@
 import { createElement, isValidElement, type ReactElement } from 'react'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { AttachmentId, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { bindSnapshotSelector, makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
+import type { AttachmentId, ImageAttachmentRef } from '@mice-ai/mice-attachment/types'
+import { brandString } from '@mice-ai/mice-brand'
+import { createSnapshotStore, type SnapshotStore } from '@mice-ai/mice-client-store'
+import { bindSnapshotSelector, makeTranslate } from '@mice-ai/mice-client-test-runtime'
 import { StatsView } from '../src/client/StatsView.tsx'
 import { COLUMNS, turnRows } from '../src/client/StatsTable.tsx'
 import { zh } from '../src/client/locales.ts'
@@ -456,15 +456,15 @@ describe('empty state and footer', () => {
 
 describe('remembered footer choices', () => {
   it('rehydrates the stored choices and writes each change back', () => {
-    localStorage.setItem('dsh.stats.preferences', JSON.stringify({ showTotals: true, contextMode: 'cumulative' }))
+    localStorage.setItem('mice.stats.preferences', JSON.stringify({ showTotals: true, contextMode: 'cumulative' }))
     const stored = createStatsPreferences()
     // Seeded only with the keys the earlier version stored; absent ones keep their shipped default.
     expect(stored.getSnapshot()).toMatchObject({ showTotals: true, contextMode: 'cumulative' })
     stored.set({ ...stored.getSnapshot(), showEvents: true })
-    expect(JSON.parse(localStorage.getItem('dsh.stats.preferences') ?? '{}')).toMatchObject({
+    expect(JSON.parse(localStorage.getItem('mice.stats.preferences') ?? '{}')).toMatchObject({
       showTotals: true, showEvents: true, contextMode: 'cumulative',
     })
-    localStorage.removeItem('dsh.stats.preferences')
+    localStorage.removeItem('mice.stats.preferences')
   })
 
   /** Two turns so the totals row and the fold controls both have content. */
@@ -1327,7 +1327,7 @@ describe('turn rows', () => {
         compaction({
           startTime: BASE + 2_000, endTime: BASE + 3_000, wall: 1_000,
           context: 1_100, output: 50, cacheHit: 100 / 1_100, cacheRead: 100, cacheWrite: 20,
-          provider: 'deepseek-official', model: 'deepseek-flash',
+          provider: 'compat-official', model: 'compat-flash',
           shadowedTokens: 4_000, summaryChars: 30,
         }),
         compaction({
@@ -1344,7 +1344,7 @@ describe('turn rows', () => {
     expect(marker).toBeGreaterThan(first)
     expect(marker).toBeLessThan(second)
     const completed = cellsOf(rows[marker]!)
-    expect(completed[1]?.textContent).toBe('deepseek-official / deepseek-flash')
+    expect(completed[1]?.textContent).toBe('compat-official / compat-flash')
     expect(rows[marker]?.textContent).toContain(say('compaction.shadowed', { tokens: formatTokens(4_000) }))
     expect(completed[3]?.textContent).toBe(formatTokensShort(1_100))
     const running = rows.filter(row => (row.textContent ?? '').startsWith(say('compaction.label'))).at(-1)!

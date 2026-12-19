@@ -16,7 +16,7 @@ function rules(): { readonly selector: string; readonly body: string }[] {
 }
 
 const DARWIN = ":global([data-platform='darwin'])"
-const LEADING = 'var(--dsh-frame-leading-clearance, 0px)'
+const LEADING = 'var(--mice-frame-leading-clearance, 0px)'
 
 /** Declarations of the one rule with exactly this selector. */
 function rule(selector: string): string {
@@ -28,7 +28,7 @@ function rule(selector: string): string {
 describe('ReviewPage stylesheet on the macOS desktop', () => {
   it('starts the list column below the band, and a detail bar at the page\'s left edge after it', () => {
     // 48px while the frame publishes a band, nothing while the sidebar shows and the variable is unset.
-    expect(rule(`${DARWIN} .list`)).toBe(`padding-top: min(var(--dsh-frame-top-clearance, 0px), ${LEADING});`)
+    expect(rule(`${DARWIN} .list`)).toBe(`padding-top: min(var(--mice-frame-top-clearance, 0px), ${LEADING});`)
     // The header and a bare bar already inset themselves by 20px, or 12px where the page shows one column.
     expect(rule(`${DARWIN} .pageListHidden .detailHeader > .detailBar`)).toBe(`padding-left: max(0px, calc(${LEADING} - 20px));`)
     expect(rule(`${DARWIN} .pageListHidden .detail > .detailBar`)).toBe(`padding-left: max(20px, ${LEADING});`)
@@ -50,11 +50,11 @@ describe('ReviewPage stylesheet on the macOS desktop', () => {
   })
 
   it('reads the frame\'s clearances only under the macOS mark, and declares none', () => {
-    const reading = rules().filter(candidate => candidate.body.includes('--dsh-frame-'))
+    const reading = rules().filter(candidate => candidate.body.includes('--mice-frame-'))
     expect(reading.length).toBeGreaterThan(0)
     for (const candidate of reading) {
       expect(candidate.selector.split(',').every(part => part.trim().startsWith(DARWIN)), candidate.selector).toBe(true)
-      expect(candidate.body, candidate.selector).not.toMatch(/--dsh-frame-[\w-]+\s*:/)
+      expect(candidate.body, candidate.selector).not.toMatch(/--mice-frame-[\w-]+\s*:/)
     }
   })
 

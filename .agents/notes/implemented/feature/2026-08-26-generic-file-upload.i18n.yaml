@@ -3,23 +3,23 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-08-26-generic-file-upload.md
 /agent-note-generic-file-upload:
-  en: e82308b967a63c32
-  zh: 743f8f4eda638827
+  en: a09ca31a816aa273
+  zh: 649a295182540a5a
 /agent-note-generic-file-upload/problem:
-  en: e7c3b5d7702714fe
-  zh: 268f162b553b37d1
+  en: 7595c39cd0c7f3b6
+  zh: 5694d5dd49f6fa3e
 /agent-note-generic-file-upload/decision:
-  en: 1769950d73d30dca
-  zh: bf296b920ea9b997
+  en: 5a8066f56508673f
+  zh: 68d25e19041fbf03
 /agent-note-generic-file-upload/alternatives-considered:
-  en: 23f386b05e4e79ef
-  zh: 0756c4fa30e8d0eb
+  en: 5c24899ab8c42446
+  zh: 7b2a50e2f4be85b1
 /agent-note-generic-file-upload/consequences:
-  en: e07df040738c45bb
-  zh: 9de3b560cb104bd3
+  en: 1f3991901dfdc22c
+  zh: 37b4515684a0b3fb
 /agent-note-generic-file-upload/testing:
   en: 3a50ac370d51cda9
   zh: d490f58922f8795b
 /agent-note-generic-file-upload/related:
-  en: 14e8659b89dc08a8
-  zh: dec5baa11f168e91
+  en: 2532d24a7bdbc122
+  zh: b26b26a9a3036f20

@@ -1,4 +1,4 @@
-DeepSeek contributions are licensed under MIT below.
+Mice contributions are licensed under MIT below.
 
 This package adapts patch parsing and text updates from OpenAI Codex
 rust-v0.158.0 (codex-rs/apply-patch/src/parser.rs, streaming_parser.rs,
@@ -13,7 +13,7 @@ Selected parser and text tests are adapted from the same Apache-licensed sources
 
 MIT License
 
-Copyright (c) 2026 DeepSeek
+Copyright (c) 2026 Mice contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

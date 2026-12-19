@@ -6,57 +6,57 @@
  * experimental name only through this map.
  */
 export const EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS: Readonly<Record<string, string>> = {
-  'packages/experimental/environment-local': '@deepseek-ai/dsh-environment-local',
-  'packages/experimental/environment-ssh-config': '@deepseek-ai/dsh-environment-ssh-config',
-  'packages/experimental/environment': '@deepseek-ai/dsh-environment',
-  'packages/experimental/environment-ssh': '@deepseek-ai/dsh-environment-ssh',
-  'packages/experimental/tool-environment': '@deepseek-ai/dsh-tool-environment',
-  'packages/experimental/cua': '@deepseek-ai/dsh-cua',
-  'packages/experimental/cua-bundle': '@deepseek-ai/dsh-cua-bundle',
-  'packages/experimental/cua-macos': '@deepseek-ai/dsh-cua-macos',
-  'packages/experimental/cua-mcp': '@deepseek-ai/dsh-cua-mcp',
-  'packages/experimental/cua-windows': '@deepseek-ai/dsh-cua-windows',
-  'packages/experimental/timeline': '@deepseek-ai/dsh-timeline',
-  'packages/experimental/frame-forwarding': '@deepseek-ai/dsh-frame-forwarding',
-  'packages/experimental/client-ui-office-frame-forwarding': '@deepseek-ai/dsh-client-ui-office-frame-forwarding',
-  'packages/experimental/office-frame-forwarding-bundle': '@deepseek-ai/dsh-office-frame-forwarding-bundle',
-  'packages/experimental/tool-session-query': '@deepseek-ai/dsh-tool-session-query',
-  'packages/experimental/session-title-all-prompts-llm': '@deepseek-ai/dsh-session-title-all-prompts-llm',
-  'packages/experimental/tool-terminal': '@deepseek-ai/dsh-tool-terminal',
-  'packages/experimental/terminal-panel': '@deepseek-ai/dsh-terminal-panel',
-  'packages/experimental/tool-ralph': '@deepseek-ai/dsh-tool-ralph',
-  'packages/experimental/skill-badge': '@deepseek-ai/dsh-skill-badge',
-  'packages/experimental/hook-protocol': '@deepseek-ai/dsh-hook-protocol',
-  'packages/experimental/hooks-claude-code': '@deepseek-ai/dsh-hooks-claude-code',
-  'packages/experimental/hooks-codex': '@deepseek-ai/dsh-hooks-codex',
-  'packages/experimental/webhook': '@deepseek-ai/dsh-webhook',
-  'packages/experimental/webhook-github': '@deepseek-ai/dsh-webhook-github',
-  'packages/experimental/forge-gitlab': '@deepseek-ai/dsh-forge-gitlab',
-  'packages/experimental/deepseek-chat-import': '@deepseek-ai/dsh-deepseek-chat-import',
-  'packages/experimental/session-auto-resume': '@deepseek-ai/dsh-session-auto-resume',
-  'packages/experimental/im': '@deepseek-ai/dsh-im',
-  'packages/experimental/im-connector': '@deepseek-ai/dsh-im-connector',
-  'packages/experimental/im-connector-lark': '@deepseek-ai/dsh-im-connector-lark',
-  'packages/experimental/im-connector-qq': '@deepseek-ai/dsh-im-connector-qq',
-  'packages/experimental/client-ui-im-connector': '@deepseek-ai/dsh-client-ui-im-connector',
-  'packages/experimental/im-bundle': '@deepseek-ai/dsh-im-bundle',
-  'packages/experimental/im-session-commands': '@deepseek-ai/dsh-im-session-commands',
-  'packages/experimental/im-telegram-store': '@deepseek-ai/dsh-im-telegram-store',
-  'packages/experimental/speech-to-text-deepseek': '@deepseek-ai/dsh-speech-to-text-deepseek',
-  'packages/experimental/sandbox-policy-git': '@deepseek-ai/dsh-sandbox-policy-git',
-  'packages/experimental/client-ui-connectors': '@deepseek-ai/dsh-client-ui-connectors',
-  'packages/experimental/client-ui-environment': '@deepseek-ai/dsh-client-ui-environment',
-  'packages/experimental/text-to-speech': '@deepseek-ai/dsh-text-to-speech',
-  'packages/experimental/text-to-speech-deepseek': '@deepseek-ai/dsh-text-to-speech-deepseek',
-  'packages/experimental/read-aloud': '@deepseek-ai/dsh-read-aloud',
-  'packages/experimental/client-ui-read-aloud': '@deepseek-ai/dsh-client-ui-read-aloud',
-  'packages/experimental/read-aloud-bundle': '@deepseek-ai/dsh-read-aloud-bundle',
-  'packages/experimental/client-ui-sidechat': '@deepseek-ai/dsh-client-ui-sidechat',
-  'packages/experimental/llm-mock': '@deepseek-ai/dsh-llm-mock',
-} satisfies Record<`packages/experimental/${string}`, `@deepseek-ai/dsh-${string}`>
+  'packages/experimental/environment-local': '@mice-ai/mice-environment-local',
+  'packages/experimental/environment-ssh-config': '@mice-ai/mice-environment-ssh-config',
+  'packages/experimental/environment': '@mice-ai/mice-environment',
+  'packages/experimental/environment-ssh': '@mice-ai/mice-environment-ssh',
+  'packages/experimental/tool-environment': '@mice-ai/mice-tool-environment',
+  'packages/experimental/cua': '@mice-ai/mice-cua',
+  'packages/experimental/cua-bundle': '@mice-ai/mice-cua-bundle',
+  'packages/experimental/cua-macos': '@mice-ai/mice-cua-macos',
+  'packages/experimental/cua-mcp': '@mice-ai/mice-cua-mcp',
+  'packages/experimental/cua-windows': '@mice-ai/mice-cua-windows',
+  'packages/experimental/timeline': '@mice-ai/mice-timeline',
+  'packages/experimental/frame-forwarding': '@mice-ai/mice-frame-forwarding',
+  'packages/experimental/client-ui-office-frame-forwarding': '@mice-ai/mice-client-ui-office-frame-forwarding',
+  'packages/experimental/office-frame-forwarding-bundle': '@mice-ai/mice-office-frame-forwarding-bundle',
+  'packages/experimental/tool-session-query': '@mice-ai/mice-tool-session-query',
+  'packages/experimental/session-title-all-prompts-llm': '@mice-ai/mice-session-title-all-prompts-llm',
+  'packages/experimental/tool-terminal': '@mice-ai/mice-tool-terminal',
+  'packages/experimental/terminal-panel': '@mice-ai/mice-terminal-panel',
+  'packages/experimental/tool-ralph': '@mice-ai/mice-tool-ralph',
+  'packages/experimental/skill-badge': '@mice-ai/mice-skill-badge',
+  'packages/experimental/hook-protocol': '@mice-ai/mice-hook-protocol',
+  'packages/experimental/hooks-claude-code': '@mice-ai/mice-hooks-claude-code',
+  'packages/experimental/hooks-codex': '@mice-ai/mice-hooks-codex',
+  'packages/experimental/webhook': '@mice-ai/mice-webhook',
+  'packages/experimental/webhook-github': '@mice-ai/mice-webhook-github',
+  'packages/experimental/forge-gitlab': '@mice-ai/mice-forge-gitlab',
+  'packages/experimental/compat-chat-import': '@mice-ai/mice-compat-chat-import',
+  'packages/experimental/session-auto-resume': '@mice-ai/mice-session-auto-resume',
+  'packages/experimental/im': '@mice-ai/mice-im',
+  'packages/experimental/im-connector': '@mice-ai/mice-im-connector',
+  'packages/experimental/im-connector-lark': '@mice-ai/mice-im-connector-lark',
+  'packages/experimental/im-connector-qq': '@mice-ai/mice-im-connector-qq',
+  'packages/experimental/client-ui-im-connector': '@mice-ai/mice-client-ui-im-connector',
+  'packages/experimental/im-bundle': '@mice-ai/mice-im-bundle',
+  'packages/experimental/im-session-commands': '@mice-ai/mice-im-session-commands',
+  'packages/experimental/im-telegram-store': '@mice-ai/mice-im-telegram-store',
+  'packages/experimental/speech-to-text-compat': '@mice-ai/mice-speech-to-text-compat',
+  'packages/experimental/sandbox-policy-git': '@mice-ai/mice-sandbox-policy-git',
+  'packages/experimental/client-ui-connectors': '@mice-ai/mice-client-ui-connectors',
+  'packages/experimental/client-ui-environment': '@mice-ai/mice-client-ui-environment',
+  'packages/experimental/text-to-speech': '@mice-ai/mice-text-to-speech',
+  'packages/experimental/text-to-speech-compat': '@mice-ai/mice-text-to-speech-compat',
+  'packages/experimental/read-aloud': '@mice-ai/mice-read-aloud',
+  'packages/experimental/client-ui-read-aloud': '@mice-ai/mice-client-ui-read-aloud',
+  'packages/experimental/read-aloud-bundle': '@mice-ai/mice-read-aloud-bundle',
+  'packages/experimental/client-ui-sidechat': '@mice-ai/mice-client-ui-sidechat',
+  'packages/experimental/llm-mock': '@mice-ai/mice-llm-mock',
+} satisfies Record<`packages/experimental/${string}`, `@mice-ai/mice-${string}`>
 
 /** Legacy npm namespace, allowed only in `LEGACY_PREFIXED_EXPERIMENTAL_PACKAGE_DIRECTORIES`. */
-export const EXPERIMENTAL_PACKAGE_NAME_PREFIX = '@deepseek-ai/dsh-experimental-'
+export const EXPERIMENTAL_PACKAGE_NAME_PREFIX = '@mice-ai/mice-experimental-'
 
 /** Existing experimental packages that keep the legacy prefix until a rename; this list must not grow. */
 export const LEGACY_PREFIXED_EXPERIMENTAL_PACKAGE_DIRECTORIES: readonly string[] = [
@@ -119,7 +119,7 @@ export function isExperimentalPackageName(name: string): boolean {
  */
 export function hasExperimentalPackageReference(reference: string): boolean {
   const normalized = reference.replaceAll('\\', '/')
-  return [...normalized.matchAll(/(?:^|[/:\u0000])(@deepseek-ai\/[^/@?#:\s]+)(?=$|[/@?#:])/g)]
+  return [...normalized.matchAll(/(?:^|[/:\u0000])(@mice-ai\/[^/@?#:\s]+)(?=$|[/@?#:])/g)]
     .some(([, name]) => name !== undefined && isExperimentalPackageName(name))
 }
 
@@ -130,7 +130,7 @@ export function hasExperimentalPackageReference(reference: string): boolean {
  */
 export function experimentalPackageRecordNamespace(name: string): string | undefined {
   if (!isExperimentalPackageName(name)) return undefined
-  return name.slice(name.startsWith(EXPERIMENTAL_PACKAGE_NAME_PREFIX) ? EXPERIMENTAL_PACKAGE_NAME_PREFIX.length : '@deepseek-ai/dsh-'.length)
+  return name.slice(name.startsWith(EXPERIMENTAL_PACKAGE_NAME_PREFIX) ? EXPERIMENTAL_PACKAGE_NAME_PREFIX.length : '@mice-ai/mice-'.length)
 }
 
 /** Experimental packages excluded from public releases and npm baselines. */
@@ -140,7 +140,7 @@ export const PRIVATE_EXPERIMENTAL_PACKAGE_DIRECTORIES: readonly string[] = []
  * Whether an experimental package publishes under the default-public policy.
  * @param directory - repository-relative package directory.
  * @param privateDirectories - experimental directories excluded from publication.
- * @returns Whether the package publishes with the dsh family.
+ * @returns Whether the package publishes with the mice family.
  */
 export function isPublicExperimentalPackageDirectory(
   directory: string,

@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/simplification/2026-09-17-defer-office-background-scheduling.md
 /agent-note-defer-office-background-scheduling-until-a-consumer-needs-it:
-  en: 9966b1c4fdb2585b
-  zh: 4eb24c283facf38d
+  en: fc04a10c0718aa77
+  zh: bc3784130cee5bab
 /agent-note-defer-office-background-scheduling-until-a-consumer-needs-it/problem:
-  en: a3e6453fd9d38eb3
-  zh: accb5062ae04673e
+  en: 0a43fadf72551669
+  zh: 7b57bce8f41620c9
 /agent-note-defer-office-background-scheduling-until-a-consumer-needs-it/proposal:
   en: b9b3e2dd1f8b4ff5
   zh: d751ef9cdff21de9

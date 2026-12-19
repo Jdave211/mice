@@ -3,7 +3,7 @@ description: "Retrieve remote settings with persistent fallback and bounded requ
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-remote-config
+# @mice-ai/mice-remote-config
 
 English | [中文](README.zh.md)
 
@@ -30,7 +30,7 @@ Only the fixed configuration endpoint receives identity headers. `X-Harness-Anon
 - id: remote-config
   disabled: false
   config:
-    endpoint: https://harness.deepseek.com/api/v0/config
+    endpoint: https://harness.mice.ai/api/v0/config
 ```
 
 Requests accept YAML with `schema_version: 1`, a nonempty `revision`, and `features`. Supported feature fields are optional `recommended_update_channel` (`stable`, `develop`, `nightly`) and `auto_enable_experimental_plugins` (default `false`). Unknown fields are ignored. Without a usable configuration there is no channel recommendation. Revisions are opaque identifiers, not sortable versions.
@@ -70,7 +70,7 @@ Consumers own the effect lifetime and user decisions. A new subscription after r
 
 The [controller](src/controller.ts) loads the cache once, publishes usable values in memory, and schedules the next request after completion. The [request adapter](src/request.ts) bounds the complete response before parsing. Equality compares normalized supported fields and revision, so unchanged responses update only in-memory retrieval time.
 
-The [storage adapter](src/cache.ts) uses domain `remote_config`, local version 1. With the default JSON backend it writes `$DSH_HOME/storages/remote_config/snapshots/current.json`. The saved endpoint must match the configured endpoint. Cache data has no expiry. The JSON backend backs up records that fail configuration validation and treats malformed JSON or unsupported record versions as absent. The next successful fetch writes a fresh record. A failed save retains the new in-memory configuration and retries persistence after a later successful fetch.
+The [storage adapter](src/cache.ts) uses domain `remote_config`, local version 1. With the default JSON backend it writes `$MICE_HOME/storages/remote_config/snapshots/current.json`. The saved endpoint must match the configured endpoint. Cache data has no expiry. The JSON backend backs up records that fail configuration validation and treats malformed JSON or unsupported record versions as absent. The next successful fetch writes a fresh record. A failed save retains the new in-memory configuration and retries persistence after a later successful fetch.
 
 The [logger bridge](src/logger.ts) accepts structured records and defaults to the owning Cordis logger. Configuration changes, recovery and distinct failures are logged; identical successes and repeated identical failures are suppressed. Bodies and raw errors are excluded. A failed external logger emits one independent warning. The bridge does not itself provide a file sink or log rotation.
 

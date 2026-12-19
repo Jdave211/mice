@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-local-web",
+  "name": "@mice-ai/mice-local-web",
   "description": "Mice small-model Web preset bundle: local agent preset layered over the web host",
   "version": "0.2.3-alpha.4",
   "publishConfig": {
@@ -31,29 +31,29 @@
     "src"
   ],
   "license": "MIT",
-  "dsh": {
+  "mice": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
   },
   "dependencies": {
-    "@deepseek-ai/dsh-agent-preset": "workspace:*",
-    "@deepseek-ai/dsh-command-compact": "workspace:*",
-    "@deepseek-ai/dsh-compaction-basic": "workspace:*",
-    "@deepseek-ai/dsh-compaction-tool-result-pruner": "workspace:*",
-    "@deepseek-ai/dsh-persona": "workspace:*",
-    "@deepseek-ai/dsh-tool-bash": "workspace:*",
-    "@deepseek-ai/dsh-tool-fs": "workspace:*",
-    "@deepseek-ai/dsh-tool-fs-search": "workspace:*",
-    "@deepseek-ai/dsh-tool-pwsh": "workspace:*",
-    "@deepseek-ai/dsh-tool-todo": "workspace:*",
-    "@deepseek-ai/dsh-tool-web": "workspace:*"
+    "@mice-ai/mice-agent-preset": "workspace:*",
+    "@mice-ai/mice-command-compact": "workspace:*",
+    "@mice-ai/mice-compaction-basic": "workspace:*",
+    "@mice-ai/mice-compaction-tool-result-pruner": "workspace:*",
+    "@mice-ai/mice-persona": "workspace:*",
+    "@mice-ai/mice-tool-bash": "workspace:*",
+    "@mice-ai/mice-tool-fs": "workspace:*",
+    "@mice-ai/mice-tool-fs-search": "workspace:*",
+    "@mice-ai/mice-tool-pwsh": "workspace:*",
+    "@mice-ai/mice-tool-todo": "workspace:*",
+    "@mice-ai/mice-tool-web": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~"
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/cordis-plugin-include": "workspace:~"
   }
 }

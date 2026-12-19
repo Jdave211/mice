@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/im.md
 /im-automation:
-  en: 2069d3cd59fc48a1
-  zh: ab699b012256d4fb
+  en: 25f4a49f62b853c1
+  zh: 907ec76c1d3cb3cc
 /im-automation/references-and-results:
   en: c352d9dd978b1c1f
   zh: ca8109bdc08afdc8
@@ -12,8 +12,8 @@
   en: 8246c8ab044a7cb1
   zh: 87952585dfebc270
 /im-automation/session-attribution-and-durable-state:
-  en: 5e7e4f7f3105deb1
-  zh: 8db4526ef180b880
+  en: 9a73ea15d3afbcc3
+  zh: 049be0accb75eaa6
 /im-automation/cordis-api:
   en: fada7691badd06af
   zh: fada7691badd06af

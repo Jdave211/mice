@@ -3,13 +3,13 @@ description: "应用内目录浏览表面：directory.browser.web Component Fact
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-client-ui-directory-picker-browse
+# @mice-ai/mice-client-ui-directory-picker-browse
 
 [English](README.md) | 中文
 
 ## 概述
 
-本包以可复用的 Component Factory `directory.browser.web` 形式提供 Web GUI 的应用内目录浏览表面：一个「选择工作区目录」对话框，通过 Host 列出、导航并创建文件夹，不涉及任何操作系统选择框。web-app 名册在每个浏览器里注册该 Factory，与 Host 挂载了哪个后端无关；由 [`dsh-host-directory-picker-auto`](../../host/directory-picker-auto/README.zh.md) 的浏览器半部选中它并填充 `ui-workspace` 声明的三个目录流程 slot。当浏览器为远程或进程内、没有本地操作系统选择器时选择 browse 交互；本地部署可优先选择 [`-native`](../ui-directory-picker-native/README.zh.md)。
+本包以可复用的 Component Factory `directory.browser.web` 形式提供 Web GUI 的应用内目录浏览表面：一个「选择工作区目录」对话框，通过 Host 列出、导航并创建文件夹，不涉及任何操作系统选择框。web-app 名册在每个浏览器里注册该 Factory，与 Host 挂载了哪个后端无关；由 [`mice-host-directory-picker-auto`](../../host/directory-picker-auto/README.zh.md) 的浏览器半部选中它并填充 `ui-workspace` 声明的三个目录流程 slot。当浏览器为远程或进程内、没有本地操作系统选择器时选择 browse 交互；本地部署可优先选择 [`-native`](../ui-directory-picker-native/README.zh.md)。
 
 ## 目录
 
@@ -25,7 +25,7 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-只组合 web-app bundle。它的名册已经包含本 Factory；bundle 里的自适应 `directory-picker` 行负责挂载后端，[`dsh-host-directory-picker-auto`](../../host/directory-picker-auto/README.zh.md) 的浏览器半部在解析为 `browse` 的 Host 上选中本 Factory。在自适应行旁边再加一个具体后端行会立刻报错（`directoryPicker` 服务重复）。同一个对话框还注册为可复用的 `directory.browser.dialog` Factory，供拥有自己目录来源的所有者使用：所有者通过 slot 渲染器传入列目录调用、可选创建、状态与回调，Factory 负责注入本包翻译好的 label。当工作区流程发起目录请求时，用户看到应用内对话框：头部承载路径面包屑与可编辑路径区，未选中行时是一整栏层级，选中后该行分为层级与子项两栏。
+只组合 web-app bundle。它的名册已经包含本 Factory；bundle 里的自适应 `directory-picker` 行负责挂载后端，[`mice-host-directory-picker-auto`](../../host/directory-picker-auto/README.zh.md) 的浏览器半部在解析为 `browse` 的 Host 上选中本 Factory。在自适应行旁边再加一个具体后端行会立刻报错（`directoryPicker` 服务重复）。同一个对话框还注册为可复用的 `directory.browser.dialog` Factory，供拥有自己目录来源的所有者使用：所有者通过 slot 渲染器传入列目录调用、可选创建、状态与回调，Factory 负责注入本包翻译好的 label。当工作区流程发起目录请求时，用户看到应用内对话框：头部承载路径面包屑与可编辑路径区，未选中行时是一整栏层级，选中后该行分为层级与子项两栏。
 
 ### 导航与创建
 
@@ -52,7 +52,7 @@ New folder 和 Cancel 操作使用共享 [Button](../ui-primitives/README.zh.md)
 
 当拾取面不够用时阅读以下页面。它们从浏览器半部进入宿主后端与它所填充的槽位。
 
-- [dsh-host-directory-picker-browse](../../host/directory-picker-browse/README.zh.md)——本表面驱动的目录列出后端。
+- [mice-host-directory-picker-browse](../../host/directory-picker-browse/README.zh.md)——本表面驱动的目录列出后端。
 - [ui-workspace](../ui-workspace/README.zh.md)——声明目录流程槽位并拥有拾取对话。
 - [ui-directory-picker-native](../ui-directory-picker-native/README.zh.md)——面向本地部署的原生操作系统选择器替代方案。
 - [Web 客户端架构](../../../docs/subsystems/web-client.zh.md)——浏览器插件行如何加载并注册槽位。

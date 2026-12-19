@@ -1,6 +1,6 @@
 /**
  * Static comparison of the plugin rows of the shipped SDK profile with the Desktop standard composition, read from
- * `dsh --dump-config` without booting. It covers rows whose model effect a default turn does not show, such as the
+ * `mice --dump-config` without booting. It covers rows whose model effect a default turn does not show, such as the
  * plan mode section. An SDK row compares with the standard agent preset row of the same id, or else with the Desktop
  * host row of that id; an enabled SDK row with neither is SDK-only. Desktop host rows the SDK lacks are not compared.
  * Record differences in parity-exceptions.ts.
@@ -11,12 +11,12 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execa } from 'execa'
 import { expect, it, type TestContext } from 'vitest'
-import { parseEntryYaml, stringifyEntryYaml } from '@deepseek-ai/cordis-plugin-include'
+import { parseEntryYaml, stringifyEntryYaml } from '@mice-ai/cordis-plugin-include'
 import { profileEnvironment } from './fixtures/profile-environment.ts'
 import { assertParity, compareEntries, type ParityDifference } from './parity.ts'
 
 const repo = fileURLToPath(new URL('../../../../../', import.meta.url))
-const PRESET = '@deepseek-ai/dsh-agent-preset'
+const PRESET = '@mice-ai/mice-agent-preset'
 const GROUP = 'cordis:group'
 
 interface Row { id?: string; name?: string; disabled?: unknown; config?: unknown }
@@ -73,7 +73,7 @@ function presetRows(rows: readonly Row[]): Map<string, unknown> {
 function sdkRows(rows: readonly Row[]): Map<string, unknown> {
   const all = leaves(rows)
   const prefix = (all.get('system-prompt') as { config?: { personaPrefix?: unknown } } | undefined)?.config?.personaPrefix
-  if (prefix !== undefined) all.set('persona', { name: '@deepseek-ai/dsh-persona', disabled: false, config: { prefix } })
+  if (prefix !== undefined) all.set('persona', { name: '@mice-ai/mice-persona', disabled: false, config: { prefix } })
   return all
 }
 
@@ -111,7 +111,7 @@ async function fixture(test: TestContext) {
     await writeFile(patch, stringifyEntryYaml(patches))
     const result = await execa(process.execPath, [join(repo, 'apps/cli/lib/bin.js'), '--profile', profile, '--dump-config',
       '--patch', patch], {
-      cwd: home, env: { ...env, DSH_HOME: home }, extendEnv: false, cancelSignal: test.signal,
+      cwd: home, env: { ...env, MICE_HOME: home }, extendEnv: false, cancelSignal: test.signal,
     })
     return parseEntryYaml(result.stdout) as Row[]
   }
@@ -154,7 +154,7 @@ it('detects SDK rows outside the preset: a host row change and an SDK-only row',
   const differences = await fixture(test)
   const changed = await differences([
     { id: 'repeat-tool-reminder', config: { thresholds: [3, 5, 9], exclude: ['todo_write', 'team_task_update', 'update_goal'], restartCountAfter: ['wait_agent', 'job_output', 'ask_user_question'], argumentsPreviewChars: 500 } },
-    { insert: [{ id: 'parity-sdk-only', name: '@deepseek-ai/dsh-tool-present' }] },
+    { insert: [{ id: 'parity-sdk-only', name: '@mice-ai/mice-tool-present' }] },
   ])
   expect(() => { assertParity(['config'], changed) }).toThrow('config repeat-tool-reminder:/config/thresholds/2 (differs)')
   expect(() => { assertParity(['config'], changed) }).toThrow('config parity-sdk-only (sdk only)')

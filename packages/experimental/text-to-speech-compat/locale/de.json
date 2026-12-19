@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Mice-Cloud-Synthese",
+    "description": "Erzeugt Sprache mit dem Mice-Cloud-Dienst über eine Mice-Kontoanmeldung oder einen Mice API Key."
+  }
+}

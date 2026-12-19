@@ -25,10 +25,10 @@ it.each(['light', 'dark'] as const)('fades the macOS fullscreen fill without fad
         const sample = await column.evaluate((el, fullscreen) => {
           const root = document.documentElement
           root.toggleAttribute('data-fullscreen', fullscreen)
-          getComputedStyle(el).getPropertyValue('--dsh-sidebar-fullscreen-fill')
+          getComputedStyle(el).getPropertyValue('--mice-sidebar-fullscreen-fill')
           const animations = el.getAnimations({ subtree: true })
           const backing = animations.find(animation =>
-            animation instanceof CSSTransition && animation.transitionProperty === '--dsh-sidebar-fullscreen-fill'
+            animation instanceof CSSTransition && animation.transitionProperty === '--mice-sidebar-fullscreen-fill'
             && animation.effect instanceof KeyframeEffect && animation.effect.target === el)
           if (backing === undefined || !(backing.effect instanceof KeyframeEffect)) {
             throw new Error('Fullscreen fill transition is missing')
@@ -48,9 +48,9 @@ it.each(['light', 'dark'] as const)('fades the macOS fullscreen fill without fad
             const style = getComputedStyle(el)
             const button = el.querySelector('[data-slot="sidebar.session.action"] button')!
             return {
-              endpoints: backing.effect.getKeyframes().map(keyframe => alpha(String(keyframe['--dsh-sidebar-fullscreen-fill']))),
+              endpoints: backing.effect.getKeyframes().map(keyframe => alpha(String(keyframe['--mice-sidebar-fullscreen-fill']))),
               duration: backing.effect.getComputedTiming().duration,
-              alpha: alpha(style.getPropertyValue('--dsh-sidebar-fullscreen-fill')),
+              alpha: alpha(style.getPropertyValue('--mice-sidebar-fullscreen-fill')),
               position: style.position,
               isolation: style.isolation,
               contentOpacity: getComputedStyle(button).opacity,
@@ -77,7 +77,7 @@ it.each(['light', 'dark'] as const)('fades the macOS fullscreen fill without fad
         const sample = await column.evaluate((el, fullscreen) => {
           document.documentElement.toggleAttribute('data-fullscreen', fullscreen)
           return {
-            fill: getComputedStyle(el).getPropertyValue('--dsh-sidebar-fullscreen-fill') !== 'rgba(0, 0, 0, 0)',
+            fill: getComputedStyle(el).getPropertyValue('--mice-sidebar-fullscreen-fill') !== 'rgba(0, 0, 0, 0)',
             transitions: el.getAnimations({ subtree: true }).filter(animation => animation instanceof CSSTransition).length,
           }
         }, fullscreen)

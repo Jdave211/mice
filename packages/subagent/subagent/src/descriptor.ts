@@ -19,14 +19,14 @@
  * live subagent tree root for authorization. It neither restores the prior budget
  * nor inherits the parent's current one; the resumed route's defaults apply instead.
  *
- * @module @deepseek-ai/dsh-subagent/descriptor
+ * @module @mice-ai/mice-subagent/descriptor
  */
 
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import type { ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import type { ToolRestriction } from '@deepseek-ai/dsh-tools'
+import type { SessionEvent } from '@mice-ai/mice-session'
+import type { ReasoningEffortId } from '@mice-ai/mice-llm'
+import type { ToolRestriction } from '@mice-ai/mice-tools'
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@mice-ai/mice-session/types' {
   interface SessionEventMap {
     /**
      * Durable identity and lifecycle mode of a session-backed subagent child,
@@ -95,7 +95,7 @@ export type SubagentDescriptorData =
   | ContinuableSubagentDescriptorData
 
 /** Continuable identity fields before the writer stamps their format version. */
-export type ContinuableSubagentDescriptorInput = Pick<ContinuableSubagentDescriptorData, 'mode' | 'provider' | 'label'>
+export type ContinuableSubagentDescriptorInput = Pick<ContinuableSubagentDescriptorData, 'mode' | 'provider' | 'label' | 'toolFilter'>
 
 const DESCRIPTOR_BASE_KEYS = [
   'version',
@@ -238,6 +238,7 @@ export function snapshotSubagentDescriptor(
     mode: input.mode,
     provider: input.provider,
     label: input.label,
+    ...(input.toolFilter === undefined ? {} : { toolFilter: input.toolFilter }),
   }
 }
 

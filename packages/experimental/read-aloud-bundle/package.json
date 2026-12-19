@@ -1,6 +1,6 @@
 {
-  "name": "@deepseek-ai/dsh-read-aloud-bundle",
-  "description": "Experimental read-aloud of assistant replies with DeepSeek cloud speech synthesis",
+  "name": "@mice-ai/mice-read-aloud-bundle",
+  "description": "Experimental read-aloud of assistant replies with Mice cloud speech synthesis",
   "version": "0.2.3-alpha.4",
   "icon": "./icon.svg",
   "publishConfig": {
@@ -8,7 +8,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/Jdave211/mice.git",
     "directory": "packages/experimental/read-aloud-bundle"
   },
   "type": "module",
@@ -37,20 +37,20 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-text-to-speech": "workspace:*",
-    "@deepseek-ai/dsh-text-to-speech-deepseek": "workspace:*",
-    "@deepseek-ai/dsh-read-aloud": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-read-aloud": "workspace:*"
+    "@mice-ai/mice-text-to-speech": "workspace:*",
+    "@mice-ai/mice-text-to-speech-compat": "workspace:*",
+    "@mice-ai/mice-read-aloud": "workspace:*",
+    "@mice-ai/mice-client-ui-read-aloud": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@mice-ai/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
+    "@mice-ai/cordis": "workspace:~",
+    "@mice-ai/cordis-plugin-include": "workspace:~",
     "js-yaml": "^4.3.2"
   },
-  "dsh": {
+  "mice": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }

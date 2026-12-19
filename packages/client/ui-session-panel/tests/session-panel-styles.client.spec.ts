@@ -103,12 +103,12 @@ describe('SessionPanel.module.css docking geometry', () => {
     const panel = declarationsOf('.panel')
     expect(panel['right']).toBe('var(--panel-edge)')
     expect(panel['width']).toBe(
-      'clamp(var(--panel-min-width), calc(var(--dsh-chat-aside-gutter, 0px) - var(--panel-clear) - var(--panel-edge)), 360px)',
+      'clamp(var(--panel-min-width), calc(var(--mice-chat-aside-gutter, 0px) - var(--panel-clear) - var(--panel-edge)), 360px)',
     )
     const probe = declarationsOf('.dockProbe')
     expect(probe['width']).toBe(
-      'max(calc(var(--dsh-chat-aside-gutter, 0px) - var(--panel-clear) - var(--panel-edge) - var(--panel-min-width) + 1px),'
-      + ' var(--dsh-session-panel-reserve-room))',
+      'max(calc(var(--mice-chat-aside-gutter, 0px) - var(--panel-clear) - var(--panel-edge) - var(--panel-min-width) + 1px),'
+      + ' var(--mice-session-panel-reserve-room))',
     )
     expect(probe['max-width']).toBe('1px')
   })
@@ -116,13 +116,13 @@ describe('SessionPanel.module.css docking geometry', () => {
   it('mirrors the reserve maximum ui-conversation declares, replacing only its published inputs', () => {
     const body = new RegExp('(?:^|})\\s*\\.body\\s*\\{([^{}]*)\\}').exec(conversationRootCss)
     if (body === null) throw new Error('ConversationRoot.module.css has no `.body` rule')
-    const maximum = rawDeclaration(body[1] ?? '', '--dsh-chat-end-reserve-max')
+    const maximum = rawDeclaration(body[1] ?? '', '--mice-chat-end-reserve-max')
     expect(maximum.startsWith('calc(') && maximum.endsWith(')')).toBe(true)
     // The probe repeats the body's own expression, with each input the body keeps to itself replaced by what the aside inherits.
     const publishedInputs = new Map([
-      ['var(--dsh-conversation-viewport-width)', 'round(nearest, 100cqw, 1px)'],
-      ['var(--dsh-chat-content-width-resolved)', 'var(--dsh-chat-content-width, 0px)'],
-      ['var(--dsh-composer-side-clearance)', 'var(--dsh-composer-side-clearance, 16px)'],
+      ['var(--mice-conversation-viewport-width)', 'round(nearest, 100cqw, 1px)'],
+      ['var(--mice-chat-content-width-resolved)', 'var(--mice-chat-content-width, 0px)'],
+      ['var(--mice-composer-side-clearance)', 'var(--mice-composer-side-clearance, 16px)'],
     ])
     let inherited = maximum.slice('calc('.length, -1)
     for (const [published, local] of publishedInputs) {
@@ -132,15 +132,15 @@ describe('SessionPanel.module.css docking geometry', () => {
     // What follows the maximum is the panel's own share and the step; its three lengths come from the metrics rule above.
     const panelShare = Object.keys(metrics).filter(name => name.startsWith('--panel-')).map(name => `var(${name})`)
     expect(panelShare).toHaveLength(3)
-    expect(declarationsOf(MAIN_PROBE)['--dsh-session-panel-reserve-room']).toBe(
+    expect(declarationsOf(MAIN_PROBE)['--mice-session-panel-reserve-room']).toBe(
       `clamp(0px, calc((${inherited} - ${panelShare.join(' - ')}) * 10000000 + 1px), 1px)`,
     )
     // The probe is the only declaration of the step. Nothing publishes it from the
     // Conversation body or resets it in the message flow, so flipping it restyles the probe alone.
-    expect(css.match(/--dsh-session-panel-reserve-room:/g)).toHaveLength(1)
-    expect(css).not.toContain('--dsh-chat-end-reserve-max')
+    expect(css.match(/--mice-session-panel-reserve-room:/g)).toHaveLength(1)
+    expect(css).not.toContain('--mice-chat-end-reserve-max')
     expect(css.replace(/\s+/g, ' ')).toContain(
-      "@property --dsh-session-panel-reserve-room { syntax: '<length>'; inherits: false; initial-value: 0px; }",
+      "@property --mice-session-panel-reserve-room { syntax: '<length>'; inherits: false; initial-value: 0px; }",
     )
   })
 
@@ -150,7 +150,7 @@ describe('SessionPanel.module.css docking geometry', () => {
     // The sole declaration selects the probe only under a body that is not the embedded variant; every other
     // probe keeps the registered initial 0px, and only the gutter term can then give it room.
     expect(MAIN_PROBE).toContain(":not([data-conversation-variant='embedded'])")
-    expect(css.replace(/\s+/g, ' ')).toContain("@property --dsh-session-panel-reserve-room { syntax: '<length>'; inherits: false; initial-value: 0px; }")
+    expect(css.replace(/\s+/g, ' ')).toContain("@property --mice-session-panel-reserve-room { syntax: '<length>'; inherits: false; initial-value: 0px; }")
     const embeddedProbeWidth = (gutter: number): number => Math.min(1, Math.max(0, gutter - clear - edge - minWidth + 1, 0))
     expect([embeddedProbeWidth(0), embeddedProbeWidth(347), embeddedProbeWidth(348), embeddedProbeWidth(1200)]).toEqual([0, 0, 1, 1])
   })
@@ -230,21 +230,21 @@ describe('SessionPanel.module.css docking geometry', () => {
     // One subject-compound :has() matches the body that contains the probe and sets the request there; the body
     // derives the end inset from it (ui-conversation's end reserve).
     const request = declarationsOf(':global([data-conversation-content]):has(.dockProbe[data-session-panel-reserve])')
-    expect(request).toEqual({ '--dsh-chat-end-reserve': 'calc(var(--panel-clear) + var(--panel-edge) + var(--panel-min-width))' })
-    expect(css.match(/--dsh-chat-end-reserve:/g)).toHaveLength(1)
+    expect(request).toEqual({ '--mice-chat-end-reserve': 'calc(var(--panel-clear) + var(--panel-edge) + var(--panel-min-width))' })
+    expect(css.match(/--mice-chat-end-reserve:/g)).toHaveLength(1)
   })
 
   it('reads the published composer and viewport heights in the panel box only, resetting them below it', () => {
     expect(declarationsOf('.panel')['max-height'])
-      .toBe('calc(var(--dsh-conversation-viewport-height, 100dvh) - var(--dsh-composer-height, 152px) - 24px)')
+      .toBe('calc(var(--mice-conversation-viewport-height, 100dvh) - var(--mice-composer-height, 152px) - 24px)')
     // The lengths the Conversation publishes for live layout, reset below the box that reads them.
     expect(declarationsOf('.panel > .section')).toEqual({
-      '--dsh-composer-height': 'initial',
-      '--dsh-conversation-viewport-height': 'initial',
-      '--dsh-chat-end-inset': 'initial',
+      '--mice-composer-height': 'initial',
+      '--mice-conversation-viewport-height': 'initial',
+      '--mice-chat-end-inset': 'initial',
     })
     // Sections are the panel's only children, and no other rule in this sheet reads either measurement.
-    expect(css.match(/var\(--dsh-(?:composer-height|conversation-viewport-height)/g)).toHaveLength(2)
+    expect(css.match(/var\(--mice-(?:composer-height|conversation-viewport-height)/g)).toHaveLength(2)
   })
 
   it('keeps the probe out of sight, out of the layout flow, and away from the pointer', () => {
@@ -284,21 +284,21 @@ describe('SessionPanel.module.css section reordering', () => {
   it('plays the entrance and the exit only on a panel that carries the mark', () => {
     const motion = '160ms cubic-bezier(0.4, 0, 0.2, 1)'
     expect(declarationsOf('.panel')['animation']).toBeUndefined()
-    expect(declarationsOf(".panel[data-session-panel-motion='enter']")).toEqual({ animation: `dsh-session-panel-enter ${motion}` })
+    expect(declarationsOf(".panel[data-session-panel-motion='enter']")).toEqual({ animation: `mice-session-panel-enter ${motion}` })
     // The exit holds its last frame until the panel is removed, and a leaving panel takes no presses.
     expect(declarationsOf(".panel[data-session-panel-motion='exit']")).toEqual({
-      'animation': `dsh-session-panel-exit ${motion} forwards`, 'pointer-events': 'none',
+      'animation': `mice-session-panel-exit ${motion} forwards`, 'pointer-events': 'none',
     })
     // The moving mark stays the only signal; the scrollport and the aside layer watch the probe in their own
     // stylesheets, so this one publishes nothing on the Conversation body while the panel moves.
     expect(css).not.toContain('data-session-panel-moving')
-    expect(css).not.toContain('--dsh-chat-end-reserve-transition')
+    expect(css).not.toContain('--mice-chat-end-reserve-transition')
     // The two keyframes mirror each other: transparent at the scrollport's end edge, the panel's own edge inset away,
     // so the slide never puts the panel past that edge.
     const frames = (name: string): string => (new RegExp(`@keyframes ${name} \\{([\\s\\S]*?)\\n\\}`).exec(css)?.[1] ?? '').replace(/\s+/g, ' ').trim()
-    expect(frames('dsh-session-panel-enter'))
+    expect(frames('mice-session-panel-enter'))
       .toBe('from { opacity: 0; transform: translateX(var(--panel-edge)); } to { opacity: 1; transform: translateX(0); }')
-    expect(frames('dsh-session-panel-exit'))
+    expect(frames('mice-session-panel-exit'))
       .toBe('from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(var(--panel-edge)); }')
   })
 

@@ -24,7 +24,7 @@ import {
   type ModuleReference,
 } from './verify-client-packages.ts'
 
-const CORDIS = '@deepseek-ai/cordis'
+const CORDIS = '@mice-ai/cordis'
 const roots: string[] = []
 
 afterEach(() => {
@@ -36,7 +36,7 @@ function declaration(
   fields: Partial<Omit<ClientDeclaration, 'name' | 'manifest'>> = {},
 ): ClientDeclaration {
   return {
-    name: short.startsWith('@') ? short : '@deepseek-ai/dsh-client-' + short,
+    name: short.startsWith('@') ? short : '@mice-ai/mice-client-' + short,
     manifest: 'packages/client/' + short.replace(/^.*\//, '') + '/package.json',
     dynamic: true,
     platform: 'web',
@@ -108,34 +108,34 @@ describe('source package uses', () => {
 
   it('counts type imports, module augmentations, dynamic imports, and JSX', () => {
     const uses = collectSourcePackageUses('feature.tsx', [
-      "import type { A } from '@deepseek-ai/dsh-a/subpath'",
-      "declare module '@deepseek-ai/dsh-client-ui-slots' {}",
-      "const load = () => import('@deepseek-ai/dsh-b/remote')",
+      "import type { A } from '@mice-ai/mice-a/subpath'",
+      "declare module '@mice-ai/mice-client-ui-slots' {}",
+      "const load = () => import('@mice-ai/mice-b/remote')",
       'export const view = <div />',
       "export type { Local } from './local.ts'",
     ].join('\n'))
 
     expect([...uses].sort()).toEqual([
-      '@deepseek-ai/dsh-a',
-      '@deepseek-ai/dsh-b',
-      '@deepseek-ai/dsh-client-ui-slots',
+      '@mice-ai/mice-a',
+      '@mice-ai/mice-b',
+      '@mice-ai/mice-client-ui-slots',
       'react',
     ])
     expect([...collectRuntimeSourcePackageUses('feature.tsx', [
-      "import type { A } from '@deepseek-ai/dsh-a/subpath'",
-      "declare module '@deepseek-ai/dsh-client-ui-slots' {}",
-      "const load = () => import('@deepseek-ai/dsh-b')",
+      "import type { A } from '@mice-ai/mice-a/subpath'",
+      "declare module '@mice-ai/mice-client-ui-slots' {}",
+      "const load = () => import('@mice-ai/mice-b')",
       'export const view = <div />',
     ].join('\n'))].sort()).toEqual([
-      '@deepseek-ai/dsh-b',
+      '@mice-ai/mice-b',
       'react',
     ])
     expect([...collectRuntimeSourceSpecifiers('feature.tsx', [
-      "import type { A } from '@deepseek-ai/dsh-a/subpath'",
-      "const load = () => import('@deepseek-ai/dsh-b/remote')",
+      "import type { A } from '@mice-ai/mice-a/subpath'",
+      "const load = () => import('@mice-ai/mice-b/remote')",
       'export const view = <div />',
     ].join('\n'))].sort()).toEqual([
-      '@deepseek-ai/dsh-b/remote',
+      '@mice-ai/mice-b/remote',
       'react',
     ])
     expect([...collectLocalSourceSpecifiers('feature.ts', [
@@ -144,7 +144,7 @@ describe('source package uses', () => {
       "const load = () => import('./lazy.ts')",
       "const legacy = require('./legacy.ts')",
       "declare module './augmentation.ts' {}",
-      "import '@deepseek-ai/dsh-a'",
+      "import '@mice-ai/mice-a'",
     ].join('\n'))].sort()).toEqual([
       './lazy.ts',
       './legacy.ts',
@@ -197,14 +197,14 @@ describe('package modes', () => {
       preloadedExternals: [bootstrap.name + '/client'],
     }))
     expect(found).toEqual([
-      'packages/client/web/src/platform.ts: parser-preloaded external "@deepseek-ai/dsh-client-bootstrap/client"'
-      + ' has no dynamic dsh.client row',
-      'packages/client/web/src/platform.ts: workspace platform module "@deepseek-ai/dsh-client-store"'
-      + ' belongs to @deepseek-ai/dsh-client-store, whose build does not use the staticLinked preset,'
-      + ' and has no dsh.client row of the same package name with immediately: true',
-      'packages/client/web/src/platform.ts: workspace platform module "@deepseek-ai/dsh-client-ui-slots"'
-      + ' belongs to @deepseek-ai/dsh-client-ui-slots, whose build does not use the staticLinked preset,'
-      + ' and has no dsh.client row of the same package name with immediately: true',
+      'packages/client/web/src/platform.ts: parser-preloaded external "@mice-ai/mice-client-bootstrap/client"'
+      + ' has no dynamic mice.client row',
+      'packages/client/web/src/platform.ts: workspace platform module "@mice-ai/mice-client-store"'
+      + ' belongs to @mice-ai/mice-client-store, whose build does not use the staticLinked preset,'
+      + ' and has no mice.client row of the same package name with immediately: true',
+      'packages/client/web/src/platform.ts: workspace platform module "@mice-ai/mice-client-ui-slots"'
+      + ' belongs to @mice-ai/mice-client-ui-slots, whose build does not use the staticLinked preset,'
+      + ' and has no mice.client row of the same package name with immediately: true',
     ])
   })
 
@@ -216,7 +216,7 @@ describe('package modes', () => {
       parserPreloadIds: [],
     }))).toEqual([
       'packages/client/web/src/platform.ts: parser-preloaded external '
-      + '"@deepseek-ai/dsh-client-bootstrap/client" has no matching PARSER_PRELOAD_IDS row in '
+      + '"@mice-ai/mice-client-bootstrap/client" has no matching PARSER_PRELOAD_IDS row in '
       + 'packages/client/modules/src/index.ts',
     ])
   })
@@ -241,7 +241,7 @@ describe('module requests', () => {
         + ', import shared types only, or call an injected Cordis service')
     const stale = { ...provider, runtimeSourceSpecifiers: {} }
     expect(collectClientPackageViolations(facts([], { declarations: [stale, registry] })))
-      .toContain(provider.manifest + ': dsh.client.external ' + JSON.stringify(specifier)
+      .toContain(provider.manifest + ': mice.client.external ' + JSON.stringify(specifier)
         + ' has no runtime import or re-export in production source; remove the stale declaration')
     const other = declaration('other')
     const unrelated = { ...provider, external: [other.name + '/client'] }
@@ -253,78 +253,78 @@ describe('module requests', () => {
 
   it('rejects runtime requests from one client feature package to another dynamic row', () => {
     const ui = declaration('ui', {
-      external: ['@deepseek-ai/dsh-client-slots/client'],
+      external: ['@mice-ai/mice-client-slots/client'],
       runtimeSourceUses: {
-        '@deepseek-ai/dsh-client-slots': ['packages/client/ui/src/client/index.ts'],
+        '@mice-ai/mice-client-slots': ['packages/client/ui/src/client/index.ts'],
       },
     })
     const slots = declaration('slots')
     expect(collectClientPackageViolations(facts([], { declarations: [ui, slots] }))).toEqual([
       ui.manifest + ': client feature package requests runtime external '
-      + '"@deepseek-ai/dsh-client-slots/client"; request only rows under packages/api/, import shared types only,'
+      + '"@mice-ai/mice-client-slots/client"; request only rows under packages/api/, import shared types only,'
       + ' or call an injected Cordis service',
     ])
   })
 
   it('accepts a client feature runtime request to an infrastructure row and still rejects a stale one', () => {
     const gateway = {
-      ...declaration('@deepseek-ai/dsh-api-gateway'), manifest: 'packages/api/gateway/package.json',
+      ...declaration('@mice-ai/mice-api-gateway'), manifest: 'packages/api/gateway/package.json',
     }
     const live = declaration('live', {
-      external: ['@deepseek-ai/dsh-api-gateway/client'],
+      external: ['@mice-ai/mice-api-gateway/client'],
       runtimeSourceUses: {
-        '@deepseek-ai/dsh-api-gateway': ['packages/client/live/src/client/index.ts'],
+        '@mice-ai/mice-api-gateway': ['packages/client/live/src/client/index.ts'],
       },
       runtimeSourceSpecifiers: {
-        '@deepseek-ai/dsh-api-gateway/client': ['packages/client/live/src/client/index.ts'],
+        '@mice-ai/mice-api-gateway/client': ['packages/client/live/src/client/index.ts'],
       },
     })
-    const stale = declaration('stale', { external: ['@deepseek-ai/dsh-api-gateway/client'] })
+    const stale = declaration('stale', { external: ['@mice-ai/mice-api-gateway/client'] })
     expect(collectClientPackageViolations(facts([], { declarations: [gateway, live, stale] }))).toEqual([
-      stale.manifest + ': dsh.client.external "@deepseek-ai/dsh-api-gateway/client"'
+      stale.manifest + ': mice.client.external "@mice-ai/mice-api-gateway/client"'
       + ' has no runtime import or re-export in production source; remove the stale declaration',
     ])
   })
 
   it('rejects stale externals and accepts a runtime import outside client feature packages', () => {
     const gateway = {
-      ...declaration('@deepseek-ai/dsh-api-gateway'), manifest: 'packages/api/gateway/package.json',
+      ...declaration('@mice-ai/mice-api-gateway'), manifest: 'packages/api/gateway/package.json',
     }
-    const stale = { ...declaration('@deepseek-ai/dsh-api-stale', {
-      external: ['@deepseek-ai/dsh-api-gateway/client'],
+    const stale = { ...declaration('@mice-ai/mice-api-stale', {
+      external: ['@mice-ai/mice-api-gateway/client'],
     }), manifest: 'packages/api/stale/package.json' }
-    const live = { ...declaration('@deepseek-ai/dsh-api-live', {
-      external: ['@deepseek-ai/dsh-api-gateway/client'],
+    const live = { ...declaration('@mice-ai/mice-api-live', {
+      external: ['@mice-ai/mice-api-gateway/client'],
       runtimeSourceUses: {
-        '@deepseek-ai/dsh-api-gateway': ['packages/api/live/src/client/index.ts'],
+        '@mice-ai/mice-api-gateway': ['packages/api/live/src/client/index.ts'],
       },
       runtimeSourceSpecifiers: {
-        '@deepseek-ai/dsh-api-gateway/client': ['packages/api/live/src/client/index.ts'],
+        '@mice-ai/mice-api-gateway/client': ['packages/api/live/src/client/index.ts'],
       },
     }), manifest: 'packages/api/live/package.json' }
     expect(collectClientPackageViolations(facts([], {
       declarations: [gateway, stale, live],
     }))).toEqual([
-      stale.manifest + ': dsh.client.external "@deepseek-ai/dsh-api-gateway/client"'
+      stale.manifest + ': mice.client.external "@mice-ai/mice-api-gateway/client"'
       + ' has no runtime import or re-export in production source; remove the stale declaration',
     ])
   })
 
   it('requires the exact external subpath to be imported at runtime', () => {
     const gateway = {
-      ...declaration('@deepseek-ai/dsh-api-gateway'), manifest: 'packages/api/gateway/package.json',
+      ...declaration('@mice-ai/mice-api-gateway'), manifest: 'packages/api/gateway/package.json',
     }
-    const subject = { ...declaration('@deepseek-ai/dsh-api-session-controller', {
-      external: ['@deepseek-ai/dsh-api-gateway/client'],
+    const subject = { ...declaration('@mice-ai/mice-api-session-controller', {
+      external: ['@mice-ai/mice-api-gateway/client'],
       runtimeSourceUses: {
-        '@deepseek-ai/dsh-api-gateway': ['packages/api/session-controller/src/client/index.ts'],
+        '@mice-ai/mice-api-gateway': ['packages/api/session-controller/src/client/index.ts'],
       },
       runtimeSourceSpecifiers: {
-        '@deepseek-ai/dsh-api-gateway/remote': ['packages/api/session-controller/src/client/index.ts'],
+        '@mice-ai/mice-api-gateway/remote': ['packages/api/session-controller/src/client/index.ts'],
       },
     }), manifest: 'packages/api/session-controller/package.json' }
     expect(collectClientPackageViolations(facts([], { declarations: [gateway, subject] }))).toEqual([
-      subject.manifest + ': dsh.client.external "@deepseek-ai/dsh-api-gateway/client"'
+      subject.manifest + ': mice.client.external "@mice-ai/mice-api-gateway/client"'
       + ' has no runtime import or re-export in production source; remove the stale declaration',
     ])
   })
@@ -335,7 +335,7 @@ describe('module requests', () => {
       declarations: [ui],
       platformModules: ['react'],
     }))).toEqual([
-      ui.manifest + ': dsh.client.external repeats baseline module "react"; remove the explicit declaration',
+      ui.manifest + ': mice.client.external repeats baseline module "react"; remove the explicit declaration',
     ])
   })
 
@@ -347,19 +347,19 @@ describe('module requests', () => {
       staticLinkedPackages: new Set([store.name]),
       platformModules: [store.name],
     }))).toEqual([
-      ui.manifest + ': dsh.client.external repeats baseline module "' + store.name
+      ui.manifest + ': mice.client.external repeats baseline module "' + store.name
       + '/client"; remove the explicit declaration',
     ])
   })
 
   it('accepts a request for a package root that production source imports through its /client subpath', () => {
     const gateway = {
-      ...declaration('@deepseek-ai/dsh-api-gateway'), manifest: 'packages/api/gateway/package.json',
+      ...declaration('@mice-ai/mice-api-gateway'), manifest: 'packages/api/gateway/package.json',
     }
-    const subject = { ...declaration('@deepseek-ai/dsh-api-session-controller', {
-      external: ['@deepseek-ai/dsh-api-gateway'],
+    const subject = { ...declaration('@mice-ai/mice-api-session-controller', {
+      external: ['@mice-ai/mice-api-gateway'],
       runtimeSourceSpecifiers: {
-        '@deepseek-ai/dsh-api-gateway/client': ['packages/api/session-controller/src/client/index.ts'],
+        '@mice-ai/mice-api-gateway/client': ['packages/api/session-controller/src/client/index.ts'],
       },
     }), manifest: 'packages/api/session-controller/package.json' }
     expect(collectClientPackageViolations(facts([], { declarations: [gateway, subject] }))).toEqual([])
@@ -367,33 +367,33 @@ describe('module requests', () => {
 
   it('rejects duplicates, empty values, self-requests, and missing suppliers', () => {
     const ui = declaration('ui', {
-      external: ['', '@deepseek-ai/dsh-client-ui', '@deepseek-ai/dsh-missing', '@deepseek-ai/dsh-missing'],
-      inject: ['', '@deepseek-ai/dsh-a', '@deepseek-ai/dsh-a'],
+      external: ['', '@mice-ai/mice-client-ui', '@mice-ai/mice-missing', '@mice-ai/mice-missing'],
+      inject: ['', '@mice-ai/mice-a', '@mice-ai/mice-a'],
     })
     const found = collectClientPackageViolations(facts([], { declarations: [ui] }))
     expect(found).toHaveLength(6)
-    expect(found.join('\n')).toContain('dsh.client.external contains an empty value')
-    expect(found.join('\n')).toContain('dsh.client.inject contains an empty value')
+    expect(found.join('\n')).toContain('mice.client.external contains an empty value')
+    expect(found.join('\n')).toContain('mice.client.inject contains an empty value')
     expect(found.join('\n')).toContain('names its own row')
     expect(found.join('\n')).toContain('has no supplier')
   })
 
   it('rejects synchronous module-request cycles but ignores inject cycles', () => {
-    const a = { ...declaration('@deepseek-ai/dsh-api-a', {
-      external: ['@deepseek-ai/dsh-api-b'],
-      inject: ['@deepseek-ai/dsh-api-b'],
-      runtimeSourceUses: { '@deepseek-ai/dsh-api-b': ['packages/api/a/src/client.ts'] },
-      runtimeSourceSpecifiers: { '@deepseek-ai/dsh-api-b': ['packages/api/a/src/client.ts'] },
+    const a = { ...declaration('@mice-ai/mice-api-a', {
+      external: ['@mice-ai/mice-api-b'],
+      inject: ['@mice-ai/mice-api-b'],
+      runtimeSourceUses: { '@mice-ai/mice-api-b': ['packages/api/a/src/client.ts'] },
+      runtimeSourceSpecifiers: { '@mice-ai/mice-api-b': ['packages/api/a/src/client.ts'] },
     }), manifest: 'packages/api/a/package.json' }
-    const b = { ...declaration('@deepseek-ai/dsh-api-b', {
-      external: ['@deepseek-ai/dsh-api-a'],
-      inject: ['@deepseek-ai/dsh-api-a'],
-      runtimeSourceUses: { '@deepseek-ai/dsh-api-a': ['packages/client/b/src/client.ts'] },
-      runtimeSourceSpecifiers: { '@deepseek-ai/dsh-api-a': ['packages/client/b/src/client.ts'] },
+    const b = { ...declaration('@mice-ai/mice-api-b', {
+      external: ['@mice-ai/mice-api-a'],
+      inject: ['@mice-ai/mice-api-a'],
+      runtimeSourceUses: { '@mice-ai/mice-api-a': ['packages/client/b/src/client.ts'] },
+      runtimeSourceSpecifiers: { '@mice-ai/mice-api-a': ['packages/client/b/src/client.ts'] },
     }), manifest: 'packages/api/b/package.json' }
     const found = collectClientPackageViolations(facts([], { declarations: [a, b] }))
     expect(found).toHaveLength(1)
-    expect(found[0]).toContain('synchronous dsh.client.external cycle')
+    expect(found[0]).toContain('synchronous mice.client.external cycle')
   })
 })
 
@@ -413,7 +413,7 @@ describe('package assets', () => {
       "import styles from './View.module.css'",
       "import font from './assets/font.eot'",
       "import raw from './assets/raw.svg?raw'",
-      "import shared from '@deepseek-ai/dsh-client-other/assets/shared.svg'",
+      "import shared from '@mice-ai/mice-client-other/assets/shared.svg'",
       "import rooted from '/assets/rooted.svg'",
     ].join('\n'))]).toEqual([
       './assets/art.webp',
@@ -500,12 +500,12 @@ describe('package assets', () => {
     roots.push(root)
     const files: Record<string, unknown> = {
       'packages/g/web/package.json': {
-        name: '@f/web', dsh: { client: { platform: 'web' } }, exports: { './assets/*': './lib/assets/*' },
+        name: '@f/web', mice: { client: { platform: 'web' } }, exports: { './assets/*': './lib/assets/*' },
       },
       'packages/g/conditional/package.json': {
         name: '@f/conditional', exports: { './assets/*': { default: './lib/assets/*' } },
       },
-      'packages/g/none/package.json': { name: '@f/none', dsh: { client: { platform: 1 } }, exports: './lib/index.js' },
+      'packages/g/none/package.json': { name: '@f/none', mice: { client: { platform: 1 } }, exports: './lib/index.js' },
     }
     for (const [path, value] of Object.entries(files)) {
       mkdirSync(dirname(join(root, path)), { recursive: true })
@@ -548,7 +548,7 @@ describe('package assets', () => {
   ] as const)('rejects the asset export on %s', (_label, fields) => {
     const ui = declaration('ui', { ...fields, assetExport: './lib/assets/*', assetReferences: [art] })
     expect(collectClientPackageViolations(facts([], { declarations: [ui] }))).toEqual([
-      ui.manifest + ': ' + ui.name + ' declares exports["./assets/*"] without a dsh.client row for platform "web";'
+      ui.manifest + ': ' + ui.name + ' declares exports["./assets/*"] without a mice.client row for platform "web";'
       + ' only dynamic Web Client packages publish package assets',
     ])
   })
@@ -577,9 +577,9 @@ describe('manifest declarations', () => {
     roots.push(root)
     const files: Record<string, unknown> = {
       'packages/g/a/package.json': {
-        name: '@f/a', dsh: { client: { external: 'react', inject: ['@f/b', 1] } },
+        name: '@f/a', mice: { client: { external: 'react', inject: ['@f/b', 1] } },
       },
-      'packages/g/b/package.json': { name: '@f/b', dsh: { client: {} } },
+      'packages/g/b/package.json': { name: '@f/b', mice: { client: {} } },
     }
     for (const [path, value] of Object.entries(files)) {
       mkdirSync(dirname(join(root, path)), { recursive: true })
@@ -589,8 +589,8 @@ describe('manifest declarations', () => {
     const result = readClientDeclarations(root)
     expect(result.declarations).toHaveLength(2)
     expect(result.malformed).toEqual([
-      'packages/g/a/package.json: @f/a dsh.client.external must be a string array',
-      'packages/g/a/package.json: @f/a dsh.client.inject must be a string array',
+      'packages/g/a/package.json: @f/a mice.client.external must be a string array',
+      'packages/g/a/package.json: @f/a mice.client.inject must be a string array',
     ])
   })
 
@@ -598,26 +598,26 @@ describe('manifest declarations', () => {
     const root = mkdtempSync(join(tmpdir(), 'client-packages-fix-'))
     roots.push(root)
     const subject = pkg('feature', {
-      external: ['', 'react', '@deepseek-ai/dsh-client-ui-slots/client', '@deepseek-ai/dsh-client-feature', '@deepseek-ai/dsh-missing'],
-      inject: ['', '@deepseek-ai/dsh-agent', '@deepseek-ai/dsh-agent'],
+      external: ['', 'react', '@mice-ai/mice-client-ui-slots/client', '@mice-ai/mice-client-feature', '@mice-ai/mice-missing'],
+      inject: ['', '@mice-ai/mice-agent', '@mice-ai/mice-agent'],
       sourceUses: {
-        '@deepseek-ai/dsh-agent': ['packages/client/feature/src/index.ts'],
-        '@deepseek-ai/dsh-client-ui-slots': ['packages/client/feature/src/view.tsx'],
+        '@mice-ai/mice-agent': ['packages/client/feature/src/index.ts'],
+        '@mice-ai/mice-client-ui-slots': ['packages/client/feature/src/view.tsx'],
       },
       dependencies: {
         [CORDIS]: 'workspace:^',
-        '@deepseek-ai/dsh-agent': 'workspace:*',
+        '@mice-ai/mice-agent': 'workspace:*',
       },
       peerDependencies: {
-        '@deepseek-ai/dsh-client-ui-slots': 'workspace:^',
-        '@deepseek-ai/cordis-plugin-loader': 'workspace:^',
+        '@mice-ai/mice-client-ui-slots': 'workspace:^',
+        '@mice-ai/cordis-plugin-loader': 'workspace:^',
       },
       devDependencies: {},
     })
     const slots = declaration('ui-slots', { dynamic: false })
     const manifest = {
       name: subject.name,
-      dsh: { client: { external: subject.external, inject: subject.inject, platform: 'web' } },
+      mice: { client: { external: subject.external, inject: subject.inject, platform: 'web' } },
       dependencies: subject.dependencies,
       peerDependencies: subject.peerDependencies,
       devDependencies: subject.devDependencies,
@@ -633,14 +633,14 @@ describe('manifest declarations', () => {
     }))).toEqual([subject.manifest])
 
     const fixed = JSON.parse(readFileSync(join(root, subject.manifest), 'utf8')) as {
-      dsh: { client: { external: string[]; inject: string[] } }
+      mice: { client: { external: string[]; inject: string[] } }
       dependencies?: Record<string, string>
       peerDependencies: Record<string, string>
       devDependencies: Record<string, string>
     }
-    expect(fixed.dsh.client).toMatchObject({
-      external: ['@deepseek-ai/dsh-missing'],
-      inject: ['@deepseek-ai/dsh-agent'],
+    expect(fixed.mice.client).toMatchObject({
+      external: ['@mice-ai/mice-missing'],
+      inject: ['@mice-ai/mice-agent'],
     })
     expect(fixed.dependencies).toEqual(subject.dependencies)
     expect(fixed.peerDependencies).toEqual(subject.peerDependencies)
@@ -702,13 +702,13 @@ describe('client-typed package root spelling', () => {
     const found = collectClientPackageViolations(facts([], { ...roots, clientTypedRootReferences: references }))
     expect(found).toHaveLength(2)
     expect(found[0]).toBe(
-      'packages/client/ui-x/src/client/index.ts:3: declare module "@deepseek-ai/dsh-client-ui-slots" names the package root;'
-      + ' repository code names "@deepseek-ai/dsh-client-ui-slots/client" for values, types, and augmentations. The package'
+      'packages/client/ui-x/src/client/index.ts:3: declare module "@mice-ai/mice-client-ui-slots" names the package root;'
+      + ' repository code names "@mice-ai/mice-client-ui-slots/client" for values, types, and augmentations. The package'
       + ' publishes its ./client declarations as the root types for code outside the repository, but in this repository'
       + ' the package root resolves to the Host entry under src/, which carries neither the /client exports nor their'
       + ' declarations.',
     )
-    expect(found[1]).toMatch(/: module reference "@deepseek-ai\/dsh-client-ui-slots" names the package root;/u)
+    expect(found[1]).toMatch(/: module reference "@mice-ai\/mice-client-ui-slots" names the package root;/u)
     // Negative control: the same references pass when the package root carries its own declarations.
     expect(collectClientPackageViolations(facts([], {
       ...roots, clientTypedRoots: new Set(), clientTypedRootReferences: references,

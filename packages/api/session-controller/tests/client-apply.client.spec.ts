@@ -3,17 +3,17 @@
  * arriving as emit frames on the `$events` stream, the control stream over
  * the real Connection, and Agent Context identity through the Typert registry.
  */
-import { RemoteStreamCarrierError } from '@deepseek-ai/dsh-api-gateway/client'
-import { ok, type RemoteMock } from '@deepseek-ai/dsh-remote-mock'
-import { createClientTest, type TestClient, webApp } from '@deepseek-ai/dsh-client-test-runtime/src/assembly/index.ts'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
-import { isTypertOwnedValue } from '@deepseek-ai/dsh-typert-protocol'
+import { RemoteStreamCarrierError } from '@mice-ai/mice-api-gateway/client'
+import { ok, type RemoteMock } from '@mice-ai/mice-remote-mock'
+import { createClientTest, type TestClient, webApp } from '@mice-ai/mice-client-test-runtime/src/assembly/index.ts'
+import type { SessionId } from '@mice-ai/mice-session/types'
+import type { RemoteResult } from '@mice-ai/mice-typert-protocol'
+import { isTypertOwnedValue } from '@mice-ai/mice-typert-protocol'
 import { afterEach, describe, expect, vi, type MockInstance } from 'vitest'
 import { ClientSessions } from '../src/client/sessions/service.ts'
 import type { SessionListValue } from '../src/types.ts'
 
-const SELF = '@deepseek-ai/dsh-api-session-controller'
+const SELF = '@mice-ai/mice-api-session-controller'
 const ROSTER = webApp.closure([SELF])
 const it = createClientTest({ roster: ROSTER })
 const EVENTS = '$events'

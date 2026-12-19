@@ -4,7 +4,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { renderSkillContent } from '@deepseek-ai/dsh-skill'
+import { renderSkillContent } from '@mice-ai/mice-skill'
 import { expect, it, vi } from 'vitest'
 import { FeishuSkillProvider } from '../src/skills.ts'
 
@@ -81,7 +81,7 @@ it('invalidates the catalog once, when lark-cli is in place after a listing with
 })
 
 it('refuses an entry without YAML frontmatter or without a skill name and description', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'dsh-feishu-entry-'))
+  const dir = await mkdtemp(join(tmpdir(), 'mice-feishu-entry-'))
   try {
     const file = join(dir, 'SKILL.md')
     await writeFile(file, '# No frontmatter\n')

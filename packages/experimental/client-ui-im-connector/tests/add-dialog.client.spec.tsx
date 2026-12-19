@@ -2,7 +2,7 @@
 /** The Add bot dialog as a user walks it: platform, basics and agent, scan or credentials, then the created bot's setup. */
 import { afterEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { makeTranslate, RemoteError } from '@deepseek-ai/dsh-client-test-runtime'
+import { makeTranslate, RemoteError } from '@mice-ai/mice-client-test-runtime'
 import { AddBotDialog } from '../src/client/AddBotDialog.tsx'
 import { en } from '../src/client/locales.ts'
 import type { DispatchChoices, ProvisionRun } from '../src/client/model.ts'
@@ -34,7 +34,7 @@ function providersOf(providers: boolean | 'empty' | undefined): DispatchChoices[
   if (providers === false) return undefined
   if (providers === 'empty') return [{ id: 'none', name: 'None', models: [] }]
   return [
-    { id: 'deepseek', name: 'DeepSeek', models: [{ id: 'v4', name: 'V4' }] },
+    { id: 'compat', name: 'Mice', models: [{ id: 'v4', name: 'V4' }] },
     { id: 'other', name: 'Other', models: [{ id: 'm', name: 'M' }] },
   ]
 }
@@ -85,7 +85,7 @@ it('walks a Feishu scan: platform, basics, the QR code that a later notice repla
   expect(within(current()).getByRole('button', { name: en.waiting }).hasAttribute('disabled')).toBe(true)
   expect(d.provision).toHaveBeenCalledWith({
     platform: 'lark', label: 'Team bot', options: { platform: 'lark' }, admitOwner: true,
-    access: { users: [], chats: [], writable: true, dispatch: { agentPreset: 'im', provider: 'deepseek', model: 'v4', cwd: '/work' } },
+    access: { users: [], chats: [], writable: true, dispatch: { agentPreset: 'im', provider: 'compat', model: 'v4', cwd: '/work' } },
   }, expect.any(Function))
 
   scan.notice({ kind: 'notice', message: 'Scan the QR code with the Feishu or Lark app', url: 'https://open.feishu.cn/page?user_code=AB', code: 'AB-CD' })

@@ -7,9 +7,9 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context, FiberState } from '@deepseek-ai/cordis'
-import { parseEntryYaml, stringifyEntryYaml, type PatchOptions } from '@deepseek-ai/cordis-plugin-include'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
+import { Context, FiberState } from '@mice-ai/cordis'
+import { parseEntryYaml, stringifyEntryYaml, type PatchOptions } from '@mice-ai/cordis-plugin-include'
+import LlmRuntime from '@mice-ai/mice-llm'
 import { assemble } from './assemble.ts'
 import { ADAPTER, composeProfile, NS, PROVIDER } from './composition.ts'
 import { closeMockServers, mockServer, textEvents } from './mock-server.ts'
@@ -33,14 +33,14 @@ const gateway = (baseURL: string, displayName: string, apiKeyEnv: string) => ({
 /** What the Models page stores for a person's providers: an override of the adapter row that names its plugin. */
 const stored = (providers: object): PatchOptions => ({ id: NS, name: ADAPTER, config: { providers } })
 /** Id of the row a deployment writes for one route. */
-const hubId = (route: string): string => `llm-pi-ai-dsh-hub-${route}`
+const hubId = (route: string): string => `llm-pi-ai-mice-hub-${route}`
 const hubRow = (route: string, profile: object, id = hubId(route)) => ({ id, name: PROVIDER, config: { provider: route, ...profile } })
 /** The deployment's rows, inserted by the home patch: one provider row for each route. */
 const hubRows = (routes: Record<string, object>): PatchOptions =>
   ({ insert: Object.entries(routes).map(([route, profile]) => hubRow(route, profile)) })
 
 async function boot(files: Parameters<typeof composeProfile>[2] = {}) {
-  home = await mkdtemp(join(tmpdir(), 'dsh-pi-deployment-rows-'))
+  home = await mkdtemp(join(tmpdir(), 'mice-pi-deployment-rows-'))
   const ctx = new Context()
   context = ctx
   await ctx.plugin(LlmRuntime)
@@ -86,7 +86,7 @@ describe('a providers dict in the profile patch beside provider rows in the home
     expect(routes(ctx)).toEqual(['hub2=Hub 2', 'hub=Hub', 'mine=Mine'])
     // A dict entry is addressed inside the adapter row; a provider row is its own settings namespace.
     expect(addresses(ctx)).toEqual({
-      mine: 'llm-pi-ai @ providers.mine', hub: 'llm-pi-ai-dsh-hub-hub @ (the row)', hub2: 'llm-pi-ai-dsh-hub-hub2 @ (the row)',
+      mine: 'llm-pi-ai @ providers.mine', hub: 'llm-pi-ai-mice-hub-hub @ (the row)', hub2: 'llm-pi-ai-mice-hub-hub2 @ (the row)',
     })
 
     // The writes the Models page makes for a person's own providers.
@@ -97,7 +97,7 @@ describe('a providers dict in the profile patch beside provider rows in the home
 
     // A deployment's row is not the profile's to change or remove.
     const before = await readFile(patchPath, 'utf8')
-    const refusal = 'Configuration for "llm-pi-ai-dsh-hub-hub" is overridden by a home patch or command-line overlay'
+    const refusal = 'Configuration for "llm-pi-ai-mice-hub-hub" is overridden by a home patch or command-line overlay'
     await expect(ctx.settings.mutate(hubId('hub'), [{ op: 'set', path: ['baseURL'], value: 'http://127.0.0.1:1' }])).rejects.toThrow(refusal)
     await expect(ctx.settings.replace(hubId('hub'), gateway(server.url, 'Edited', 'HUB_KEY'))).rejects.toThrow(refusal)
     expect(await readFile(patchPath, 'utf8')).toBe(before)
@@ -126,7 +126,7 @@ describe('a providers dict in the profile patch beside provider rows in the home
       deployment: hub,
     })
     expect(routes(ctx)).toEqual(['anthropic=anthropic', 'openai=openai'])
-    expect(addresses(ctx)).toEqual({ anthropic: 'llm-pi-ai @ providers.anthropic', openai: 'llm-pi-ai-dsh-hub-openai @ (the row)' })
+    expect(addresses(ctx)).toEqual({ anthropic: 'llm-pi-ai @ providers.anthropic', openai: 'llm-pi-ai-mice-hub-openai @ (the row)' })
     await assemble(ctx, { provider: 'openai', model: 'gateway-model', messages: [] })
 
     // The dict stays writable, the entry behind the deployment row included; that entry serves nothing meanwhile.
@@ -157,11 +157,11 @@ describe('a providers dict in the profile patch beside provider rows in the home
     const endpoint = { api: 'openai-completions', baseURL: server.url, models: [{ id: 'gateway-model' }] }
     const { ctx } = await boot({
       profile: [stored({ openai: { apiKeyEnv: 'OPENAI_API_KEY', ...endpoint } })],
-      deployment: [hubRows({ 'dsh-hub-openai': { displayName: 'OpenAI (Hub)', apiKeyEnv: 'HUB_OPENAI_API_KEY', ...endpoint } })],
+      deployment: [hubRows({ 'mice-hub-openai': { displayName: 'OpenAI (Hub)', apiKeyEnv: 'HUB_OPENAI_API_KEY', ...endpoint } })],
     })
-    expect(routes(ctx)).toEqual(['dsh-hub-openai=OpenAI (Hub)', 'openai=openai'])
+    expect(routes(ctx)).toEqual(['mice-hub-openai=OpenAI (Hub)', 'openai=openai'])
     await assemble(ctx, { provider: 'openai', model: 'gateway-model', messages: [] })
-    await assemble(ctx, { provider: 'dsh-hub-openai', model: 'gateway-model', messages: [] })
+    await assemble(ctx, { provider: 'mice-hub-openai', model: 'gateway-model', messages: [] })
     expect(authorization(server)).toEqual(['Bearer mine-key', 'Bearer hub-key'])
   })
 

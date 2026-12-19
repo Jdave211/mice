@@ -11,9 +11,9 @@ import { expect, it, onTestFinished } from 'vitest'
 import { captureStableAria, compareOrRefreshGolden, launchWebScaffold, webSnapshotMode, type WebScaffold } from './scaffold.ts'
 import { connectFreshWorkspaceZh, ZH_BROWSER_LOCALE } from './support.ts'
 
-const BUNDLE = '@deepseek-ai/dsh-client-ui-connectors'
-const FEISHU = '@deepseek-ai/dsh-feishu'
-const WECOM = '@deepseek-ai/dsh-wecom'
+const BUNDLE = '@mice-ai/mice-client-ui-connectors'
+const FEISHU = '@mice-ai/mice-feishu'
+const WECOM = '@mice-ai/mice-wecom'
 const EXPECTED = fileURLToPath(new URL('./expected/connectors-tab/connectors-tab.expected.md', import.meta.url))
 
 /**
@@ -21,12 +21,12 @@ const EXPECTED = fileURLToPath(new URL('./expected/connectors-tab/connectors-tab
  * same name resolves first as the bundle layer and inserts the same row, which imports this entry.
  */
 const connectorFiles = (name: string, id: string, version: string) => ({
-  'package.json': JSON.stringify({ name, version, type: 'module', main: 'index.js', dsh: { bundle: { patch: './cordis.patch.yml' } } }),
+  'package.json': JSON.stringify({ name, version, type: 'module', main: 'index.js', mice: { bundle: { patch: './cordis.patch.yml' } } }),
   'cordis.patch.yml': `- insert:\n    - id: ${id}\n      name: '${name}'\n`,
   'index.js': 'export function apply() {}\n',
 })
 
-it('lists the official connectors, opens and switches an installed one, and installs a missing one at the running DSH version', async () => {
+it('lists the official connectors, opens and switches an installed one, and installs a missing one at the running MICE version', async () => {
   const root = await mkdtemp(join(tmpdir(), 'connectors-tab-web-'))
   const owned: { scaffold?: WebScaffold; browser?: Browser } = {}
   onTestFinished(async () => {
@@ -89,7 +89,7 @@ it('lists the official connectors, opens and switches an installed one, and inst
   await panel.getByRole('button', { name: '返回插件', exact: true }).click()
   await feishu.waitFor()
 
-  // Install hands the page's dialog the connector at the running DSH version; the dialog names it by the tab's title.
+  // Install hands the page's dialog the connector at the running MICE version; the dialog names it by the tab's title.
   const wecomRow = panel.locator('[data-connector="wecom"]')
   await wecomRow.getByRole('button', { name: '安装 企业微信', exact: true }).click()
   const dialog = page.getByRole('dialog')

@@ -35,7 +35,7 @@ headless runner 还会扫描整个日志，以得知它用 `--session-id` 沿用
 
 ### Headless 沿用检查
 
-`dsh-headless` bundle 启用 `dsh-base` 提供的 [agent preset 注册表](../../../../packages/preset/agent-preset-registry/README.zh.md)，保留前序组合包配置的默认值。注册表维护 `agentPreset` projection：header 中创建时的 preset，被每个 `agent-preset/selected` 事件替换。runner 拒绝沿用 projection 值不为 `null` 的 Session。它从 resume 之前取得的 observation 读取该值，并在以下三处从 `agentPresets.presetForSession` 读取：同 id 的存活 Agent、resume 之后、提交任务之前。注册表的 `default` 是可选的，这样一个组合可以只为这个 projection 而挂载注册表；未指定 preset 的调用方在解析或挂载 preset 的位置失败。
+`mice-headless` bundle 启用 `mice-base` 提供的 [agent preset 注册表](../../../../packages/preset/agent-preset-registry/README.zh.md)，保留前序组合包配置的默认值。注册表维护 `agentPreset` projection：header 中创建时的 preset，被每个 `agent-preset/selected` 事件替换。runner 拒绝沿用 projection 值不为 `null` 的 Session。它从 resume 之前取得的 observation 读取该值，并在以下三处从 `agentPresets.presetForSession` 读取：同 id 的存活 Agent、resume 之后、提交任务之前。注册表的 `default` 是可选的，这样一个组合可以只为这个 projection 而挂载注册表；未指定 preset 的调用方在解析或挂载 preset 的位置失败。
 
 ### 折叠函数
 
@@ -57,14 +57,14 @@ headless runner 还会扫描整个日志，以得知它用 `--session-id` 沿用
 
 **每个事件都复制两个轮次编号集合。** 完全不可变的状态要在每个驻留子会话的每个事件上复制这两个集合，而 `claimed` 随轮次数增长。唯一的消费方私有地持有自己的状态，并且只使用返回值，所以以后改为不可变实现时调用方无需改动。
 
-**用逐事件函数取代 `foldConsumedWork(events)`。** 数组形式是 `@deepseek-ai/dsh-agent` 的已发布导出。保留它使其调用方和现有 spec 不变，代价是该插件入口多一个值导出。
+**用逐事件函数取代 `foldConsumedWork(events)`。** 数组形式是 `@mice-ai/mice-agent` 的已发布导出。保留它使其调用方和现有 spec 不变，代价是该插件入口多一个值导出。
 
 **用描述当前打开轮次的标量取代 `foldConsumedWork` 的两个轮次编号集合。** 状态变为固定大小，但 `step/start` 和 `turn/end` 以各自携带的轮次编号为键，而不是以当前打开的轮次为键，所以等价性需要单独论证。轮次关闭时，两个集合都移除该轮次编号。
 
 ## 影响
 
 - `activation.ts` 和 headless runner 不包含同步历史读取。
-- 每个 headless Session 的 projection 检查点带有一行 `agentPreset`，随 DeepSeek 请求发送的插件包列表包含注册表这个包。
+- 每个 headless Session 的 projection 检查点带有一行 `agentPreset`，随 Mice 请求发送的插件包列表包含注册表这个包。
 - `--session-id` 要求 `agentPresets` 服务。沿用在存在缓存的 projection 行时读取该行，所以损坏的缓存行可能拒绝一个按其日志本可沿用的 Session。
 - 畸形的 `agent-preset/selected` 记录不会被报告为畸形。已持久化的 Session 若该值缺失或不是字符串，会在 observation 生成 projection 时失败；存活的 Session 带有这样的值，或任何 Session 带有空字符串，会以该值的文本作为 preset 名称而被拒绝；`null` 值被读作没有 preset，该 Session 会被沿用。写入方只记录非空字符串。
 - 挂载注册表之后，选择了 agent preset 的 `tool-subagent` 行在没有声明任何 preset 的组合里也会激活；未知的 preset 在启动子会话时才被报告。

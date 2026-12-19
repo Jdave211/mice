@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/core-guidelines/general.md
 /g-general:
-  en: eeded9c200e31c82
-  zh: 488049fad75b1944
+  en: 6cd70df582eefab1
+  zh: 2fadb9396d559fcc
 /g-general/g-1-write-every-rule-in-the-standard-format:
   en: 812e982277f154f9
   zh: 85d293456add404e
@@ -18,8 +18,8 @@
   en: b9b5449b4e5cc2bf
   zh: fa9be57f4cf4a267
 /g-general/g-1-write-every-rule-in-the-standard-format/note:
-  en: bd7d2c77aac162e2
-  zh: 6187fa099e222e66
+  en: f424dd3faf2dcb1a
+  zh: c4d36117967425b5
 /g-general/g-1-write-every-rule-in-the-standard-format/enforcement:
   en: 696490996bd95844
   zh: b8ded650efa9883b
@@ -78,8 +78,8 @@
   en: e076810ff5122d05
   zh: d3e06fd396d36bd3
 /g-general/g-4-store-only-state-and-compute-derived-values-with-a-function-or-method/alternative:
-  en: dca861881536c0ac
-  zh: 39a3c6608cd82270
+  en: b965d797352280d1
+  zh: a2b50ce446dcfaf8
 /g-general/g-4-store-only-state-and-compute-derived-values-with-a-function-or-method/exception:
   en: 397a2e3ed2d69eb2
   zh: 40e7a35cbd3b5966
@@ -132,8 +132,8 @@
   en: 28c91179b0524b03
   zh: a1d322970a251cf6
 /g-general/g-6-do-not-implement-a-specific-business-need-inside-infrastructure/note:
-  en: f1e8b952663d5bf9
-  zh: 816817fc03e71aa2
+  en: f261c2fd0db495f3
+  zh: ab568bc05112b73c
 /g-general/g-6-do-not-implement-a-specific-business-need-inside-infrastructure/enforcement:
   en: 9c39479a38de55e7
   zh: 5b001f207c1dfcf7
@@ -141,8 +141,8 @@
   en: 13d5204c4d8d4beb
   zh: 29e9b6dc5ad9722c
 /g-general/g-7-translate-external-data-into-domain-types-at-the-integration-point/reason:
-  en: 0dcba0432cdbe38f
-  zh: 5d55ee953020d417
+  en: 8ba499c5709daa81
+  zh: bca94177716ec19f
 /g-general/g-7-translate-external-data-into-domain-types-at-the-integration-point/example-bad:
   en: c6d7caba23c24619
   zh: 44b7601ee84de520
@@ -150,8 +150,8 @@
   en: ba7e4c1debac1baf
   zh: 8d48a07092b6fae9
 /g-general/g-7-translate-external-data-into-domain-types-at-the-integration-point/note:
-  en: ae758b493d8d5cb6
-  zh: 669bca18d402924c
+  en: 809d154dcda74488
+  zh: a3e59df04c0fd0e8
 /g-general/g-7-translate-external-data-into-domain-types-at-the-integration-point/enforcement:
   en: 4671d2a6188c1e41
   zh: 87fd6d0cb375eab8

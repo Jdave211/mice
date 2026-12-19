@@ -3,41 +3,41 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/bundle/local-tui/README.md
 /:
-  en: 1d957034786b2b9c
-  zh: 3e3ce6efbc5215d6
-/deepseek-ai-dsh-local-tui:
-  en: 9176ecb39e94f33d
-  zh: 725ce9044f990b8d
-/deepseek-ai-dsh-local-tui/summary:
-  en: cf02546ef69c02a8
-  zh: 4535f9aa239b62d9
-/deepseek-ai-dsh-local-tui/table-of-contents:
+  en: 690606031f023712
+  zh: f4ec3ae5b2543548
+/mice-ai-mice-local-tui:
+  en: 10b3215b52ac3d52
+  zh: ccb9b3f105fec49a
+/mice-ai-mice-local-tui/summary:
+  en: 631bc7bfee8f4d35
+  zh: 81c46a23dffbf999
+/mice-ai-mice-local-tui/table-of-contents:
   en: 76368b6b1da79c80
   zh: 52384aee991ac542
-/deepseek-ai-dsh-local-tui/use-this-package:
-  en: 26433b733cc6919b
-  zh: 5ce0380b6e2d3398
-/deepseek-ai-dsh-local-tui/understand-the-implementation:
-  en: 5c900b862c3745d2
-  zh: 32f0184121840246
-/deepseek-ai-dsh-local-tui/model-experience:
+/mice-ai-mice-local-tui/use-this-package:
+  en: 1e14158161c8f10f
+  zh: 9e9f27bed997e316
+/mice-ai-mice-local-tui/understand-the-implementation:
+  en: ba21863833e9c053
+  zh: 29e81dbe468e6ef0
+/mice-ai-mice-local-tui/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
-/deepseek-ai-dsh-local-tui/model-experience/local-terminal-request-context:
+/mice-ai-mice-local-tui/model-experience/local-terminal-request-context:
   en: 174055e44d0e6b43
   zh: 0196903afab7fcb2
-/deepseek-ai-dsh-local-tui/model-experience/local-terminal-request-context/what-the-model-sees:
-  en: 47807b5b869508a3
-  zh: 42dd0e170ceb16d5
-/deepseek-ai-dsh-local-tui/model-experience/local-terminal-request-context/token-effect:
+/mice-ai-mice-local-tui/model-experience/local-terminal-request-context/what-the-model-sees:
+  en: f5d18090e729d1c0
+  zh: 93b069d6fa17a688
+/mice-ai-mice-local-tui/model-experience/local-terminal-request-context/token-effect:
   en: fc4f62ac70c8875f
   zh: babf0983314d66cd
-/deepseek-ai-dsh-local-tui/model-experience/local-terminal-request-context/kv-cache-effect:
+/mice-ai-mice-local-tui/model-experience/local-terminal-request-context/kv-cache-effect:
   en: a4806c55b079aa3b
   zh: b0053c6f3dffaa01
-/deepseek-ai-dsh-local-tui/known-limitations-and-deferred-work:
-  en: 4a2aa6dc32f53758
-  zh: 90e0ddddb7b5c84b
-/deepseek-ai-dsh-local-tui/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-local-tui/known-limitations-and-deferred-work:
+  en: 658518d99eb69a0e
+  zh: a13b883b7f3583d6
+/mice-ai-mice-local-tui/known-limitations-and-deferred-work/dev-note:
   en: 0a1253c6f7b5e8b9
   zh: 9f56528562c7c914

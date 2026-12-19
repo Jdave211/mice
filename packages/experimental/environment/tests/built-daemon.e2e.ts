@@ -5,10 +5,10 @@ import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it, onTestFinished } from 'vitest'
 import { z } from 'zod'
-import { Context } from '@deepseek-ai/cordis'
-import LocalSandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
+import { Context } from '@mice-ai/cordis'
+import LocalSandbox from '@mice-ai/mice-sandbox-local'
+import SandboxPolicyService from '@mice-ai/mice-sandbox-policy'
+import LocalSubprocessRuntime from '@mice-ai/mice-subprocess-local'
 import { EnvironmentHandle } from '../src/handle.ts'
 import EnvironmentRegistry from '../src/index.ts'
 
@@ -18,7 +18,7 @@ const daemon = fileURLToPath(new URL('../lib/daemon.js', import.meta.url))
 
 describe.skipIf(!existsSync(daemon))('built daemon bundle (plain node, outside the repository)', () => {
   it('runs a standalone stdio execution process and terminates it on disposal', async () => {
-    const directory = await mkdtemp(join(tmpdir(), 'dsh-rx-'))
+    const directory = await mkdtemp(join(tmpdir(), 'mice-rx-'))
     const ctx = new Context()
     const stopped: Promise<Error>[] = []
     onTestFinished(async () => {

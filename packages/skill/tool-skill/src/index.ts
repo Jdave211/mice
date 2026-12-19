@@ -1,17 +1,17 @@
 /**
  * Durable session skill catalog and model-facing `skill` loader tool.
  *
- * @module @deepseek-ai/dsh-tool-skill
+ * @module @mice-ai/mice-tool-skill
  */
 
-import type {} from '@deepseek-ai/dsh-working-directory'
+import type {} from '@mice-ai/mice-working-directory'
 import { createHash } from 'node:crypto'
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type { Agent, PreStepDecision } from '@deepseek-ai/dsh-agent'
-import { defineTool, ToolArgsError } from '@deepseek-ai/dsh-tools'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { SessionSeq, type UserMessage } from '@deepseek-ai/dsh-session'
+import type { Context } from '@mice-ai/cordis'
+import z from '@mice-ai/schemastery'
+import type { Agent, PreStepDecision } from '@mice-ai/mice-agent'
+import { defineTool, ToolArgsError } from '@mice-ai/mice-tools'
+import { createUserMessage } from '@mice-ai/mice-llm'
+import { SessionSeq, type UserMessage } from '@mice-ai/mice-session'
 import {
   escapeText,
   isModelInvocable,
@@ -22,7 +22,7 @@ import {
   type SkillInvocationSource,
   type SkillSummary,
   type SkillViewOptions,
-} from '@deepseek-ai/dsh-skill'
+} from '@mice-ai/mice-skill'
 
 export const name = 'tool-skill'
 export const inject = ['agents', 'tools', 'skills', 'workingDirectory']
@@ -45,7 +45,7 @@ export interface SkillCatalogSource {
   readonly entries: readonly { readonly name: string; readonly description: string }[]
 }
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@mice-ai/mice-llm' {
   interface MessageSourceMap {
     'skill-catalog': SkillCatalogSource
   }

@@ -1,6 +1,6 @@
 /**
  * Generate the loadable-plugin package list shipped inside the
- * `dsh-doc` skill from the workspace manifests and the
+ * `mice-doc` skill from the workspace manifests and the
  * config-catalog classification. `--check` exits 1 when the committed file is stale.
  */
 
@@ -9,7 +9,7 @@ import { resolve } from 'node:path'
 import { collectConfigCatalog, type CatalogEntry } from './gen-config-catalog.ts'
 
 const root = resolve(import.meta.dirname, '..')
-const OUT = 'packages/preset/agent-preset/skills/dsh-doc/references/packages.md'
+const OUT = 'packages/preset/agent-preset/skills/mice-doc/references/packages.md'
 
 interface Row {
   pkg: string
@@ -26,7 +26,8 @@ function rows(entries: readonly CatalogEntry[]): Row[] {
     const manifest = JSON.parse(readFileSync(resolve(root, entry.dir, 'package.json'), 'utf8')) as { description: string }
     // Catalog dirs are `packages/<group>/<pkg>`, so the group segment is always present.
     const group = entry.dir.split('/')[1] ?? entry.dir
-    result.push({ pkg: entry.pkg, group, config: entry.kind === 'config', description: manifest.description })
+    const description = manifest.description
+    result.push({ pkg: entry.pkg, group, config: entry.kind === 'config', description })
   }
   return result.sort((left, right) => left.group.localeCompare(right.group) || left.pkg.localeCompare(right.pkg))
 }

@@ -5,33 +5,33 @@
 /:
   en: 1fad08808577a8b4
   zh: e11ec74ca16b4273
-/deepseek-ai-dsh-environment-local:
-  en: 92c096eac7fc029a
-  zh: c70f809ff75a19bc
-/deepseek-ai-dsh-environment-local/summary:
-  en: 7de3fdfb107d4a3c
-  zh: 7d634abcd3e8891e
-/deepseek-ai-dsh-environment-local/table-of-contents:
+/mice-ai-mice-environment-local:
+  en: 707018df22969cb5
+  zh: f81cbf98bab392ed
+/mice-ai-mice-environment-local/summary:
+  en: 490d72a7d5d25c13
+  zh: 5e4212bab20ed53c
+/mice-ai-mice-environment-local/table-of-contents:
   en: d152484eb41ac6b4
   zh: 48ba698e3bec8c5a
-/deepseek-ai-dsh-environment-local/use-this-package:
-  en: fd72fda612416095
-  zh: 93c6e3514b546f48
-/deepseek-ai-dsh-environment-local/understand-the-implementation:
-  en: 9cf4f5c082f8f6cf
-  zh: d655b8c8392cc9a9
-/deepseek-ai-dsh-environment-local/further-exploration:
-  en: 0b701f1fd074957f
-  zh: c165cde91ce4d8fc
-/deepseek-ai-dsh-environment-local/model-experience:
+/mice-ai-mice-environment-local/use-this-package:
+  en: 19a603d38121c05a
+  zh: ce7e1113d20a475a
+/mice-ai-mice-environment-local/understand-the-implementation:
+  en: a7151ce071c255e2
+  zh: ff67ea42d2848798
+/mice-ai-mice-environment-local/further-exploration:
+  en: d926692d949b68f9
+  zh: 87db7daab9a3a068
+/mice-ai-mice-environment-local/model-experience:
   en: 720f75fdf763d201
   zh: 3e002feec9acc990
-/deepseek-ai-dsh-environment-local/model-experience/kv-cache-effect:
+/mice-ai-mice-environment-local/model-experience/kv-cache-effect:
   en: 4f912e6f343086de
   zh: 617803c558367430
-/deepseek-ai-dsh-environment-local/known-limitations-and-deferred-work:
+/mice-ai-mice-environment-local/known-limitations-and-deferred-work:
   en: 54cc9f18156f3fce
   zh: 5d429bd61f34bc81
-/deepseek-ai-dsh-environment-local/known-limitations-and-deferred-work/dev-note:
+/mice-ai-mice-environment-local/known-limitations-and-deferred-work/dev-note:
   en: c4c9d35466ba707f
   zh: e150ce2c3e0eb63f

@@ -1,8 +1,8 @@
 /** Chromium acceptance of the shipped Web profile's actual Client plugin and module registries. */
 
-import { FiberState } from '@deepseek-ai/cordis'
-import type { Context, Plugin, RegistryService } from '@deepseek-ai/cordis'
-import type { ClientModuleLoader, ClientModuleLoaderTarget } from '@deepseek-ai/dsh-client-modules/client'
+import { FiberState } from '@mice-ai/cordis'
+import type { Context, Plugin, RegistryService } from '@mice-ai/cordis'
+import type { ClientModuleLoader, ClientModuleLoaderTarget } from '@mice-ai/mice-client-modules/client'
 import { chromium } from 'playwright'
 import { hasExperimentalPackageReference } from '../../../scripts/experimental-package-policy.ts'
 import { expect, it } from 'vitest'
@@ -15,7 +15,7 @@ interface ClientObservation {
 }
 
 async function readClientRoster() {
-  const observation = Reflect.get(globalThis, '__dshIsolationObservation') as ClientObservation
+  const observation = Reflect.get(globalThis, '__miceIsolationObservation') as ClientObservation
   const { ctx, modules } = observation
   if (ctx === undefined || modules === undefined) throw new Error('Real Client registry was not observed')
   await ctx.loader.await()
@@ -59,14 +59,14 @@ it('activates the actual default Client registry without experimental packages',
       page.on('pageerror', error => errors.push(error.message))
       await page.addInitScript(() => {
         const observation: ClientObservation = {}
-        Reflect.set(globalThis, '__dshIsolationObservation', observation)
+        Reflect.set(globalThis, '__miceIsolationObservation', observation)
         Object.defineProperty(globalThis, '__ModuleLoader__', {
           configurable: true,
           set(target: ClientModuleLoaderTarget) {
             Object.defineProperty(globalThis, '__ModuleLoader__', { configurable: true, writable: true, value: target })
             const create = target.create.bind(target)
             target.create = function (options) {
-              const cordis = options.staticModules.find(module => module.id === '@deepseek-ai/cordis')
+              const cordis = options.staticModules.find(module => module.id === '@mice-ai/cordis')
               if (cordis === undefined) throw new Error('Cordis platform module is missing from the static seed')
               const forbidRequire = (specifier: string): never => {
                 throw new Error(`Cordis platform adapter unexpectedly requested ${specifier}`)
@@ -107,10 +107,10 @@ it('activates the actual default Client registry without experimental packages',
       expect(roster.entries.map(entry => entry.name).sort()).toEqual(host.client.entries.map(entry => entry.id).sort())
       expect(roster.entries.every(entry => entry.state === FiberState.ACTIVE)).toBe(true)
       expect(roster.plugins.length).toBeGreaterThan(roster.entries.length)
-      expect(roster.plugins.some(plugin => plugin.modules.includes('@deepseek-ai/dsh-client-ui-layout'))).toBe(true)
+      expect(roster.plugins.some(plugin => plugin.modules.includes('@mice-ai/mice-client-ui-layout'))).toBe(true)
       expect(experimentalClientReferences(roster)).toEqual([])
       const contaminatedHost = await request('mount-experimental-entry')
-      const experimentalName = '@deepseek-ai/dsh-experimental-client-ui-voice-input'
+      const experimentalName = '@mice-ai/mice-experimental-client-ui-voice-input'
       expect(contaminatedHost.client.entries.map(entry => entry.id)).toContain(experimentalName)
       await page.reload()
       await expect.poll(async () => {
