@@ -261,6 +261,7 @@ describe('resolution work budget', () => {
     [320, 2836, 907_520],
     [340, 3320, 1_128_800],
     [341, 3332, 1_136_212],
+    [379, 3752, 1_422_008],
   ])('accepts the measured dual-release graph with %i packages and %i edges', (packages, edges, units) => {
     expect(assertResolutionWorkBudget({ micePackagesPerVersion: packages, checkedMiceEdges: edges }))
       .toBe(units)
@@ -272,7 +273,7 @@ describe('resolution work budget', () => {
   })
 
   it('accepts a graph exactly at the budget and rejects one internal edge above it', () => {
-    const packages = 341
+    const packages = 379
     const edgesAtBudget = Math.floor(MAX_RESOLUTION_WORK_UNITS / packages)
 
     expect(packages * edgesAtBudget).toBe(MAX_RESOLUTION_WORK_UNITS)
@@ -287,7 +288,7 @@ describe('resolution work budget', () => {
   it('accepts the headroom and rejects a runaway graph with its own measured counts', () => {
     expect(assertResolutionWorkBudget({ micePackagesPerVersion: 380, checkedMiceEdges: 3700 }))
       .toBe(1_406_000)
-    expect(() => assertResolutionWorkBudget({ micePackagesPerVersion: 420, checkedMiceEdges: 3500 }))
-      .toThrow(`420 package(s) per release x 3500 internal edge(s) = 1470000 unit(s), budget ${String(MAX_RESOLUTION_WORK_UNITS)} unit(s)`)
+    expect(() => assertResolutionWorkBudget({ micePackagesPerVersion: 420, checkedMiceEdges: 4300 }))
+      .toThrow(`420 package(s) per release x 4300 internal edge(s) = 1806000 unit(s), budget ${String(MAX_RESOLUTION_WORK_UNITS)} unit(s)`)
   })
 })

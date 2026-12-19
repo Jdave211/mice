@@ -32,17 +32,20 @@ const SHARED_EXTERNAL_PACKAGE = 'zod'
  * with this product and not with the package count alone. Measured on an idle
  * M5 Pro with Node 24.22.3 and npm 11.19.1: 341 package(s) x 3332 internal
  * edge(s) = 1,136,212 unit(s) cost 96.16–98.21 s of npm time; the 340-package,
- * 3320-edge graph took 101.74 s on the same host. The budget adds 25% headroom
- * for ordinary product growth, so a graph that grows here fails with its own
- * measured counts instead of failing on whichever runner happens to be slow.
- * Raising it requires re-measuring the resolution and recording the new counts.
+ * 3320-edge graph took 101.74 s on the same host. Re-measured on 2026-12-19
+ * on an Apple M4 with Node 24.14.0 and npm 11.9.0: 379 package(s) x 3752
+ * internal edge(s) = 1,422,008 unit(s) cost 291.90 s of npm time. The budget
+ * adds 25% headroom for ordinary product growth, so a graph that grows here
+ * fails with its own measured counts instead of failing on whichever runner
+ * happens to be slow. Raising it requires re-measuring the resolution and
+ * recording the new counts.
  */
-export const MAX_RESOLUTION_WORK_UNITS = 1_420_265
+export const MAX_RESOLUTION_WORK_UNITS = 1_777_510
 
 /**
  * Measured npm seconds per resolution work unit on the reference host: 180.66 s
  * for 699,148 units. This conservative hang-guard calibration also covers the
- * current 1,136,212-unit graph measured at 96.16–98.21 s on an M5 Pro.
+ * current 1,422,008-unit graph measured at 291.90 s on an Apple M4.
  */
 const SECONDS_PER_WORK_UNIT = 2.6e-4
 
