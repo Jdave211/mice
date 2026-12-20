@@ -7,7 +7,7 @@ import { parsePatch } from '@mice-ai/mice-fs-patch'
 import type { ToolExecution } from '@mice-ai/mice-tools'
 import { assertNever } from '@mice-ai/mice-util-values'
 import { remediateFsError } from '../error.ts'
-import type { CallFiles } from '../environment.ts'
+import { resolveCallPath, type CallFiles } from '../environment.ts'
 import type { SandboxExecutionPolicy } from '@mice-ai/mice-sandbox'
 import type { FsSandboxController } from '../sandbox.ts'
 import type { PatchExecutionRequest, PatchFailure, PatchOperationRecord, PatchPlan, PlannedOperation } from './types.ts'
@@ -25,7 +25,7 @@ export async function planPatch(
   const parsed = parsePatch(request.patch)
   const targets = new Map<FsTargetKey, FsTarget>()
   const resolve = async (path: string): Promise<FsTarget> => {
-    const target = await files.fs.resolve(path, files.resolveOptions)
+    const target = await resolveCallPath(files, path)
     const prior = targets.get(target.targetKey)
     if (prior) return prior
     targets.set(target.targetKey, target)

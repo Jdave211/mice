@@ -7,7 +7,7 @@ import type { Context } from '@mice-ai/cordis'
 import { FsError } from '@mice-ai/mice-fs'
 import type { FsInfo, FsTarget } from '@mice-ai/mice-fs'
 import type { ToolExecution } from '@mice-ai/mice-tools'
-import type { CallFiles } from './environment.ts'
+import { resolveCallPath, type CallFiles } from './environment.ts'
 
 /**
  * Resolve a model-supplied path, observe absence, and require a regular file.
@@ -23,7 +23,7 @@ export async function resolveRegularReadTarget(
   exec: ToolExecution,
   requestedPath: string,
 ): Promise<{ target: FsTarget; info: FsInfo }> {
-  const target = await files.fs.resolve(requestedPath, files.resolveOptions)
+  const target = await resolveCallPath(files, requestedPath)
   const info = await files.fs.stat(target, exec.signal)
   if (info === undefined) {
     ctx.emit('fs/observed', target, { kind: 'absent' }, exec)

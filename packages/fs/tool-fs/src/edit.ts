@@ -12,7 +12,7 @@ import type {} from '@mice-ai/mice-fs'
 import { computeHunkDiffs, diffsFromMeta } from './diff.ts'
 import { remediateFsError } from './error.ts'
 import { mutationResult } from './mutation-result.ts'
-import type { CallFileSelection } from './environment.ts'
+import { resolveCallPath, type CallFileSelection } from './environment.ts'
 import type { FsSandboxController } from './sandbox.ts'
 
 /** Validated `edit` arguments after defaulting. */
@@ -121,7 +121,7 @@ export function applyEditTool(ctx: Context, sandbox: FsSandboxController, select
       // > backend default, plus the session cwd root) BEFORE anything executes.
       const policy = await sandbox.resolvePolicy('edit', args, exec)
       const files = await selection.files(exec)
-      const target = await files.fs.resolve(input.filePath, files.resolveOptions)
+      const target = await resolveCallPath(files, input.filePath)
       // Single-slot decision: the policy plugin returns { version: vObserved } or
       // throws FS_NOT_OBSERVED; the bare default is undefined (unconditional edit).
       // No stat — the bare default never manufactures a version basis. The intent

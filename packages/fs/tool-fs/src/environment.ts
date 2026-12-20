@@ -8,7 +8,7 @@
 
 import type { Context } from '@mice-ai/cordis'
 import type { EnvironmentRegistry } from '@mice-ai/mice-environment'
-import type { FileSystem } from '@mice-ai/mice-fs'
+import type { FileSystem, FsTarget } from '@mice-ai/mice-fs'
 import type { EscalationEnvironment, SandboxExecutionPolicy } from '@mice-ai/mice-sandbox'
 import { remoteSandboxPolicy } from '@mice-ai/mice-sandbox'
 import { EnvironmentUnavailableError, type ToolEnvironmentTarget, type ToolExecution } from '@mice-ai/mice-tools'
@@ -25,6 +25,34 @@ export interface CallFiles {
   readonly fs: FileOperations
   /** Options for `fs.resolve()` and `fs.lstat()`: the working directory and the call's cancellation. */
   readonly resolveOptions: { readonly cwd?: string; readonly signal?: AbortSignal }
+}
+
+/**
+ * Restore a dropped leading slash when a model supplies the absolute path of
+ * the active workspace as a relative path. Paths outside the active workspace
+ * and ordinary relative paths remain unchanged.
+ * @param requestedPath - the path supplied by the model.
+ * @param cwd - the active absolute workspace directory, when one is known.
+ * @returns the corrected absolute path, or `requestedPath` unchanged.
+ */
+export function restoreWorkspaceAbsolutePath(requestedPath: string, cwd: string | undefined): string {
+  if (cwd === undefined || !cwd.startsWith('/') || requestedPath.startsWith('/')) return requestedPath
+  const root = cwd.endsWith('/') ? cwd.slice(0, -1) : cwd
+  if (root === '') return requestedPath
+  const candidate = `/${requestedPath}`
+  return candidate === root || candidate.startsWith(`${root}/`) ? candidate : requestedPath
+}
+
+/**
+ * Resolve a model-supplied path for one file-tool call, recovering a workspace
+ * absolute path whose leading slash was dropped.
+ * @param files - the files of the call's environment.
+ * @param requestedPath - the raw path supplied to the tool.
+ * @returns the resolved filesystem target.
+ */
+export async function resolveCallPath(files: CallFiles, requestedPath: string): Promise<FsTarget> {
+  const path = restoreWorkspaceAbsolutePath(requestedPath, files.resolveOptions.cwd)
+  return files.fs.resolve(path, files.resolveOptions)
 }
 
 /**

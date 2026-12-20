@@ -13,7 +13,7 @@ import type {} from '@mice-ai/mice-fs'
 import { computeHunkDiffs, diffsFromMeta, pathFromMeta } from './diff.ts'
 import { remediateFsError } from './error.ts'
 import { mutationResult } from './mutation-result.ts'
-import type { CallFileSelection } from './environment.ts'
+import { resolveCallPath, type CallFileSelection } from './environment.ts'
 import type { FsSandboxController } from './sandbox.ts'
 
 /**
@@ -114,7 +114,7 @@ export function applyWriteTool(ctx: Context, sandbox: FsSandboxController, withE
       // an escalating call throws its distinct text on any non-grant.
       const policy = await sandbox.resolvePolicy('write', args, exec)
       const files = await selection.files(exec)
-      const target = await files.fs.resolve(input.filePath, files.resolveOptions)
+      const target = await resolveCallPath(files, input.filePath)
       // Single-slot decision: the policy plugin produces createIfAbsent/
       // replaceIfVersion; the bare default is undefined (unconditional). No stat.
       const intent = await ctx.waterfall('fs/write-intent', target, exec, () => undefined)

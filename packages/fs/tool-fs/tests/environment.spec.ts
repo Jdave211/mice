@@ -19,6 +19,7 @@ import * as NativeToolRegistry from '@mice-ai/mice-tool-registry-native'
 import ApprovalService, { type ApprovalOutcome } from '@mice-ai/mice-user-approval'
 import { provideWorkingDirectoryFixture } from '@mice-ai/mice-agent-loop-testkit'
 import * as ToolFs from '@mice-ai/mice-tool-fs'
+import { restoreWorkspaceAbsolutePath } from '../src/environment.ts'
 import { buildHost, callIn, mountEnvironment } from './environment-daemon.ts'
 import { sessionAgent } from './session-fixture.ts'
 
@@ -118,6 +119,26 @@ describe('file tools in a non-local environment', () => {
     await fiber.dispose()
     const result = await callIn(ctx, 'read', { file_path: 'a.txt' }, { id: buildHost, cwd: dir }, agent)
     expect(result.error).toMatchObject({ info: { code: 'ENVIRONMENT_UNAVAILABLE' } })
+  })
+
+  it('recovers the workspace absolute path when the model drops its leading slash', async () => {
+    const ctx = await setup()
+    const target = { id: buildHost, cwd: dir }
+    await writeFile(path.join(dir, 'a.txt'), 'hello\n')
+    if (process.platform !== 'win32') {
+      const result = await callIn(ctx, 'read', { file_path: path.join(dir, 'a.txt').slice(1) }, target, agent)
+      expect(result).toMatchObject({ isError: false, value: { path: path.join(dir, 'a.txt'), lines: [{ number: 1, text: 'hello' }] } })
+    }
+  })
+
+  it('restores a dropped leading slash only inside the active workspace', () => {
+    const cwd = '/private/var/work/project'
+    expect(restoreWorkspaceAbsolutePath('private/var/work/project/src/a.txt', cwd)).toBe('/private/var/work/project/src/a.txt')
+    expect(restoreWorkspaceAbsolutePath('private/var/work/project', cwd)).toBe('/private/var/work/project')
+    expect(restoreWorkspaceAbsolutePath('private/var/work/other/a.txt', cwd)).toBe('private/var/work/other/a.txt')
+    expect(restoreWorkspaceAbsolutePath('src/a.txt', cwd)).toBe('src/a.txt')
+    expect(restoreWorkspaceAbsolutePath('/private/var/work/project/src/a.txt', cwd)).toBe('/private/var/work/project/src/a.txt')
+    expect(restoreWorkspaceAbsolutePath('private/var/work/project/src/a.txt', undefined)).toBe('private/var/work/project/src/a.txt')
   })
 
   it('resolves relative paths against the environment directory when the target names none', async () => {
