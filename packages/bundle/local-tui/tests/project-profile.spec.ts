@@ -91,7 +91,86 @@ describe('project profile discovery', () => {
     const pythonOnly = await tempDir()
     await mkdir(join(pythonOnly, 'src'))
     expect((await discoverProjectProfile(pythonOnly, ['src/app.py'])).checks).toEqual([
-      { kind: 'test', command: 'python3 -m pytest -q', source: 'python files' },
+      { kind: 'test', command: 'python3 -m unittest', source: 'python files' },
+    ])
+
+    const pythonUnittest = await tempDir()
+    await mkdir(join(pythonUnittest, 'tests'))
+    await writeFile(join(pythonUnittest, 'tests/test_calc.py'), 'import unittest\n\nclass CalcTest(unittest.TestCase):\n    pass\n')
+    expect((await discoverProjectProfile(pythonUnittest, ['src/calc.py', 'tests/test_calc.py'])).checks).toEqual([
+      { kind: 'test', command: 'python3 -m unittest', source: 'python files' },
+    ])
+
+    const pythonPytest = await tempDir()
+    await mkdir(join(pythonPytest, 'tests'))
+    await writeFile(join(pythonPytest, 'tests/test_calc.py'), 'import pytest\n\ndef test_add():\n    assert True\n')
+    expect((await discoverProjectProfile(pythonPytest, ['src/calc.py', 'tests/test_calc.py'])).checks).toEqual([
+      { kind: 'test', command: 'python3 -m pytest -q', source: 'python tests' },
+    ])
+
+    const genericPyproject = await tempDir()
+    await writeFile(join(genericPyproject, 'pyproject.toml'), '[project]\nname = "demo"\n')
+    expect((await discoverProjectProfile(genericPyproject, ['src/app.py'])).checks).toEqual([
+      { kind: 'test', command: 'python3 -m unittest', source: 'pyproject.toml' },
+    ])
+
+    const setupCfgPytest = await tempDir()
+    await writeFile(join(setupCfgPytest, 'setup.cfg'), '[tool:pytest]\ntestpaths = tests\n')
+    expect((await discoverProjectProfile(setupCfgPytest, ['src/app.py'])).checks).toEqual([
+      { kind: 'test', command: 'python3 -m pytest -q', source: 'setup.cfg' },
+    ])
+
+    const toxPytest = await tempDir()
+    await writeFile(join(toxPytest, 'tox.ini'), '[pytest]\naddopts = -q\n')
+    expect((await discoverProjectProfile(toxPytest, ['src/app.py'])).checks).toEqual([
+      { kind: 'test', command: 'python3 -m pytest -q', source: 'tox.ini' },
+    ])
+
+    const pytestIni = await tempDir()
+    await writeFile(join(pytestIni, 'pytest.ini'), '[pytest]\n')
+    expect((await discoverProjectProfile(pytestIni, ['src/app.py'])).checks).toEqual([
+      { kind: 'test', command: 'python3 -m pytest -q', source: 'pytest.ini' },
+    ])
+
+    const setupPy = await tempDir()
+    await writeFile(join(setupPy, 'setup.py'), 'from setuptools import setup\nsetup(name="demo")\n')
+    expect((await discoverProjectProfile(setupPy, ['src/app.py'])).checks).toEqual([
+      { kind: 'test', command: 'python3 -m unittest', source: 'setup.py' },
+    ])
+
+    const setupCfgPlain = await tempDir()
+    await writeFile(join(setupCfgPlain, 'setup.cfg'), '[metadata]\nname = demo\n')
+    expect((await discoverProjectProfile(setupCfgPlain, ['src/app.py'])).checks).toEqual([
+      { kind: 'test', command: 'python3 -m unittest', source: 'setup.cfg' },
+    ])
+
+    const toxPlain = await tempDir()
+    await writeFile(join(toxPlain, 'tox.ini'), '[tox]\nenvlist = py312\n')
+    expect((await discoverProjectProfile(toxPlain, ['src/app.py'])).checks).toEqual([
+      { kind: 'test', command: 'python3 -m unittest', source: 'tox.ini' },
+    ])
+
+    const testPaths = await tempDir()
+    await mkdir(join(testPaths, 'tests'))
+    await writeFile(join(testPaths, 'test_top.py'), 'import pytest\n')
+    await writeFile(join(testPaths, 'calc_test.py'), 'import pytest\n')
+    await writeFile(join(testPaths, 'tests/test_a.py'), 'import pytest\n')
+    expect((await discoverProjectProfile(testPaths, [
+      'src/calc.py', 'README.md', 'tests/test_a.py', 'test_top.py', 'calc_test.py', 'tests/missing.py',
+    ])).checks).toEqual([
+      { kind: 'test', command: 'python3 -m pytest -q', source: 'python tests' },
+    ])
+
+    const manyTests = await tempDir()
+    await mkdir(join(manyTests, 'tests'))
+    const paths: string[] = []
+    for (let index = 0; index < 9; index += 1) {
+      const name = `tests/test_${String(index)}.py`
+      paths.push(name)
+      await writeFile(join(manyTests, name), index === 8 ? 'import pytest\n' : 'x = 1\n')
+    }
+    expect((await discoverProjectProfile(manyTests, paths)).checks).toEqual([
+      { kind: 'test', command: 'python3 -m unittest', source: 'python files' },
     ])
 
     const make = await tempDir()

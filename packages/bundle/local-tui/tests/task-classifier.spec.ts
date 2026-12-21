@@ -87,6 +87,30 @@ describe('task classifier', () => {
     })
   })
 
+  it('does not let incidental README, data-file, or comparison mentions hijack coding tasks', () => {
+    const bugfix = classifyTask('The logslice repository has a failing test suite. Diagnose the bugs from the tests and the behavior described in README.md, then fix them in the production package.')
+    expect(bugfix.category).not.toBe('codebase-understanding')
+    expect(bugfix.category).not.toBe('multi-angle-research')
+    expect(bugfix.plan).toBeNull()
+
+    const feature = classifyTask('Extend the shelflog package with checkout tracking, persistence, filters, formatters, and CLI commands. Do not modify tests/ or data/catalog.json.')
+    expect(feature.category).toBe('focused-change')
+    expect(feature.plan).toBeNull()
+
+    const refactor = classifyTask('Refactor the SearchIndex full-scan behavior to an incremental inverted index with persistence migration and new CLI commands. Do not modify tests/ or data/sample_index.json.')
+    expect(refactor.category).toBe('focused-change')
+    expect(refactor.plan).toBeNull()
+
+    const multipart = classifyTask('Make all four independent production-code changes below: add JSON output, fix the receipt threshold, reject duplicate claims after comparing employee and merchant, and ignore a UTF-8 BOM.')
+    expect(multipart).toMatchObject({
+      category: 'multi-part-change',
+      difficulty: 'complex',
+      delegation: 'recommended',
+    })
+    expect(multipart.plan?.count).toBeGreaterThanOrEqual(2)
+    expect(multipart.plan?.roles.slice(0, 2)).toEqual(['investigate', 'implement'])
+  })
+
   it('classifies summarize/explain codebase requests as synthesis', () => {
     const result = classifyTask('summarize this repository')
     expect(result).toMatchObject({

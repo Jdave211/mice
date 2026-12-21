@@ -25,6 +25,7 @@ describe('Mice coding kit and skill', () => {
     expect(content).toContain('Project profile')
     expect(content).toContain('repo_map')
     expect(content).toContain('go test ./pkg -run TestName')
+    expect(content).toContain('python3 -m unittest path.test')
     expect(content).toContain('python3 -m pytest -q path::test')
     expect(content).toContain('cargo test name')
     expect(content).toContain('Never weaken existing tests')

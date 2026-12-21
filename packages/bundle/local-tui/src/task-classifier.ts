@@ -80,8 +80,11 @@ const SYNTHESIS_VERB_RE = new RegExp(
   'iu',
 )
 const README_TARGET_RE = new RegExp(
-  String.raw`\b(?:readme(?:\.md)?|architecture\s+(?:doc(?:ument)?|docs|overview)|project\s+overview|`
-  + String.raw`codebase\s+overview|documentation|docs)\b`,
+  String.raw`\b(?:write|create|update|draft|generate|refresh|improve|add|document|summari[sz]e|explain|describe|produce|build)\b`
+  + String.raw`[^.\n]{0,60}\b(?:readme(?:\.md)?|architecture\s+(?:doc(?:ument)?|docs|overview)|project\s+overview|`
+  + String.raw`codebase\s+overview|documentation)\b|`
+  + String.raw`\b(?:readme(?:\.md)?|documentation)\b[^.\n]{0,40}\b(?:summari[sz](?:e|ing)|explain(?:ing)?|`
+  + String.raw`describ(?:e|ing)|document(?:ing)?|cover(?:ing)?|what\s+it\s+is|how\s+it\s+works)\b`,
   'iu',
 )
 const SUMMARIZE_SCOPE_RE = new RegExp(
@@ -120,24 +123,26 @@ const RESEARCH_VERB_RE = new RegExp(
   'iu',
 )
 const RESEARCH_SCOPE_RE = new RegExp(
-  String.raw`\b(?:options?|alternatives?|approaches?|tools?|libraries|frameworks|models?|sources?|tradeoffs?|`
-  + String.raw`best\s+practices|current|latest|market|competitors?|multiple\s+angles?|in\s+parallel|evidence|citations?)\b`,
+  String.raw`\b(?:options?|alternatives?|approaches?|tradeoffs?|pros\s+and\s+cons|`
+  + String.raw`best\s+practices|market|competitors?|multiple\s+angles?|in\s+parallel|sources?|citations?|`
+  + String.raw`evidence|benchmark\s+comparisons?)\b`,
   'iu',
 )
 const PARALLEL_RE = new RegExp(
   String.raw`\b(?:in\s+parallel|parallel(?:ly)?|independent(?:ly)?|simultaneously|`
   + String.raw`multiple\s+(?:tasks?|changes?|features?)|several\s+(?:tasks?|changes?|features?)|`
+  + String.raw`(?:two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(?:independent\s+|separate\s+|unrelated\s+)?(?:tasks?|changes?|features?|fixes|requirements?)|`
   + String.raw`split\s+(?:into|across)|task\s*1|1\.)\b`,
   'iu',
 )
 const MUTATION_VERB_RE = new RegExp(
   String.raw`\b(?:implement|build|create|add|fix|update|refactor|migrate|write|remove|delete|`
-  + String.raw`rename|extract|convert|change)\b`,
+  + String.raw`rename|extract|convert|change|extend)\b`,
   'giu',
 )
 const FOCUSED_TARGET_RE = new RegExp(
   String.raw`\b(?:this|one|single|the)\s+(?:function|method|class|file|module|line|snippet|test)\b|`
-  + String.raw`\b[\w./-]+\.(?:ts|tsx|js|jsx|py|go|rs|java|rb|php|md|json|ya?ml|css|html)\b|`
+  + String.raw`\b(?:fix|edit|update|change|modify|patch|rename)\s+(?:the\s+|a\s+|one\s+|an\s+)?[\w./-]+\.(?:ts|tsx|js|jsx|py|go|rs|java|rb|php|md|json|ya?ml|css|html)\b(?!\s+and\b)|`
   + String.raw`\b(?:typo|rename)\b`,
   'iu',
 )
@@ -274,7 +279,7 @@ export function classifyTask(prompt: string): TaskClassification {
     || (auditVerb && issueTarget && (codebase || wholeScope))
     || (auditVerb && wholeScope)
   ) && !focusedTarget
-  const researchCondition = researchVerb && researchScope && !codebase
+  const researchCondition = researchVerb && researchScope && !codebase && mutationCount === 0
   const synthesisCondition = !focusedTarget && (
     (wholeScope && codebase)
     || (readVerb && codebase)

@@ -135,6 +135,35 @@ function makefileTargets(content: string): Set<string> {
   return targets
 }
 
+function hasPytestConfig(manifest: string, content: string): boolean {
+  if (manifest === 'pytest.ini') return true
+  if (manifest === 'pyproject.toml') return /^\s*\[tool\.pytest(?:\.|\])/mu.test(content)
+  if (manifest === 'setup.cfg') return /^\s*\[tool:pytest\]/mu.test(content)
+  if (manifest === 'tox.ini') return /^\s*\[pytest\]/mu.test(content)
+  return false
+}
+
+function isPythonTestPath(path: string): boolean {
+  const lower = path.toLowerCase()
+  if (!lower.endsWith('.py')) return false
+  const segments = lower.split('/')
+  const base = segments.at(-1) ?? ''
+  return segments.slice(0, -1).some(segment => segment === 'test' || segment === 'tests')
+    || base.startsWith('test_') || base.endsWith('_test.py')
+}
+
+async function pythonTestsUsePytest(cwd: string, paths: readonly string[]): Promise<boolean> {
+  let read = 0
+  for (const path of paths) {
+    if (read >= 8) break
+    if (!isPythonTestPath(path)) continue
+    read += 1
+    const content = await readText(join(cwd, path))
+    if (content !== undefined && /\b(?:import\s+pytest\b|from\s+pytest\b)/u.test(content)) return true
+  }
+  return false
+}
+
 /**
  * Count source languages in a workspace file list.
  * @param paths - workspace-relative file paths.
@@ -202,15 +231,21 @@ export async function discoverProjectProfile(cwd: string, paths: readonly string
   }
 
   const pythonManifests = ['pyproject.toml', 'pytest.ini', 'tox.ini', 'setup.py', 'setup.cfg']
-  let pythonSource: string | undefined
+  let pythonManifest: string | undefined
+  let pytestSource: string | undefined
   for (const name of pythonManifests) {
-    if (await readText(join(cwd, name)) !== undefined) {
-      manifests.push(name)
-      pythonSource ??= name
-    }
+    const content = await readText(join(cwd, name))
+    if (content === undefined) continue
+    manifests.push(name)
+    pythonManifest ??= name
+    if (hasPytestConfig(name, content)) pytestSource ??= name
   }
-  if (pythonSource !== undefined || languages.some(language => language.name === 'Python')) {
-    addCheck('test', 'python3 -m pytest -q', pythonSource ?? 'python files')
+  if (pythonManifest !== undefined || languages.some(language => language.name === 'Python')) {
+    if (pytestSource !== undefined || await pythonTestsUsePytest(cwd, paths)) {
+      addCheck('test', 'python3 -m pytest -q', pytestSource ?? 'python tests')
+    } else {
+      addCheck('test', 'python3 -m unittest', pythonManifest ?? 'python files')
+    }
   }
 
   const makefile = await readText(join(cwd, 'Makefile')) ?? await readText(join(cwd, 'makefile'))

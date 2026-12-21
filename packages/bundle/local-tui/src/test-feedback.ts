@@ -16,7 +16,7 @@ const VERIFICATION_COMMAND = new RegExp(
   + String.raw`\b(?:vitest|jest|pytest|mocha|ava|tsc|eslint|oxlint|ruff|mypy|pyright|biome|`
   + String.raw`cargo\s+(?:test|check|build)|go\s+(?:test|build)|swift\s+(?:test|build)|`
   + String.raw`mvn\s+(?:test|verify)|gradle\s+(?:test|build)|make|cmake|node\s+--test|deno\s+test|`
-  + String.raw`python\d?\s+-m\s+(?:pytest|py_compile)|bash\s+-n)\b`,
+  + String.raw`python\d?\s+-m\s+(?:pytest|unittest|py_compile)|bash\s+-n)\b`,
   'iu',
 )
 
@@ -187,7 +187,10 @@ export function summarizeCheckFailure(command: string, output: string, exitCode?
   const body = bullets.length > 0
     ? `Key failures:\n${bullets.map(line => `- ${line}`).join('\n')}`
     : 'The command failed without parsable failure lines; inspect the output above.'
-  const footer = 'Fix the first failure, then rerun the same check. Do not repeat the identical command without changing code or arguments. Read surrounding source/tests if the cause is unclear.'
+  const missingRunner = /No module named ['"]?(?:pytest|nose2?|unittest2)|(?:pytest|nose2?): (?:command )?not found/iu.test(cleaned)
+    ? ' The test runner is unavailable: do not retry it or attempt package installs; switch to an available runner such as `python3 -m unittest`.'
+    : ''
+  const footer = `Fix the first failure, then rerun the same check.${missingRunner} Do not repeat the identical command without changing code or arguments. Read surrounding source/tests if the cause is unclear.`
   return `${header}\n${body}\n${footer}`.slice(0, 1600)
 }
 

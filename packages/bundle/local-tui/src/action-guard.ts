@@ -104,6 +104,12 @@ const VERIFY_EDIT_REMINDER = 'You edited code this turn but did not run a check,
   + 'Run the relevant verification now with bash (use the project check command from repo_map/package.json/go.mod/Cargo.toml/pyproject.toml/Makefile, '
   + 'or a focused test) or explicitly state why it could not run; do not only describe future work.'
 
+const MIDTURN_VERIFY_REMINDER = 'You have edited code files but have not run a test, build, lint, or typecheck since the edits. '
+  + 'Run the relevant verification command now with bash (use the Project profile check command, or a focused test) before making more edits or finishing. '
+  + 'Fix failures before continuing.'
+const MIDTURN_VERIFY_EDIT_THRESHOLD = 2
+const MIDTURN_VERIFY_MAX_NUDGES = 2
+
 const WEB_FACT_REMINDER = 'The request involves current external facts or a URL. Call web_search (or web_fetch for a supplied URL) now instead of answering from memory; '
   + 'cite the source URL and date, and state the access limitation if it fails.'
 
@@ -413,6 +419,11 @@ function parseToolArguments(raw: string): Record<string, unknown> | undefined {
   }
 }
 
+function toolArgumentRecord(raw: unknown): Record<string, unknown> | undefined {
+  if (typeof raw === 'object' && raw !== null && !Array.isArray(raw)) return raw as Record<string, unknown>
+  return typeof raw === 'string' ? parseToolArguments(raw) : undefined
+}
+
 function editedCodeWithoutCheck(agent: Agent, turn: number): boolean {
   const events = turnEvents(agent, turn)
   const failedCalls = new Set<string>()
@@ -496,6 +507,7 @@ export function installActionGuard(ctx: Context, options: ActionGuardOptions = {
   const preStepped = new WeakMap<Agent, number>()
   const promptStates = new WeakMap<Agent, PromptState>()
   const visualFeedbackCounts = new WeakMap<Agent, number>()
+  const editVerificationStates = new WeakMap<Agent, { edits: number; nudges: number }>()
   const autoDelegation = options.autoDelegation !== false
   const stopPreStep = ctx.on('agent/pre-step', async (payload, next) => {
     const decision = await next()
@@ -510,6 +522,7 @@ export function installActionGuard(ctx: Context, options: ActionGuardOptions = {
       promptStates.set(agent, { prompt, readOnly: isReadOnlyPrompt(prompt) })
       visualFeedbackCounts.delete(agent)
     }
+    if (step === 1) editVerificationStates.delete(agent)
     if (step !== 1) return decision
     const classification = prompt === '' ? undefined : classifyTask(prompt)
     const deep = autoDelegation && classification?.plan !== null && classification?.plan !== undefined
@@ -562,12 +575,38 @@ export function installActionGuard(ctx: Context, options: ActionGuardOptions = {
     const state = exec.agent === undefined ? undefined : promptStates.get(exec.agent)
     const denial = toolSafetyDenial(exec.name, exec.arguments, state)
     if (denial !== undefined) return { kind: 'deny' as const, reason: denial }
+    if (exec.agent !== undefined && exec.name === 'bash') {
+      const command = commandFromToolArgs(exec.arguments)
+      if (command !== '' && isVerificationCommand(command)) {
+        const editState = editVerificationStates.get(exec.agent)
+        if (editState !== undefined) editState.edits = 0
+      }
+    }
     return next()
   })
   const stopPostTool = ctx.on('tools/post-execute', async (exec, result, next) => {
     const downstream = await next()
     const agent = exec.agent
     if (agent === undefined || result.isError) return downstream
+    if (exec.name === 'write' || exec.name === 'edit') {
+      const args = toolArgumentRecord(exec.arguments)
+      const path = typeof args?.file_path === 'string' ? args.file_path : typeof args?.path === 'string' ? args.path : ''
+      if (path === '' || !CODE_FILE.test(path)) return downstream
+      const editState = editVerificationStates.get(agent) ?? { edits: 0, nudges: 0 }
+      editState.edits += 1
+      editVerificationStates.set(agent, editState)
+      if (editState.edits < MIDTURN_VERIFY_EDIT_THRESHOLD || editState.nudges >= MIDTURN_VERIFY_MAX_NUDGES) return downstream
+      editState.edits = 0
+      editState.nudges += 1
+      const reminder = createUserMessage({
+        content: [{ type: 'text', text: MIDTURN_VERIFY_REMINDER }],
+        source: { kind: 'mice-action-guard', form: 'notice', summary: 'verification needed after edits' },
+      })
+      return {
+        ...downstream,
+        additionalContexts: [...(downstream.additionalContexts ?? []), reminder],
+      }
+    }
     if (exec.name !== 'document_render' && exec.name !== 'read_image') return downstream
     const state = promptStates.get(agent)
     if (state === undefined || !isVisualTask(state.prompt)) return downstream

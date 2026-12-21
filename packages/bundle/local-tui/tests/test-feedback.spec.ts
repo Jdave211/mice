@@ -19,6 +19,8 @@ describe('test-failure feedback', () => {
     expect(isVerificationCommand('pytest -q tests/test_app.py')).toBe(true)
     expect(isVerificationCommand('cargo test --lib')).toBe(true)
     expect(isVerificationCommand('python3 -m py_compile src/app.py')).toBe(true)
+    expect(isVerificationCommand('python3 -m unittest')).toBe(true)
+    expect(isVerificationCommand('python3 -m unittest tests.test_app')).toBe(true)
     expect(isVerificationCommand('git status')).toBe(false)
     expect(isVerificationCommand('ls -la')).toBe(false)
   })
@@ -59,6 +61,10 @@ describe('test-failure feedback', () => {
     expect(tscSummary).toContain('error TS2322')
     expect(tscSummary).toContain('src/app.ts(12,3)')
     expect(summarizeCheckFailure('pnpm test', '', 0)).toBeUndefined()
+
+    const missing = summarizeCheckFailure('python3 -m pytest -q', '/usr/bin/python3: No module named pytest', 1)
+    expect(missing).toContain('test runner is unavailable')
+    expect(missing).toContain('python3 -m unittest')
   })
 
   it('attaches structured failure feedback to failed bash verification results', async () => {

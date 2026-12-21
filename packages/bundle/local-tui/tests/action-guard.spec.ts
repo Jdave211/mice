@@ -724,3 +724,86 @@ describe('visual guard across subagent settlement turns', () => {
     await ctx.fiber.dispose()
   })
 })
+
+
+describe('mid-turn verification nudge', () => {
+  const offerPrompt = async (ctx: Context, agent: Agent, prompt: string): Promise<void> => {
+    const messages = [createUserMessage({ content: [{ type: 'text', text: prompt }], source: { kind: 'user' } })]
+    await ctx.waterfall('agent/pre-step', {
+      agent, messages, turn: 1, step: 1, signal: new AbortController().signal,
+      modelSelection: { provider: 'local', model: 'qwen3.5:4b' },
+    }, async () => ({ kind: 'enter' as const, messages }))
+  }
+  const preTool = async (ctx: Context, agent: Agent, name: string, args: unknown): Promise<void> => {
+    await ctx.waterfall('tools/pre-execute', {
+      agent, name, arguments: args, signal: new AbortController().signal,
+    } as never, async () => ({ kind: 'allow' as const }))
+  }
+  const postTool = async (
+    ctx: Context, agent: Agent, name: string, args: unknown, isError = false,
+  ): Promise<readonly { summary?: string; text: string }[]> => {
+    const decision = await ctx.waterfall(
+      'tools/post-execute',
+      { agent, name, arguments: JSON.stringify(args), signal: new AbortController().signal } as never,
+      { isError, content: [] } as never,
+      async () => ({ kind: 'accept' as const }),
+    ) as PostToolDecision
+    return (decision.additionalContexts ?? []).map(message => ({
+      ...('summary' in message.source && typeof message.source.summary === 'string'
+        ? { summary: message.source.summary } : {}),
+      text: message.content.flatMap(block => block.type === 'text' ? [block.text] : []).join(' '),
+    }))
+  }
+  const makeAgent = (): Agent => ({
+    session: { header: {}, snapshotEvents: () => [] },
+  } as never)
+
+  it('nudges after two code edits without verification and resets after a check', async () => {
+    const ctx = new Context()
+    const dispose = installActionGuard(ctx)
+    const agent = makeAgent()
+    await offerPrompt(ctx, agent, 'Implement the parser and store feature.')
+    const first = await postTool(ctx, agent, 'edit', { file_path: 'src/a.py', old_string: 'a', new_string: 'b' })
+    expect(first).toEqual([])
+    const second = await postTool(ctx, agent, 'write', { file_path: 'src/b.py', content: 'x = 1' })
+    expect(second).toHaveLength(1)
+    expect(second[0]?.summary).toBe('verification needed after edits')
+    expect(second[0]?.text).toContain('Run the relevant verification command now')
+    const third = await postTool(ctx, agent, 'edit', { file_path: 'src/a.py', old_string: 'b', new_string: 'c' })
+    expect(third).toEqual([])
+    await preTool(ctx, agent, 'bash', { command: 'python3 -m unittest' })
+    const fourth = await postTool(ctx, agent, 'edit', { file_path: 'src/a.py', old_string: 'c', new_string: 'd' })
+    expect(fourth).toEqual([])
+    const fifth = await postTool(ctx, agent, 'edit', { file_path: 'src/a.py', old_string: 'd', new_string: 'e' })
+    expect(fifth).toHaveLength(1)
+    expect(fifth[0]?.summary).toBe('verification needed after edits')
+    const sixth = await postTool(ctx, agent, 'edit', { file_path: 'src/a.py', old_string: 'e', new_string: 'f' })
+    const seventh = await postTool(ctx, agent, 'edit', { file_path: 'src/a.py', old_string: 'f', new_string: 'g' })
+    expect(sixth).toEqual([])
+    expect(seventh).toEqual([])
+    await preTool(ctx, agent, 'bash', { command: 'python3 -m unittest' })
+    await postTool(ctx, agent, 'edit', { file_path: 'src/a.py', old_string: 'g', new_string: 'h' })
+    expect(await postTool(ctx, agent, 'edit', { file_path: 'src/a.py', old_string: 'h', new_string: 'i' })).toEqual([])
+    dispose()
+    await ctx.fiber.dispose()
+  })
+
+  it('ignores failed edits, non-code files, and resets on a new turn', async () => {
+    const ctx = new Context()
+    const dispose = installActionGuard(ctx)
+    const agent = makeAgent()
+    await offerPrompt(ctx, agent, 'Implement the parser and store feature.')
+    expect(await postTool(ctx, agent, 'edit', { file_path: 'src/a.py' }, true)).toEqual([])
+    expect(await postTool(ctx, agent, 'write', { file_path: 'README.md' })).toEqual([])
+    expect(await postTool(ctx, agent, 'write', { file_path: 'notes.txt' })).toEqual([])
+    expect(await postTool(ctx, agent, 'read', { file_path: 'src/a.py' })).toEqual([])
+    expect(await postTool(ctx, agent, 'edit', { file_path: 'src/a.py' })).toEqual([])
+    const nudge = await postTool(ctx, agent, 'edit', { file_path: 'src/a.py' })
+    expect(nudge).toHaveLength(1)
+    await offerPrompt(ctx, agent, 'A new turn starts here.')
+    await postTool(ctx, agent, 'edit', { file_path: 'src/a.py' })
+    expect(await postTool(ctx, agent, 'edit', { file_path: 'src/a.py' })).toHaveLength(1)
+    dispose()
+    await ctx.fiber.dispose()
+  })
+})
