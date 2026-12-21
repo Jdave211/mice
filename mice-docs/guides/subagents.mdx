@@ -9,28 +9,42 @@ Children run in the background. The tool returns their names immediately, the pa
 
 ## Invoke it
 
-Ask for the outcome. Mice classifies the request, decides whether delegation is warranted, how many children to start, and which roles and focus areas to assign.
+Ask for the outcome. Before the first model step, Mice runs a deterministic task classifier over your request — keyword and pattern rules, no model call — and chooses a category, difficulty, delegation need, child count, roles, and focus areas.
 
 ```sh title="prompts.sh"
-mice "audit this codebase for bugs and missing tests"
+mice "use subagents to audit this codebase for bugs and missing tests"
 mice "read this whole codebase and write a solid README"
 mice "research the two migration options and cite primary sources"
 mice "update the parser docs and tests in parallel"
 ```
 
-You do not need to say “subagents” or give a count. For deep codebase exploration, audits, multi-angle research, and parallel multi-part work, the classifier injects a concrete delegation plan before the first model step. If the model still finishes without calling `subagents`, the turn-stopping guard repeats the requirement with the same count and roles.
+<Tip>
+  Say “subagents” when you want them. Deep codebase synthesis, audits, multi-angle research, and parallel multi-part requests are classified automatically without the keyword, and the pre-step and turn-stopping guards enforce the plan. Naming subagents or asking for parallel work is encouraged because it makes your intent unambiguous to the model. You still do not need to give a count, roles, or child names — Mice chooses them.
+</Tip>
 
-| Category | Typical request | Delegation | Suggested children |
-| --- | --- | --- | --- |
-| `quick-question` | Direct question, explanation, or chat | none | 0 |
-| `focused-change` | Single-file fix, rename, typo, or narrow README edit | none | 0 |
-| `codebase-understanding` | Read or understand a codebase, summarize architecture, write or refresh a project README | required | 2–3 read-only `investigate` / `review`; parent writes the final artifact |
-| `codebase-audit` | Audit or review a codebase for bugs, security issues, or test gaps | required | 2–3 read-only `investigate` / `review` |
-| `multi-angle-research` | Compare options, survey approaches, verify sources across angles | recommended or required | 2–3 `research` |
-| `multi-part-change` | Several independent changes requested together | recommended | 2–3 `investigate` / `implement` / `review` on distinct files |
-| `general` | Anything that does not match the above | none | 0 |
+The classifier checks categories in a fixed order:
 
-For example, “read this whole codebase and write a solid README summarizing what it is and how it works” classifies as `codebase-understanding` with three children (two `investigate`, one `review`) and keeps the final README write in the parent. A shorter “what is this project about? create a readme file” starts two children. Focused edits and direct questions stay undelegated.
+1. `codebase-audit`: an audit/review verb plus an issue or risk target in codebase or whole-scope context, an explicit deep-task request with codebase/issue context, or an audit verb with whole-scope context — excluding focused single-target edits.
+2. `codebase-understanding`: whole-codebase scope, a read/inspect verb with codebase context, a README or documentation target, a how-it-works request, or a summarize/explain request over a codebase.
+3. `multi-angle-research`: a research or compare verb plus research scope, when the request is not about a codebase.
+4. `multi-part-change`: a parallel cue such as `in parallel`, `independently`, `simultaneously`, `multiple tasks`, or `several changes`, plus at least one mutation verb, when it is not an audit.
+5. `focused-change`: any remaining mutation verb such as `fix`, `update`, `write`, `refactor`, `rename`, or `convert`.
+6. `quick-question`: a direct question without a mutation verb.
+7. `general`: anything else.
+
+| Category | Typical request | Difficulty | Delegation | Suggested children |
+| --- | --- | --- | --- | --- |
+| `quick-question` | Direct question, explanation, or chat | simple | none | 0 |
+| `focused-change` | Single-file fix, rename, typo, or narrow README edit | simple / standard | none | 0 |
+| `codebase-understanding` | Read or understand a codebase, summarize architecture, explain how it works, write or refresh a project README | complex | required | 2–3: `investigate`, `review` (+ another `investigate` for 3); parent writes the final artifact |
+| `codebase-audit` | Audit or review a codebase for bugs, security issues, or test gaps; go deep on a codebase | complex | required | 2–3: `investigate`, `review` (+ another `review` for 3); findings stay read-only unless fixes are requested |
+| `multi-angle-research` | Compare options, survey approaches, verify sources across angles | complex | recommended or required | 2–3 `research` |
+| `multi-part-change` | Several independent changes requested together, or a request with a parallel cue | complex | recommended | 2–3: `investigate`, `implement` (+ `review` for 3) on distinct files |
+| `general` | Anything that does not match the above | simple / standard | none | 0 |
+
+For example, “read this whole codebase and write a solid README summarizing what it is and how it works” classifies as `codebase-understanding` with three children (two `investigate`, one `review`) and keeps the final README write in the parent. A shorter “what is this project about? create a readme file” starts two children. “Go deep into this codebase and find any issues with the code” classifies as `codebase-audit` with three children and a read-only parent note. Focused edits and direct questions stay undelegated.
+
+When a plan exists, the pre-step guard injects a notice like `Task classified as <category> (<difficulty>; delegation <need>: <n> subagents)` with the exact role/focus assignments and parent note. If the model still finishes without calling `subagents`, the turn-stopping guard repeats the requirement with the same count and roles.
 
 ## A batch call
 

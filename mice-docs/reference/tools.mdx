@@ -40,7 +40,7 @@ Local profiles expose a lean serial tool set. Task modes and model profiles can 
 
 | Tool | Key arguments | Notes |
 | --- | --- | --- |
-| `subagents` | `tasks[]` with `role`, `task`, optional `name` | Starts 1-8 parallel fresh child agents (`general\|investigate\|research\|implement\|review`) with role tool restrictions, output contracts, lazy 1-3 role playbooks, and visual-verification prompts; `investigate`/`review` may load `office` and call `document_render` read-only; returns names immediately and delivers completion notices to the parent |
+| `subagents` | `tasks[]` with `role`, `task`, optional `name` | Starts 1-8 parallel fresh child agents (`general\|investigate\|research\|implement\|review`) with role tool restrictions, output contracts, lazy 1-3 role playbooks, and visual-verification prompts; deep codebase synthesis, audits, multi-angle research, and parallel multi-part requests are classified and steered to it automatically; `investigate`/`review` may load `office` and call `document_render` read-only; returns names immediately and delivers completion notices to the parent |
 | `schedule_create` | `title`, `prompt`, `rrule`, `target` | Creates a durable scheduled task; `rrule` is `DTSTART` + `RRULE`; target is `this_session\|new_once\|new` |
 | `schedule_list` | optional `active`, `limit`, `offset` | Lists Host scheduled tasks with next occurrence and target |
 | `schedule_view` | `id` | Reads one scheduled task and latest delivery |
