@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-labelledby="title desc">
+<rect width="1600" height="900" fill="#ffffff"/>
+<style>
+  text { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .title { font-size: 52px; font-weight: 700; fill: #111111; letter-spacing: -1.6px; }
+  .subtitle { font-size: 22px; font-weight: 400; fill: #6b6b6b; }
+  .legend { font-size: 21px; font-weight: 500; fill: #222222; }
+  .panel { font-size: 28px; font-weight: 700; fill: #111111; }
+  .panel-note { font-size: 16px; font-weight: 400; fill: #7a7a7a; }
+  .tick { font-size: 17px; font-weight: 400; fill: #555555; }
+  .xlabel { font-size: 16px; font-weight: 500; fill: #333333; }
+  .val-blue { font-size: 17px; font-weight: 700; fill: #111111; }
+  .val-gray { font-size: 16px; font-weight: 500; fill: #8a8478; }
+  .foot { font-size: 14px; font-weight: 400; fill: #8a8a8a; }
+</style>
+<text id="title" x="80" y="84" class="title">Coding tasks: score and wall time</text>
+<text id="desc" x="80" y="126" class="subtitle">qwen3.5:4b · OpenBench local runner · same 4 Mice-design coding tasks</text>
+<g>
+  <line x1="1128" y1="82" x2="1182" y2="82" stroke="#1f6feb" stroke-width="4"/>
+  <circle cx="1155" cy="82" r="7" fill="#1f6feb"/>
+  <text x="1198" y="90" class="legend">Mice</text>
+  <line x1="1320" y1="82" x2="1374" y2="82" stroke="#bfb9ab" stroke-width="4"/>
+  <circle cx="1347" cy="82" r="7" fill="#bfb9ab"/>
+  <text x="1390" y="90" class="legend">Base harness</text>
+</g>
+
+<text x="100" y="190" class="panel">Checker score (%)</text>
+<text x="730" y="190" text-anchor="end" class="panel-note">higher is better</text>
+<line x1="150" y1="660.0" x2="730" y2="660.0" stroke="#ececec" stroke-width="1.5"/>
+<text x="136" y="666.0" text-anchor="end" class="tick">0</text>
+<line x1="150" y1="553.8" x2="730" y2="553.8" stroke="#ececec" stroke-width="1.5"/>
+<text x="136" y="559.8" text-anchor="end" class="tick">25</text>
+<line x1="150" y1="447.5" x2="730" y2="447.5" stroke="#ececec" stroke-width="1.5"/>
+<text x="136" y="453.5" text-anchor="end" class="tick">50</text>
+<line x1="150" y1="341.2" x2="730" y2="341.2" stroke="#ececec" stroke-width="1.5"/>
+<text x="136" y="347.2" text-anchor="end" class="tick">75</text>
+<line x1="150" y1="235.0" x2="730" y2="235.0" stroke="#ececec" stroke-width="1.5"/>
+<text x="136" y="241.0" text-anchor="end" class="tick">100</text>
+<line x1="150" y1="660" x2="730" y2="660" stroke="#b9b9b9" stroke-width="1.5"/>
+<path d="M222.5 405.0 L367.5 553.8 L512.5 660.0 L657.5 235.0" fill="none" stroke="#1f6feb" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="222.5" cy="405.0" r="7" fill="#1f6feb"/>
+<circle cx="367.5" cy="553.8" r="7" fill="#1f6feb"/>
+<circle cx="512.5" cy="660.0" r="7" fill="#1f6feb"/>
+<circle cx="657.5" cy="235.0" r="7" fill="#1f6feb"/>
+<text x="222.5" y="389.0" text-anchor="middle" class="val-blue">60%</text>
+<text x="367.5" y="537.8" text-anchor="middle" class="val-blue">25%</text>
+<text x="512.5" y="644.0" text-anchor="middle" class="val-blue">0%</text>
+<text x="657.5" y="219.0" text-anchor="middle" class="val-blue">100%</text>
+<path d="M222.5 490.0 L367.5 660.0 L512.5 660.0 L657.5 426.2" fill="none" stroke="#bfb9ab" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="222.5" cy="490.0" r="7" fill="#bfb9ab"/>
+<circle cx="367.5" cy="660.0" r="7" fill="#bfb9ab"/>
+<circle cx="512.5" cy="660.0" r="7" fill="#bfb9ab"/>
+<circle cx="657.5" cy="426.2" r="7" fill="#bfb9ab"/>
+<text x="222.5" y="516.0" text-anchor="middle" class="val-gray">40%</text>
+<text x="367.5" y="686.0" text-anchor="middle" class="val-gray">0%</text>
+<text x="512.5" y="686.0" text-anchor="middle" class="val-gray">0%</text>
+<text x="657.5" y="452.2" text-anchor="middle" class="val-gray">55%</text>
+<text x="222.5" y="704" text-anchor="middle" class="xlabel">bugfix-</text>
+<text x="222.5" y="724" text-anchor="middle" class="xlabel">sweep</text>
+<text x="367.5" y="704" text-anchor="middle" class="xlabel">feature-</text>
+<text x="367.5" y="724" text-anchor="middle" class="xlabel">integration</text>
+<text x="512.5" y="704" text-anchor="middle" class="xlabel">refactor-</text>
+<text x="512.5" y="724" text-anchor="middle" class="xlabel">extend</text>
+<text x="657.5" y="704" text-anchor="middle" class="xlabel">multi-part-</text>
+<text x="657.5" y="724" text-anchor="middle" class="xlabel">change</text>
+<text x="860" y="190" class="panel">Wall time (s)</text>
+<text x="1490" y="190" text-anchor="end" class="panel-note">lower is better</text>
+<line x1="910" y1="660.0" x2="1490" y2="660.0" stroke="#ececec" stroke-width="1.5"/>
+<text x="896" y="666.0" text-anchor="end" class="tick">0</text>
+<line x1="910" y1="599.3" x2="1490" y2="599.3" stroke="#ececec" stroke-width="1.5"/>
+<text x="896" y="605.3" text-anchor="end" class="tick">60</text>
+<line x1="910" y1="538.6" x2="1490" y2="538.6" stroke="#ececec" stroke-width="1.5"/>
+<text x="896" y="544.6" text-anchor="end" class="tick">120</text>
+<line x1="910" y1="477.9" x2="1490" y2="477.9" stroke="#ececec" stroke-width="1.5"/>
+<text x="896" y="483.9" text-anchor="end" class="tick">180</text>
+<line x1="910" y1="417.1" x2="1490" y2="417.1" stroke="#ececec" stroke-width="1.5"/>
+<text x="896" y="423.1" text-anchor="end" class="tick">240</text>
+<line x1="910" y1="356.4" x2="1490" y2="356.4" stroke="#ececec" stroke-width="1.5"/>
+<text x="896" y="362.4" text-anchor="end" class="tick">300</text>
+<line x1="910" y1="295.7" x2="1490" y2="295.7" stroke="#ececec" stroke-width="1.5"/>
+<text x="896" y="301.7" text-anchor="end" class="tick">360</text>
+<line x1="910" y1="235.0" x2="1490" y2="235.0" stroke="#ececec" stroke-width="1.5"/>
+<text x="896" y="241.0" text-anchor="end" class="tick">420</text>
+<line x1="910" y1="660" x2="1490" y2="660" stroke="#b9b9b9" stroke-width="1.5"/>
+<path d="M982.5 295.6 L1127.5 295.6 L1272.5 295.7 L1417.5 401.0" fill="none" stroke="#1f6feb" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="982.5" cy="295.6" r="7" fill="#1f6feb"/>
+<circle cx="1127.5" cy="295.6" r="7" fill="#1f6feb"/>
+<circle cx="1272.5" cy="295.7" r="7" fill="#1f6feb"/>
+<circle cx="1417.5" cy="401.0" r="7" fill="#1f6feb"/>
+<text x="982.5" y="279.6" text-anchor="middle" class="val-blue">360s</text>
+<text x="1127.5" y="279.6" text-anchor="middle" class="val-blue">360s</text>
+<text x="1272.5" y="279.7" text-anchor="middle" class="val-blue">360s</text>
+<text x="1417.5" y="385.0" text-anchor="middle" class="val-blue">256s</text>
+<path d="M982.5 295.7 L1127.5 295.7 L1272.5 295.7 L1417.5 295.7" fill="none" stroke="#bfb9ab" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="982.5" cy="295.7" r="7" fill="#bfb9ab"/>
+<circle cx="1127.5" cy="295.7" r="7" fill="#bfb9ab"/>
+<circle cx="1272.5" cy="295.7" r="7" fill="#bfb9ab"/>
+<circle cx="1417.5" cy="295.7" r="7" fill="#bfb9ab"/>
+<text x="982.5" y="321.7" text-anchor="middle" class="val-gray">360s</text>
+<text x="1127.5" y="321.7" text-anchor="middle" class="val-gray">360s</text>
+<text x="1272.5" y="321.7" text-anchor="middle" class="val-gray">360s</text>
+<text x="1417.5" y="321.7" text-anchor="middle" class="val-gray">360s</text>
+<text x="982.5" y="704" text-anchor="middle" class="xlabel">bugfix-</text>
+<text x="982.5" y="724" text-anchor="middle" class="xlabel">sweep</text>
+<text x="1127.5" y="704" text-anchor="middle" class="xlabel">feature-</text>
+<text x="1127.5" y="724" text-anchor="middle" class="xlabel">integration</text>
+<text x="1272.5" y="704" text-anchor="middle" class="xlabel">refactor-</text>
+<text x="1272.5" y="724" text-anchor="middle" class="xlabel">extend</text>
+<text x="1417.5" y="704" text-anchor="middle" class="xlabel">multi-part-</text>
+<text x="1417.5" y="724" text-anchor="middle" class="xlabel">change</text>
+<text x="80" y="874" class="foot">OpenBench local runner · 4 coding tasks · 1 trial · 360s timeout per cell · fresh disposable workspace per cell · tokens/cost not metered</text>
+</svg>

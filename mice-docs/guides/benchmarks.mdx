@@ -65,6 +65,28 @@ Score per minute combines checker score and wall time: Mice reaches **0.23** sco
 
 Tokens and cost were not metered because both harnesses talked directly to local Ollama. Raw sanitized results: [openbench-qwen3.5-4b-summary.json](/assets/benchmarks/openbench-qwen3.5-4b-summary.json).
 
+## Mice-design coding tasks
+
+An independent benchmark-author subagent built four self-contained coding tasks in `evals/mice-design/` (validated baseline-fail / golden-pass): `bugfix-sweep` (five planted bugs), `feature-integration` (cross-module lending workflow), `refactor-extend` (incremental inverted index plus v1→v2 migration), and `multi-part-change` (four independent changes). OpenBench ran them on `qwen3.5:4b` via local Ollama against Mice and the unmodified upstream base harness at `0.2.3-alpha.4` with fresh workspaces, one trial, 360s timeouts, 32768 context, and `danger-full-access`. These charts reflect one matched single-trial run; local model sampling variance is high, so treat the numbers as exploratory rather than a stable leaderboard.
+
+![Scorecard comparing Mice and the upstream base harness on four Mice-design coding tasks](/assets/benchmarks/openbench-mice-design-scorecard.svg)
+
+![Dual-panel line chart of checker score and wall time across four coding tasks](/assets/benchmarks/openbench-mice-design-lines.svg)
+
+| Task | Mice | Mice time | Base harness | Base time |
+| --- | --- | --- | --- | --- |
+| `bugfix-sweep` | 60% · TIMEOUT | 360s | 40% · TIMEOUT | 360s |
+| `feature-integration` | 25% · TIMEOUT | 360s | 0% · TIMEOUT | 360s |
+| `refactor-extend` | 0% · TIMEOUT | 360s | 0% · TIMEOUT | 360s |
+| `multi-part-change` | 100% · PASS | 256s | 55% · TIMEOUT | 360s |
+| **Solved** | **1/4** | | **0/4** | |
+| **Mean checker score** | **46%** | | **24%** | |
+| **Score per minute** | **0.08** | | **0.04** | |
+| **Total wall time** | **22.3 min** | | **24.0 min** | |
+| **Score wins** | **3/4** | | **0/4** | |
+
+Tokens and cost were not metered because both harnesses talked directly to local Ollama. Raw sanitized results: [openbench-mice-design-summary.json](/assets/benchmarks/openbench-mice-design-summary.json).
+
 ## External benchmarks
 
 Real external benchmark claims require the official harness and its environment — for example SWE-bench with its Docker evaluation harness or Terminal-Bench with the Harbor runner. Mice does not bundle those datasets or runtime.
