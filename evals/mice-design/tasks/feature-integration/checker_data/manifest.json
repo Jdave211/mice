@@ -1,0 +1,7 @@
+{
+  "data/catalog.json": "46e08d65be7c827d651c81852012039d66d149318f02027dc68d4c7ec08d079e",
+  "tests/test_cli.py": "67e4521a508aa9656283e2f764273f5665ef30bd5805d9626e2529d550a307df",
+  "tests/test_formatter.py": "e2da2b4fa30cac23b9c859651dd3524a38b6df1a95ab260fe9b17abb3a1b3a1a",
+  "tests/test_parser.py": "c8479c448476f68dabc0425a82c7d1d15abf55bdb6f4d2c4651301dd0b6c2f5c",
+  "tests/test_store.py": "659b66d19afa79c9b32fd36b52ae32e2f5a064463cff13057fdec3d10bb3134f"
+}

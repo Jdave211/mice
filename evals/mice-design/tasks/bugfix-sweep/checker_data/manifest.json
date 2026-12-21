@@ -1,0 +1,7 @@
+{
+  "data/sample.jsonl": "8aa42a462114b61d4fd4ff14b81b719fe4fd48925eca0a9095e058ba918fc466",
+  "tests/test_filter.py": "4143710694bace8a90d5b5965d2363bec7b1a36ca7e6bd452add51d9c84b8e80",
+  "tests/test_formatting_cli.py": "3612ce52e98c901dc1d815bcf95ba165ef5c30e6c6dd0cd908eba36d13ea3b64",
+  "tests/test_metrics.py": "9746da609b131c8f469d905ed38b64589abf033ac3d5414d8be1ecbed6b835a8",
+  "tests/test_parse.py": "015fb9a671c53db39ac5247bbd24ed3b976cbae102662e3fc46fe73340e2eadb"
+}

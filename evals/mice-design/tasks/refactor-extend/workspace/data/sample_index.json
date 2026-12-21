@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "documents": [
+    {
+      "doc_id": "guide",
+      "title": "Engine Guide",
+      "text": "The engine starts quickly and the engine cools slowly."
+    },
+    {
+      "doc_id": "notes",
+      "title": "Field Notes",
+      "text": "Engineers keep field notes about maintenance."
+    }
+  ]
+}

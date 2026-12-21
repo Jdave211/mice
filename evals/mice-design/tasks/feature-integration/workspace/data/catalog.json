@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "books": [
+    {
+      "book_id": "BK-001",
+      "title": "The Left Hand of Darkness",
+      "author": "Ursula K. Le Guin",
+      "year": 1969,
+      "tags": [
+        "classics",
+        "scifi"
+      ]
+    },
+    {
+      "book_id": "BK-002",
+      "title": "The Pragmatic Programmer",
+      "author": "Andrew Hunt",
+      "year": 1999,
+      "tags": [
+        "engineering"
+      ]
+    },
+    {
+      "book_id": "BK-003",
+      "title": "A Wizard of Earthsea",
+      "author": "Ursula K. Le Guin",
+      "year": 1968,
+      "tags": [
+        "classics",
+        "fantasy"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+# Implement four `expenseguard` changes
+
+Make all four independent production-code changes below. Keep all existing behavior that is not being changed, do not modify the existing files under `tests/` or `data/sample.csv`, and use only the Python 3 standard library.
+
+1. **Ignore a leading UTF-8 BOM in CSV parsing.** Catalyst exports can begin with a single U+FEFF character before the header. `parse_expenses` currently reports the first required column as missing in that case. Ignore one leading `\ufeff` before parsing headers and rows, while keeping all existing row-error and missing/duplicate-column behavior unchanged.
+
+2. **Fix the receipt threshold boundary.** A receipt is required when the amount is at or above the configured `receipt_threshold_cents` (default 2500), not only when it is strictly above it. For example, a 2500-cent expense with `receipt=False` must produce `MISSING_RECEIPT`. Keep the configurable threshold validation and the existing finding message.
+
+3. **Reject likely duplicate claims.** In `ExpenseService.submit`, before storing a submission, reject it with `ValidationError` when an already stored expense has the same employee, the same `occurred_on` date, the same `amount_cents`, and the same merchant. Compare employee and merchant after trimming surrounding whitespace and case-folding; keep the existing required-field, positive-amount, and duplicate-`expense_id` checks. A rejected submission must not be stored. Stored expenses that have policy findings still count as existing claims.
+
+4. **Add JSON output to the CLI.** Add `--format {text,json}` to the existing CLI, defaulting to `text`. Omitted or explicit `text` output must remain byte-for-byte identical to the current report. With `--format json`, print one JSON object with exactly these keys: `expense_count`, `total_cents`, `flagged_count`, `by_category`, and `findings`. `flagged_count` is the number of distinct expense ids with at least one finding. `by_category` is sorted by category and each entry has `category`, `count`, and `total_cents`. `findings` preserves input order and each entry has `expense_id`, `code`, and `message`. Existing input/validation failures must still write diagnostics to stderr and exit with code 2.

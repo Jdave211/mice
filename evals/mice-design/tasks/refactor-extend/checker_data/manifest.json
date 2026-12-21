@@ -1,0 +1,7 @@
+{
+  "data/sample_index.json": "218e6c67b8f705b99a0ed92d7fe0fb5c24e76783dd549886ed3a459a5fe5541e",
+  "tests/test_cli.py": "0f393f8054e0b10c55f0fb1e8ffbb8969674096c91a281e389dca13141c007aa",
+  "tests/test_index.py": "7373c374ed497b1828ffb7bd75c3db40c0971e6e4e369617617e17fe4c18aebb",
+  "tests/test_store.py": "7803c80b41379d130f42996b19ad4c7bb8e55e2a065b4e667929c1c2db28e252",
+  "tests/test_tokenize.py": "75ff5ee3f30d1a8eec39189f62aec0b1ab3a3933069b7db48fb83a30f2e1fc10"
+}

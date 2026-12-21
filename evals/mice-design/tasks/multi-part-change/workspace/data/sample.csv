@@ -1,0 +1,7 @@
+expense_id,employee,merchant,category,amount,occurred_on,receipt
+E-1001,ana,Blue Bottle,meals,42.50,2026-03-02,yes
+E-1002,ben,Metro Cab,transport,18.00,2026-03-02,no
+E-1003,chen,Paper Supply,supplies,210.00,2026-03-03,yes
+E-1004,dana,Desk Hotel,lodging,320.00,2026-03-04,yes
+E-1005,eli,Cafe Corner,meals,95.00,2026-03-04,no
+E-1006,fay,Corner Cafe,other,12.00,2026-03-05,yes

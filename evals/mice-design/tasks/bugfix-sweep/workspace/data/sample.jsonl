@@ -1,0 +1,4 @@
+{"timestamp":"2026-03-01T00:00:00Z","level":"INFO","service":"api","message":"GET /health 200","duration":"8ms"}
+{"timestamp":"2026-03-01T00:01:10+01:00","level":"WARNING","service":"api","message":"slow disk, retrying","duration":"850ms"}
+{"timestamp":"2026-03-01T00:02:00Z","level":"ERROR","service":"db","message":"disk full","duration":"1250ms"}
+{"timestamp":"2026-03-01T00:03:00Z","level":"INFO","service":"worker","message":"queue drained","duration":"40ms"}

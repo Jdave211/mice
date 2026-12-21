@@ -1,0 +1,8 @@
+{
+  "data/sample.csv": "d934958512698194771dc5073548a07c8d0235647e297750bab0b11dba4c5dfe",
+  "tests/test_cli.py": "7146822606dc30d71e5d2bde77431182b5cf00b444203428b11e4176d84c743b",
+  "tests/test_parser.py": "8d7022f186d3232a5288db73a0742ecdc313e8f37cbfca55bfac6d15ce50128d",
+  "tests/test_policy.py": "0557c878eff5d2cf53de6d5e1be6ddab68d0997111675173ade878dd17219493",
+  "tests/test_report.py": "de1540b0940525cdd08fe59d3c83b5399b4e4fbae899520dcc303383923cf0f7",
+  "tests/test_service.py": "5e1878f6529eb8c5fa31742a873137e5ccec22d37d3033a31bf21cc6c64a1410"
+}
