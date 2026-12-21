@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-fs-ssh",
   "description": "Filesystem provider over the shared POSIX SSH helper",
-  "version": "0.2.3-alpha.7",
+  "version": "0.2.3-alpha.8",
   "publishConfig": {
     "access": "public"
   },

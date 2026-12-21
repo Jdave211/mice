@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-plugin-market-index",
   "description": "Plugin market index format 1: JSON validation, relative icon resolution, and pinned install arguments",
-  "version": "0.2.3-alpha.7",
+  "version": "0.2.3-alpha.8",
   "publishConfig": {
     "access": "public"
   },

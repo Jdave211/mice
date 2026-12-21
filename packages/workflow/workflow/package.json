@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-workflow",
   "description": "Workflow capability seam: ctx.workflowEngine service, run vocabulary, and workflow/* events",
-  "version": "0.2.3-alpha.7",
+  "version": "0.2.3-alpha.8",
   "publishConfig": {
     "access": "public"
   },

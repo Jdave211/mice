@@ -1,6 +1,6 @@
 {
   "name": "@mice-ai/mice-client-ui-sidechat",
-  "version": "0.2.3-alpha.7",
+  "version": "0.2.3-alpha.8",
   "description": "Branch the conversation at its current point into a side conversation that opens in the right Sidebar",
   "type": "module",
   "repository": {

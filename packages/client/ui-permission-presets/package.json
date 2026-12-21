@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-client-ui-permission-presets",
   "description": "Permission surfaces: a new-session default in General settings and a current-session /permission popup over the permissions projection",
-  "version": "0.2.3-alpha.7",
+  "version": "0.2.3-alpha.8",
   "publishConfig": {
     "access": "public"
   },

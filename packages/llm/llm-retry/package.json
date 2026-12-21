@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-llm-retry",
   "description": "Provider-routed LLM request retry policy for the Mice",
-  "version": "0.2.3-alpha.7",
+  "version": "0.2.3-alpha.8",
   "publishConfig": {
     "access": "public"
   },

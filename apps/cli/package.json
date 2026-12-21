@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice",
   "description": "Mice CLI: local terminal coding-agent launcher, plugin management, and local model commands",
-  "version": "0.2.3-alpha.7",
+  "version": "0.2.3-alpha.8",
   "publishConfig": {
     "access": "public"
   },

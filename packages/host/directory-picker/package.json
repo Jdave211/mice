@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-host-directory-picker",
   "description": "Abstract workspace-directory picking seam (ctx.directoryPicker) for the Mice web GUI host",
-  "version": "0.2.3-alpha.7",
+  "version": "0.2.3-alpha.8",
   "publishConfig": {
     "access": "public"
   },

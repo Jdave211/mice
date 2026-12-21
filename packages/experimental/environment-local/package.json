@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-environment-local",
   "description": "Local execution environment provider using a managed Node process",
-  "version": "0.2.3-alpha.7",
+  "version": "0.2.3-alpha.8",
   "publishConfig": {
     "access": "public"
   },

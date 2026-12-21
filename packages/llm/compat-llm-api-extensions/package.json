@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-compat-llm-api-extensions",
   "description": "Additive request-field registry for the official Mice LLM API adapter",
-  "version": "0.2.3-alpha.7",
+  "version": "0.2.3-alpha.8",
   "publishConfig": {
     "access": "public"
   },

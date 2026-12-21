@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-sdk-jsonrpc-server",
   "description": "Stdio JSON-RPC server plugin for out-of-process Mice SDK clients",
-  "version": "0.2.3-alpha.7",
+  "version": "0.2.3-alpha.8",
   "publishConfig": {
     "access": "public"
   },

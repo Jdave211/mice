@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-client-ui-environment",
   "description": "New Session option that chooses the execution environment and directory the Session's tool calls run in",
-  "version": "0.2.3-alpha.7",
+  "version": "0.2.3-alpha.8",
   "icon": "./icon.svg",
   "publishConfig": {
     "access": "public"

@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-client-script-realm-iframe",
   "description": "Optional iframe ScriptRealm provider",
-  "version": "0.2.3-alpha.7",
+  "version": "0.2.3-alpha.8",
   "publishConfig": {
     "access": "public"
   },

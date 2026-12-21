@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-llm-ollama",
   "description": "Native local Ollama provider adapter for Mice with dynamic installed-model discovery and model-management helpers",
-  "version": "0.2.3-alpha.7",
+  "version": "0.2.3-alpha.8",
   "publishConfig": {
     "access": "public"
   },

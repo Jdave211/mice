@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-storage-sqlite",
   "description": "SQLite storage backend (kv facet) for the Mice storage hub",
-  "version": "0.2.3-alpha.7",
+  "version": "0.2.3-alpha.8",
   "publishConfig": {
     "access": "public"
   },

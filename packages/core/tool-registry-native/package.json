@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-tool-registry-native",
   "description": "Native tool registry plugin",
-  "version": "0.2.3-alpha.7",
+  "version": "0.2.3-alpha.8",
   "publishConfig": {
     "access": "public"
   },

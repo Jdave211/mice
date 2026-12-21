@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-command-compact",
   "description": "Human-facing slash command for explicit session compaction",
-  "version": "0.2.3-alpha.7",
+  "version": "0.2.3-alpha.8",
   "publishConfig": {
     "access": "public"
   },

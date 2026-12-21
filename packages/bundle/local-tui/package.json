@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-local-tui",
   "description": "Mice interactive terminal coding agent for local models: streaming REPL, working status, tool trace, approvals, memory, browser, plugins, and persisted sessions",
-  "version": "0.2.3-alpha.7",
+  "version": "0.2.3-alpha.8",
   "publishConfig": {
     "access": "public"
   },

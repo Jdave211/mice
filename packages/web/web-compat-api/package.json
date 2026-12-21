@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-web-compat-api",
   "description": "Mice Search and Fetch API providers for the Mice web capability seam (ctx.web)",
-  "version": "0.2.3-alpha.7",
+  "version": "0.2.3-alpha.8",
   "publishConfig": {
     "access": "public"
   },

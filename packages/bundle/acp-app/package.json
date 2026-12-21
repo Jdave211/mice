@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-acp-app",
   "description": "The mice ACP profile bundle: automation-only JSON-RPC stdio and process lifecycle over mice-base",
-  "version": "0.2.3-alpha.7",
+  "version": "0.2.3-alpha.8",
   "publishConfig": {
     "access": "public"
   },

@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-skill-badge",
   "description": "Bundled mice badge skill provider for Mice",
-  "version": "0.2.3-alpha.7",
+  "version": "0.2.3-alpha.8",
   "publishConfig": {
     "access": "public"
   },

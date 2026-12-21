@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-text-to-speech",
   "description": "Experimental speech synthesis with independently registered providers",
-  "version": "0.2.3-alpha.7",
+  "version": "0.2.3-alpha.8",
   "publishConfig": {
     "access": "public"
   },

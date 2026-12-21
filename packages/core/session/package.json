@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-session",
   "description": "Session definitions for the Mice: types, constants, type guards, and validators; @mice-ai/mice-session-store provides ctx.sessions",
-  "version": "0.2.3-alpha.7",
+  "version": "0.2.3-alpha.8",
   "publishConfig": {
     "access": "public"
   },
