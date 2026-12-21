@@ -140,9 +140,9 @@ def main() -> int:
         solution = task_dir / "solution"
         checker = task_dir / "checker.sh"
         instruction = task_dir / "instruction.md"
-        provenance = task_dir / "PROVENANCE.md"
+        source_notes = task_dir / "SOURCE_NOTES.md"
 
-        for required in (instruction, checker, provenance, workspace, solution):
+        for required in (instruction, checker, source_notes, workspace, solution):
             if not required.exists():
                 problems.append(f"{task}: missing required path {required.relative_to(BASE)}")
         if not all(path.exists() for path in (instruction, checker, workspace, solution)):
@@ -154,9 +154,9 @@ def main() -> int:
         hit = FORBIDDEN_PROMPT.search(text)
         if hit:
             problems.append(f"{task}: prompt contains forbidden term {hit.group(0)!r}")
-        prov_lines = [line for line in provenance.read_text(encoding="utf-8").splitlines() if line.strip()]
+        prov_lines = [line for line in source_notes.read_text(encoding="utf-8").splitlines() if line.strip()]
         if not 2 <= len(prov_lines) <= 5:
-            problems.append(f"{task}: PROVENANCE.md has {len(prov_lines)} non-empty lines (expected 2-5)")
+            problems.append(f"{task}: SOURCE_NOTES.md has {len(prov_lines)} non-empty lines (expected 2-5)")
         if not any(solution.rglob("*.py")):
             problems.append(f"{task}: solution/ does not contain a Python source overlay")
 

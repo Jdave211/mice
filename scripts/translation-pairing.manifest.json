@@ -14,6 +14,10 @@
     "docs/cordis-api/inherited.md",
     "docs/i18n/style-samples.md",
     "docs/i18n/terminology.md",
-    "docs/i18n/translation-prompt.md"
+    "docs/i18n/translation-prompt.md",
+    "evals/mice-design/tasks/bugfix-sweep/workspace/",
+    "evals/mice-design/tasks/feature-integration/workspace/",
+    "evals/mice-design/tasks/multi-part-change/workspace/",
+    "evals/mice-design/tasks/refactor-extend/workspace/"
   ]
 }

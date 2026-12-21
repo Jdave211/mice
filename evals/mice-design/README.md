@@ -1,8 +1,10 @@
 # Mice Design Coding Task Suite
 
+English | [中文](README.zh.md)
+
 Four self-contained Python 3 coding tasks, each in the OpenBench task layout:
 `instruction.md`, `workspace/`, `checker.sh`, `checker_data/`, `solution/`, and
-`PROVENANCE.md`. All fixtures and checkers use only the standard library and no
+`SOURCE_NOTES.md`. All fixtures and checkers use only the standard library and no
 network.
 
 | Task | What it exercises |
