@@ -3,7 +3,7 @@ title: "Local setup"
 description: "Use Ollama models on your own machine with no API key or cloud route."
 ---
 
-Mice talks to Ollama over HTTP. Everything model-related stays on the local endpoint you configure.
+Mice talks to Ollama over HTTP. Everything model-related stays on the local endpoint you configure, and Mice can start a local loopback server for you.
 
 ## Ollama starts with Mice
 
@@ -18,15 +18,15 @@ Install Ollama once for your platform. When the configured local endpoint is not
 
 Mice never downloads a model unless you ask it to. If you already have a local model installed, Mice automatically uses it when no explicit selection exists. To download and select one through Mice:
 
-```sh
-mice models use qwen3.5:4b
+```sh title="models.sh"
+mice models use qwen3.5:4b          # download if needed, then select
+mice models pull qwen3.5:4b         # download without selecting
+mice models guide                   # hardware-aware local catalog
 ```
-
-To download without selecting, use `mice models pull qwen3.5:4b`. Run `mice models guide` to see the local catalog with RAM and disk fit estimates.
 
 ## Inspect a model
 
-```sh
+```sh title="inspect.sh"
 mice models list
 mice models info qwen3.5:4b
 mice models profile qwen3.5:4b
@@ -36,8 +36,9 @@ mice models profile qwen3.5:4b
 
 ## Point at another endpoint
 
-```sh
+```sh title="endpoint.sh"
 MICE_OLLAMA_URL=http://127.0.0.1:11434 mice
+MICE_CONTEXT_WINDOW=16384 mice
 ```
 
 Compatibility aliases from earlier environment names remain accepted. `MICE_CONTEXT_WINDOW` sets a fallback when `/api/show` reports no context length.
@@ -46,8 +47,9 @@ Compatibility aliases from earlier environment names remain accepted. `MICE_CONT
 
 Mice sends `keep_alive: 15m` by default so the model stays warm between turns. Override it per invocation:
 
-```sh
-MICE_OLLAMA_KEEP_ALIVE=0 mice   # unload after each reply
+```sh title="keep-alive.sh"
+MICE_OLLAMA_KEEP_ALIVE=0 mice      # unload after each reply
+MICE_OLLAMA_KEEP_ALIVE=30m mice    # keep the model warm longer
 ```
 
 ## Next steps

@@ -3,7 +3,7 @@ title: "Memory and skills"
 description: "Durable local memory, optional embeddings, episode consolidation, unique source tracking, and reusable procedures."
 ---
 
-Mice stores memory in a single SQLite database at `$MICE_HOME/mice-memory.db`.
+Mice stores memory in a single SQLite database at `$MICE_HOME/mice-memory.db`. Recall runs automatically before each turn and injects a bounded `<memory_context>` block, so preferences, project facts, and saved procedures carry across sessions without repeating them.
 
 ## Memory kinds
 
@@ -11,77 +11,65 @@ Mice stores memory in a single SQLite database at `$MICE_HOME/mice-memory.db`.
 | --- | --- |
 | `fact` | Durable project or world facts |
 | `profile` | User preferences and profile details |
-| `procedure` | Reusable skills/procedures with optional trigger title |
+| `procedure` | Reusable skills and procedures with an optional trigger title |
 | `episode` | Extractive summary of a completed session |
 
-## Saving and recalling
+## Save and recall
 
-In chat:
-
-```text
-› /remember I prefer pnpm and concise answers
-✓ remembered #7: I prefer pnpm and concise answers
-
-› /learn Release flow: run pnpm test, then pnpm build, then verify the output
-✓ learned procedure #8: Release flow
+```text title="Slash commands"
+/remember I prefer pnpm and concise answers
+/learn Release flow: run pnpm test, then pnpm build, then verify the output
+/skills
+/memory status
+/memory recent
+/memory consolidate
 ```
 
-From the model: `memory_save`, `memory_search`, and `memory_forget`. Memory recall runs automatically before each turn and injects a bounded `<memory_context>` block into the working memory.
+From the model, the tools are `memory_save`, `memory_search`, and `memory_forget`. Save durable facts, preferences, and reusable procedures — including source URLs and dates for research — not guesses or transient task steps.
 
 ## Hybrid search
 
-- **Lexical** — SQLite FTS5 always works, blended with recency.
-- **Vector** — when `MICE_EMBED_MODEL` names an installed Ollama embedding model, vectors are stored as blobs and search blends FTS5, cosine similarity, and recency.
+- **Lexical** — SQLite FTS5 always works and is blended with recency.
+- **Vector** — when `MICE_EMBED_MODEL` names an installed Ollama embedding model, vectors are stored as blobs and search blends FTS5 relevance (55%), cosine similarity (35%), and recency (10%).
 - **No auto-download** — if the embedding model is missing or fails, Mice falls back to FTS5 and shows the state in `/memory status`.
 
-```sh
+```sh title="embeddings.sh"
+mice models pull nomic-embed-text
 MICE_EMBED_MODEL=nomic-embed-text mice
 ```
 
 ## Episodes and consolidation
 
-On `/new` or exit, Mice records an episode summary from the session. Pending episodes are consolidated after `MICE_CONSOLIDATE_EVERY` episodes (default `4`) or when you run:
+On `/new` or exit, Mice records an episode summary from the session. Pending episodes are consolidated after `MICE_CONSOLIDATE_EVERY` episodes (default `4`) or when you run `/memory consolidate`.
 
-```text
-› /memory consolidate
-✓ consolidated 4 episode(s): +3 added, 1 updated, 0 pruned
-```
-
-Consolidation uses `MICE_SUMMARY_MODEL` when configured (falling back to the selected model, then a deterministic heuristic). Distilled facts, preferences, and procedures are deduplicated against existing entries, preserve the explicit `user` source, and old automatically distilled entries are pruned after `MICE_MEMORY_STALE_DAYS` (default `90`).
+Consolidation uses `MICE_SUMMARY_MODEL` when configured, falling back to the selected model and then to a deterministic heuristic. Distilled facts, preferences, and procedures are deduplicated against existing entries by normalized text, token similarity, embedding similarity, or matching title and kind; explicit `user` sources are preserved, and old automatically distilled entries are pruned after `MICE_MEMORY_STALE_DAYS` (default `90`).
 
 ## Skills and procedures
 
-Saved procedure entries are injected as reusable skills when their trigger/description matches the prompt. Use `/skills [query]` to inspect them. Successful workflows and reusable steps can be distilled into procedures during consolidation; explicit `/learn` remains the most reliable way to define one.
+Saved `procedure` entries are injected as reusable skills when their trigger or description matches the prompt. Use `/skills [query]` to inspect them. Successful workflows and reusable steps can also be distilled into procedures during consolidation; explicit `/learn` remains the most reliable way to define one.
 
-## Role playbooks and evaluation gates
+## Role playbooks and evaluations
 
-Subagents also use a lazy structured playbook store at `$MICE_HOME/mice-role-procedures.db`. Each role (`general`, `investigate`, `research`, `implement`, `review`) has built-in promoted playbooks with a name, description, when-to-use and when-not-to-use boundaries, preconditions, steps, repair-on-failure guidance, verification, examples, version, and success/failure counters. Built-ins include reproduce-before-fix systematic debugging, TDD red/green/refactor, repo-map navigation, verify-before-finish, and evidence-before-claims alongside the original root-cause, research, review, office, and delegation playbooks. On spawn Mice retrieves only the top matching 1-3 promoted playbooks for that role and task and injects them into that child only; the parent context never carries them.
+Subagents use a lazy structured playbook store at `$MICE_HOME/mice-role-procedures.db`. Each role (`general`, `investigate`, `research`, `implement`, `review`) has built-in promoted playbooks with a name, description, when-to-use and when-not-to-use boundaries, preconditions, steps, repair-on-failure guidance, verification, examples, version, and success and failure counters.
 
-Only verified, evaluated procedures become active. New candidates come from explicit saves or automatic trace distillation: completed multi-tool child runs are recorded and distilled into inactive candidates; candidates are omitted from prompts until `evaluate()` passes a held-out check and beats the baseline score when scores are supplied. Completion outcomes update success/failure counts, repeatedly failing candidates retire, and `prune()` removes stale retired rows and caps candidate noise.
-
-Saved memory is quality-gated by explicit user/consolidated source attribution, kind, scope, project directory, timestamps, deduplication, and stale pruning. Keep `memory_save` for verified durable facts or reusable procedures (including source URLs/dates for research), not guesses or transient task steps.
+On spawn, Mice retrieves only the top matching 1–3 promoted playbooks for that role and task and injects them into that child only; the parent context never carries them. New candidates come from explicit saves or automatic trace distillation: completed multi-tool child runs are recorded and distilled into inactive candidates, which stay omitted from prompts until evaluation passes a held-out check and beats the baseline score. Completion outcomes update success and failure counts, repeatedly failing candidates retire, and pruning removes stale retired rows. See [Subagents](/guides/subagents).
 
 ## Status and management
 
-```text
-› /memory status
-entries      12 (fact=5 profile=3 procedure=2 episode=2)
-pending      1 episode(s); auto-consolidate at 4
-embedding    nomic-embed-text · available
-summarizer   qwen3.5:0.8b
-last run     2026-12-17T18:00:00.000Z
-
-› /memory status
-› /memory recent
-› /memory <query>
-› /memory forget 7
-› /memory clear
+```text title="Slash commands"
+/memory status
+/memory recent
+/memory <query>
+/memory forget <id>
+/memory clear
 ```
+
+`/memory status` reports entry counts by kind, pending episode count, embedding and summarizer model availability, and the last consolidation run.
 
 ## Built-in harness knowledge
 
-On startup Mice seeds user-scope profile and procedure entries describing the Mice harness: its local-first identity for Ollama and quantized models, model management commands (including `/models delete <tag>` and safe switching), workspace exploration and file write/edit access (inspect nested folders with `glob`, `grep`, and `read` before answering project questions), the tools-versus-slash-commands rule, connectors, local capabilities, and permission presets. They appear in `/memory recent` with `Mice harness:` titles, can be searched with `memory_search`, and are refreshed when the built-in knowledge version changes.
+On startup Mice seeds user-scope profile and procedure entries describing the Mice harness: local-first identity, model management commands, workspace inspection and file write/edit access, tools versus slash commands, connectors, local capabilities, and permission presets. They appear in `/memory recent` with `Mice harness:` titles, can be searched with `memory_search`, and are refreshed when the built-in knowledge version changes. `/memory clear` removes entries, and the built-in knowledge is seeded again on the next Mice start.
 
-The bounded `<working_memory>` block carries the active task, plan, verified checks, recent tool activity, recalled memory, and a `subagents` slot summarizing recent subagent findings. It is rendered as a runtime-context snapshot on every model request, so the active task and working state survive context compaction, background-completion turns, and later follow-up questions. A separate `mice:subagent-findings` runtime-context block lists active background subagents and recent completed findings. The runner also injects an always-present harness self-knowledge prompt section, a six-rule small-model coding playbook, and a capability card so the model knows it is Mice, understands the local-model constraints (one tool call at a time, bounded output, short verified steps, limited reliable calculation), knows when to orient with `repo_map` and its detected project checks, load the `swe-coding` skill for repository work when available, retrieve workspace chunks with `project_search`, fix edit feedback and structured test-failure feedback, search the web for current facts, verify edits, render and inspect visual/Office output before claiming style/layout fidelity (or state unverified limits), inspect documents, Office content, and local email files in place with `read_document` and treat informational questions as read-only (no conversions, edits, or installs unless requested), delegate parallel work, or escalate missing tools/context to the user or a larger local model, knows it can open and read files and write or edit them inside nested folders (unrestricted by default, adjustable with `/permission`), explores the real project files before answering instead of guessing from the folder name, performs actions with its available tools when possible, and gives the exact slash command when an action is terminal-only—for example telling you `/models delete <tag>` rather than pretending to run it. `/memory clear` removes entries, and the built-in knowledge is seeded again on the next Mice start.
+The bounded `<working_memory>` block carries the active task, plan, verified checks, recent tool activity, recalled memory, and a `subagents` slot summarizing recent subagent findings. It is rendered as a runtime-context snapshot on every model request, so working state survives compaction, background-completion turns, and later follow-up questions. The always-present capability card also keeps the model aware of local-model limits, when to orient with `repo_map`, load `swe-coding`, use `project_search`, inspect documents in place, render and inspect visual output, and delegate parallel work.
 
-See [Memory format](/reference/memory) for storage details and source fields.
+See [Memory format](/reference/memory) for storage details, source fields, and retention rules.

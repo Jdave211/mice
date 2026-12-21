@@ -1,25 +1,23 @@
 ---
-title: "Small-model tuning and benchmarks"
+title: "Small-model tuning"
 description: "Repository maps, edit and test feedback, playbooks, and a measured path from local evals to external benchmarks."
 ---
 
-Mice is tuned for 2B–12B local models: bounded observations, explicit verification, and short feedback loops matter more than raw model size. This guide covers the harness mechanisms that make those loops concrete and how to measure them before running external benchmarks.
+Mice is tuned for 2B–12B local models: bounded observations, explicit verification, and short feedback loops matter more than raw model size. This guide covers the harness mechanisms that make those loops concrete and how to measure them.
 
 ## Repository map
 
 `repo_map` returns a compact, token-budgeted map of the workspace with:
 
-- **TypeScript/JavaScript symbols** parsed from the TypeScript compiler AST: classes, methods, functions, interfaces, types, enums, modules, constants/variables, exported flags, and line ranges.
-- **Lightweight symbols for other languages** (Python, Go, Rust, Ruby, Java/Kotlin/Swift/C-family/C#, PHP, Scala, Lua, Dart, shell) and Markdown headings.
-- **Relative import links** resolved across TS/JS files, used to rank directly relevant files plus their importers and dependencies.
-- **A project profile line** listing observed source languages plus inferred test/build/lint/check commands from root manifests: `package.json` scripts (using the declared or lockfile package manager), `go.mod`, `Cargo.toml`, `pyproject.toml`/pytest manifests, and `Makefile` targets. If no standard command is detected, it names visible manifests and tells the model to inspect scripts/tests.
-- **A strict output budget** (default ~1200 tokens, configurable per call with `max_tokens` or globally with `MICE_REPO_MAP_TOKENS`).
+- **TypeScript and JavaScript symbols** parsed from the TypeScript compiler AST: classes, methods, functions, interfaces, types, enums, modules, constants and variables, exported flags, and line ranges.
+- **Lightweight symbols for other languages** (Python, Go, Rust, Ruby, Java, Kotlin, Swift, C-family, C#, PHP, Scala, Lua, Dart, shell) and Markdown headings.
+- **Relative import links** resolved across TS and JS files, used to rank directly relevant files plus their importers and dependencies.
+- **A project profile line** listing observed source languages plus inferred test, build, lint, and check commands from root manifests: `package.json` scripts (using the declared or lockfile package manager), `go.mod`, `Cargo.toml`, `pyproject.toml` and pytest manifests, and `Makefile` targets.
+- **A strict output budget** (default about 1200 tokens, configurable per call with `max_tokens` or globally with `MICE_REPO_MAP_TOKENS`).
 
-On the first step of coding-oriented prompts, Mice proactively injects a smaller task-focused map (default ~380 tokens, `MICE_INITIAL_REPO_MAP_TOKENS`) as an orienting notice, so the model sees the likely files and check commands before choosing tools. The map is heuristic: it is not a full tree-sitter parser, LSP symbol graph, or type checker. Read the actual files before editing or making precise claims.
+On the first step of coding-oriented prompts, Mice proactively injects a smaller task-focused map (default about 380 tokens, `MICE_INITIAL_REPO_MAP_TOKENS`) as an orienting notice, so the model sees likely files and check commands before choosing tools. The map is heuristic: it is not a full tree-sitter parser, LSP symbol graph, or type checker. The model is told to read actual files before editing or making precise claims.
 
-The shared coding kit that provides `repo_map`, edit/test feedback, and the playbook is mounted by both the one-shot `local` profile (`mice run`, headless, `local-web`) and the interactive `local-tui` profile, so benchmark and scripted runs get the same coding scaffolding as the terminal.
-
-```text
+```text title="repo_map output"
 Repository map: 5 files, 14 symbols; ranked for query (budget ~1200 tokens). Read specific files before editing.
 Project profile: languages TypeScript (4), Python (1); checks test `pnpm run test`, build `pnpm run build`.
 - src/app.ts (score 4.04, 7 symbols)
@@ -28,11 +26,13 @@ Project profile: languages TypeScript (4), Python (1); checks test `pnpm run tes
   L12 function listNoteLabels — export function listNoteLabels(store: NoteStore): string[]
 ```
 
+The shared coding kit that provides `repo_map`, edit feedback, test feedback, and the playbook is mounted by both the one-shot `local` profile (`mice run`, headless, `local-web`) and the interactive `local-tui` profile.
+
 ## Edit-time syntax and lint feedback
 
 After a successful `write` or `edit`, Mice quickly checks the changed file and attaches bounded diagnostics as `edit feedback`:
 
-- TypeScript/JavaScript: compiler syntax diagnostics with line numbers.
+- TypeScript and JavaScript: compiler syntax diagnostics with line numbers.
 - JSON: parse errors.
 - Python, Go, and Rust: fast `ast.parse`, `gofmt -e`, and `rustfmt --edition 2021 --emit stdout` checks when those executables exist.
 - Shell: `bash -n` syntax checks.
@@ -42,15 +42,15 @@ Syntax problems are labeled as blockers to fix before continuing or running test
 
 ## Structured test-failure feedback
 
-After a foreground `bash` call that looks like a verification command (tests, build, lint, typecheck, `cargo test`, `go test`, `pytest`, `vitest`, `tsc`, etc.) and finishes with a failure, Mice extracts a bounded summary of the failing lines and attaches it as `test failure feedback`. For example it pulls Vitest/Jest `FAIL` and assertion lines, pytest `FAILED` lines, Go `--- FAIL`, Rust failed tests/panics, and TypeScript error lines, then instructs the model to fix the first failure and rerun the same check instead of repeating the unchanged command. The same feedback is attached when the model reads a finished failed background job with `job_output`; promoted still-running commands are skipped until the job settles so partial output is not misreported as a final failure.
+After a foreground `bash` call that looks like a verification command (tests, build, lint, typecheck, `cargo test`, `go test`, `pytest`, `vitest`, `tsc`, and similar) finishes with a failure, Mice extracts a bounded summary of the failing lines and attaches it as `test failure feedback`. It pulls Vitest and Jest `FAIL` and assertion lines, pytest `FAILED` lines, Go `--- FAIL`, Rust failed tests and panics, and TypeScript error lines, then instructs the model to fix the first failure and rerun the same check instead of repeating the unchanged command. The same feedback is attached when the model reads a finished failed background job with `job_output`.
 
 This feedback supplements the original tool output; it does not replace full logs. Set `MICE_TEST_FEEDBACK=0` to disable it.
 
-## Small-model coding playbook and role playbooks
+## Coding playbook and skills
 
-An always-present system prompt section (`harness:small-model-playbook`) gives six compact rules for SWE-style work: read the full request and exact API/edge-case requirements, orient with `repo_map` and its detected project checks, reproduce first, make minimal convention-matching edits with focused tests and fix edit feedback, run the nearest check in a verify loop (background jobs allowed) and read structured failures, inspect the final diff before grounding claims, and stay small (no installs or network unless requested). The default per-turn tool-call budget is 64 for multi-step coding work (`MICE_MAX_TOOL_CALLS_PER_TURN` overrides it; `0` is unlimited). The local profiles also set `tool-bash.requireDescription: false`, so bash calls require only `command`; small models no longer burn turns retrying when they omit the display-only description argument.
+An always-present system prompt section (`harness:small-model-playbook`) gives six compact rules for software work: read the full request and exact requirements, orient with `repo_map` and detected project checks, reproduce first, make minimal convention-matching edits with focused tests and fix edit feedback, run the nearest check in a verify loop and read structured failures, inspect the final diff before grounding claims, and avoid unrequested installs or network access.
 
-The bundled `swe-coding` skill expands that playbook into a spec-to-instructions checklist with source/test orientation, edit hygiene, language-specific test commands, and a final diff/edge-case review; it is available through the `skill` tool in both `local` and `local-tui` (project skills from `.mice/skills` or `.agents/skills` can load the same way). The built-in `office` skill remains available for document work.
+The bundled `swe-coding` skill expands that playbook into a spec-to-instructions checklist with source and test orientation, edit hygiene, language-specific test commands, and a final diff and edge-case review. It is available through the `skill` tool in both `local` and `local-tui`; project skills from `.mice/skills` or `.agents/skills` can load the same way. The bundled `office` skill remains available for document work.
 
 Subagent role playbooks add matching workflows lazily for the child that needs them:
 
@@ -60,35 +60,15 @@ Subagent role playbooks add matching workflows lazily for the child that needs t
 - `research`: verify-current-facts, compare-primary-sources.
 - `review`: read-only-code-review, security-and-test-gaps.
 
-The built-in memory seed text also names `repo_map`, project check detection, edit/test feedback, and the `swe-coding`/`office` skills so recalled knowledge stays consistent with the prompt.
+## Verify locally before benchmarking
 
-## Local verification before external benchmarks
+Start with fast, deterministic checks:
 
-Start with the fast, deterministic checks:
-
-```sh
-pnpm run test                       # unit tests
-pnpm run build                      # build CLI and artifacts
-mice models eval --suite all        # local behavior eval suites and gates
-mice run "fix the small bug in ..." # real local-model smoke run
+```sh title="verify.sh"
+pnpm run test
+pnpm run build
+mice models eval --suite all
+mice run "fix the small bug in src/parser.ts"
 ```
 
-Check pass rate, step count, token usage, latency, and failure categories. Use `mice models eval` baselines and gates to avoid regressions when changing model guidance or feedback hooks.
-
-## Benchmark diagnostics and external readiness
-
-Use the [Benchmarks](/guides/benchmarks) page to map the satirical Trust Me Bro Benchmarks (TMB) evaluations and their diagrams to Mice failure modes: overclaiming, nonsense pushback, unsolicited actions, token efficiency, counting, and visual verification. TMB scores are made up, so they are a checklist of behaviors to diagnose, not a leaderboard Mice can claim.
-
-Mice's measured evidence comes from local evals and traces first. External benchmark claims require environment setup beyond Mice itself:
-
-- **SWE-bench**: the official `swebench` evaluation harness runs task containers in Docker and needs the dataset and container images available locally. Adapt the harness entry so each task invokes the built `mice` CLI in the task checkout (one-shot `mice run` or the headless profile) with a fixed model and timeout, then let the official harness execute the repository tests.
-- **Terminal-Bench**: use the official Harbor task runner with a Docker-compatible backend and the Terminal-Bench task set. Run the same built `mice` entry in the task container, capturing exit code, trace, and token/tool counts.
-
-A practical readiness sequence:
-
-1. Run local eval suites and a few coding smoke tasks on the target 4B model; fix harness friction (tool loops, context pressure, missing feedback) before benchmarking.
-2. Run a small subset (for example 5–10 tasks) of the official harness end to end and inspect traces for each failure category: retrieval/navigation, edit errors, failed verification, context exhaustion, or harness/tool exceptions.
-3. Record pass rate, mean steps, tokens, wall time, and failure categories per task. Tune one harness property at a time and compare against the recorded baseline.
-4. Only claim benchmark readiness from measured results; a harness change that helps local evals is not proof of SWE-bench or Terminal-Bench performance.
-
-At the time of writing this checkout has no Docker/Podman runtime or benchmark datasets installed, so containerized full-suite runs are blocked locally. The official harness integration commands are therefore a runbook for a machine with Docker and the datasets rather than a verified local result.
+Check pass rate, step count, token usage, latency, and failure categories. Use `mice models eval` baselines and gates to avoid regressions when changing model guidance or feedback hooks. For measuring a specific model and interpreting results, continue to [Benchmarks](/guides/benchmarks) and [Evals and traces](/guides/evals-and-traces).

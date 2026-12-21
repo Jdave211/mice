@@ -3,21 +3,25 @@ title: "Models and Ollama"
 description: "Switch local models, understand derived profiles, and control context and thinking."
 ---
 
-Mice routes every request through the native Ollama adapter (`/api/chat`, `/api/tags`, `/api/show`). It does not expose a cloud model route in the local profiles. For a local loopback endpoint that is stopped, Mice starts the installed `ollama serve` automatically (disable with `MICE_OLLAMA_AUTOSTART=0`). If no selection exists, Mice automatically uses an installed generation model; download models explicitly with `mice models pull` or `mice models use`.
+Mice routes every request through the native Ollama adapter (`/api/chat`, `/api/tags`, `/api/show`). The local profiles do not expose a cloud model route. When a loopback endpoint is stopped, Mice starts the installed `ollama serve` automatically (disable with `MICE_OLLAMA_AUTOSTART=0`). If no selection exists, Mice uses an installed generation model; download models explicitly with `mice models pull` or `mice models use`.
 
-For every local Ollama model family that can be downloaded and run on consumer hardware (up to 40 GB variants), see the [Models](/reference/models) catalog.
+For every local Ollama model family that can run on consumer hardware (up to 40 GB variants), see the [Models](/reference/models) catalog.
 
 ## Switch models
 
-```sh
+```sh title="models.sh"
 mice models list              # installed models, * marks the active one
 mice models use qwen3.5:4b    # download if needed, then persist selection
 mice models current           # selected or auto-discovered installed model
 mice models info qwen3.5:4b   # size, context, capabilities, tool support
 mice models profile           # derived harness profile
+mice models guide             # hardware-fit catalog with install commands
+mice models recommend         # recommendations for this machine
 ```
 
-Inside a session, `/model <tag>` switches the active model for that session without changing the persisted selection. The model also knows Mice's harness commands through seeded local memory and an always-present self-knowledge prompt section, so asking it to delete a model points you to `/models delete <tag>` (or handles a verified non-current model with the CLI) instead of inventing a command. `/models recommend [task]` renders hardware-fit recommendation cards, `/models guide` shows the complete fit-grouped catalog, and `/models delete <tag>` removes an installed model and switches to another installed model when the active one is deleted. To download and switch from inside the terminal, run `/models use <tag>`: it downloads through Ollama if the model is missing, switches the session, and saves the default selection in `$MICE_HOME/local-model.json`. `/models pull <tag>` downloads without switching, and `/model use <tag>` downloads and switches for the current session only. Run `/model` for hints, or `/model available [filter]` to list curated downloadable models as grouped cards with download size, context, capabilities, machine RAM fit (`●` comfortable, `◐` tight, `○` needs more RAM), installed badges, and both in-session and shell commands. The CLI `mice models guide` and `mice models recommend [--task <task>]` use the same fit-grouped card layout with per-model install commands.
+Inside a session, `/model <tag>` switches the active model for that session without changing the persisted selection. `/model use <tag>` downloads and switches for the current session only; `/models use <tag>` also saves the default selection in `$MICE_HOME/local-model.json`. `/models pull <tag>` downloads without switching, `/models delete <tag>` removes an installed model and switches to another installed model when the active one is deleted, and `/model available [filter]` lists downloadable models as fit-grouped cards with installed badges and in-session plus shell commands.
+
+The model also knows Mice’s harness commands through seeded local memory and an always-present self-knowledge prompt section, so asking it to delete a model points you to `/models delete <tag>` (or handles a verified non-current model through the CLI) instead of inventing a command.
 
 ## Derived model profiles
 
@@ -30,49 +34,46 @@ Mice derives a profile from the model name, Ollama metadata, and host RAM:
 | `contextBudget` | Usable context capped by host memory class; a 4–5B model gets 32K on a 16 GB host |
 | `toolCallMode` | `native-template`, `grammar-constrained`, or `prompted-json` |
 | `think` | Default thinking output policy |
-| `deniedTools` | Tools removed for tiny/tool-extractor or non-vision models |
+| `deniedTools` | Tools removed for tiny or tool-extractor profiles and for non-vision models |
 
-The adapter also emits a compact profile summary in `/profile` and `mice models profile`.
+The adapter emits a compact profile summary in `/profile` and `mice models profile`. For example:
+
+```text title="Profile fields"
+tiny coder · ctx 8192 · grammar-constrained · tools yes · vision no · thinking off
+```
 
 ## Tool-call fallback
 
 Native tool templates are used when the model advertises tool support. Models without a tool template use prompted JSON, or grammar-constrained JSON when appropriate. If the Ollama runner rejects structured output tools with `structured output is unavailable`, Mice retries the call without the format field and prompts for JSON.
 
-## Model wake-up timing
-
-When a local model has been unloaded (for example after `MICE_OLLAMA_KEEP_ALIVE=0` or Ollama's idle expiry), Mice distinguishes loading from thinking:
-
-```text
-mice › summarize this repo
-  ✻ mice · Waking qwen3.5:4b… · 4s
-  ✓ qwen3.5:4b awake in 4.2s
-  ✻ mice · Thinking… · 1s
-  ▸ mice
-  This repository contains...
-```
-
-The wake check uses Ollama `/api/ps`; when the model is already loaded, the turn goes straight to `✻ mice · Thinking…`. The wake time is also recorded as `wakeMs` on the turn trace span.
-
 ## Context and keep-alive
 
-The local profile compacts early (threshold ratio `0.75`), keeps a small recent tail, prunes oversized tool results, and caps output. `MICE_OLLAMA_KEEP_ALIVE` controls Ollama's keep-alive (default `15m`; `0` unloads after each reply).
+The local profile compacts early, keeps a small recent tail, prunes oversized tool results, and caps output. `MICE_OLLAMA_KEEP_ALIVE` controls Ollama’s keep-alive (default `15m`; `0` unloads after each reply).
+
+```sh title="keep-alive.sh"
+MICE_OLLAMA_KEEP_ALIVE=15m mice
+MICE_OLLAMA_KEEP_ALIVE=0 mice
+```
+
+## Model wake-up timing
+
+When a local model has been unloaded (for example after `MICE_OLLAMA_KEEP_ALIVE=0` or Ollama’s idle expiry), Mice distinguishes loading from thinking. The wake check uses Ollama `/api/ps`; when the model is already loaded, the turn goes straight to `✻ mice · Thinking…`. The wake time is recorded as `wakeMs` on the turn trace span.
 
 ## Thinking output
 
-```text
-mice › /think on
-✓ mice · thinking on for this session
-mice › /think off
-✓ mice · thinking off for this session
+```text title="Slash commands"
+/think on
+/think off
 ```
 
 When enabled, reasoning streams under a `▸ mice · thinking` block before the answer. The default for smaller models is off to keep responses fast and focused.
 
 ## Evaluate a model
 
-```sh
+```sh title="eval.sh"
 mice models eval --model qwen3.5:4b --suite all
 mice models eval --model qwen3.5:4b --suite agent --min-pass-rate 0.8
+mice models eval --model qwen3.5:4b --suite usecases --min-pass-rate 1
 ```
 
-Evals check tool-call formatting, JSON schema output, context recall, direct chat without unnecessary tools, tool argument selection, MCP config extraction, and memory extraction. Results compare against the latest baseline for the same model/suite and can enforce pass-rate and regression thresholds. See [Evals and traces](/guides/evals-and-traces).
+Evals check tool-call formatting, JSON schema output, context recall, direct chat without unnecessary tools, tool argument selection, MCP config extraction, and memory extraction. Results compare against the latest baseline for the same model and suite and can enforce pass-rate and regression thresholds. See [Evals and traces](/guides/evals-and-traces) and [Benchmarks](/guides/benchmarks).

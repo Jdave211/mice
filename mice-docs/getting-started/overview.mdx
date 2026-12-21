@@ -1,21 +1,32 @@
 ---
 title: "Overview"
-description: "Mice is a local-first harness that turns a small Ollama model into a usable terminal coding agent."
+description: "Mice is a local-first coding agent harness that turns local models into a capable terminal coding agent with tools, memory, subagents, and evals."
 ---
 
-Mice is built for the reality of local models: small context windows, noisy tool selection, occasional weak instruction following, and no cloud fallback. The harness does the scaffolding so the model can stay focused on the task.
+Mice is a local-first terminal coding agent and harness built for local models. It assumes small context windows, noisy tool selection, occasional weak instruction following, and no cloud fallback — then supplies the scaffolding so the model can stay focused on the task.
 
-## What Mice is
+## Ways to run Mice
 
-- **A terminal agent** — run `mice` in any directory, chat, and let the model choose whether to answer directly or call a tool.
-- **A local model manager** — `mice models` lists, selects, profiles, evaluates, and deletes Ollama models.
-- **A local harness** — serial tool execution, workspace exploration and read/write/edit file tools, read-before-edit, bounded output, tool-call budgets, adjustable permissions (unrestricted by default in the interactive terminal), compaction, and an optional summarizer model for long sessions.
-- **A memory system** — SQLite FTS5 with optional local embeddings, accepted facts and preferences, reusable procedures, background consolidation, and structured working-memory slots.
-- **A local tool runtime** — file tools, shell, web search and fetch, PDF/DOCX conversion, persistent local static servers, background jobs, MCP servers, plugins, and opt-in Playwright browser automation.
+```sh title="ways-to-run-mice.sh"
+mice                                  # interactive terminal agent
+mice "fix the failing test"           # start with an initial prompt
+mice run "summarize this repo"        # one-shot run for scripts and CI
+mice models use qwen3.5:4b            # download and select a local Ollama model
+mice models eval --suite all          # measure the model on this machine
+```
+
+## What is built in
+
+- **A terminal agent** — run `mice` in any directory, chat, and let the model decide whether to answer directly or call a tool. Streaming output, live status, slash commands, session resume, and cancellation work in the same terminal UI.
+- **A local model manager** — `mice models` lists, selects, profiles, recommends, evaluates, and deletes Ollama models. Mice starts a local Ollama server automatically and never downloads a model unless you ask.
+- **Subagents** — one prompt can start a batch of role-based child agents in parallel (`investigate`, `research`, `implement`, `review`, `general`). Each child has its own context, output contract, restricted tool allowlist, and lazily loaded playbooks.
+- **A local tool runtime** — file tools, shell, web search and fetch, PDF and Office document conversion and rendering, persistent local static servers, managed background jobs, MCP servers, plugins, and opt-in Playwright browser automation.
+- **Memory and automations** — SQLite FTS5 memory with optional local embeddings, durable facts, reusable procedures, background episode consolidation, scheduled tasks created through chat, and structured working-memory slots.
+- **Measurements beside sessions** — local eval suites, regression gates, and structured JSONL trace spans recorded under `$MICE_HOME` with no hosted dashboard.
 
 ## What Mice is not
 
-Mice does not require a cloud route or API key. It does not auto-download models. It does not silently rewrite your files without using the normal tools and permissions, and it does not send telemetry when composed with the local profile.
+Mice does not require a cloud route or API key. It does not auto-download models, silently rewrite files outside the normal tools and permissions, or send telemetry when composed with the local profile.
 
 ## Design choices
 
@@ -23,11 +34,12 @@ Mice does not require a cloud route or API key. It does not auto-download models
 | --- | --- |
 | Serial tools by default | Small models produce fewer invalid parallel calls and recover better from one result at a time. |
 | Explicit tool budget | A hard per-turn cap plus repeated-call guardrails stop long loops on slow local runners. |
+| Subagents for independent slices | Deep investigations, audits, and research get parallel children without filling the parent context. |
 | Hybrid memory with fallback | Lexical FTS5 always works; embeddings are optional and never required to start. |
-| Local document conversion | PDF/DOCX tasks should not fail because `pdftotext` or Python packages are missing. |
-| Traces and evals beside sessions | Local debugging needs latency, token counts, and failure records without a hosted dashboard. |
+| Local document conversion | PDF and Office tasks should not fail because `pdftotext` or Python packages are missing. |
+| Traces and evals beside sessions | Local debugging needs latency, token counts, and failure records without a hosted service. |
 | Plain terminal output | Streaming text, tool arguments, plans, and source citations stay visible while the model works. |
 
 ## Next steps
 
-Start with [Installation](/getting-started/installation), then run your first prompt in [Quickstart](/getting-started/quickstart). If Ollama is not running yet, follow [Local setup](/getting-started/local-setup).
+Start with [Installation](/getting-started/installation), then run your first prompt in [Quickstart](/getting-started/quickstart). If Ollama is not running yet, follow [Local setup](/getting-started/local-setup), or see [Subagents](/guides/subagents) for parallel delegation.

@@ -6,36 +6,36 @@ on:
   workflow_dispatch:
     inputs:
       package_run_id:
-        description: '打包运行 ID：勾选渠道放量时须已完成对应渠道首次发布；仅上传官网时填生产打包 run ID'
+        description: 'Package run ID: for channel rollout, the channel must already have its first release; for website upload only, enter the production package run ID'
         type: string
         required: true
       rollout_stable:
-        description: '调整 stable（正式版）自动更新渠道放量比例'
+        description: 'Adjust the stable auto-update rollout percentage'
         type: boolean
         default: false
         required: true
       rollout_develop:
-        description: '调整 develop（开发版）自动更新渠道放量比例'
+        description: 'Adjust the develop auto-update rollout percentage'
         type: boolean
         default: false
         required: true
       rollout_nightly:
-        description: '调整 nightly（每日构建）自动更新渠道放量比例'
+        description: 'Adjust the nightly auto-update rollout percentage'
         type: boolean
         default: false
         required: true
       rollout_percentage:
-        description: '目标放量比例：0–100 整数，只允许保持或增加；仅上传官网时留空'
+        description: 'Target rollout percentage: integer 0–100, may only stay the same or increase; leave blank for website upload only'
         type: string
         required: false
         default: ''
       upload_website:
-        description: '上传官网固定安装包并刷新缓存（仅 production；不勾选渠道时跳过渠道发布校验）'
+        description: 'Upload fixed installers to the website and refresh cache (production only; skips channel release checks when no channel is selected)'
         type: boolean
         default: false
         required: true
       package_run_attempt:
-        description: '原打包 attempt；默认 1，请核对原 run'
+        description: 'Original package attempt; defaults to 1, verify against the original run'
         type: string
         required: true
         default: '1'

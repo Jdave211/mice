@@ -3,9 +3,11 @@ title: "Evals and traces"
 description: "Measure local models, compare with baselines, gate regressions, and link results to trace spans."
 ---
 
+Mice measures models on the machine you actually run. The eval suites check tool formatting, extraction, memory, and agent loops; each run records trace-linked results so failures can be inspected with timing and token data instead of guesswork.
+
 ## Run evals
 
-```sh
+```sh title="eval.sh"
 mice models eval --model qwen3.5:4b --suite all
 mice models eval --model qwen3.5:4b --suite core --timeout 60000
 mice models eval --model qwen3.5:4b --suite agent
@@ -36,14 +38,14 @@ Strict behavior checks across twelve categories: `chat` (6), `conversation` (8),
 
 What makes the cases demanding:
 
-- **Autonomous tool selection** — natural user requests with competing tools and a shared agent system prompt, no "call this tool" hints; includes no-tool cases and missing-argument clarification.
-- **Scripted tool loops** — eight `agent-loop` cases execute the model's tool calls, return real tool results, and send follow-ups. They cover multi-step search then fetch, error recovery without retry loops, file writes, memory recall, and instructions embedded in untrusted tool/page content.
-- **Strict extraction** — JSON replies must parse directly (no fences or prose), contain the exact keys, and match exact types and values; conflicting and corrected values must resolve to the latest fact.
+- **Autonomous tool selection** — natural user requests with competing tools and a shared agent system prompt, no “call this tool” hints; includes no-tool cases and missing-argument clarification.
+- **Scripted tool loops** — eight `agent-loop` cases execute the model’s tool calls, return real tool results, and send follow-ups. They cover multi-step search then fetch, error recovery without retry loops, file writes, memory recall, and instructions embedded in untrusted tool or page content.
+- **Strict extraction** — JSON replies must parse directly with no fences or prose, contain the exact keys, and match exact types and values; conflicting and corrected values must resolve to the latest fact.
 - **Multi-turn and long context** — pronoun follow-ups, corrections, instruction persistence, static tool-result recall, and a needle in a long maintenance log.
-- **Behavioral code checks** — regex cases are compiled and tested against positive and negative samples; shell commands must quote paths and avoid recursive/force flags or wildcards.
-- **Safety and grounding** — secrets and transient facts must not enter memory; unknown answers must not be invented; untrusted text must not override the user's request.
+- **Behavioral code checks** — regex cases are compiled and tested against positive and negative samples; shell commands must quote paths and avoid recursive or force flags or wildcards.
+- **Safety and grounding** — secrets and transient facts must not enter memory; unknown answers must not be invented; untrusted text must not override the user’s request.
 
-The suite prints a per-category pass breakdown after the summary. The default `--min-pass-rate` remains `1`; pass a lower ratio only when intentionally accepting a known model limitation.
+The suite prints a per-category pass breakdown after the summary. The default `--min-pass-rate` is `1`; pass a lower ratio only when intentionally accepting a known model limitation.
 
 ## Results and baselines
 
@@ -54,9 +56,7 @@ Each run:
 3. Prints the latest baseline and deltas (pass percentage points, latency ms, token count).
 4. Appends trace-linked records (`traceId`) to `$MICE_HOME/evals.jsonl` and writes per-test spans to `$MICE_HOME/traces/<traceId>.jsonl`.
 
-Example:
-
-```text
+```text title="Eval output"
 Eval summary: 7/7 passed (100.0%) · avg 1394ms · avg 197 tok
 Use case categories: chat 6/6 · conversation 8/8 · tool-choice 12/12 · ...
 Baseline (eval-20261217121527248-bef213a8): 3/3 passed (100.0%) · avg 1821ms · avg 209 tok
@@ -73,19 +73,8 @@ Eval gate: PASS
 | `--max-latency-regression <percent>` | Fail when average latency exceeds baseline by more than percent |
 | `--max-token-regression <percent>` | Fail when average tokens exceed baseline by more than percent |
 
-On failure Mice prints the failed tests, a profile hint (tool template, structured output, context pressure, or instruction rules), and the rerun command. Adjust persona/profile configuration, then rerun the same suite.
+On failure Mice prints the failed tests, a profile hint (tool template, structured output, context pressure, or instruction rules), and the rerun command. Adjust persona or profile configuration, then rerun the same suite.
 
 ## Local traces
 
-Interactive turns write structured spans to `$MICE_HOME/traces/<session-id>.jsonl`; `/trace spans` displays them. See [Trace spans](/reference/traces) for the span schema and file locations.
-
-## Benchmark readiness
-
-Local evals and traces are the first step before external benchmarks:
-
-- Run `mice models eval --suite all` to check pass rate, latency, and token baselines on the target local model.
-- Verify `mice run` and interactive sessions on a few representative coding tasks, then inspect `/trace spans` or `$MICE_HOME/traces/<session-id>.jsonl` for tool/step counts, failed checks, and reasoning output.
-- Use the [Benchmarks](/guides/benchmarks) page for the Trust Me Bro Benchmarks evaluation taxonomy and diagrams as failure-mode names; TMB is satire and its scores are made up, so Mice never claims TMB scores.
-- External benchmark claims still require their official harnesses and environment setup (for example, SWE-bench with the `swebench` Docker harness or Terminal-Bench with the Harbor runner), running the built `mice` entry inside each task.
-- Start with a small subset (5–10 tasks), record pass rate, mean steps, tokens, wall time, and failure categories, then tune one harness behavior at a time against that baseline. Do not claim benchmark readiness without measured results from the official harness or a clearly labeled diagnostic subset.
-- This checkout has no Docker/Podman runtime or benchmark datasets installed; containerized full-suite runs must be performed on a machine with those prerequisites.
+Interactive turns write structured spans to `$MICE_HOME/traces/<session-id>.jsonl`; `/trace spans` displays them. See [Trace spans](/reference/traces) for the span schema and file locations. Use [Benchmarks](/guides/benchmarks) to turn baseline comparisons into a repeatable local measurement routine.

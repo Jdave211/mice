@@ -3,7 +3,9 @@ title: "Tools"
 description: "The workspace, web, document, memory, job, server, and browser tools available to the model."
 ---
 
-Tools are exposed through the scoped tool registry. The visible list depends on the task mode, model profile, and optional plugins.
+Tools are exposed through the scoped tool registry. The visible list depends on the task mode, model profile, and optional plugins. The model chooses tools from your request — you do not have to name them.
+
+## What the model can call
 
 | Tool | Purpose |
 | --- | --- |
@@ -15,73 +17,83 @@ Tools are exposed through the scoped tool registry. The visible list depends on 
 | `bash` | Run a shell command; supports background jobs and timeout promotion |
 | `todo_write` | Maintain a visible task list with periodic reminders |
 | `web_search`, `web_fetch` | Search the web and fetch URL content as Markdown |
-| `skill` | Load a bundled skill such as `swe-coding` for repository feature/bug/test work or `office` for Word, PowerPoint, and Excel workflows |
-| `document_render`, `document_convert`, `document_recalculate` | Enabled after loading the `office` skill: render pages/slides/sheets, convert Office/PDF formats, and recalculate workbooks |
-| `read_document` | Read PDF, DOCX/XLSX/PPTX Office content, Markdown, TXT, HTML, RTF, and EML/MBOX email files in place for analysis without writing or converting files |
-| `convert_document` | Extract/convert PDF, Markdown, TXT, HTML, RTF, and DOCX locally with structure-aware PDF-to-DOCX, structure summary, font detection, and text-coverage verification; use only when asked to convert/create a file |
-| `project_search` | Local SQLite FTS5 workspace index returning ranked chunks with `path:line-range` citations; optional embeddings only when `MICE_EMBED_MODEL` is installed |
-| `repo_map` | Token-budgeted workspace map of files, key symbols (TypeScript/JavaScript AST plus Python, Go, Rust, C-family, Ruby, shell, and Markdown extraction), import links, line numbers, and a project profile with detected languages and check commands from root manifests; accepts `query` for ranking and `max_tokens` for scope |
-| `mcp__<id>__*` | Tools from connected servers such as GitHub, Notion, Slack, Gmail, Google Calendar, and Google Drive via `/connect` |
+| `skill` | Load a bundled skill such as `swe-coding` or `office` |
+| `document_render`, `document_convert`, `document_recalculate` | Enabled after loading the `office` skill: render pages, slides, or sheets; convert Office and PDF formats; recalculate workbooks |
+| `read_document` | Read PDF, DOCX/XLSX/PPTX, Markdown, TXT, HTML, RTF, and EML/MBOX email files in place without writing |
+| `convert_document` | Convert PDF, Markdown, TXT, HTML, RTF, and DOCX locally with structure summary and verification |
+| `project_search` | Local SQLite FTS5 workspace index returning ranked chunks with `path:line-range` citations |
+| `repo_map` | Token-budgeted workspace map of files, symbols, import links, line numbers, and a project profile with detected languages and check commands |
+| `subagents` | Start a batch of parallel child agents with roles `investigate`, `research`, `implement`, `review`, or `general` |
+| `schedule_create`, `schedule_list`, `schedule_view`, `schedule_edit` | Create and manage durable scheduled tasks through chat |
+| `mcp__<id>__<tool>` | Tools from connected servers such as GitHub, Notion, Slack, Gmail, Google Calendar, and Google Drive |
 | `serve_http` | Start, list, or stop a persistent localhost static server |
 | `memory_search`, `memory_save`, `memory_forget` | Hybrid durable memory operations |
 | `add_mcp_server` | Register a pasted MCP server configuration as a plugin row |
-| `browser_*` | Opt-in Playwright tools (`navigate`, `snapshot`, `click`, `type`, `screenshot`) |
+| `browser_navigate`, `browser_snapshot`, `browser_click`, `browser_type`, `browser_screenshot` | Opt-in Playwright browser tools |
 | `job_output`, `job_kill` | Read or stop managed background bash jobs |
-| `subagents` | Start a batch of parallel child agents with roles `investigate`, `research`, `implement`, `review`, or `general` |
-| `schedule_create`, `schedule_list`, `schedule_view`, `schedule_edit` | Create and manage durable recurring or future tasks through chat |
+
+## Tool arguments
+
+Tool calls are JSON objects at the model boundary. A few representative shapes:
+
+```json title="subagents.json"
+{
+  "tasks": [
+    {
+      "role": "investigate",
+      "task": "Trace the parser test failure; cite file:line.",
+      "name": "parser-trace"
+    },
+    {
+      "role": "review",
+      "task": "Review parser edge cases and missing tests.",
+      "name": "parser-review"
+    }
+  ]
+}
+```
+
+```json title="convert_document.json"
+{
+  "input": "resume.pdf",
+  "output": "resume.docx",
+  "format": "docx"
+}
+```
+
+```json title="bash-background.json"
+{
+  "command": "pnpm test --watch",
+  "run_in_background": true
+}
+```
+
+```json title="serve_http.json"
+{
+  "action": "start",
+  "port": 8080,
+  "directory": "."
+}
+```
+
+See the full [Tools reference](/reference/tools) for every argument and the [Subagents guide](/guides/subagents) for role behavior.
 
 ## Workspace discipline
 
-- **Explore before answering** — for questions about the current project, repository, folder, files, code, or data, the model inspects nested entries and actual contents with `glob`, `grep`, and `read` before answering; it must not guess from the directory name.
-- **Unrestricted by default** — interactive Mice starts in `danger-full-access`, so files and nested folders can be read, created, written, and edited without approval prompts; switch with `/permission` or `--permission-mode` (see [Permissions](/guides/permissions)).
-- **Serial tools** — `maxParallelToolCalls: 1`, one tool call per response in the local persona.
-- **Read before write** — file writes and edits require a prior `read` observation.
-- **Bounded output** — reads are capped (400 lines / 16 KB default), grep/glob results are capped, `web_fetch` converts up to 1,000,000 HTML source characters before trimming to a 12,000-character output cap, and oversized tool results are pruned after 2,200 characters to 1,000 leading + 300 trailing characters.
-- **Turn budget** — a per-turn cap stops runaway loops; later calls receive `TOOL_BUDGET_EXCEEDED`.
-- **Project index** — `project_search` incrementally indexes workspace text and docs in per-workspace SQLite FTS5 databases (skipping binary, dependency, VCS, and generated directories) and returns ranked chunks with `path:line-range` citations; optional embeddings run only when a local embedding model is installed. `repo_map` works alongside it for symbol-level orientation, import links, and detected project check commands, with a configurable token budget (`MICE_REPO_MAP_TOKENS`, default 1200; step-one injection `MICE_INITIAL_REPO_MAP_TOKENS`, default 380).
-- **Evidence gates** — turn-stopping guards require a check/test after code edits, web verification for current facts or external URLs, rendered visual inspection for visual/design and PDF/Office/UI tasks (or an explicit visual-limitation statement), and an explicit statement when permissions or policy block a tool. Visual verification uses `document_render` on saved output pages/slides/sheets, or `browser_screenshot` then `read_image` for UI pages; it applies to delegated subagents too, and each successful render/image read adds a bounded visual-feedback checkpoint that asks whether the result is good enough to finish or needs another iteration.
-- **Repository orientation and edit feedback** — coding prompts receive a bounded task-focused `repo_map` notice on step one when the workspace has code symbols; `repo_map` remains callable with `query`/`max_tokens` for deeper orientation and includes a project profile with detected languages and check commands from `package.json`, `go.mod`, `Cargo.toml`, `pyproject.toml`/pytest manifests, and `Makefile`. Successful `write`/`edit` calls immediately run fast syntax checks (TS/JS, JSON, Python, Go `gofmt -e`, Rust `rustfmt`, shell) and, when a local `oxlint`/`eslint` binary exists, attach diagnostics as bounded `edit feedback`. Failed foreground verification commands and failed finished background `job_output` reads attach a structured failure summary that names key failing tests, assertions, and file locations. The shared coding kit runs in both one-shot `local` (`mice run`/headless/`local-web`) and interactive `local-tui`.
-- **Read-only informational turns** — advice, review, likelihood, and document-inspection prompts get a read-only notice and pre-execute denial for `write`, `edit`, `convert_document`, `document_convert`, and mutating shell commands; use `read_document`/`read`/`glob`/`grep`/web tools to inspect in place. Automatic package installation via `pip`, `npm`, `pnpm`, `brew`, or `apt` is blocked unless the user explicitly asks to install packages.
-
-## Parallel subagents and automations
-
-`subagents` launches one fresh child per task in a single call and returns their names immediately; each child works in its own context and sends a completion notice back to the parent. Use `investigate` for codebase diagnosis, `research` for thorough cited web research, `implement` for a scoped change, `review` for a read-only review, or `general` for other self-contained work. Each role profile has a short role prompt, an explicit output contract, and a restricted tool allowlist applied before the child's first request (for example review/investigate are read-only/search; research gets web tools; implement gets filesystem, bash, and test tools); dynamically mounted MCP/plugin tools outside the role allowlist are also denied. Mice proactively chooses 2-3 roles for deep codebase exploration/audits without requiring the user to mention subagents or a count. Before spawning, Mice lazily retrieves the top 1-3 evaluated role playbooks for that task and injects them only into that child's prompt—the parent never carries them. Successful runs update playbook statistics, failed candidates retire, and candidates become active only after a held-out eval improves over baseline. See [Memory and skills](/guides/memory) and [Subagents](/guides/subagents).
-
-`schedule_create` saves a durable task whose prompt is delivered to `this_session`, a reused `new_once` session, or a fresh `new` session. The model converts natural-language requests such as “send an email on Monday, Wednesday, and Saturday if the forecast is below -15°C” into an RFC 5545 `DTSTART` plus `RRULE`, asks only for missing essentials, and manages existing tasks with `schedule_list`, `schedule_view`, and `schedule_edit`. Mice must be running at the scheduled time.
-
-## Connector and Office guidance
-
-The terminal prompt teaches the model the MCP tool-loading sequence (`mcp__<server>__load_tools` before on-demand tools), which hosted connectors are connected, how to direct missing ones through `/connect <id>`, and how to activate the `office` skill for Word/Excel/PowerPoint/PDF work. See [Connectors and tools](/guides/connectors).
-
-## Document conversion
-
-`convert_document` is the reliable path for PDFs and binary documents:
-
-```text
-› Convert resume.pdf to resume.docx and resume.md.
-⚙ convert_document {"input":"resume.pdf","output":"resume.md","format":"md"}
-⚙ convert_document {"input":"resume.pdf","output":"resume.docx","format":"docx"}
-```
-
-See [Documents and PDFs](/guides/documents) for behavior and platform requirements.
+- **Explore before answering.** For questions about the current project, repository, folder, files, or code, the model inspects nested entries and actual contents with `glob`, `grep`, and `read` before answering instead of guessing from the directory name.
+- **Read before write.** File writes and edits require a prior `read` observation in every permission preset. Interactive Mice starts unrestricted in `danger-full-access`; switch with `/permission` or `--permission-mode` when you want stricter writes.
+- **Serial tools.** The local profile allows one tool call per response so small models recover cleanly from one result at a time.
+- **Bounded output.** Reads are capped (400 lines and 16 KB by default), grep and glob results are capped, `web_fetch` converts up to 1,000,000 source characters before the 12,000-character model output cap, and oversized tool results are pruned to a leading and trailing preview.
+- **Turn budget.** A per-turn tool-call cap stops runaway loops; later calls receive `TOOL_BUDGET_EXCEEDED`. The default is 64 calls per turn (`MICE_MAX_TOOL_CALLS_PER_TURN=0` disables it).
+- **Repository orientation.** Coding prompts receive a bounded task-focused `repo_map` notice on step one when the workspace has code symbols. `repo_map` stays callable with `query` and `max_tokens` for deeper orientation and includes detected languages and check commands from root manifests.
+- **Edit and test feedback.** Successful `write`/`edit` calls run fast syntax checks (TS/JS, JSON, Python, Go, Rust, shell) and local `oxlint`/`eslint` diagnostics; failed verification commands and failed finished `job_output` reads attach a structured failure summary naming failing tests, assertions, and file lines.
+- **Read-only informational turns.** Advice, review, likelihood, and document-inspection prompts get a read-only notice and denial for write/edit/convert tools and mutating shell commands. Automatic package installation is blocked unless you explicitly ask to install packages.
+- **Evidence gates.** Turn-stopping guards require a check after code edits, web verification for current facts or external URLs, rendered visual inspection for design, PDF, Office, or UI work (or an explicit limitation statement), and an explanation when permissions or policy block a tool. Render inspection applies to delegated subagents too.
 
 ## Background jobs and serving
 
-`bash` can start managed background jobs; use `job_output` to wait/read and `job_kill` to stop. For a static site in a workspace, `serve_http` starts a detached loopback server that stays up across Mice exits:
-
-```text
-› serve the current directory on port 8080
-⚙ serve_http {"action":"start","port":8080,"directory":"."}
-Started http://127.0.0.1:8080 (pid …) serving …
-```
+`bash` can start managed background jobs; use `job_output` to wait or read and `job_kill` to stop. Timed-out foreground commands can be promoted to managed jobs instead of being killed blindly. For a static site in a workspace, `serve_http` starts a detached loopback server that stays up across Mice exits.
 
 ## Browser tools
 
-Browser tools are opt-in and use one Playwright Chromium session shared across turns:
-
-```text
-› /browser on headless
-› open http://127.0.0.1:8080 and read the heading
-```
-
-The browser session runs in the Mice process and closes on exit. A captured screenshot stays alive across turns while the process is running.
+Browser tools are opt-in and use one Playwright Chromium session shared across turns. Enable them with `/browser on headless` or `/browser on headed`, then ask Mice to open a local page. A captured screenshot stays alive across turns while the Mice process is running. See [Documents and PDFs](/guides/documents) for the render-and-inspect loop.

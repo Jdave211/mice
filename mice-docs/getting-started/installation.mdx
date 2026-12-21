@@ -3,19 +3,21 @@ title: "Installation"
 description: "Requirements, npm installation, checkout build, and optional local tools for Mice."
 ---
 
-Install the published prerelease globally with npm, or build from a checkout when contributing.
+Install the published prerelease globally with npm, or build from a checkout when contributing. Mice requires Node.js and a local Ollama installation.
 
 ## Install from npm
 
-Prerelease builds publish under the `alpha` tag. Install the CLI globally:
-
-```sh
+```sh title="install.sh"
 npm install -g @mice-ai/mice@latest
 mice --version
 mice models list
 ```
 
-The current `latest` is `0.2.3-alpha.6`. Prerelease builds publish under the `alpha` tag, so `@mice-ai/mice@alpha` opts into the newest prerelease. npm rejects a bare `@mice-ai/mice` spec while every published version is a prerelease; include `@latest` or `@alpha` until a non-prerelease version is published. To try Mice without a global install:
+<Note>
+  The current `latest` is `0.2.3-alpha.7`. Prerelease builds publish under the `alpha` tag, so `@mice-ai/mice@alpha` opts into the newest prerelease. npm rejects a bare `@mice-ai/mice` spec while every published version is a prerelease; include `@latest` or `@alpha` until a non-prerelease version is published.
+</Note>
+
+To try Mice without a global install:
 
 ```sh
 npx @mice-ai/mice@latest --version
@@ -24,8 +26,8 @@ npx @mice-ai/mice@latest --version
 ## Requirements
 
 - **Node.js** `^24.22.3 || >=26.13.1`
-- **Ollama** installed locally; Mice starts the local server automatically. You can use an already-installed model or pull one through Mice
-- Optional: a Playwright Chromium install for browser tools and headless web search
+- **Ollama** installed locally; Mice starts the local server automatically. You can use an already-installed model or pull one through Mice.
+- Optional: Playwright Chromium for browser tools and headless web search
 - Optional: an Ollama embedding model (`MICE_EMBED_MODEL`) and a summarizer model (`MICE_SUMMARY_MODEL`)
 - Source builds only: **pnpm** with Corepack available
 
@@ -33,7 +35,7 @@ npx @mice-ai/mice@latest --version
 
 For repository contributors, build from a checkout:
 
-```sh
+```sh title="build-from-source.sh"
 git clone https://github.com/Jdave211/mice.git
 cd mice
 pnpm install
@@ -41,16 +43,16 @@ pnpm run build
 pnpm mice --help
 ```
 
-The `mice` script launches the built CLI entry point. During development you can also run it through pnpm, or create a launcher on your PATH:
+The `mice` script launches the built CLI entry point. During development you can also run it through pnpm, or link a launcher on your PATH:
 
-```sh
+```sh title="link.sh"
 pnpm link --global
 mice --help
 ```
 
 ## Verify the install
 
-```sh
+```sh title="verify.sh"
 mice --version
 mice models list
 mice models profile
@@ -78,15 +80,10 @@ Or point Mice at an existing Chromium/Chrome binary with `MICE_BROWSER_EXECUTABL
 
 Embeddings and background distillation are optional and never downloaded automatically:
 
-```sh
+```sh title="optional-models.sh"
 mice models pull nomic-embed-text
 mice models pull qwen3.5:0.8b
-```
-
-Then enable them for a session:
-
-```sh
 MICE_EMBED_MODEL=nomic-embed-text MICE_SUMMARY_MODEL=qwen3.5:0.8b mice
 ```
 
-Without them, memory stays on SQLite FTS5 plus recency and consolidation uses a deterministic heuristic fallback.
+Without them, memory stays on SQLite FTS5 plus recency, and consolidation uses a deterministic heuristic fallback.

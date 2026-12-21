@@ -1,13 +1,13 @@
 ---
 name: Feature
-about: 新增或有意改变可观察行为
+about: Add or intentionally change observable behavior
 type: Feature
 ---
 
 ## Motivation
 
-<!-- 说明当前问题、受影响的用户，以及为什么需要这项变化。 -->
+<!-- Explain the current problem, who is affected, and why this change matters. -->
 
 ## Behavior
 
-<!-- 说明预期的用户、模型或系统可观察行为。 -->
+<!-- Describe the expected observable behavior for users, the model, or the system. -->

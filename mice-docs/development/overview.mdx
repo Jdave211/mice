@@ -49,4 +49,4 @@ Mice is assembled from Cordis plugins in this repository. Product-facing docs ca
 
 ## Docs site
 
-`mice-docs/` uses the Mintlify starter structure (`docs.json` + `.mdx`) with a built-in preview renderer (`mice-docs/preview.mjs`) styled after Mantis docs. Run `node mice-docs/preview.mjs --out mice-docs/.preview` or `pnpm docs:mice:dev`.
+`mice-docs/` is a small MDX documentation tree driven by `site.json` and rendered by the zero-dependency `mice-docs/preview.mjs` builder, with the dark Mice palette and docs-browser layout. The builder emits static pages, the DevDocs-style `docs.json` manifest, `mice/meta.json`, `mice/index.json`, `mice/db.json`, and `search-index.json`. Run `pnpm docs:mice` to build `mice-docs/.preview` or `pnpm docs:mice:dev` to serve it at `http://127.0.0.1:4173`.

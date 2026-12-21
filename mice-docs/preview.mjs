@@ -5,7 +5,7 @@
  * The docs browser follows the open-source DevDocs structure
  * (https://github.com/freeCodeCamp/devdocs): a manifest, per-doc entry index,
  * per-doc content DB, instant sidebar search, and keyboard navigation. The
- * rendered API and guide layout matches https://mantisagent.cc/docs/api.
+ * Layout and components follow a docs-browser structure with the Mice palette.
  *
  * Usage:
  *   node mice-docs/preview.mjs --out mice-docs/.preview
@@ -118,12 +118,6 @@ function inlineMarkdown(text, page) {
   return value
 }
 
-const CODE_LABELS = {
-  sh: 'shell', bash: 'shell', zsh: 'shell', shell: 'shell', console: 'console',
-  ts: 'typescript', typescript: 'typescript', js: 'javascript', javascript: 'javascript',
-  json: 'json', jsonc: 'json', python: 'python', py: 'python', yaml: 'yaml', yml: 'yaml',
-  text: 'terminal',
-}
 
 const SHELL_COMMANDS = new Set([
   'npm', 'npx', 'pnpm', 'node', 'mice', 'git', 'gh', 'python', 'python3', 'pip', 'pytest',
@@ -132,8 +126,8 @@ const SHELL_COMMANDS = new Set([
 ])
 
 const GENERIC_KEYWORDS = {
-  ts: ['const', 'let', 'var', 'function', 'async', 'await', 'return', 'import', 'from', 'export', 'if', 'else', 'for', 'of', 'new', 'type', 'interface', 'class', 'extends', 'true', 'false', 'null', 'undefined', 'throw', 'try', 'catch', 'finally', 'switch', 'case', 'default'],
-  javascript: ['const', 'let', 'var', 'function', 'async', 'await', 'return', 'import', 'from', 'export', 'if', 'else', 'for', 'of', 'new', 'class', 'extends', 'true', 'false', 'null', 'undefined', 'throw', 'try', 'catch', 'finally', 'switch', 'case', 'default'],
+  ts: ['const', 'let', 'var', 'function', 'async', 'await', 'return', 'import', 'from', 'export', 'if', 'else', 'for', 'of', 'in', 'new', 'type', 'interface', 'class', 'extends', 'implements', 'true', 'false', 'null', 'undefined', 'throw', 'try', 'catch', 'finally', 'switch', 'case', 'default', 'as', 'satisfies', 'readonly', 'enum', 'namespace', 'declare', 'void', 'unknown', 'never', 'any', 'number', 'string', 'boolean', 'Promise', 'Record', 'Partial', 'Readonly'],
+  javascript: ['const', 'let', 'var', 'function', 'async', 'await', 'return', 'import', 'from', 'export', 'if', 'else', 'for', 'of', 'in', 'new', 'class', 'extends', 'true', 'false', 'null', 'undefined', 'throw', 'try', 'catch', 'finally', 'switch', 'case', 'default', 'as', 'void'],
   python: ['def', 'async', 'await', 'return', 'import', 'from', 'as', 'if', 'elif', 'else', 'for', 'in', 'while', 'with', 'class', 'True', 'False', 'None', 'try', 'except', 'finally', 'raise', 'yield', 'lambda', 'pass', 'break', 'continue'],
 }
 
@@ -233,14 +227,52 @@ function highlightGeneric(code, language) {
   return out + escapeHtml(code.slice(last))
 }
 
+function highlightYamlLine(line) {
+  if (/^\s*#/u.test(line)) return span('tok-comment', line)
+  const listItem = /^(\s*)(- )(.*)$/u.exec(line)
+  if (listItem !== null) {
+    const rest = listItem[3] ?? ''
+    const colon = /^([\w.-]+)(:)(.*)$/u.exec(rest)
+    if (colon !== null) {
+      const value = colon[3] ?? ''
+      return `${listItem[1]}${span('tok-punctuation', '- ')}${span('tok-key', colon[1])}${span('tok-punctuation', colon[2])}${highlightYamlValue(value)}`
+    }
+    return `${listItem[1]}${span('tok-punctuation', '- ')}${highlightYamlValue(rest)}`
+  }
+  const pair = /^(\s*)([\w.-]+)(:)(.*)$/u.exec(line)
+  if (pair !== null) {
+    return `${pair[1]}${span('tok-key', pair[2])}${span('tok-punctuation', pair[3])}${highlightYamlValue(pair[4] ?? '')}`
+  }
+  return highlightYamlValue(line)
+}
+
+function highlightYamlValue(value) {
+  let out = ''
+  let last = 0
+  const re = /(#.*$)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b(?:true|false|null|yes|no)\b)|(\b\d+(?:\.\d+)?\b)|(\$\{?[A-Za-z_][A-Za-z0-9_]*\}?)/gu
+  for (const match of value.matchAll(re)) {
+    out += escapeHtml(value.slice(last, match.index))
+    if (match[1] !== undefined) out += span('tok-comment', match[1])
+    else if (match[2] !== undefined) out += span('tok-string', match[2])
+    else if (match[3] !== undefined) out += span('tok-constant', match[3])
+    else if (match[4] !== undefined) out += span('tok-number', match[4])
+    else if (match[5] !== undefined) out += span('tok-variable', match[5])
+    last = match.index + match[0].length
+  }
+  return out + escapeHtml(value.slice(last))
+}
+
 function highlightCode(code, language) {
   const lang = (language ?? 'text').toLowerCase()
   if (/^(?:json|jsonc)$/u.test(lang)) return highlightJson(code)
   if (/^(?:python|py)$/u.test(lang)) return highlightGeneric(code, 'python')
   if (/^(?:ts|typescript)$/u.test(lang)) return highlightGeneric(code, 'ts')
   if (/^(?:js|javascript)$/u.test(lang)) return highlightGeneric(code, 'javascript')
+  if (/^(?:ya?ml)$/u.test(lang)) {
+    return code.split('\n').map(highlightYamlLine).join('\n')
+  }
   if (lang === 'console') {
-    return code.split('\n').map(line => /^\s*\$ /u.test(line) ? highlightTranscriptLine(line) : highlightTranscriptLine(line)).join('\n')
+    return code.split('\n').map(highlightTranscriptLine).join('\n')
   }
   if (/^(?:sh|bash|zsh|shell)$/u.test(lang)) {
     return code.split('\n').map(highlightShellLine).join('\n')
@@ -253,6 +285,7 @@ function parseAttributes(source) {
     const key = match[1]
     let value = match[2] ?? ''
     if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) value = value.slice(1, -1)
+    else if (value.startsWith('{') && value.endsWith('}')) value = value.slice(1, -1)
     attributes[key] = value
   }
   return attributes
@@ -263,6 +296,22 @@ function renderCard(attributes, body, page) {
   const href = resolveLink(attributes.href ?? '#', page)
   const description = body.trim().replace(/^<p>|<\/p>$/gu, '')
   return `<a class="doc-card" href="${escapeHtml(href)}"><span class="doc-card-title">${inlineMarkdown(title, page)}<span class="doc-card-arrow">→</span></span><span class="doc-card-desc">${description}</span></a>`
+}
+
+function renderDocLink(attributes, body, page) {
+  const title = attributes.title ?? ''
+  const href = resolveLink(attributes.href ?? '#', page)
+  const description = inlineMarkdown(body.trim().replace(/\s+/gu, ' '), page)
+  return `<a class="doc-link" href="${escapeHtml(href)}"><span class="doc-link-main"><span class="doc-link-title">${inlineMarkdown(title, page)}</span><span class="doc-link-desc">${description}</span></span><span class="doc-link-arrow">→</span></a>`
+}
+
+const COPY_ICON = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'
+const CHECK_ICON = '<svg class="check-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
+
+function renderCodeBlock(rawCode, language, title = '') {
+  const lang = language || 'text'
+  const caption = title === '' ? '' : `<figcaption class="code-caption">${escapeHtml(title)}</figcaption>`
+  return `<figure class="code-block">${caption}<div class="code-frame"><button class="code-copy" type="button" data-code="${encodeURIComponent(rawCode)}" aria-label="Copy code" title="Copy code">${COPY_ICON}</button><pre><code data-language="${escapeHtml(lang)}">${highlightCode(rawCode, lang)}</code></pre></div></figure>`
 }
 
 function collectComponent(lines, start, tagName) {
@@ -290,9 +339,10 @@ function renderBlocks(source, page, context = {}) {
       index += 1
       continue
     }
-    const fence = /^```\s*([\w-]*)\s*$/u.exec(line.trim())
+    const fence = /^```\s*([\w-]*)(?:\s+title=(?:"([^"]*)"|'([^']*)'|([^\s]+)))?\s*$/u.exec(line.trim())
     if (fence !== null) {
       const language = fence[1] ?? 'text'
+      const title = fence[2] ?? fence[3] ?? fence[4] ?? ''
       const code = []
       index += 1
       while (index < lines.length && !/^```\s*$/u.test(lines[index].trim())) {
@@ -301,8 +351,39 @@ function renderBlocks(source, page, context = {}) {
       }
       index += 1
       const rawCode = code.join('\n')
-      const label = CODE_LABELS[language.toLowerCase()] ?? (language || 'text')
-      html.push(`<figure class="code-card"><div class="code-card-head"><span class="code-lang">${escapeHtml(label)}</span><button class="code-copy" data-code="${encodeURIComponent(rawCode)}" aria-label="Copy code">copy</button></div><pre><code data-language="${escapeHtml(language || 'text')}">${highlightCode(rawCode, language)}</code></pre></figure>`)
+      html.push(renderCodeBlock(rawCode, language, title))
+      continue
+    }
+    if (/^<HomeSection\b/u.test(line)) {
+      const attributes = parseAttributes(line)
+      const title = attributes.title ?? ''
+      const lead = attributes.lead === undefined ? '' : `<p class="home-section-lead">${inlineMarkdown(attributes.lead, page)}</p>`
+      html.push(`<div class="home-section"><p class="eyebrow">${escapeHtml(attributes.eyebrow ?? '')}</p><h2 id="${slugify(title)}">${inlineMarkdown(title, page)}</h2>${lead}</div>`)
+      index += 1
+      continue
+    }
+    if (/^<LinkGroup\b/u.test(line)) {
+      const attributes = parseAttributes(line)
+      const cols = attributes.cols ?? '2'
+      const collected = collectComponent(lines, index, 'LinkGroup')
+      const inner = collected.lines.join('\n')
+      const links = []
+      const linkRegex = /<Link\b([^>]*)>([\s\S]*?)<\/Link>/gu
+      for (const match of inner.matchAll(linkRegex)) {
+        const linkAttrs = parseAttributes(match[1])
+        links.push(renderDocLink(linkAttrs, match[2], page))
+      }
+      html.push(`<div class="link-grid cols-${escapeHtml(cols)}">${links.join('')}</div>`)
+      index = collected.end + 1
+      continue
+    }
+    if (/^<Link\b/u.test(line)) {
+      const collected = collectComponent(lines, index, 'Link')
+      const openMatch = /^<Link\b([^>]*)>/u.exec(collected.lines[0])
+      const linkAttrs = parseAttributes(openMatch?.[1] ?? '')
+      const body = collected.lines.join('\n').replace(/^<Link\b[^>]*>/u, '').replace(/<\/Link>\s*$/u, '')
+      html.push(renderDocLink(linkAttrs, body, page))
+      index = collected.end + 1
       continue
     }
     if (/^<CardGroup\b/u.test(line)) {
@@ -447,7 +528,7 @@ function renderBlocks(source, page, context = {}) {
       index += 1
       continue
     }
-    if (/^<[a-zA-Z]/u.test(line.trim())) {
+    if (/^<\/?[a-zA-Z]/u.test(line.trim())) {
       html.push(line)
       index += 1
       continue
@@ -456,7 +537,7 @@ function renderBlocks(source, page, context = {}) {
     index += 1
     while (index < lines.length) {
       const next = lines[index]
-      if (next.trim() === '' || /^(?:#{1,6}\s|```|<CardGroup\b|<Card\b|<Note\b|<Tip\b|<Warning\b|<Check\b|<Accordion\b|\s*[-*+]\s|\s*\d+[.)]\s|>|\|)/u.test(next)) break
+      if (next.trim() === '' || /^(?:#{1,6}\s|```|<CardGroup\b|<Card\b|<LinkGroup\b|<Link\b|<HomeSection\b|<Note\b|<Tip\b|<Warning\b|<Check\b|<Accordion\b|\s*[-*+]\s|\s*\d+[.)]\s|>|\|)/u.test(next)) break
       paragraph.push(next.trim())
       index += 1
     }
@@ -493,14 +574,16 @@ function footerHtml(activePage) {
     const meta = pageMeta.get(path)
     return `<a href="/${path === 'index' ? '' : path}">${escapeHtml(meta?.label ?? path)}</a>`
   }
+  const version = docs.version ?? ''
   return `<footer class="site-footer"><div class="wrap">
     <div class="footer-grid">
-      <div class="footer-col footer-brand"><div class="brand"><img class="brand-mark" src="/logo/mice-logo.png" alt="Mice logo"><span class="brand-word">mice</span><span class="brand-sub">docs</span></div><p>A local-first terminal coding agent for Ollama and quantized models.</p></div>
+      <div class="footer-col footer-brand"><div class="brand"><img class="brand-mark" src="/logo/mice-logo.png" alt="Mice logo"><span class="brand-word">mice</span><span class="brand-sub">-docs</span></div><p>A local-first coding agent harness for local models.</p><div class="footer-status"><span class="footer-dot" aria-hidden="true"></span>${escapeHtml(version)} · MIT License</div></div>
       <div class="footer-col"><h4>start</h4>${start.map(link).join('')}</div>
       <div class="footer-col"><h4>guides</h4>${guides.slice(0, 6).map(link).join('')}</div>
       <div class="footer-col"><h4>reference</h4>${reference.slice(0, 5).map(link).join('')}</div>
+      <div class="footer-col"><h4>project</h4><a href="https://github.com/Jdave211/mice" target="_blank" rel="noreferrer">GitHub</a><a href="https://www.npmjs.com/package/@mice-ai/mice" target="_blank" rel="noreferrer">npm</a><a href="https://github.com/Jdave211/mice/issues" target="_blank" rel="noreferrer">Issues</a><a href="https://github.com/Jdave211/mice/blob/main/LICENSE" target="_blank" rel="noreferrer">License — MIT</a></div>
     </div>
-    <div class="footer-bottom"><span>Mice · local-first coding agent</span><span>DevDocs-style docs browser · Mantis-style API layout</span></div>
+    <div class="footer-bottom"><span>© 2026 Mice contributors</span><span>local-first · Ollama · no telemetry</span></div>
   </div></footer>`
 }
 
@@ -565,8 +648,9 @@ for (const path of orderedPaths) {
   const articleBody = renderBlocks(body, path, { toc })
   const title = meta.title ?? info.label
   const description = meta.description ?? ''
-  const eyebrow = info.path === 'index' ? 'documentation' : info.group.toLowerCase()
-  const routePath = path === 'index' ? '/' : `/${path}`
+  const isHome = path === 'index'
+  const eyebrow = isHome ? 'documentation' : info.group.toLowerCase()
+  const routePath = isHome ? '/' : `/${path}`
   const plainBody = markdownToPlain(body)
   const pageTitle = info.label
   const searchText = `${pageTitle} ${description} ${plainBody}`.trim()
@@ -587,26 +671,27 @@ for (const path of orderedPaths) {
   const nextHref = next === undefined ? '' : `/${next}`
   const prevHtml = previous === undefined ? '<span></span>' : `<a class="prev" href="${prevHref}"><span>← previous</span>${escapeHtml(pageMeta.get(previous)?.label ?? previous)}</a>`
   const nextHtml = next === undefined ? '<span></span>' : `<a class="next" href="${nextHref}"><span>next →</span>${escapeHtml(pageMeta.get(next)?.label ?? next)}</a>`
-  const prevNext = `<div class="page-nav">${prevHtml}${nextHtml}</div>`
+  const prevNext = isHome ? '' : `<div class="page-nav">${prevHtml}${nextHtml}</div>`
   const tocLinks = toc.map((item) => {
     const linkClass = item.level === 3 ? ' class="toc-h3"' : ''
     return `<a${linkClass} href="#${item.id}">${escapeHtml(item.text)}</a>`
   }).join('')
-  const tocHtml = toc.length === 0 ? '' : `<aside class="toc"><p class="toc-title">on this page</p>${tocLinks}</aside>`
+  const tocHtml = toc.length === 0 || isHome ? '' : `<aside class="toc"><p class="toc-title">on this page</p>${tocLinks}</aside>`
   const routeHref = path === 'index' ? '/' : `/${path}`
   const installCommand = docs.install ?? 'npm install -g @mice-ai/mice@latest'
   const navLinks = (docs.navbar?.links ?? []).map((link) => {
     const href = resolveLink(link.href ?? '/', path)
-    const activeClass = href === routeHref ? ' class="active"' : ''
-    return `<a href="${escapeHtml(href)}"${activeClass}>${escapeHtml(link.label ?? '')}</a>`
+    const external = /^https?:/u.test(href)
+    const active = href === '/' ? routeHref === '/' : routeHref === href || routeHref.startsWith(`${href}/`)
+    const target = external ? ' target="_blank" rel="noreferrer"' : ''
+    return `<a href="${escapeHtml(href)}"${active ? ' class="active"' : ''}${target}>${escapeHtml(link.label ?? '')}</a>`
   }).join('')
-  const mobileMenu = `<details class="mobile-menu"><summary>menu · docs</summary><div class="mobile-menu-inner">${sidebarHtml(path)}</div></details>`
   const html = `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${escapeHtml(title)} · Mice docs</title>
+  <title>${escapeHtml(isHome ? 'Documentation · Mice' : `${title} · Mice docs`)}</title>
   <meta name="description" content="${escapeHtml(description)}">
   <link rel="icon" href="/favicon.png" type="image/png">
   <link rel="stylesheet" href="/assets/docs.css">
@@ -614,41 +699,65 @@ for (const path of orderedPaths) {
 <body>
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <a class="brand" href="/"><img class="brand-mark" src="/logo/mice-logo.png" alt="Mice logo"><span class="brand-word">mice</span><span class="brand-sub">docs</span></a>
+      <a class="brand" href="/"><img class="brand-mark" src="/logo/mice-logo.png" alt="Mice logo"><span class="brand-word">mice<span class="brand-sub">-docs</span></span></a>
       <nav class="topnav">${navLinks}<button class="install-pill" type="button" data-copy="${escapeHtml(installCommand)}" aria-label="Copy: ${escapeHtml(installCommand)}">${escapeHtml(installCommand)}<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></nav>
-      <button class="nav-toggle" type="button" onclick="const d=document.querySelector('.mobile-menu');if(d)d.open=!d.open">menu</button>
+      <button class="nav-toggle" type="button" aria-label="Toggle docs navigation" onclick="const d=document.querySelector('.mobile-menu');if(d)d.open=!d.open"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg>menu</button>
     </div>
   </header>
-  <div class="wrap docs-wrap">
-    ${mobileMenu}
+  <div class="wrap">
     <div class="docs-grid">
       <aside class="sidebar">${sidebarHtml(path)}</aside>
-      <main class="article">
-        <p class="eyebrow">${escapeHtml(eyebrow)}</p>
-        <h1>${inlineMarkdown(title, path)}</h1>
-        ${description === '' ? '' : `<p class="lead">${inlineMarkdown(description, path)}</p>`}
-        <div class="article-body">${articleBody}</div>
-        ${prevNext}
-      </main>
-      ${tocHtml}
+      <div class="content-column">
+        <details class="mobile-menu"><summary>menu · docs</summary><div class="mobile-menu-inner">${sidebarHtml(path)}</div></details>
+        <div class="article-layout${isHome ? ' home-layout' : ''}">
+          <main class="article${isHome ? ' home-article' : ''}">
+            <p class="eyebrow">${escapeHtml(eyebrow)}</p>
+            <h1>${inlineMarkdown(title, path)}</h1>
+            ${isHome && description !== '' ? `<p class="lead">${inlineMarkdown(description, path)}</p>` : ''}
+            <div class="article-body">${articleBody}</div>
+            ${prevNext}
+          </main>
+          ${tocHtml}
+        </div>
+      </div>
     </div>
   </div>
   ${footerHtml(path)}
   <script>
-    document.addEventListener('click', function (event) {
-      const button = event.target.closest('.code-copy')
-      if (button) {
-        const code = decodeURIComponent(button.getAttribute('data-code') || '')
-        if (navigator.clipboard) navigator.clipboard.writeText(code).then(function () { button.textContent = 'copied'; setTimeout(function () { button.textContent = 'copy' }, 1200) })
-        return
+    (function () {
+      var CHECK_SVG = '<svg class="check-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
+      function flashCopied(button) {
+        var icon = button.querySelector('svg')
+        if (button.dataset.copyIcon === undefined && icon) button.dataset.copyIcon = icon.outerHTML
+        if (icon && !icon.classList.contains('check-icon')) icon.outerHTML = CHECK_SVG
+        button.classList.add('copied')
+        clearTimeout(button.copyTimer)
+        button.copyTimer = setTimeout(function () {
+          button.classList.remove('copied')
+          var current = button.querySelector('svg')
+          if (current && button.dataset.copyIcon) current.outerHTML = button.dataset.copyIcon
+        }, 1500)
       }
-      const install = event.target.closest('.install-pill[data-copy]')
-      if (install && navigator.clipboard) {
-        navigator.clipboard.writeText(install.getAttribute('data-copy') || '')
-        install.classList.add('copied')
-        setTimeout(function () { install.classList.remove('copied') }, 1200)
-      }
-    })
+      document.addEventListener('click', function (event) {
+        var button = event.target.closest('.code-copy')
+        if (button) {
+          var code = decodeURIComponent(button.getAttribute('data-code') || '')
+          if (navigator.clipboard) navigator.clipboard.writeText(code).then(function () { flashCopied(button) })
+          return
+        }
+        var copyLine = event.target.closest('.copy-line[data-copy]')
+        if (copyLine && navigator.clipboard) {
+          navigator.clipboard.writeText(copyLine.getAttribute('data-copy') || '')
+          flashCopied(copyLine)
+          return
+        }
+        var install = event.target.closest('.install-pill[data-copy]')
+        if (install && navigator.clipboard) {
+          navigator.clipboard.writeText(install.getAttribute('data-copy') || '')
+          flashCopied(install)
+        }
+      })
+    })()
   </script>
   <script src="/assets/docs-search.js"></script>
   <script>

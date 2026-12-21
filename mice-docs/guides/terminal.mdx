@@ -3,81 +3,103 @@ title: "The Mice terminal"
 description: "Streaming output, live status, slash commands, task modes, and one-shot execution."
 ---
 
-Run `mice` in a project directory. The banner shows the selected model, context window, task mode, tool count, compact workspace directory, generated session title, and session id. On narrow terminals the mouse mark and facts stack so long paths and titles never wrap over the artwork. The title is derived from the first prompt and announced once generated.
+Run `mice` in a project directory to open a streaming terminal session. The banner shows the selected model, context window, task mode, tool count, compact workspace directory, generated session title, and session id. On narrow terminals the mouse mark and facts stack so long paths and titles never wrap over the artwork.
+
+## Start a session
+
+```sh
+mice                                     # interactive agent in this directory
+mice "fix the failing test"              # start with an initial prompt
+mice --model qwen3.5:4b                  # override the local model for this run
+mice --permission-mode read-only         # stay read-only for this run
+mice --task search "node release notes"  # narrow the tool surface
+mice --resume session-1234               # continue a saved session here
+mice --no-trace                          # hide tool call and result lines
+mice --no-color                          # disable ANSI styling
+mice --add-dir /path/to/shared-repo      # add a writable root (repeatable)
+```
+
+Every new session derives a concise title from the first human prompt, stores it in the session log, and announces it once generated. The title and session id are reused when the session is resumed.
 
 ## During a turn
 
-The prompt is branded `mice ›` so agent activity reads differently from an ordinary shell. Agent-originated lines keep the same `mice` marker:
+Mice uses consistent line markers so agent activity reads differently from your own input:
 
-```text
-mice › summarize this repo
-  ✻ mice · Waking qwen3.5:4b… · 2s
-  ✓ qwen3.5:4b awake in 4.2s
-  ✻ mice · Thinking… · 1s
-  ▸ mice
-  This repository contains...
-  ⚙ mice · read package.json
-  ✓ mice · read {"name": "mice-local-app"}
-```
+| Marker | Meaning |
+| --- | --- |
+| `mice ›` | Your prompt. Agent-originated lines keep the `mice` marker. |
+| `✻ mice · Waking <model>…` | Cold local model check; followed by `✓ <model> awake in <duration>` before thinking starts |
+| `✻ mice · Thinking… · 2s` | Working spinner with current step and elapsed seconds |
+| `▸ mice` | Streamed assistant answer header |
+| `▸ mice · thinking` | Streamed reasoning when thinking output is enabled |
+| `⚙ mice · <tool>` | Tool call with compact arguments |
+| `✓ mice · <tool>` / `✗ mice · <tool>` | Tool result or failure with a short preview |
+| `! mice · needs approval — Allow <tool>?` | Interactive approval prompt |
+| `✻ mice · 3 subagents working (investigate, review, research) · 12s ›` | Background subagent activity while the parent prompt accepts input |
 
-- On a fresh prompt, Mice checks whether the selected local model is still loaded. If Ollama must wake it, the spinner shows `✻ mice · Waking qwen3.5:4b…` with elapsed seconds, then prints `✓ qwen3.5:4b awake in 4.2s` before switching to `✻ mice · Thinking…`.
-- Once the model is awake and generating, the spinner shows the current step and elapsed seconds; streamed assistant text starts under a `▸ mice` header, and reasoning streams under `▸ mice · thinking` when enabled. If streamed text ends while the turn is still running, the spinner resumes `✻ mice · Thinking…`; the `mice ›` prompt returns only after the turn actually finishes.
-- Tool calls print `⚙ mice · <tool>` with compact arguments; results print `✓ mice · <tool>` or `✗ mice · <tool>` with a short preview. MCP connector calls use the connector name instead of the raw tool id and keep a visible activity loop while communicating with that service:
+MCP connector calls display the connector name instead of the raw tool id and keep an activity loop while communicating with the service, for example `⚙ mice · Gmail MCP · search_emails query "newer_than:7d"` and `✻ mice · Contacting Gmail MCP server (search_emails)… · 2s`.
 
-```text
-mice › what was my latest email received
-  ↺ recalled saved memory
-  ✓ qwen3.5:4b awake in 3.2s
-  ▸ mice
-  I'll check your latest email.
-  ⚙ mice · Gmail MCP · load tools {"tools":["search_emails"]}
-  ✻ mice · Loading Gmail MCP tools… · 0s
-  ✓ mice · Gmail MCP · load tools Loaded: mcp__gmail__search_emails.
-  ✻ mice · Thinking… (step 2) · 1s
-  ⚙ mice · Gmail MCP · search_emails query "newer_than:7d"
-  ✻ mice · Contacting Gmail MCP server (search_emails)… · 2s
-  ✓ mice · Gmail MCP · search_emails Latest email found
-```
+Assistant Markdown is rendered into terminal styling: markers such as `**`, `###`, backticks, and table pipes are converted or removed. `Ctrl-C` clears partially typed input and cancels the active turn; `Ctrl-D` exits Mice even when input text is present and leaves a clean prompt line.
 
-- As soon as a streamed tool-call name arrives, the spinner switches to the connector activity label (`Loading Gmail MCP tools…` or `Contacting Google Calendar MCP server (list_events)…`), so a pending connector call is never mistaken for an idle prompt.
-- Approval prompts are prefixed `! mice · needs approval — Allow <tool>?`.
-- Assistant Markdown is rendered into terminal styling: markers such as `**`, `###`, backticks, and table pipes are converted or removed.
-- `Ctrl-C` clears any partially typed input and cancels the active turn; `Ctrl-D` exits Mice even when input text is present and leaves a clean prompt line.
-- For deep codebase exploration, audits, and multi-angle work, a pre-step reminder and turn-stopping fallback steer the model to call `subagents` with 2-3 chosen roles even when the user does not mention subagents or specify a count; dynamic MCP/plugin tools outside the role allowlist are denied.
-- If the model announces an action in prose (for example "I'll start the subagents now") but ends its turn without calling a tool, a structural turn-stopping guard steers one corrective step so the action is actually performed instead of merely promised. The same guard forces workspace inspection when a question about the current project, folder, or files is answered without any tool call, requires a check/test/build/lint after code edits, requires `web_search`/`web_fetch` for current facts or external URLs, and requires an explicit explanation when a tool is blocked by permissions or policy.
-- Coding prompts receive a small task-focused `repo_map` notice on step one, including detected project languages and check commands; successful edits attach syntax/lint `edit feedback` (now including Go and Rust formatters), and failed test/build/lint commands or finished failed background `job_output` reads attach a structured failure summary. The six-rule small-model coding playbook is always present, the bundled `swe-coding` skill expands it on demand, and role playbooks add reproduce-first debugging, TDD, repo-map navigation, verification, and evidence-before-claims workflows for delegated children.
-- While background subagents are working after a parent turn ends, the prompt shows a live working indicator (for example `✻ mice · 2 subagents working (review, investigate) · 12s ›`) and still accepts new input; the running spinner also carries the active subagent count while the parent handles a completion notice. Each finished child prints its name and findings in the transcript, and active children plus recent completed findings are also kept in runtime context so results remain available after compaction or on later follow-up questions.
+### Small-model guardrails
+
+- For deep codebase exploration, audits, and multi-angle work, a deterministic task classifier selects a category, difficulty, delegation need, child count, and role/focus assignments; pre-step and turn-stopping guards then steer the model to call `subagents` with 2–3 roles even when you do not mention subagents or a count. See [Subagents](/guides/subagents).
+- If the model announces an action in prose (“I’ll start the subagents now”) but ends its turn without calling a tool, a structural turn-stopping guard steers one corrective step so the action is performed instead of merely promised. The same guard requires workspace inspection for questions about the current project, a check/test/build/lint after code edits, `web_search`/`web_fetch` for current facts or external URLs, rendered visual inspection for visual and Office tasks, and an explicit explanation when permissions block a tool.
+- Coding prompts receive a small task-focused `repo_map` notice on step one with detected project languages and check commands. Successful edits attach syntax and lint `edit feedback` (including Go and Rust formatters), and failed checks attach a structured failure summary. The small-model coding playbook is always present and the bundled `swe-coding` skill expands it on demand.
+- While background subagents are working after a parent turn ends, the prompt accepts new input and shows a live working indicator. Each finished child prints its name and findings in the transcript, and active children plus recent completed findings stay in runtime context so results survive compaction.
 
 ## Slash commands
+
+```text title="Slash commands"
+/model [tag | use <tag> | pull <tag> | available [filter]]
+/models [use | pull | delete <tag> | recommend [task] | guide]
+/connect [id | id off]
+/plugin [list | add | remove | enable | disable | rows | toggle | mcp …]
+/profile
+/tools
+/task [mode]
+/permission [preset]
+/think [on | off]
+/context
+/memory [query | recent | status | consolidate | forget <id> | clear]
+/remember <fact>
+/learn <title>: <steps>
+/skills [query]
+/browser [status | on [headless | headed] | off]
+/search [status | json]
+/trace [on | off | spans]
+/export [path]
+/new
+/clear
+/exit
+```
 
 | Command | Effect |
 | --- | --- |
 | `/help` | Show the command list |
-| `/model [tag\|use <tag>\|available [filter]]` | Switch to an installed model for this session; `/model use <tag>` downloads if missing and switches; `/model available [filter]` lists downloadable models and commands |
-| `/models [use\|pull\|delete <tag>\|recommend [task]\|guide]` | List installed models; `/models use <tag>` downloads if missing, switches the session, and saves the default; `/models pull <tag>` downloads only; `/models delete <tag>` removes an installed model and switches to another installed model if it was active; `/models recommend [task]` and `/models guide` show hardware-fit cards |
-| `/connect [id\|id off]` | List curated remote MCP connectors and status; `/connect <id>` connects a tool with token/OAuth prompts; `/connect <id> off` disconnects it |
+| `/model` | Switch to an installed model for this session, download with `use <tag>`, or list downloadable models |
+| `/models` | List installed models; download, select, delete, or show hardware-fit recommendation cards |
+| `/connect` | List or connect curated remote MCP connectors with live status |
 | `/profile` | Show model context, output cap, modalities, and thinking state |
 | `/tools` | List tools visible to the model in the current mode |
-| `/task [mode]` | Show or switch the deterministic tool mode (`coding`, `extract`, `search`, `docs`, `vision`) |
-| `/permission [preset]` | Show or switch permissions |
-| `/think [on\|off]` | Toggle model thinking/reasoning output when supported |
+| `/task` | Show or switch the deterministic tool mode (`coding`, `extract`, `search`, `docs`, `vision`) |
+| `/permission` | Show or switch permissions |
+| `/think` | Toggle model thinking output when supported |
 | `/context` | Show structured working-memory slots |
-| `/memory [query\|recent\|status\|consolidate\|forget <id>\|clear]` | Manage local memory |
-| `/remember <fact>` | Save a durable preference or fact |
-| `/learn <title>: <steps>` | Save a reusable procedural skill |
-| `/skills [query]` | List or search procedural skills |
-| `/plugin [...]` | Manage bundles, plugin rows, and MCP registration |
-| `/browser [status\|on [headless\|headed]\|off]` | Toggle opt-in Playwright browser tools |
-| `/search [status\|json]` | Show search route status or print SearXNG patch help |
-| `/trace [on\|off\|spans]` | Toggle tool trace lines or show recent trace spans |
-| `/export [path]` | Export the session trace as JSONL |
+| `/memory` | Search, inspect, consolidate, forget, or clear local memory |
+| `/remember` | Save a durable preference or fact |
+| `/learn` | Save a reusable procedural skill |
+| `/skills` | List or search procedural skills |
+| `/plugin` | Manage bundles, plugin rows, and MCP registration |
+| `/browser` | Toggle opt-in Playwright browser tools |
+| `/search` | Show search route status or SearXNG patch help |
+| `/trace` | Toggle tool trace lines or show recent trace spans |
+| `/export` | Export the session trace as JSONL |
 | `/new` | Start a fresh persisted session |
 | `/clear` | Clear the screen and redraw the banner |
 | `/exit`, `/quit` | Flush and leave |
 
-The full reference is in [Slash commands](/reference/slash-commands).
-
-Typing `/mice models use <tag>` inside the prompt is normalized to `/models use <tag>`, so shell-style model commands also work. Downloads show progress and can be cancelled with `Ctrl-C`.
+The full reference is in [Slash commands](/reference/slash-commands). Typing `/mice models use <tag>` inside the prompt is normalized to `/models use <tag>`, so shell-style model commands also work. Downloads show progress and can be cancelled with `Ctrl-C`.
 
 ## Task modes
 
@@ -86,16 +108,17 @@ Typing `/mice models use <tag>` inside the prompt is normalized to `/models use 
 | Mode | Tools |
 | --- | --- |
 | `coding` | Every profile-approved tool (default) |
-| `extract` | Read/inspect, document conversion, web, browser, memory — no shell or edits |
+| `extract` | Read and inspect, document conversion, web, browser, memory — no shell or edits |
 | `search` | Web, browser, and memory only |
-| `docs` | Read/inspect, conversion, web, browser, writes/edits, todos, memory |
-| `vision` | Image/text reading, document conversion, writes/edits, memory |
+| `docs` | Read and inspect, conversion, web, browser, writes and edits, todos, memory |
+| `vision` | Image and text reading, document conversion, writes and edits, memory |
 
 ## One-shot mode
 
-```sh
+```sh title="one-shot.sh"
 mice run "fix the failing test"
 mice -p "summarize this repository"
+mice run "reply with one sentence" > answer.txt
 ```
 
-`mice run` uses the `local` profile, writes compact tool lines to stderr, and exits with the final answer. Session state is still persisted, and `--session-id` can adopt a saved session.
+`mice run` uses the `local` profile, writes compact tool lines to stderr, and exits with the final answer. Session state is still persisted, and `--session-id` can adopt a saved session. To read a prompt from stdin, use `mice run -`, where `-` must be the only prompt argument.

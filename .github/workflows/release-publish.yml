@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       cua_macos_run_id:
-        description: 'macOS CUA helper run ID，留空复用源码逐字节一致的产物，无匹配则构建'
+        description: 'macOS CUA helper run ID; leave blank to reuse a byte-identical source build or build a new one'
         type: string
         required: false
         default: ''
@@ -177,10 +177,10 @@ jobs:
           CUA_WINDOWS_ARTIFACT_ID: ${{ needs.cua-helper-windows.outputs.artifact-id }}
         run: |
           {
-            printf '采用 macOS CUA helper 构建 run ID `%s`，artifact ID `%s`。\n\n' "$CUA_MACOS_RUN_ID" "$CUA_MACOS_ARTIFACT_ID"
-            printf '采用 Windows CUA helper 构建 run ID `%s`，artifact ID `%s`。\n\n' "$CUA_WINDOWS_RUN_ID" "$CUA_WINDOWS_ARTIFACT_ID"
-            printf '%s\n\n' 'npm 部分发布失败时，只重跑 Publish to npm job，复用原 mice-npm-tarballs；不要重跑全部 job。'
-            printf '需要重新打包时，可留空自动查找，或填写 `cua_macos_run_id=%s` 指定该 helper；源码和构建配置必须匹配。\n' "$CUA_MACOS_RUN_ID"
+            printf 'Using macOS CUA helper build run ID `%s`, artifact ID `%s`.\n\n' "$CUA_MACOS_RUN_ID" "$CUA_MACOS_ARTIFACT_ID"
+            printf 'Using Windows CUA helper build run ID `%s`, artifact ID `%s`.\n\n' "$CUA_WINDOWS_RUN_ID" "$CUA_WINDOWS_ARTIFACT_ID"
+            printf '%s\n\n' 'If part of the npm publish fails, rerun only the Publish to npm job and reuse the original mice-npm-tarballs; do not rerun all jobs.'
+            printf 'To repackage, leave blank to search automatically or set `cua_macos_run_id=%s`; source and build configuration must match.\n' "$CUA_MACOS_RUN_ID"
           } >> "$GITHUB_STEP_SUMMARY"
 
       # pnpm's default scheduler width; the recorded publish order drives publication.

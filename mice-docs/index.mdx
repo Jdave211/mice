@@ -1,100 +1,84 @@
 ---
 title: "A local-first coding agent for models that run on your machine."
-description: "Mice is a terminal agent harness for Ollama and quantized models — tools, memory, web search, document conversion, sessions, evals and traces, with no cloud key required."
+description: "Mice is a local-first coding agent harness for local models — a terminal agent with tools, parallel role-based subagents, durable memory, web search, local document and Office conversion, persistent sessions, MCP connectors, schedules, evals, and trace spans, with no cloud key required."
 ---
 
-```sh
-npm install -g @mice-ai/mice@latest
-mice models use qwen3.5:4b
-mice
+<div class="hero-code">
+<div class="hero-code-main">
+
+```json title="subagents.json"
+{
+  "tasks": [
+    {
+      "role": "investigate",
+      "name": "parser-trace",
+      "task": "Trace the parser test failure; cite file:line."
+    },
+    {
+      "role": "review",
+      "name": "parser-review",
+      "task": "Review parser edge cases and missing tests."
+    }
+  ]
+}
 ```
 
-<Note>
-  Mice starts your installed local Ollama server automatically, uses an already-installed local model when no selection exists, needs no API key, sends no telemetry, and never downloads a model unless you run `mice models use` or `mice models pull`. The current `latest` is `0.2.3-alpha.6`; use `@latest` or `@alpha` because npm requires a tag while only prerelease versions exist.
-</Note>
+</div>
+<div class="hero-side">
+<button class="copy-line" type="button" data-copy="npm install -g @mice-ai/mice@latest" aria-label="Copy: npm install -g @mice-ai/mice@latest"><span class="copy-text"><span class="copy-dollar">$</span>npm install -g @mice-ai/mice@latest</span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+<button class="copy-line" type="button" data-copy="mice &quot;audit this codebase for bugs and missing tests&quot;" aria-label="Copy: mice audit prompt"><span class="copy-text"><span class="copy-dollar">$</span>mice "audit this codebase for bugs and missing tests"</span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+<p class="hero-note"><code>mice</code> starts Ollama automatically and uses an installed local model. Nothing downloads until <code>mice models use</code> or <code>mice models pull</code>. One prompt can start a batch of role-based subagents in parallel.</p>
+</div>
+</div>
 
-## See it in action
+<HomeSection eyebrow="start" title="Getting started" lead="Install, pick a local model, and run your first session — no API key." />
 
-Example terminal session with a local `qwen3.5:4b` model installed:
+<LinkGroup cols={2}>
+<Link title="Overview" href="/getting-started/overview">What Mice is, how it works with local models, and what is built in.</Link>
+<Link title="Installation" href="/getting-started/installation">Install the npm prerelease or build from a checkout, plus optional browser tools.</Link>
+<Link title="Quickstart" href="/getting-started/quickstart">Install, chat, edit files, delegate parallel work, and run one-shot tasks.</Link>
+<Link title="Local setup" href="/getting-started/local-setup">Ollama auto-start, pulling models, profiles, endpoints, and keep-alive.</Link>
+<Link title="Configuration" href="/getting-started/configuration">Data home, profiles, environment overrides, and search setup.</Link>
+<Link title="Subagents" href="/guides/subagents">Delegate parallel role-based child agents with isolated context and playbooks.</Link>
+</LinkGroup>
 
-```console
-$ mice models list
-  Mice · installed local models (1)  * selected
-    * qwen3.5:4b  4.0 GB  256K ctx  completion, vision, thinking, tools
+<HomeSection eyebrow="guides" title="Guides" lead="How each part of the harness works, with copyable commands and payloads." />
 
-$ mice
-mice › Reply with exactly OK
-▸ mice
-OK
-```
+<LinkGroup cols={2}>
+<Link title="The Mice terminal" href="/guides/terminal">Streaming output, live status, slash commands, task modes, and one-shot runs.</Link>
+<Link title="Subagents" href="/guides/subagents">Parallel `investigate`, `research`, `implement`, and `review` children with tool allowlists and playbooks.</Link>
+<Link title="Automations" href="/guides/automations">Durable scheduled tasks described in chat and delivered to the right session.</Link>
+<Link title="Models and Ollama" href="/guides/models">Switch models, inspect derived profiles, control context, and toggle thinking.</Link>
+<Link title="Connectors and tools" href="/guides/connectors">One-command `/connect` setup for GitHub, Notion, Slack, Google Workspace, and local Office tools.</Link>
+<Link title="Tools" href="/guides/tools">Workspace, web, document, memory, job, and browser tools available to the model.</Link>
+<Link title="Memory and skills" href="/guides/memory">Durable facts, hybrid recall, episode consolidation, and reusable procedures.</Link>
+<Link title="Documents and PDFs" href="/guides/documents">Read, convert, and render PDF, Word, Excel, and PowerPoint files locally.</Link>
+<Link title="Sessions and traces" href="/guides/sessions">Persisted conversations, resume, JSONL export, and structured local spans.</Link>
+<Link title="Web search" href="/guides/search">Headless Playwright search with engine fallback, SearXNG, and citations.</Link>
+<Link title="MCP and plugins" href="/guides/mcp-and-plugins">Paste-to-register MCP servers and manage profile bundles from the terminal.</Link>
+<Link title="Permissions" href="/guides/permissions">Default access, permission presets, workspace roots, approvals, and guardrails.</Link>
+<Link title="Evals and traces" href="/guides/evals-and-traces">Measure local models, compare baselines, gate regressions, and link spans.</Link>
+<Link title="Small-model tuning" href="/guides/small-model-tuning">Repository maps, edit and test feedback, coding playbooks, and skills.</Link>
+<Link title="Benchmarks" href="/guides/benchmarks">Reproducible local measurements and the path to external benchmark runs.</Link>
+</LinkGroup>
 
-Ask a real task in a project directory and the model chooses tools itself:
+<HomeSection eyebrow="reference" title="API reference" lead="Exact command, tool, model, and storage surfaces when you need the precise name." />
 
-```text
-$ cd my-project && mice
-mice › fix the failing test and explain the change
-⚙ mice · glob {"pattern":"**/*.test.*"}
-✓ mice · glob found 4 files
-⚙ mice · read {"file_path":"src/parser.ts"}
-✓ mice · read 120 lines
-⚙ mice · bash {"command":"npm test"}
-✓ mice · bash 2 failed, 14 passed
-...
-▸ mice
-The parser rejected a trailing comma; I updated src/parser.ts and all tests pass.
-```
+<LinkGroup cols={2}>
+<Link title="Models catalog" href="/reference/models">239 local Ollama model families with downloadable variants up to 40 GB.</Link>
+<Link title="API reference" href="/reference/api">Exported runtime modules, types, helpers, and versioning.</Link>
+<Link title="CLI" href="/reference/cli">`mice`, `mice run`, and `mice models` commands and flags.</Link>
+<Link title="Slash commands" href="/reference/slash-commands">Every interactive `/command`, its arguments, and its effect.</Link>
+<Link title="Tools" href="/reference/tools">Every model-facing tool, its arguments, and its behavior.</Link>
+<Link title="Environment" href="/reference/environment">`MICE_*` variables, defaults, and compatibility aliases.</Link>
+<Link title="Memory format" href="/reference/memory">SQLite tables, kinds, scopes, embeddings, and consolidation state.</Link>
+<Link title="Trace spans" href="/reference/traces">Span fields, files, and eval trace linkage.</Link>
+</LinkGroup>
 
-## Start
+<HomeSection eyebrow="development" title="Development" lead="Build, extend, and run Mice from a source checkout." />
 
-Four short pages take you from install or a source checkout to a working local agent.
-
-<CardGroup cols={2}>
-  <Card title="Overview" href="/getting-started/overview">What Mice is, what it includes, and how the pieces fit together.</Card>
-  <Card title="Installation" href="/getting-started/installation">Install the npm prerelease or build from a checkout, check requirements, and install optional Chromium.</Card>
-  <Card title="Quickstart" href="/getting-started/quickstart">Run the terminal agent, ask a question, and let it choose a tool.</Card>
-  <Card title="Local setup" href="/getting-started/local-setup">Install Ollama, pull a model, and inspect the derived model profile.</Card>
-</CardGroup>
-
-## Guides
-
-Topic-oriented walkthroughs for the terminal, tools, memory, search, documents, sessions, plugins, permissions, and evals.
-
-| Guide | What it covers |
-| --- | --- |
-| [The Mice terminal](/guides/terminal) | Streaming REPL, spinner, reasoning, Markdown, slash commands, task modes |
-| [Subagents](/guides/subagents) | Parallel role-based child agents, tool allowlists, playbooks, completion notices, proactive delegation |
-| [Automations](/guides/automations) | Durable scheduled tasks created through chat with `this_session`, `new_once`, and `new` targets |
-| [Small-model tuning and benchmarks](/guides/small-model-tuning) | `repo_map` with project checks, edit-time lint/syntax feedback, structured test-failure feedback, coding playbook and `swe-coding` skill, benchmark readiness |
-| [Models and Ollama](/guides/models) | Model profiles, context budgets, thinking toggles, local-only routing |
-| [Connectors and tools](/guides/connectors) | One-command `/connect` setup for GitHub, Slack, Notion, Google Workspace, and local Office/PDF tools |
-| [Tools](/guides/tools) | Workspace tools, document conversion, background jobs, static servers, budgets |
-| [Memory and skills](/guides/memory) | Hybrid FTS5/vector recall, consolidation, source tracking, `/learn` procedures |
-| [Documents and PDFs](/guides/documents) | PDF text extraction and Markdown/HTML/DOCX conversion without network access |
-| [Web search](/guides/search) | Headless Playwright search, engine fallback, SearXNG, citation checks |
-| [Sessions and traces](/guides/sessions) | Persisted sessions, resume, `/export`, JSONL span traces |
-| [MCP and plugins](/guides/mcp-and-plugins) | Paste-to-register MCP servers, `/plugin` bundle and row controls |
-| [Permissions](/guides/permissions) | Default unrestricted access, permission presets, nested-folder roots, approvals, loop guardrails |
-| [Evals and traces](/guides/evals-and-traces) | Core/agent eval suites, baselines, thresholds, trace-linked spans |
-| [Benchmarks](/guides/benchmarks) | Trust Me Bro Benchmarks taxonomy and diagrams, agent failure modes, and measured Mice diagnostics |
-
-## Reference
-
-Exact command, environment, tool, and trace surfaces.
-
-| Reference | What it covers |
-| --- | --- |
-| [Models](/reference/models) | Local Ollama catalog: 239 model families, sizes, tags, context, and capabilities |
-| [API reference](/reference/api) | Public imports, surfaces, exported types, and versioning |
-| [CLI](/reference/cli) | `mice`, `mice run`, and `mice models` commands |
-| [Slash commands](/reference/slash-commands) | Every interactive `/command` |
-| [Tools](/reference/tools) | Every tool exposed to the model |
-| [Environment](/reference/environment) | `MICE_*` variables and compatibility aliases |
-| [Trace spans](/reference/traces) | Span kinds, fields, and where traces are written |
-
-## Development
-
-<CardGroup cols={2}>
-  <Card title="Architecture" href="/development/overview">How the CLI, local bundles, memory, context RAM, document tool, and search provider fit together.</Card>
-  <Card title="Repository map" href="/development/repository">The package and source layout behind the Mice product.</Card>
-  <Card title="Contributing" href="/development/contributing">Build, test, gate, and preview the docs locally.</Card>
-</CardGroup>
+<LinkGroup cols={3}>
+<Link title="Architecture" href="/development/overview">How the CLI, local bundles, memory, documents, search, and traces fit together.</Link>
+<Link title="Repository map" href="/development/repository">Where the packages, tests, and documentation live.</Link>
+<Link title="Contributing" href="/development/contributing">Build, test, and preview the docs locally.</Link>
+</LinkGroup>

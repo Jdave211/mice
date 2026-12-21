@@ -3,6 +3,8 @@ title: "Repository map"
 description: "Where the CLI, local bundles, memory, search, document conversion, tests, and docs live."
 ---
 
+Mice lives in this repository as the `@mice-ai/mice` CLI package, the local bundle packages, and the docs tree. Use this map to find where a behavior, test, or documentation page is owned.
+
 ## Product entry points
 
 - `apps/cli/src/mice-args.ts` — Mice argument normalization and `MICE_*` env aliases
@@ -26,11 +28,12 @@ description: "Where the CLI, local bundles, memory, search, document conversion,
 
 ## Docs
 
-- `mice-docs/` — DevDocs-structured MDX docs with Mantis-style preview
-- `mice-docs/site.json` — navigation, brand, navbar, footer
-- `mice-docs/reference/api.mdx` — public API reference modelled on Mantis `/docs/api`
-- `mice-docs/preview.mjs` — zero-dependency builder/server emitting DevDocs manifest, index, DB, and search index
-- `mice-docs/assets/docs.css` — dark Mantis-style stylesheet
+- `mice-docs/` — MDX documentation tree with the Mice palette and docs-browser layout
+- `mice-docs/site.json` — navigation groups, navbar links, brand, install pill, footer
+- `mice-docs/reference/api.mdx` — runtime package imports, helpers, types, and versioning
+- `mice-docs/preview.mjs` — zero-dependency builder and server emitting pages, manifest, index, DB, and search index
+- `mice-docs/assets/docs.css` — dark warm-palette stylesheet with typography and code-block styling
+- `mice-docs/assets/fonts/` — bundled Google Sans and Geist Mono latin webfonts
 - `mice-docs/assets/docs-search.js` — instant sidebar search and keyboard navigation
 - `mice-docs/logo/mice-logo.png` & `mice-docs/favicon.png` — cropped from `packages/bundle/local-tui/assets/mice-logo.png`
 

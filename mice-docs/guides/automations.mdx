@@ -3,21 +3,31 @@ title: "Automations"
 description: "Create durable scheduled tasks through chat and let them call tools when due."
 ---
 
-Mice can set up durable scheduled tasks from ordinary chat and run independent subagents in parallel. Both are exposed as model-facing tools, so you describe the outcome instead of composing scheduler files or orchestration scripts.
+Mice can create durable scheduled tasks from ordinary chat. Scheduling is exposed as model-facing tools, so you describe the outcome and timing in plain language instead of writing scheduler files or a cron entry.
 
-## Scheduled tasks through chat
+## Schedule from chat
 
-Mice mounts the Host Schedule service with the `schedule_create`, `schedule_list`, `schedule_view`, and `schedule_edit` tools and injects the current local time and time zone into the conversation. Say what should happen and when:
+Mice mounts the Host Schedule service with `schedule_create`, `schedule_list`, `schedule_view`, and `schedule_edit`, and injects the current local time and time zone into the conversation. Say what should happen and when:
 
-```text
-mice › send an email to me on Monday, Wednesday, and Saturday if the forecast for that day is below -15°C
-⚙ mice · schedule_create {"title":"Cold-weather email alert","prompt":"Check the forecast for Toronto...","rrule":"DTSTART;TZID=America/Toronto:...\nRRULE:FREQ=WEEKLY;BYDAY=MO,WE,SA","target":"new_once"}
-✓ mice · schedule_create ...
+```text title="Prompt"
+Every Monday, Wednesday, and Saturday at 08:00 Toronto time, check the forecast.
+If it will be below -15°C, email me with the details. Otherwise do nothing.
 ```
 
-The model turns the request into an RFC 5545 `DTSTART` plus `RRULE`, chooses a delivery target, and saves a complete self-contained instruction. If a city, recipient, time zone, or date is missing, it asks one concise question first. When an occurrence is delivered, the model runs that instruction normally: it checks the forecast, calls the connected tool such as Gmail when the condition matches, and does nothing otherwise. Connect any required service first with `/connect <id>` (for example `/connect gmail`).
+The model turns the request into an RFC 5545 `DTSTART` plus `RRULE`, chooses a delivery target, and saves a complete self-contained instruction. If a city, recipient, time zone, or date is missing, it asks one concise question first. Connect any required service before the task runs — for example `/connect gmail` — so the model can call it when due.
 
-### Targets and timing
+## What the tool stores
+
+A created task is a small self-contained record:
+
+```json title="schedule_create.json"
+{
+  "title": "Cold-weather email alert",
+  "prompt": "Check the forecast for Toronto for that day. If it is below -15°C, send me an email with the forecast details; otherwise do nothing.",
+  "rrule": "DTSTART;TZID=America/Toronto:20261221T080000\nRRULE:FREQ=WEEKLY;BYDAY=MO,WE,SA",
+  "target": "new_once"
+}
+```
 
 | Target | Use it for |
 | --- | --- |
@@ -25,14 +35,10 @@ The model turns the request into an RFC 5545 `DTSTART` plus `RRULE`, chooses a d
 | `new_once` | Recurring background jobs such as reports, alerts, and email checks; reuses one new conversation |
 | `new` | A separate conversation for every occurrence |
 
-RRULE input is two lines: `DTSTART;TZID=<IANA zone>:YYYYMMDDTHHMMSS` and `RRULE:FREQ=...`. For example, Monday, Wednesday, and Saturday at 08:00 is `DTSTART;TZID=America/Toronto:20261221T080000\nRRULE:FREQ=WEEKLY;BYDAY=MO,WE,SA`. Tasks persist under `$MICE_HOME/storages/schedule.json` across restarts. The Mice process must be running to deliver due work; after downtime, a recurring task delivers only its latest missed occurrence.
+RRULE input is two lines: `DTSTART;TZID=<IANA zone>:YYYYMMDDTHHMMSS` and `RRULE:FREQ=...`. Tasks persist under `$MICE_HOME/storages/schedule.json` across restarts. The Mice process must be running to deliver due work; after downtime, a recurring task delivers only its latest missed occurrence.
 
-### Managing tasks by chatting
+## Manage tasks by chatting
 
 Ask naturally to inspect or change automations — for example “list my scheduled tasks”, “pause the Wednesday cold-weather check”, or “delete task `<id>`”. The model uses `schedule_list`, `schedule_view`, and `schedule_edit`; deletion and edits require the returned task id. Creating or changing a task is gated to an explicit user request, and a delegated subagent cannot manage scheduled tasks.
 
-## Parallel subagents
-
-Parallel delegation lives in the dedicated [Subagents](/guides/subagents) guide: it covers the `subagents` tool, role prompts and tool allowlists, lazy playbooks, completion notices, proactive delegation for deep tasks, and workspace safety limits.
-
-Use the `subagents` tool when a task splits into independent investigation, research, implementation, or review work; keep scheduled task management in this guide.
+For parallel work inside a session, use [Subagents](/guides/subagents). Scheduled sessions run with the same local tools, memory, memory recall, and connector access as interactive Mice, but delivery depends on Mice being open.

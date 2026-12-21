@@ -7,22 +7,15 @@ Mice ships a curated connector catalog for the remote tools that help most in a 
 
 ## Quick start
 
-```text
-mice › /connect
-▸ mice · connectors — curated remote MCP tools; connect once, use in every session
-
-  DEVELOPER
-    ○ GitHub           GitHub CLI login or GITHUB_TOKEN  ·  /connect github
-      Issues, pull requests, repositories, and Actions · existing token
-    ○ Linear           ready to sign in  ·  /connect linear
-      Issues, projects, cycles, and team planning · OAuth sign-in
-...
-
-mice › /connect github
-mice › /connect notion
-mice › /connect google-drive
-mice › /tools
+```text title="Slash commands"
+/connect
+/connect github
+/connect notion
+/connect google-drive
+/tools
 ```
+
+`/connect` lists the curated catalog grouped by category with each connector’s live status and sign-in method. `mice` shows the connector tools added by setup as `mcp__<id>__<tool>` in `/tools` and in the model’s tool list.
 
 Connect once, then every Mice session on this machine sees the server's tools as `mcp__<id>__<tool>` in `/tools` and in the model's tool list.
 

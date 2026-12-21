@@ -5,13 +5,13 @@ on:
   workflow_call:
     outputs:
       artifact-id:
-        description: '包含 win-x64 helper ZIP 的产物编号'
+        description: 'Artifact ID containing the win-x64 helper ZIP'
         value: ${{ jobs.package.outputs.artifact-id }}
       run-id:
-        description: '产物所属的构建运行编号'
+        description: 'Build run ID that owns the artifact'
         value: ${{ jobs.package.outputs.run-id }}
       build-key:
-        description: '提交 SHA、.NET SDK 版本和 win-x64 RID 的 SHA-256 摘要'
+        description: 'SHA-256 digest of the commit SHA, .NET SDK version, and win-x64 RID'
         value: ${{ jobs.package.outputs.build-key }}
 
 permissions:

@@ -3,42 +3,50 @@ title: "MCP and plugins"
 description: "Register MCP servers by pasting configuration and manage profile plugins from the terminal."
 ---
 
+Mice can connect curated remote services in one command or register arbitrary MCP servers from configuration you paste into chat. Profile bundles and individual plugin rows can be listed and toggled from the terminal.
+
 ## Connect a curated tool
 
-Use `/connect` for one-command setup of curated remote tools such as GitHub, Linear, Notion, Slack, Gmail, Google Calendar, and Google Drive. Mice stores tokens and app-client secrets in the local credential store, writes one managed MCP server row per connection, and runs OAuth browser sign-in when needed. See [Connectors and tools](/guides/connectors) for the catalog, setup steps, and security notes.
+Use `/connect` for one-command setup of curated remote tools such as GitHub, Linear, Notion, Slack, Gmail, Google Calendar, and Google Drive. Mice stores tokens and app-client secrets in the local credential store, writes one managed MCP server row per connection, and runs OAuth browser sign-in when needed. See [Connectors and tools](/guides/connectors) for the full catalog, setup steps, and security notes.
 
 ## Paste an MCP server config
 
-Paste a Claude/Cursor-style config in regular chat and Mice detects it before calling the model:
+Paste a Claude or Cursor-style `mcpServers` object in regular chat, or pass it to `/plugin mcp`. Mice detects the config before calling the model and registers each server as a profile plugin row:
 
-```text
-› {"mcpServers":{"github":{"command":"npx","args":["-y","@modelcontextprotocol/server-github"]}}}
-✓ Added MCP server "github" as profile plugin mcp-github.
+```json title="mcp.json"
+{
+  "mcpServers": {
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"]
+    }
+  }
+}
 ```
 
-The server row is inserted through the profile config editor and appears as tools named `mcp__<serverName>__<tool>` on the next turn. Single server objects, shell command lines, and HTTP URLs are also accepted by `/plugin mcp` or the model's `add_mcp_server` tool.
+The server appears as tools named `mcp__<serverName>__<tool>` on the next turn. Single server objects, shell command lines, and HTTP URLs are also accepted by `/plugin mcp` or the model’s `add_mcp_server` tool.
+
+```text title="Slash commands"
+/plugin mcp '{"mcpServers":{"github":{"command":"npx","args":["-y","@modelcontextprotocol/server-github"]}}}'
+```
 
 ## Manage plugins
 
-```text
-› /plugin
-Plugins (4) · add|remove · enable|disable <bundle> · rows · toggle <row> · mcp <config>
-
-› /plugin rows subagent
-Plugin rows (1) · /plugin toggle <entryId|module>
-  [ ] tool-subagent  bundled Mice subagent tool row
-
-› /plugin toggle subagent
-✓ plugin tool-subagent (applied)
-
-› /plugin add @scope/extra
-✓ plugin @scope/extra@1.2.3 (restart-required)
+```text title="Slash commands"
+/plugin
+/plugin list
+/plugin rows subagent
+/plugin toggle subagent
+/plugin add @scope/extra
+/plugin remove @scope/extra
+/plugin enable @scope/extra
+/plugin disable @scope/extra
 ```
 
-- `/plugin list` — enabled/installed bundles and descriptions.
+- `/plugin list` — enabled and installed bundles with descriptions.
 - `/plugin rows [filter]` — live loader rows with enablement and lock reasons.
 - `/plugin toggle <entryId|module>` — enable or disable one row by id or unambiguous substring.
 - `/plugin add <package-or-path>` / `/plugin remove <name>` — install or remove a profile bundle.
 - `/plugin enable|disable <bundle>` — select or deselect an installed bundle.
 
-Changes that require a restart are reported explicitly. The local profile keeps `tool-skill` disabled for a lean prompt; procedures are handled by [memory and skills](/guides/memory).
+Changes that require a restart are reported explicitly. Installed plugins are ordinary profile rows: they can add tools, commands, services, or prompt guidance, and they follow the same permissions and trace logging as built-in rows. The local profile keeps `tool-skill` disabled for a lean prompt; procedures are handled by [memory and skills](/guides/memory).

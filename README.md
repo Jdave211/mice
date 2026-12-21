@@ -1,16 +1,14 @@
 # Mice
 
-English | [中文](README.zh.md)
-
 ![Mice pixel mouse logo](packages/bundle/local-tui/assets/mice-logo.png)
 
-Mice is a local-first terminal coding agent built for Ollama-served and quantized local models. It runs a complete agent loop — tools, approvals, memory, browser automation, MCP servers, plugins, background jobs, and persisted sessions — with small context budgets and lean serial tool schemas designed for 2B–12B local models.
+Mice is a local-first terminal coding agent and harness for local models. It runs a complete agent loop — tools, parallel role-based subagents, approvals, memory, browser automation, MCP servers, plugins, background jobs, and persisted sessions — with small context budgets and lean serial tool schemas designed for 2B–12B local models.
 
 ## Install
 
 Mice requires Node.js `^24.22.3 || >=26.13.1` and a local Ollama installation.
 
-Install the CLI globally from npm (the current release is the `0.2.3-alpha.6` prerelease, also tagged on `alpha`; use `@latest` or `@alpha` while only prerelease versions exist):
+Install the CLI globally from npm (the current release is the `0.2.3-alpha.7` prerelease, also tagged on `alpha`; use `@latest` or `@alpha` while only prerelease versions exist):
 
 ```sh
 npm install -g @mice-ai/mice@latest
@@ -99,13 +97,28 @@ pnpm mice
 | `/think [on\|off]` | Show or hide streamed model thinking output for this session when the model supports it. |
 | `/export [path]` | Export the current session trace as JSONL. |
 
-## Repository map
+## Repository layout
 
-Mice is assembled from the plugin packages under `packages/`; the interactive terminal product lives in `packages/bundle/local-tui`, `packages/bundle/local`, `packages/bundle/local-models`, and `packages/bundle/local-web`. The `apps/cli` package provides the `mice` entry point. Internal package identifiers use the existing workspace scope while the external product surface is Mice.
+| Path | Contents |
+|---|---|
+| `apps/` | Product entry points: CLI (`apps/cli`), Web UI, Desktop, desktop host and publisher, plugin-market generator |
+| `packages/` | Cordis plugin packages grouped by capability; the local TUI product lives in `packages/bundle/local-tui`, `local`, `local-models`, and `local-web` |
+| `mice-docs/` | Product documentation website (`site.json`, `.mdx` pages, fonts, and zero-dependency preview builder) |
+| `docs/` | Engineering reference, subsystem docs, and contributor guides |
+| `website/` | VitePress projection for the long-form reference documentation set |
+| `python/` | Python SDK and runtime packages |
+| `native/` | Native helpers and platform packages |
+| `scripts/` | Repository gates, generators, and release tooling |
+| `snapshots/` | Recorded session, SDK, and Web snapshots |
+| `vendor/` | Vendored Cordis packages |
+| `patches/` | Dependency patches |
+| `benchmarks/` | Performance gates and benchmark fixtures |
+
+The interactive terminal product lives in `packages/bundle/local-tui`; `apps/cli` provides the `mice` entry point.
 
 ## Documentation
 
-Product documentation lives in [mice-docs](mice-docs/) and follows the open-source DevDocs docs-browser structure (manifest, entry index, content DB, instant sidebar search, keyboard navigation) with a Mantis-style dark API layout and zero-dependency preview (`site.json` + `.mdx`). Build it with `pnpm docs:mice`, or serve it locally at `http://127.0.0.1:4173` with `pnpm docs:mice:dev`.
+Product documentation lives in [mice-docs](mice-docs/) and is built with a zero-dependency static generator (`site.json` + `.mdx` + `preview.mjs`). Build it with `pnpm docs:mice`, or serve it locally at `http://127.0.0.1:4173` with `pnpm docs:mice:dev`.
 
 ## Safety
 

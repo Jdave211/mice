@@ -3,19 +3,27 @@ title: "Contributing"
 description: "Build, test, lint targeted packages, and preview the docs."
 ---
 
+Contributing to Mice means working on a local-first harness for small Ollama models. Keep changes small, measurable, and covered by focused tests.
+
 ## Build
 
 ```sh
 pnpm install
-pnpm run build   # or target the Mice workspace packages with the repository build tooling
+pnpm run build          # or target only the Mice packages
 ```
 
-The full `pnpm run build` includes the desktop and web surfaces; targeted builds are faster when changing only Mice packages.
+The full `pnpm run build` includes the desktop and web surfaces; targeted builds are faster when changing only Mice packages. `pnpm docs:mice` rebuilds the static documentation preview without a full build.
 
 ## Tests
 
 ```sh
-pnpm exec vitest run apps/cli/tests/mice-args.spec.ts packages/bundle/local-tui/tests packages/bundle/local-models/tests packages/bundle/local/tests packages/bundle/local-web/tests packages/llm/llm-ollama/tests packages/guard/repeat-tool-reminder/tests packages/web/web-search-playwright/tests
+pnpm exec vitest run \
+  apps/cli/tests/mice-args.spec.ts \
+  packages/bundle/local-tui/tests \
+  packages/bundle/local-models/tests \
+  packages/bundle/local/tests \
+  packages/llm/llm-ollama/tests \
+  packages/web/web-search-playwright/tests
 ```
 
 Focused tests:
@@ -28,14 +36,14 @@ pnpm exec vitest run packages/bundle/local-tui/tests/memory-enrichment.spec.ts
 
 ## Docs preview
 
-The docs use the open-source DevDocs docs-browser structure (manifest, entry index, content DB, instant sidebar search, and keyboard navigation) with `site.json` + `.mdx` and a zero-dependency preview renderer styled after `mantisagent.cc/docs/api`.
+The docs are MDX pages under `mice-docs/` described by `site.json` and rendered by the zero-dependency `mice-docs/preview.mjs` builder with the dark Mice palette and docs-browser layout. The preview includes instant sidebar search, right-hand page outline, keyboard navigation, and the DevDocs-style manifest outputs.
 
-```sh
+```sh title="docs.sh"
 pnpm docs:mice                 # build static preview to mice-docs/.preview
 pnpm docs:mice:dev             # build and serve http://127.0.0.1:4173
 ```
 
-The preview build fails if an internal link points to a missing page. It writes the DevDocs-style `docs.json` manifest, `mice/meta.json`, `mice/index.json`, `mice/db.json`, and `search-index.json` alongside the static pages.
+The preview build fails if an internal link points to a missing page. It writes the DevDocs-style `docs.json` manifest, `mice/meta.json`, `mice/index.json`, `mice/db.json`, and `search-index.json` alongside the static pages. Typography and code-block styles live in `mice-docs/assets/docs.css`; the bundled webfonts live in `mice-docs/assets/fonts/`.
 
 ## Conventions
 

@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/user/develop/basic/index.md
 /your-first-plugin:
-  en: 39c9e3fe476aadbc
-  zh: 1f196be1af8ff70a
+  en: 93d3fbc706bed186
+  zh: da5b6689e30c0a4f
 /your-first-plugin/create-a-local-project:
   en: 2a9ff85da3a6ea8b
   zh: 9ac5daf1dd3e3b95

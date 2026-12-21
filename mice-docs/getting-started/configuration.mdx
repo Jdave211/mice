@@ -3,6 +3,8 @@ title: "Configuration"
 description: "Where Mice stores data, how profiles compose, and which environment variables override behavior."
 ---
 
+Mice keeps all state under one data home and composes profiles from shared bundles. Environment variables override defaults for a single invocation.
+
 ## Data home
 
 Mice stores state under `$MICE_HOME` (defaults to `~/.mice`):
@@ -11,6 +13,7 @@ Mice stores state under `$MICE_HOME` (defaults to `~/.mice`):
 | --- | --- |
 | `local-model.json` | Persisted model selection |
 | `mice-memory.db` | SQLite memory database |
+| `mice-role-procedures.db` | Subagent role playbook store |
 | `sessions/` | Persisted session logs |
 | `traces/` | Structured JSONL trace spans |
 | `evals.jsonl` | Eval history with baselines and trace ids |
@@ -19,7 +22,7 @@ Mice stores state under `$MICE_HOME` (defaults to `~/.mice`):
 
 Set `MICE_HOME` to isolate a test or project workspace:
 
-```sh
+```sh title="isolated-home.sh"
 MICE_HOME=/tmp/mice-test mice
 ```
 
@@ -32,20 +35,21 @@ The installed `mice` command normalizes arguments to the appropriate profile:
 - **`local-models`** — model manager (`mice models`)
 - **`local-web`** — browser surface with the local preset
 
-Profiles compose bundles from `base`, `headless`, and `local`. User overrides live in a profile's `cordis.patch.yml`. `/plugin` manages bundles and individual plugin rows at runtime.
+Profiles compose bundles from `base`, `headless`, and `local`. User overrides live in a profile’s `cordis.patch.yml`. `/plugin` manages bundles and individual plugin rows at runtime.
 
 ## Environment
 
 The full table lives in [Environment reference](/reference/environment). The most common variables are:
 
-```sh
-MICE_MODEL=qwen3.5:4b
-MICE_OLLAMA_URL=http://127.0.0.1:11434
-MICE_CONTEXT_WINDOW=16384
-MICE_SEARCH_ENGINE=startpage
-MICE_EMBED_MODEL=nomic-embed-text
-MICE_SUMMARY_MODEL=qwen3.5:0.8b
-MICE_PERMISSION_MODE=workspace-write # optional; Mice starts in danger-full-access
+```sh title="environment.sh"
+export MICE_MODEL=qwen3.5:4b
+export MICE_OLLAMA_URL=http://127.0.0.1:11434
+export MICE_CONTEXT_WINDOW=16384
+export MICE_SEARCH_ENGINE=startpage
+export MICE_EMBED_MODEL=nomic-embed-text
+export MICE_SUMMARY_MODEL=qwen3.5:0.8b
+export MICE_PERMISSION_MODE=workspace-write  # optional; starts unrestricted
+mice
 ```
 
 `mice` maps `MICE_*` names to the launcher configuration; compatibility aliases from earlier environment names remain accepted.
@@ -58,4 +62,4 @@ By default web search renders Startpage results with headless Playwright Chromiu
 MICE_SEARXNG_URL=http://127.0.0.1:8080 mice
 ```
 
-Ask Mice for status or a ready profile patch with `/search status` and `/search json`.
+Ask Mice for status or a ready profile patch with `/search status` and `/search json`. See [Web search](/guides/search) for provider details.

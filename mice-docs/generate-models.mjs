@@ -141,7 +141,7 @@ const curatedPicks = [
   ['qwen4', 'qwen4:35b-a3b', 'Large-context MoE (3B active) for 64 GB+ machines'],
   ['nemotron-3-nano', 'nemotron-3-nano:4b', 'Tiny text-only agentic model with tools and thinking'],
   ['lfm3', 'lfm3:1.7b', 'Ultra-light tool calling; not for long reasoning'],
-  ['nomic-embed-text', 'nomic-embed-text:latest', 'Lightweight local embeddings for hybrid memory (FTS fallback when absent)'],
+  ['nomic-embed-text', 'nomic-embed-text:latest', 'Lightweight local embeddings for search, retrieval, and hybrid memory'],
 ]
 
 const lines = []
@@ -178,7 +178,7 @@ lines.push('</CardGroup>')
 lines.push('')
 lines.push('## Embedding models')
 lines.push('')
-lines.push(`These ${embeddings.length} local embedding models are useful for Mice hybrid memory (\`MICE_EMBED_MODEL\`). Mice falls back to SQLite FTS5 when no embedding model is installed.`)
+lines.push(`These ${embeddings.length} local embedding models turn text and images into vectors for semantic search, retrieval-augmented generation, clustering, deduplication, classification, and database-backed embedding tasks — for example embedding records into a vector store you query later. Within Mice, set \`MICE_EMBED_MODEL\` to use an installed embedding model for hybrid memory and project indexing; without one, Mice falls back to SQLite FTS5.`)
 lines.push('')
 lines.push(table(embeddings))
 lines.push('')

@@ -1,11 +1,13 @@
 ---
 title: "API reference"
-description: "The public surface — what you can import or command from Mice and rely on across minor versions."
+description: "The runtime modules, types, and helpers behind Mice, and what to rely on across releases."
 ---
 
-## Top-level imports
+Mice’s product surface is the `mice` command, its slash commands, model-facing tools, environment variables, and the files under `$MICE_HOME`. The packages below are the runtime modules that implementations and advanced integrations can import when embedding or extending Mice. They are pre-1.0 and may move between minor releases.
 
-```ts
+## Package imports
+
+```ts title="imports.ts"
 import {
   // Terminal runner and working memory
   TuiApp,
@@ -34,8 +36,7 @@ import {
   formatTraceSpans,
   createOllamaModelWake,
   ollamaModelMatches,
-
-} from '<local-tui-package>'
+} from '@mice-ai/mice-local-tui'
 
 import {
   OllamaAdapter,
@@ -45,17 +46,80 @@ import {
   pickInstalledModel,
   readLocalModelSelection,
   writeLocalModelSelection,
-} from '<ollama-llm-package>'
+} from '@mice-ai/mice-llm-ollama'
 
 import {
   PlaywrightSearchProvider,
   buildSearchUrl,
   normalizeSearchQuery,
   parseRenderedSearchPage,
-} from '<playwright-search-package>'
+} from '@mice-ai/mice-web-search-playwright'
 ```
 
-Mice is pre-1.0. The placeholder package specifiers in the example stand for the internal workspace packages in a source checkout; the external product surface is the `mice` command, the tools, memory files, and trace files documented here.
+## Runtime examples
+
+### Ensure a local Ollama server
+
+```ts title="ollama.ts"
+import { ensureOllamaServer } from '@mice-ai/mice-llm-ollama'
+
+const status = await ensureOllamaServer({
+  baseURL: 'http://127.0.0.1:11434',
+})
+
+console.log(status.alreadyRunning ? 'already up' : `started pid ${status.pid}`)
+```
+
+### Convert a document
+
+`convertDocument(input, cwd)` resolves relative paths against `cwd`, writes the output, and returns extracted text, the converter engine, and verification details.
+
+```ts title="convert.ts"
+import { convertDocument } from '@mice-ai/mice-local-tui'
+
+const result = await convertDocument(
+  { input: 'resume.pdf', output: 'resume.md', format: 'md' },
+  process.cwd(),
+)
+
+console.log(result.engine, result.outputPath, result.sourceChars)
+```
+
+### Search durable memory
+
+```ts title="memory.ts"
+import { LocalMemoryStore } from '@mice-ai/mice-local-tui'
+
+const memory = new LocalMemoryStore(`${process.env.HOME}/.mice/mice-memory.db`)
+const entries = await memory.search('release checks', {
+  cwd: process.cwd(),
+  limit: 5,
+})
+console.log(entries.map(entry => `${entry.title ?? entry.kind}: ${entry.text}`))
+```
+
+### Record a trace span
+
+```ts title="trace.ts"
+import { LocalTraceRecorder } from '@mice-ai/mice-local-tui'
+
+const traces = new LocalTraceRecorder({
+  directory: `${process.env.HOME}/.mice/traces`,
+})
+const now = Date.now()
+await traces.record({
+  traceId: 'demo-session',
+  spanId: 'span-1',
+  kind: 'tool',
+  name: 'web_search',
+  startedAt: now,
+  endedAt: now + 12,
+  durationMs: 12,
+  status: 'ok',
+  attrs: { resultChars: 240 },
+})
+await traces.flush()
+```
 
 ## By topic
 
@@ -73,24 +137,27 @@ These are part of the documented runtime surface but belong to pages above or ar
 
 | Name | What it is |
 | --- | --- |
+| `TuiApp` / `TuiAppOptions` | Interactive terminal runner with streaming output, slash commands, and approvals. |
+| `ContextRam` / `ContextRamSnapshot` | Bounded working-memory slots and `/context` snapshot. |
 | `LocalMemoryStore` / `LocalMemoryOptions` | SQLite FTS5 memory store with optional embeddings and a background distiller. |
 | `MemoryEntry` / `MemorySaveInput` / `MemoryStatus` | Stored item, save input, and `/memory status` snapshot. |
 | `MemoryConsolidationResult` | Counts and state returned by `/memory consolidate`. |
 | `EmbeddingProvider` / `OllamaEmbeddingProvider` | Local embedding abstraction and Ollama HTTP implementation with FTS fallback. |
 | `MemoryDistiller` / `OllamaMemoryDistiller` / `DistilledMemory` | Optional summarizer contract, Ollama implementation, and distilled item shape. |
-| `ContextRam` / `ContextRamSnapshot` | Bounded working-memory slots and `/context` snapshot. |
-| `convertDocument` / `ConvertDocumentInput` / `ConvertDocumentResult` | Local PDF/Markdown/TXT/HTML/RTF/DOCX conversion entry point. |
+| `convertDocument` / `ConvertDocumentInput` / `ConvertDocumentResult` | Local PDF, Markdown, TXT, HTML, RTF, and DOCX conversion entry point. |
 | `TraceRecorder` / `TraceSpan` / `TraceSpanKind` | JSONL trace sink and span record schema. |
 | `ModelWakeProbe` / `ModelWakeState` | Ollama `/api/ps` wake probe for `Waking <model>…` status. |
 | `OllamaAdapter` / `OllamaClient` / `OllamaAdapterOptions` | Native Ollama chat, tool, image, and metadata client with loopback server auto-start. |
 | `ensureOllamaServer` / `OllamaServerStatus` / `EnsureOllamaServerOptions` | Background `ollama serve` bootstrap and readiness probe for local endpoints. |
-| `pickInstalledModel` | Choose an installed generation model when no selection exists. |
-| `ModelProfile` | Derived tier, context budget, tool-call mode, thinking default, and denied tools. |
+| `deriveModelProfile` / `ModelProfile` | Derived tier, context budget, tool-call mode, thinking default, and denied tools. |
+| `pickInstalledModel` / `readLocalModelSelection` / `writeLocalModelSelection` | Persisted model selection helpers. |
 | `PlaywrightSearchProvider` / `PlaywrightSearchOptions` | Headless Playwright search provider with serialized queries and engine fallback. |
 | `WebSearchProvider` / `WebSearchResult` / `WebSearchSource` | Provider contract and normalized search result from the internal web capability package. |
 | `ToolDefinition` | Model-facing tool contract from the internal tools package. |
-| `ConnectorControl` / `ConnectorControlServices` | `/connect` lifecycle over credentials, the profile config editor, the MCP manager, and OAuth browser authorization. |
-| `ConnectorSpec` / `ConnectorStatus` / `ConnectorOutcome` | Curated connector metadata, live connection state, and connect/disconnect result used by `/connect` and the connector modules. |
+| `RoleProcedureStore` / `BUILTIN_ROLE_PROCEDURES` | Lazy subagent playbook store and built-in promoted procedures. |
+| `RepoMap` / `createRepoMapTool` | Token-budgeted workspace map and schema extraction. |
+| `ConnectorControl` / `ConnectorControlServices` | `/connect` lifecycle over credentials, profile config editor, MCP manager, and OAuth browser authorization. |
+| `ConnectorSpec` / `ConnectorStatus` / `ConnectorOutcome` | Curated connector metadata, live state, and connect or disconnect result. |
 
 ## Versioning
 

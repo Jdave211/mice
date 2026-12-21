@@ -3,10 +3,12 @@ title: "CLI"
 description: "Command-line entry points for the interactive agent, one-shot runs, and model management."
 ---
 
+Mice exposes one `mice` command with interactive, one-shot, and model-management forms. Flags after `mice` select the interactive terminal profile; `run` and `-p` select one-shot execution; `models` opens the local model manager.
+
 ## `mice`
 
 ```sh
-mice                              # interactive terminal agent (local-tui profile)
+mice                              # interactive terminal agent (local-tui)
 mice "fix the failing test"       # start with an initial prompt
 mice --model qwen3.5:4b           # override the model for this run
 mice --permission-mode read-only  # permission preset override

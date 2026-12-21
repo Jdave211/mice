@@ -1,19 +1,47 @@
 ---
 title: "Documents and PDFs"
-description: "Convert PDF, Word, Excel, PowerPoint, Markdown, text, HTML, RTF, and DOCX locally with structure-aware PDF-to-DOCX and verification guidance."
+description: "Convert PDF, Word, Excel, PowerPoint, Markdown, text, HTML, RTF, and DOCX locally with structure-aware conversion and verification."
 ---
 
-Mice ships a `convert_document` tool so document tasks do not fail on missing system PDF utilities or blocked package installs. The interactive terminal profile also enables the local Office stack: load the `office` skill with the `skill` tool to enable `document_render`, `document_convert` (Word, Excel, PowerPoint, and PDF formats), and `document_recalculate` for workbook formulas. Cloud Docs, Sheets, and PDFs can be read through the [Google Drive connector](/guides/connectors) after `/connect google-drive`.
+Mice ships local document tools so PDF and Office work does not fail on missing system utilities or blocked package installs. The interactive terminal profile also enables the local Office stack — load the `office` skill with the `skill` tool to enable `document_render`, `document_convert`, and `document_recalculate` for workbook formulas. Cloud Docs, Sheets, and PDFs can be read through the [Google Drive connector](/guides/connectors) after `/connect google-drive`.
 
-## Preserving structure and design
+## Convert a document
 
-Designed PDFs and Office files must not be flattened into plain text. Before converting or editing a document, inspect its structure with `document_render` and view the rendered pages/slides/sheets; note headings, paragraphs, tables, columns, bullets, images, charts, headers/footers, styles, formulas, and page layout. After conversion, render the output with `document_render` and inspect the returned images against the source pages/slides/sheets. For HTML or UI work, capture a page with `browser_screenshot` and inspect it with `read_image`. After each render inspection, the loop injects a bounded visual-feedback checkpoint (up to four per turn) asking the model to judge whether the output is good enough to finish or needs another edit/render iteration; models are told to say so plainly if the image cannot be inspected. Never claim fonts, styling, or layout are preserved from text extraction, structure counts, or filenames alone; if vision or a renderer is unavailable, state exactly what could not be visually verified.
+Ask for the outcome in the terminal:
 
-`convert_document` reports the converter engine, a DOCX structure summary (paragraphs, headings, tables, images, lists, page breaks, and detected fonts), text-coverage comparison against the source, and any layout limitation so the model can state what changed. Turn-stopping guards require rendered visual inspection for visual/design and PDF/Office/UI tasks (including delegated subagent tasks) or an explicit visual limitation statement; the `investigate` and `review` subagent roles can load `office` and call `document_render` for read-only inspection.
+```text title="Prompt"
+Convert resume.pdf to both resume.docx and resume.md. Keep the original PDF unchanged.
+```
 
-## Reading documents without changing files
+The model calls `convert_document` with explicit paths:
 
-Use `read_document` to inspect an existing PDF, DOCX, XLSX, PPTX, Markdown, TXT, HTML, or RTF file for questions and analysis. It extracts text and structure in place and never writes or converts a file. For Office documents it extracts DOCX headings/tables/lists, headers/footers/footnotes/comments, hyperlinks, metadata, and media inventory; XLSX sheet names, cells, shared/inline strings, booleans, and formulas with cached values; and PPTX slide order, slide text, and speaker notes. It also reads local `.eml` and `.mbox` email files with key headers, multipart text/HTML bodies, base64/quoted-printable decoding, and attachment names/types/sizes. Use `document_render` for visual layout and the Gmail connector (`/connect gmail`) for live mailbox search/read; no IMAP or automatic mailbox sync is included. Informational questions, reviews, and likelihood/advice requests are treated as read-only turns: Mice reminds the model not to convert, edit, write, or delete anything, blocks write/edit/conversion tools and mutating shell commands for that turn, and blocks automatic `pip`, `npm`, `pnpm`, `brew`, or `apt` package installation commands unless the user explicitly requests installation. Use `convert_document` only when the user asks to convert or create an output copy.
+```json title="convert_document.json"
+{
+  "input": "resume.pdf",
+  "output": "resume.docx",
+  "format": "docx"
+}
+```
+
+The tool returns extracted text alongside the conversion result so the model can keep working from it. A second call writes the Markdown copy. Output paths must stay inside the current workspace.
+
+## Read without changing files
+
+`read_document` inspects an existing PDF, DOCX, XLSX, PPTX, Markdown, TXT, HTML, RTF, or local EML/MBOX file in place and never writes or converts a file.
+
+- **Office documents** — DOCX headings, tables, lists, headers, footers, footnotes, comments, hyperlinks, metadata, and media inventory; XLSX sheet names, cells, shared and inline strings, booleans, and formulas with cached values; PPTX slide order, slide text, and speaker notes.
+- **Email files** — `.eml` and `.mbox` headers, multipart text and HTML bodies, base64 and quoted-printable decoding, and attachment names, types, and sizes.
+- **Read-only turns** — informational questions, reviews, and advice requests get a read-only notice: Mice blocks write, edit, conversion, and mutating shell tools for that turn and blocks automatic `pip`, `npm`, `pnpm`, `brew`, or `apt` installs unless you explicitly request them.
+
+Use `document_render` for visual layout and the Gmail connector (`/connect gmail`) for live mailbox search and read. No IMAP or automatic mailbox sync is included.
+
+## Preserve structure and design
+
+Designed PDFs and Office files must not be flattened into plain text. Before converting or editing, render the source with `document_render` and inspect the returned pages, slides, or sheets; note headings, paragraphs, tables, columns, bullets, images, charts, headers, footers, styles, formulas, and page layout. After conversion, render the output and compare it against the source pages.
+
+After each render inspection, the loop injects a bounded visual-feedback checkpoint (up to four per turn) asking the model to judge whether the output is good enough to finish or needs another edit and render iteration. Models are told to state plainly when an image cannot be inspected. Never accept a claim that fonts, styling, or layout are preserved based only on text extraction, structure counts, or filenames — if vision or a renderer is unavailable, state exactly what could not be verified.
+
+`convert_document` reports the converter engine, a DOCX structure summary (paragraphs, headings, tables, images, lists, page breaks, and detected fonts), text-coverage comparison against the source, and any layout limitation. Turn-stopping guards require rendered visual inspection for visual, design, PDF, Office, and UI tasks (including delegated subagent tasks) or an explicit visual-limitation statement. The `investigate` and `review` subagent roles can load `office` and call `document_render` for read-only inspection.
 
 ## Supported conversions
 
@@ -23,34 +51,14 @@ Use `read_document` to inspect an existing PDF, DOCX, XLSX, PPTX, Markdown, TXT,
 | Markdown / TXT | Markdown, TXT, HTML, DOCX |
 | HTML / RTF / DOCX | TXT, Markdown, HTML, DOCX |
 
-Output paths must stay inside the current workspace.
-
-## Examples
-
-Convert a resume PDF to Markdown and Word:
-
-```text
-› Convert resume.pdf to both resume.docx and resume.md. Keep the original PDF unchanged.
-⚙ convert_document {"input":"resume.pdf","output":"resume.md","format":"md"}
-⚙ convert_document {"input":"resume.pdf","output":"resume.docx","format":"docx"}
-```
-
-Rewrite a resume from its extracted content:
-
-```text
-› Read resume.pdf and create an updated Markdown resume at updated-resume.md. Preserve all real facts and dates.
-```
-
-The tool returns the extracted text with the conversion result so the model can work from it directly. See [Tools](/reference/tools) for the full argument shape.
-
 ## How extraction works locally
 
-- **PDF-to-DOCX order:** `pdf2docx` Python module if installed (strongest paragraph/table/image reconstruction), then LibreOffice Writer PDF import (`writer_pdf_import`) when `soffice`/LibreOffice is installed (or `MICE_SOFFICE_BIN` is set), then macOS PDFKit styled HTML (`/usr/bin/swift` + `textutil`) preserving fonts/sizes/bold/italic, then plain-text fallback.
-- **PDF text extraction on macOS** uses PDFKit through `/usr/bin/swift` (no package install); fallbacks try `pdftotext` and Python `pypdf`/`PyPDF2` if present.
-- **DOCX output** uses `textutil` on macOS or `pandoc` where available; converting an existing DOCX to another DOCX path copies the file so structure and styles survive.
-- **Plain Markdown/TXT/HTML** conversion is implemented in Node with no external binaries.
-- **No automatic installs or downloads.** Mice never installs `pdf2docx`, LibreOffice, or Python packages. For layout-rich PDF-to-Word work, install `pdf2docx` or LibreOffice locally if you want full layout/table/image reconstruction; otherwise Mice uses the styled-text fallback and tells you its limits.
+- **PDF-to-DOCX order** — `pdf2docx` Python module if installed, then LibreOffice Writer PDF import when `soffice`/LibreOffice is installed (or `MICE_SOFFICE_BIN` is set), then macOS PDFKit styled HTML via `/usr/bin/swift` and `textutil` preserving fonts, sizes, bold, and italic, then a plain-text fallback.
+- **PDF text extraction** — on macOS, PDFKit through `/usr/bin/swift` with no package install; fallbacks try `pdftotext` and Python `pypdf`/`PyPDF2` if present.
+- **DOCX output** — `textutil` on macOS or `pandoc` where available; converting an existing DOCX to another DOCX path copies the file so structure and styles survive.
+- **Plain Markdown, TXT, and HTML** — implemented in Node with no external binaries.
+- **No automatic installs or downloads.** Mice never installs `pdf2docx`, LibreOffice, or Python packages. For layout-rich PDF-to-Word work, install `pdf2docx` or LibreOffice locally to get full layout reconstruction; otherwise Mice uses the styled-text fallback and reports its limits.
 
 ## Notes
 
-PDF files store positioned glyphs rather than semantic document structure, so every PDF-to-Word path reconstructs structure by heuristics. PDF text extraction can carry line breaks from the PDF layout (for example headings split across lines or multi-column contact headers); the model should clean up layout while rewriting, keep originals unless asked to overwrite, and render-verify the result.
+PDF files store positioned glyphs rather than semantic structure, so every PDF-to-Word path reconstructs structure heuristically. PDF text extraction can carry line breaks from the layout (for example headings split across lines or multi-column contact headers). The model should clean up layout while rewriting, keep originals unless asked to overwrite, and render-verify the result. See [Tools reference](/reference/tools) for the full argument shape.

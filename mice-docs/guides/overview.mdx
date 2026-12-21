@@ -5,23 +5,23 @@ description: "Topic-oriented walkthroughs for the Mice terminal, tools, memory, 
 
 Each guide is self-contained and focused on one part of the harness.
 
-| Guide | Read it when you want to… |
-| --- | --- |
-| [The Mice terminal](/guides/terminal) | Understand the streaming REPL, status lines, slash commands, and one-shot mode |
-| [Subagents](/guides/subagents) | Run parallel role-based child agents, check tool allowlists and playbooks, and collect completion notices |
-| [Small-model tuning and benchmarks](/guides/small-model-tuning) | Use shared `repo_map` with project checks, edit/test feedback, coding playbook and `swe-coding` skill, and measure before running external benchmarks |
-| [Automations](/guides/automations) | Set up durable scheduled tasks through chat and connect them to tools |
-| [Models and Ollama](/guides/models) | Switch models, inspect profiles, control thinking, and tune context |
-| [Connectors and tools](/guides/connectors) | Connect GitHub, Slack, Notion, Google Workspace, and other remote tools with `/connect`; use the local Office/PDF stack |
-| [Tools](/guides/tools) | Know what the model can call and how tool output is bounded |
-| [Memory and skills](/guides/memory) | Save facts, recall them across sessions, consolidate episodes, and use `/learn` |
-| [Documents and PDFs](/guides/documents) | Convert resumes, reports, PDFs, Markdown, HTML, and DOCX locally |
-| [Web search](/guides/search) | Configure search engines, SearXNG, and fallback behavior |
-| [Sessions and traces](/guides/sessions) | Resume sessions, export traces, and inspect structured spans |
-| [MCP and plugins](/guides/mcp-and-plugins) | Register MCP servers by pasting config and toggle plugin rows |
-| [Permissions](/guides/permissions) | Control read/write access, approvals, and loop guardrails |
-| [Evals and traces](/guides/evals-and-traces) | Run model evals, compare baselines, and gate regressions |
-| [Benchmarks](/guides/benchmarks) | Map the Trust Me Bro Benchmark evaluations and diagrams to Mice harness diagnostics |
+<LinkGroup cols={2}>
+<Link title="Subagents" href="/guides/subagents">Run parallel role-based child agents, inspect tool allowlists and playbooks, and collect completion notices.</Link>
+<Link title="The Mice terminal" href="/guides/terminal">Streaming REPL, status lines, slash commands, task modes, and one-shot mode.</Link>
+<Link title="Automations" href="/guides/automations">Set up durable scheduled tasks through chat and deliver them to the right session.</Link>
+<Link title="Small-model tuning" href="/guides/small-model-tuning">Use `repo_map`, edit and test feedback, the coding playbook, and `swe-coding`.</Link>
+<Link title="Models and Ollama" href="/guides/models">Switch models, inspect profiles, control thinking, and tune context.</Link>
+<Link title="Connectors and tools" href="/guides/connectors">Connect GitHub, Slack, Notion, Google Workspace, and other remote tools with `/connect`; use the local Office stack.</Link>
+<Link title="Tools" href="/guides/tools">Know what the model can call, its argument shapes, and how output is bounded.</Link>
+<Link title="Memory and skills" href="/guides/memory">Save facts, recall them across sessions, consolidate episodes, and use `/learn`.</Link>
+<Link title="Documents and PDFs" href="/guides/documents">Read, convert, and visually verify PDF, Word, Excel, and PowerPoint files locally.</Link>
+<Link title="Web search" href="/guides/search">Configure search engines, SearXNG, fallback behavior, and citation checks.</Link>
+<Link title="Sessions and traces" href="/guides/sessions">Resume sessions, export traces, and inspect structured spans.</Link>
+<Link title="MCP and plugins" href="/guides/mcp-and-plugins">Register MCP servers from pasted config and toggle plugin rows.</Link>
+<Link title="Permissions" href="/guides/permissions">Control read and write access, approvals, and loop guardrails.</Link>
+<Link title="Evals and traces" href="/guides/evals-and-traces">Run model evals, compare baselines, and gate regressions.</Link>
+<Link title="Benchmarks" href="/guides/benchmarks">Measure models locally, record reproducible results, and prepare external benchmark runs.</Link>
+</LinkGroup>
 
 <Note>
   Plain chat is autonomous: the model decides whether a tool is needed. Nothing in the default mode forces a tool call, and `/task` is only an optional narrowing switch.

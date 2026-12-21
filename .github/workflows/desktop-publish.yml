@@ -6,36 +6,36 @@ on:
   workflow_dispatch:
     inputs:
       package_run_id:
-        description: '打包运行 ID：填写成功的 Package Desktop run ID；发布环境和 release ID 沿用原包'
+        description: 'Package run ID: enter a successful Package Desktop run ID; deployment environment and release ID are inherited from that package'
         type: string
         required: true
       publish_stable:
-        description: '发布到 stable（正式版）自动更新渠道'
+        description: 'Publish to the stable auto-update channel'
         type: boolean
         default: false
         required: true
       publish_develop:
-        description: '发布到 develop（开发版）自动更新渠道'
+        description: 'Publish to the develop auto-update channel'
         type: boolean
         default: false
         required: true
       publish_nightly:
-        description: '发布到 nightly（每日构建）自动更新渠道'
+        description: 'Publish to the nightly auto-update channel'
         type: boolean
         default: false
         required: true
       staging_percentage:
-        description: '更新灰度比例：0–100 整数，默认 100；留空沿用包内值，作用于本次勾选的自动更新渠道'
+        description: 'Rollout percentage: integer 0–100, default 100; leave blank to keep the packaged value for the selected channels'
         type: string
         required: false
         default: '100'
       upload_website:
-        description: '同时上传官网固定安装包并刷新缓存（仅 production；默认不勾选防误触）'
+        description: 'Also upload fixed installers to the website and refresh cache (production only; unchecked by default)'
         type: boolean
         default: false
         required: true
       package_run_attempt:
-        description: '打包尝试次数：留空选择最新一次，且必须成功；失败时不会回退到旧包'
+        description: 'Package attempt number: leave blank for the latest successful attempt; failures do not fall back to older packages'
         type: string
         required: false
         default: ''

@@ -4,46 +4,46 @@ on:
   workflow_dispatch:
     inputs:
       source_ref:
-        description: '打包源码：test 支持仓库内分支或 mice-v* tag；production 仅支持 master 或 mice-v* tag；源码须包含 CI 适配脚本'
+        description: 'Package source: test accepts repository branches or mice-v* tags; production accepts master or mice-v* tags only; source must include CI adapter scripts'
         type: string
         default: master
         required: true
       preset:
-        description: '打包环境：选择机器上的 test 或 production 配置；同时决定后续发布环境'
+        description: 'Package environment: choose the machine test or production profile; also selects the release environment'
         type: choice
         options: [test, production]
         default: test
         required: true
       update_channel:
-        description: '升级通道：包内渠道标记（stable、develop 或 nightly，与版本后缀无关；不自动改变用户选择或解锁 nightly）'
+        description: 'Update channel: packaged channel marker (stable, develop, or nightly; independent of the version suffix and does not change user selection or unlock nightly)'
         type: choice
         options: [stable, develop, nightly]
         default: stable
         required: true
       version_mode:
-        description: '版本模式：default 按环境自动选择（test 取 build-number，production 取 follow-mice）；follow-mice 跟随 mice 包版本号；build-number 自动追加构建编号；manual 手填'
+        description: 'Version mode: default selects by environment (build-number for test, follow-mice for production); follow-mice follows the mice package version; build-number appends a build number; manual requires a version'
         type: choice
         options: [default, follow-mice, build-number, manual]
         default: default
         required: true
       build_version:
-        description: '手动版本号：仅 manual 时填写完整版本；须为产品原版本或受支持的预发布后缀'
+        description: 'Manual version: full version for manual mode; must be the base product version or a supported prerelease suffix'
         type: string
         default: ''
         required: false
       test_release_id:
-        description: '测试 release ID：32 位小写十六进制随机前缀（非鉴权）；留空使用机器默认值，连续升级测试须保持相同值'
+        description: 'Test release ID: 32-character lowercase hex prefix (not authentication); leave blank for the machine default; keep the same value across upgrade tests'
         type: string
         default: ''
         required: false
       compression_level:
-        description: 'ZIP 压缩等级：只影响 ZIP 和自动升级下载，不影响 DMG；3 打包较快，7 压缩更强'
+        description: 'ZIP compression level: affects ZIP and auto-update downloads, not DMG; 3 is faster and 7 compresses more'
         type: choice
         options: ['3', '7']
         default: '3'
         required: true
       skip_notarization:
-        description: '跳过公证和 stapling：仅限内部调试，禁止发布到 test / production 或用于自动更新；需要发布请勿勾选'
+        description: 'Skip notarization and stapling: internal debugging only; never use for test/production releases or auto-updates'
         type: boolean
         default: false
         required: true
