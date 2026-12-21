@@ -412,6 +412,12 @@ export class TuiApp {
         interpolate: false,
         text: assemble => this.subagentRuntimeContext(assemble.session),
       })
+      inner.systemPrompt.context({
+        name: 'mice:working-memory',
+        order: inner.systemPrompt.getContextOrder('PLUGIN_CLIS') + 5,
+        interpolate: false,
+        text: assemble => this.workingMemoryContext(assemble.session),
+      })
     })
   }
 
@@ -543,6 +549,11 @@ export class TuiApp {
     return [...this.activeSubagents.values()]
       .map(item => item.name ?? item.id)
       .join(', ')
+  }
+
+  private workingMemoryContext(session: Session | undefined): string {
+    if (session === undefined || this.agent === undefined || session !== this.agent.session) return ''
+    return this.contextRam.render().trim()
   }
 
   private subagentRuntimeContext(session: Session | undefined): string {
@@ -871,13 +882,8 @@ export class TuiApp {
     this.contextRam.updateFromSession(agent.session)
     this.contextRam.setTask(pastedMcp === undefined ? text : text.replace(pastedMcp, '[pasted MCP configuration]'))
     this.contextRam.setMemory(memoryPrefix)
-    const contextPrefix = this.contextRam.render()
-    contextSpan.end('ok', { chars: contextPrefix.length })
+    contextSpan.end('ok', { chars: this.contextRam.render().length })
     try {
-      agent.inject(createUserMessage({
-        content: [{ type: 'text', text: contextPrefix }],
-        source: { kind: 'mice-context-ram', form: 'notice', summary: 'turn working memory' },
-      }))
       agent.followup(createUserMessage({
         content: [{ type: 'text', text: promptText }],
         source: { kind: 'user' },

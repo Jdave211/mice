@@ -27,7 +27,7 @@ Mice derives a profile from the model name, Ollama metadata, and host RAM:
 | --- | --- |
 | `tier` | `tiny` (<4B), `small` (4–9B), `medium` (10–25B), or `large` |
 | `category` | `coder`, `agentic`, `general`, `reasoning`, `multimodal`, or `tool-caller-extractor` |
-| `contextBudget` | Usable context capped by host memory class |
+| `contextBudget` | Usable context capped by host memory class; a 4–5B model gets 32K on a 16 GB host |
 | `toolCallMode` | `native-template`, `grammar-constrained`, or `prompted-json` |
 | `think` | Default thinking output policy |
 | `deniedTools` | Tools removed for tiny/tool-extractor or non-vision models |

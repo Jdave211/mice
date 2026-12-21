@@ -1534,7 +1534,7 @@ describe('default one-shot summarizer', () => {
       purpose: 'compaction',
     })
     const instruction = adapter.lastOptions?.messages.at(-1)?.content[0]
-    expect(instruction?.type === 'text' ? instruction.text : '').toContain('CONTEXT CHECKPOINT COMPACTION')
+    expect(instruction?.type === 'text' ? instruction.text : '').toContain('Write an internal memory checkpoint')
   })
 
   it('replays the conversation prefix and appends the instruction as the final message', async () => {
@@ -1569,18 +1569,18 @@ describe('default one-shot summarizer', () => {
     const last = messages.at(-1)?.content[0]
     const lastText = last?.type === 'text' ? last.text : ''
     expect(lastText).toMatchInlineSnapshot(`
-      "You are performing a CONTEXT CHECKPOINT COMPACTION. Create a handoff summary for another LLM that will resume the task.
+      "Write an internal memory checkpoint for continuing this SAME conversation. This is not a request to help another assistant and not a conversational reply: do not refuse and do not address the user.
 
-      Include:
-      - Current progress and key decisions made
-      - Important context, constraints, or user preferences
-      - What remains to be done (clear next steps)
-      - Any critical data, examples, or references needed to continue
+      Ground every statement in the conversation above. Never invent files, tests, commands, or results that were not observed.
 
-      Be concise, structured, and focused on helping the next LLM seamlessly continue the work.
+      Always include:
+      - The user's active request and any constraints or preferences, quoting the request when possible.
+      - What was actually inspected or changed, exact file paths, observed tool results, and decisions made.
+      - What remains to be done next, with concrete next steps and commands that were observed.
+      - Critical facts needed to continue (ids, paths, errors, dates, branch names).
 
-      - Output only the checkpoint text: do not call any tool.
-      - If the conversation contains an earlier <compacted-summary> block, preserve facts that are still true and merge newer information into this summary instead of copying it forward.
+      - If the conversation contains an earlier <compacted-summary> block, preserve facts that are still true and merge newer information; never copy stale claims forward.
+      - Output only concise plain checkpoint bullets. Do not call tools and do not add a preamble.
       "
     `)
   })

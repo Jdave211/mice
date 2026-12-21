@@ -217,6 +217,7 @@ export class ContextRam {
     const active: string[] = []
     const verified: string[] = []
     this.state.subagents = []
+    let task = ''
     let plan: string[] = []
     const calls = new Map<string, { name: string; arguments: string }>()
     for (const event of events) {
@@ -224,6 +225,9 @@ export class ContextRam {
         const content = event.data.content.filter(block => block.type === 'text').map(block => block.type === 'text' ? block.text : '').join(' ')
         if (event.data.source.kind === 'subagent-settled') {
           this.noteSubagentSettled(content)
+        } else if (event.data.source.kind === 'user' && content.trim() !== '') {
+          task = compact(content, this.budgets.task)
+          recent.push(`user: ${compact(content, 120)}`)
         } else if (content.trim() !== '') recent.push(`user: ${compact(content, 120)}`)
       } else if (event.type === 'assistant/message') {
         const content = event.data.message.content.filter(block => block.type === 'text').map(block => block.type === 'text' ? block.text : '').join(' ')
@@ -248,6 +252,7 @@ export class ContextRam {
         }
       }
     }
+    if (task !== '') this.state.task = task
     this.state.recent = boundedLines(recent.slice(-4), this.budgets.recent)
     this.state.active = boundedLines(active.slice(-6), this.budgets.active)
     if (plan.length > 0) this.state.plan = boundedLines(plan, this.budgets.plan)

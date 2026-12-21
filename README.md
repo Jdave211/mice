@@ -10,7 +10,7 @@ Mice is a local-first terminal coding agent built for Ollama-served and quantize
 
 Mice requires Node.js `^24.22.3 || >=26.13.1` and a local Ollama installation.
 
-Install the CLI globally from npm (the current release is the `0.2.3-alpha.5` prerelease, also tagged on `alpha`; use `@latest` or `@alpha` while only prerelease versions exist):
+Install the CLI globally from npm (the current release is the `0.2.3-alpha.6` prerelease, also tagged on `alpha`; use `@latest` or `@alpha` while only prerelease versions exist):
 
 ```sh
 npm install -g @mice-ai/mice@latest

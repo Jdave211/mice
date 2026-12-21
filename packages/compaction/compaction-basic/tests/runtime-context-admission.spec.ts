@@ -23,7 +23,7 @@ class CompactionAdapter extends LlmAdapter {
 
   override async *stream(options: GenerateOptions): AsyncIterable<StreamChunk> {
     const last = options.messages.at(-1)
-    const summarizing = last?.content.some(block => block.type === 'text' && block.text.includes('CONTEXT CHECKPOINT COMPACTION')) === true
+    const summarizing = last?.content.some(block => block.type === 'text' && block.text.includes('Write an internal memory checkpoint')) === true
     if (summarizing) this.summaries.push(options)
     else this.conversation.push(options)
     if (!summarizing && this.conversation.length === 1) {

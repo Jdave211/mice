@@ -146,6 +146,7 @@ describe('ContextRam', () => {
       ],
     } as never)
     const snap = ram.snapshot()
+    expect(snap.task).toBe('Fix release script')
     expect(snap.plan).toContain('[ ] Inspect')
     expect(snap.active.some(line => line.includes('bash: pnpm build'))).toBe(true)
     expect(snap.verified.some(line => line.includes('verified: bash'))).toBe(true)

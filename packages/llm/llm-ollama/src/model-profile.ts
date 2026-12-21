@@ -82,10 +82,10 @@ function categoryOf(model: string, tier: ModelSizeTier, capabilities: readonly s
   return 'general'
 }
 
-function ramContextBudget(ramGB: number, tier: ModelSizeTier): number {
+function ramContextBudget(ramGB: number, tier: ModelSizeTier, parameterBillions: number | undefined): number {
   let base = 131072
   if (ramGB <= 8) base = 8192
-  else if (ramGB <= 16) base = 16384
+  else if (ramGB <= 16) base = parameterBillions !== undefined && parameterBillions <= 5 ? 32768 : 16384
   else if (ramGB <= 24) base = 32768
   else if (ramGB <= 32) base = 49152
   else if (ramGB <= 64) base = 65536
@@ -134,7 +134,7 @@ export function deriveModelProfile(
   const reportedContext = contextWindowFromShow(show)
   const fallbackContext = options.contextWindow ?? 32768
   const rawContext = reportedContext ?? fallbackContext
-  const contextBudget = Math.max(2048, Math.min(rawContext, ramContextBudget(hardware.ramGB, sizeTier)))
+  const contextBudget = Math.max(2048, Math.min(rawContext, ramContextBudget(hardware.ramGB, sizeTier, parameterBillions)))
   const hasTools = capabilities.includes('tools')
   const hasVision = capabilities.includes('vision')
   let toolCallMode: ToolCallMode = 'prompted-json'

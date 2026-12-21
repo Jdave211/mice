@@ -297,6 +297,11 @@ function frame(
   return { type: 'end', attemptId, revision: 1, index: 0, outcome: { kind: 'abandoned' } }
 }
 
+function contextText(definition: PromptContext, session: Session): string {
+  const value = typeof definition.text === 'function' ? definition.text({ session } as never) : definition.text
+  return value ?? ''
+}
+
 function event<K extends SessionEvent['type']>(type: K, data: Extract<SessionEvent, { type: K }>['data'], extra: Record<string, unknown> = {}): SessionEvent {
   return { type, data, seq: brandNumber<SessionSeq>(1), time: 1, ...extra } as SessionEvent
 }
@@ -321,7 +326,9 @@ function textEvent(text: string): SessionEvent {
 
 describe('TuiApp', () => {
   it('prints a banner, streams a turn with tool trace, flushes, and exits cleanly', async () => {
+    const registered = new Map<string, PromptContext>()
     const h = await harness({
+      systemPrompt: (definition) => { registered.set(definition.name, definition) },
       llm: {
         listModels: async () => [],
         resolveModelInfo: async () => ({ provider: 'local', id: 'qwen3.5:4b', name: 'qwen3.5:4b', context: { contextWindow: 16384 } }),
@@ -356,9 +363,12 @@ describe('TuiApp', () => {
     await vi.waitFor(() => { expect(h.messages).toHaveLength(1) })
     expect(h.messages[0]?.content[0]?.type).toBe('text')
     expect(h.messages[0]?.content[0]?.type === 'text' ? h.messages[0].content[0].text : '').toBe('do the thing')
-    expect(h.injected).toHaveLength(1)
-    expect(h.injected[0]?.content[0]?.type === 'text' ? h.injected[0].content[0].text : '').toContain('<working_memory>')
-    expect(h.injected[0]?.source.kind).toBe('mice-context-ram')
+    expect(h.injected).toHaveLength(0)
+    const workingMemory = registered.get('mice:working-memory')
+    expect(workingMemory).toBeDefined()
+    const renderedContext = contextText(workingMemory!, h.agent.session)
+    expect(renderedContext).toContain('<working_memory>')
+    expect(renderedContext).toContain('task: do the thing')
     await vi.waitFor(() => { expect(h.text()).toContain('Hello world') })
     await vi.waitFor(() => { expect(h.text()).toContain('⚙ mice · read a.txt') })
     await vi.waitFor(() => { expect(h.text()).toContain('✓ mice · read file contents') })
@@ -531,12 +541,12 @@ describe('TuiApp', () => {
   })
 
   it('keeps active and completed subagent results in the runtime context', async () => {
-    let registered: PromptContext | undefined
+    const registered = new Map<string, PromptContext>()
     const h = await harness({
-      systemPrompt: (definition) => { registered = definition },
+      systemPrompt: (definition) => { registered.set(definition.name, definition) },
     })
-    await vi.waitFor(() => { expect(registered).toBeDefined() })
-    const definition = registered!
+    await vi.waitFor(() => { expect(registered.has('mice:subagent-findings')).toBe(true) })
+    const definition = registered.get('mice:subagent-findings')!
     expect(definition.name).toBe('mice:subagent-findings')
     expect(definition.order).toBe(1010)
     expect(definition.interpolate).toBe(false)
@@ -1291,14 +1301,17 @@ describe('TuiApp', () => {
       })),
       consolidate: vi.fn(async () => ({ ran: false, episodes: 0, added: 0, updated: 0, pruned: 0, usedSummaryModel: false, reason: 'no-pending-episodes' })),
     }
-    const h = await harness({ memory })
+    const registered = new Map<string, PromptContext>()
+    const h = await harness({ memory, systemPrompt: (definition) => { registered.set(definition.name, definition) } })
     const plain = (): string => h.text().replace(/\x1b\[[0-9;?]*[A-Za-z]/gu, '')
     h.input.type('which package manager do I prefer?')
     await vi.waitFor(() => { expect(plain()).toContain('↺ recalled saved memory') })
     await vi.waitFor(() => { expect(h.messages).toHaveLength(1) })
     expect(h.messages[0]?.content[0]?.type === 'text' ? h.messages[0].content[0].text : '').toBe('which package manager do I prefer?')
-    const content = h.injected[0]?.content[0]
-    expect(content?.type === 'text' ? content.text : '').toContain('Prefers pnpm')
+    expect(h.injected).toHaveLength(0)
+    const workingMemory = registered.get('mice:working-memory')
+    expect(workingMemory).toBeDefined()
+    expect(contextText(workingMemory!, h.agent.session)).toContain('Prefers pnpm')
     h.input.type('/remember Prefers pnpm')
     await vi.waitFor(() => { expect(plain()).toContain('✓ remembered #7: Prefers pnpm') })
     expect(memory.save).toHaveBeenCalledWith({ kind: 'profile', scope: 'user', text: 'Prefers pnpm' })
