@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-local",
   "description": "Mice local-model profile bundle: lean toolset, serial tool calls, tight context budgets, and native Ollama routing",
-  "version": "0.2.3-alpha.4",
+  "version": "0.2.3-alpha.7",
   "publishConfig": {
     "access": "public"
   },

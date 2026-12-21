@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-host-directory-picker-native",
   "description": "Native-OS-chooser backend of the directory-picker seam for the Mice web GUI host",
-  "version": "0.2.3-alpha.4",
+  "version": "0.2.3-alpha.7",
   "publishConfig": {
     "access": "public"
   },

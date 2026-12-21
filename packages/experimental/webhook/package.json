@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-webhook",
   "description": "Fire-and-forget webhook rule runtime that creates Workspace-backed Mice Sessions",
-  "version": "0.2.3-alpha.4",
+  "version": "0.2.3-alpha.7",
   "publishConfig": {
     "access": "public"
   },

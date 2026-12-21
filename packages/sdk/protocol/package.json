@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-sdk-protocol",
   "description": "Shared wire protocol for the Mice SDK runtime: the newline-delimited JSON-RPC stdio transport and the named request, result, and notification types spoken between the runtime server and SDK clients",
-  "version": "0.2.3-alpha.4",
+  "version": "0.2.3-alpha.7",
   "publishConfig": {
     "access": "public"
   },

@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-tool-fs",
   "description": "Model-facing filesystem tools (read, write, edit) over the Mice filesystem seam (ctx.fs)",
-  "version": "0.2.3-alpha.4",
+  "version": "0.2.3-alpha.7",
   "publishConfig": {
     "access": "public"
   },

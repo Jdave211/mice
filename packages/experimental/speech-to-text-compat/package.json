@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-speech-to-text-compat",
   "description": "Mice speech recognition through the /v1/tools/asr API, authenticated by the Mice account or API key",
-  "version": "0.2.3-alpha.4",
+  "version": "0.2.3-alpha.7",
   "publishConfig": {
     "access": "public"
   },

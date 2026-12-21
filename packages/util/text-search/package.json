@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-util-text-search",
   "description": "Multilingual fuzzy filtering for in-memory search lists",
-  "version": "0.2.3-alpha.4",
+  "version": "0.2.3-alpha.7",
   "publishConfig": {
     "access": "public"
   },

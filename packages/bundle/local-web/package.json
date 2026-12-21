@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-local-web",
   "description": "Mice small-model Web preset bundle: local agent preset layered over the web host",
-  "version": "0.2.3-alpha.4",
+  "version": "0.2.3-alpha.7",
   "publishConfig": {
     "access": "public"
   },
