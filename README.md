@@ -2,7 +2,7 @@
 
 ![Mice pixel mouse logo](packages/bundle/local-tui/assets/mice-logo.png)
 
-Mice is a local-first terminal coding agent and harness for local models. It runs a complete agent loop — tools, parallel role-based subagents, approvals, memory, browser automation, MCP servers, plugins, background jobs, and persisted sessions — with small context budgets and lean serial tool schemas designed for 2B–12B local models.
+Mice is a local-first coding harness for local models. It runs a complete terminal coding agent loop with workspace file and shell tools, code search, parallel role-based subagents, durable memory, MCP servers, plugins, background jobs, and persisted sessions, with small context budgets and lean serial tool schemas designed for 2B–12B local models.
 
 ## Install
 

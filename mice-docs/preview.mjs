@@ -577,7 +577,7 @@ function footerHtml(activePage) {
   const version = docs.version ?? ''
   return `<footer class="site-footer"><div class="wrap">
     <div class="footer-grid">
-      <div class="footer-col footer-brand"><div class="brand"><img class="brand-mark" src="/logo/mice-logo.png" alt="Mice logo"><span class="brand-word">mice</span><span class="brand-sub">-docs</span></div><p>A local-first coding agent harness for local models.</p><div class="footer-status"><span class="footer-dot" aria-hidden="true"></span>${escapeHtml(version)} · MIT License</div></div>
+      <div class="footer-col footer-brand"><div class="brand"><img class="brand-mark" src="/logo/mice-logo.png" alt="Mice logo"><span class="brand-word">mice</span><span class="brand-sub">-docs</span></div><p>A local-first coding harness for local models.</p><div class="footer-status"><span class="footer-dot" aria-hidden="true"></span>${escapeHtml(version)} · MIT License</div></div>
       <div class="footer-col"><h4>start</h4>${start.map(link).join('')}</div>
       <div class="footer-col"><h4>guides</h4>${guides.slice(0, 6).map(link).join('')}</div>
       <div class="footer-col"><h4>reference</h4>${reference.slice(0, 5).map(link).join('')}</div>
