@@ -37,6 +37,26 @@ A useful local record includes the model tag, hardware details (RAM and GPU or u
 
 The [Small-model tuning](/guides/small-model-tuning) guide describes the repository map, edit feedback, test feedback, coding playbook, skills, and subagent playbooks that these measurements exercise.
 
+## OpenBench harness comparison
+
+The open-source [OpenBench](https://github.com/minghinmatthewlam/openbench) runner (`legacy` local runner, commit `db19345`) ran the same six core tasks on `qwen3.5:4b` through local Ollama with Mice and the unmodified upstream base harness at `0.2.3-alpha.4`. Each cell used a fresh disposable workspace, one trial, a 360-second timeout, a 32768-token context window, and `danger-full-access`; OpenBench's task `checker.sh` decided success. This is a small matched subset on one machine, not a statistically powered leaderboard and not a SWE-bench or Terminal-Bench result.
+
+![Bar charts comparing Mice and the upstream base harness on six OpenBench tasks with qwen3.5:4b](/assets/benchmarks/openbench-qwen3.5-4b.svg)
+
+| Task | Mice | Mice time | Base harness | Base time |
+| --- | --- | --- | --- | --- |
+| `make-it-run` | 100% · PASS | 39s | 100% · PASS | 108s |
+| `fix-failing-test` | 100% · PASS | 24s | 100% · PASS | 111s |
+| `misleading-error` | 100% · PASS | 30s | 100% · PASS | 207s |
+| `build-a-cli` | 100% · PASS | 50s | 100% · PASS | 270s |
+| `add-feature` | 30% · TIMEOUT | 360s | 70% · TIMEOUT | 360s |
+| `make-ci-green` | 100% · PASS | 250s | 100% · PASS | 203s |
+| **Solved** | **5/6** | | **5/6** | |
+| **Mean score** | **88%** | | **95%** | |
+| **Mean time, solved tasks** | **79s** | | **180s** | |
+
+Tokens and cost were not metered because both harnesses talked directly to local Ollama. Raw sanitized results: [openbench-qwen3.5-4b-summary.json](/assets/benchmarks/openbench-qwen3.5-4b-summary.json).
+
 ## External benchmarks
 
 Real external benchmark claims require the official harness and its environment — for example SWE-bench with its Docker evaluation harness or Terminal-Bench with the Harbor runner. Mice does not bundle those datasets or runtime.

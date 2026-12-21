@@ -1,0 +1,127 @@
+{
+  "benchmark": "OpenBench core subset",
+  "runner_commit": "db19345",
+  "model": "qwen3.5:4b",
+  "context_window": 32768,
+  "timeout_s": 360,
+  "trials": 1,
+  "permission_mode": "danger-full-access",
+  "tasks": [
+    {
+      "task": "make-it-run",
+      "mice": {
+        "success": true,
+        "score": 1.0,
+        "wall_time_s": 38.96,
+        "error": null,
+        "outcome": "solved"
+      },
+      "base_harness": {
+        "success": true,
+        "score": 1.0,
+        "wall_time_s": 107.89,
+        "error": null,
+        "outcome": "solved"
+      }
+    },
+    {
+      "task": "fix-failing-test",
+      "mice": {
+        "success": true,
+        "score": 1.0,
+        "wall_time_s": 24.07,
+        "error": null,
+        "outcome": "solved"
+      },
+      "base_harness": {
+        "success": true,
+        "score": 1.0,
+        "wall_time_s": 110.53,
+        "error": null,
+        "outcome": "solved"
+      }
+    },
+    {
+      "task": "misleading-error",
+      "mice": {
+        "success": true,
+        "score": 1.0,
+        "wall_time_s": 30.48,
+        "error": null,
+        "outcome": "solved"
+      },
+      "base_harness": {
+        "success": true,
+        "score": 1.0,
+        "wall_time_s": 206.88,
+        "error": null,
+        "outcome": "solved"
+      }
+    },
+    {
+      "task": "build-a-cli",
+      "mice": {
+        "success": true,
+        "score": 1.0,
+        "wall_time_s": 50.14,
+        "error": null,
+        "outcome": "solved"
+      },
+      "base_harness": {
+        "success": true,
+        "score": 1.0,
+        "wall_time_s": 269.52,
+        "error": null,
+        "outcome": "solved"
+      }
+    },
+    {
+      "task": "add-feature",
+      "mice": {
+        "success": false,
+        "score": 0.3,
+        "wall_time_s": 360.02,
+        "error": "timeout after 360s",
+        "outcome": "timeout"
+      },
+      "base_harness": {
+        "success": false,
+        "score": 0.7,
+        "wall_time_s": 360.01,
+        "error": "timeout after 360s",
+        "outcome": "timeout"
+      }
+    },
+    {
+      "task": "make-ci-green",
+      "mice": {
+        "success": true,
+        "score": 1.0,
+        "wall_time_s": 249.78,
+        "error": null,
+        "outcome": "solved"
+      },
+      "base_harness": {
+        "success": true,
+        "score": 1.0,
+        "wall_time_s": 202.86,
+        "error": null,
+        "outcome": "solved"
+      }
+    }
+  ],
+  "Mice": {
+    "solved": 5,
+    "tasks": 6,
+    "mean_score": 0.8833,
+    "mean_solved_wall_s": 78.69,
+    "mean_all_wall_s": 125.57
+  },
+  "Base harness": {
+    "solved": 5,
+    "tasks": 6,
+    "mean_score": 0.95,
+    "mean_solved_wall_s": 179.54,
+    "mean_all_wall_s": 209.62
+  }
+}

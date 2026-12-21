@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 980" width="1180" height="980" role="img" aria-labelledby="ob-title ob-desc">
+<style>
+  .title { font: 600 22px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #ededed; }
+  .sub { font: 400 12.5px "Geist Mono", ui-monospace, Menlo, monospace; fill: #a1a1a1; }
+  .h2 { font: 600 13px Inter, -apple-system, sans-serif; fill: #ededed; }
+  .task { font: 500 12.5px "Geist Mono", ui-monospace, Menlo, monospace; fill: #e6d5bd; }
+  .val { font: 600 11.5px "Geist Mono", ui-monospace, Menlo, monospace; fill: #ededed; }
+  .val-muted { font: 400 11px "Geist Mono", ui-monospace, Menlo, monospace; fill: #8f8a84; }
+  .card-label { font: 500 10.5px "Geist Mono", ui-monospace, Menlo, monospace; fill: #8f8a84; letter-spacing: .08em; }
+  .card-num { font: 600 22px Inter, -apple-system, sans-serif; fill: #ededed; }
+  .card-num-accent { font: 600 22px Inter, -apple-system, sans-serif; fill: #e08a4f; }
+  .card-note { font: 400 11px "Geist Mono", ui-monospace, Menlo, monospace; fill: #a1a1a1; }
+  .foot { font: 400 10.5px "Geist Mono", ui-monospace, Menlo, monospace; fill: #8f8a84; }
+  .axis { stroke: #303030; stroke-width: 1; }
+  .track { fill: #1a1a1a; }
+  .grid { stroke: #242424; stroke-width: 1; stroke-dasharray: 2 4; }
+</style>
+<rect x="1" y="1" width="1178" height="978" rx="16" fill="#0f0f0f" stroke="#2a2a2a"/>
+<text id="ob-title" class="title" x="34" y="42">OpenBench harness comparison · qwen3.5:4b</text>
+<text class="sub" x="34" y="64">Same local model, same 6 core tasks · 1 trial per cell · 360s timeout · OpenBench task checkers</text>
+<g transform="translate(34,84)">
+  <rect x="0" y="0" width="10" height="10" rx="2" fill="#e08a4f"/><text class="val" x="16" y="9">Mice 0.2.3-alpha.7</text>
+  <rect x="218" y="0" width="10" height="10" rx="2" fill="#c9b79c"/><text class="val" x="234" y="9">Base harness 0.2.3-alpha.4 (upstream, same Ollama route)</text>
+</g>
+
+<text class="h2" x="34" y="130">Task score (checker-graded; partial credit where the task offers it)</text>
+<text class="val-muted" x="1146" y="130" text-anchor="end">0% → 100%</text>
+<text class="task" x="34" y="164">make-it-run</text>
+<line x1="190.0" y1="136" x2="190.0" y2="187" class="axis" opacity="0.35"/>
+<line x1="390.0" y1="136" x2="390.0" y2="187" class="axis" opacity="0.35"/>
+<line x1="590.0" y1="136" x2="590.0" y2="187" class="axis" opacity="0.35"/>
+<line x1="790.0" y1="136" x2="790.0" y2="187" class="axis" opacity="0.35"/>
+<line x1="990.0" y1="136" x2="990.0" y2="187" class="axis" opacity="0.35"/>
+<rect class="track" x="190" y="142" width="800" height="17" rx="4"/>
+<rect x="190" y="142" width="800.0" height="17" rx="4" fill="#e08a4f" opacity="1"/>
+<text class="val" x="1000" y="154.5">100% · PASS · 39s</text>
+<rect class="track" x="190" y="164" width="800" height="17" rx="4"/>
+<rect x="190" y="164" width="800.0" height="17" rx="4" fill="#c9b79c" opacity="1"/>
+<text class="val" x="1000" y="176.5">100% · PASS · 108s</text>
+<line x1="34" y1="189" x2="1146" y2="189" class="grid"/>
+<text class="task" x="34" y="222">fix-failing-test</text>
+<line x1="190.0" y1="194" x2="190.0" y2="245" class="axis" opacity="0.35"/>
+<line x1="390.0" y1="194" x2="390.0" y2="245" class="axis" opacity="0.35"/>
+<line x1="590.0" y1="194" x2="590.0" y2="245" class="axis" opacity="0.35"/>
+<line x1="790.0" y1="194" x2="790.0" y2="245" class="axis" opacity="0.35"/>
+<line x1="990.0" y1="194" x2="990.0" y2="245" class="axis" opacity="0.35"/>
+<rect class="track" x="190" y="200" width="800" height="17" rx="4"/>
+<rect x="190" y="200" width="800.0" height="17" rx="4" fill="#e08a4f" opacity="1"/>
+<text class="val" x="1000" y="212.5">100% · PASS · 24s</text>
+<rect class="track" x="190" y="222" width="800" height="17" rx="4"/>
+<rect x="190" y="222" width="800.0" height="17" rx="4" fill="#c9b79c" opacity="1"/>
+<text class="val" x="1000" y="234.5">100% · PASS · 111s</text>
+<line x1="34" y1="247" x2="1146" y2="247" class="grid"/>
+<text class="task" x="34" y="280">misleading-error</text>
+<line x1="190.0" y1="252" x2="190.0" y2="303" class="axis" opacity="0.35"/>
+<line x1="390.0" y1="252" x2="390.0" y2="303" class="axis" opacity="0.35"/>
+<line x1="590.0" y1="252" x2="590.0" y2="303" class="axis" opacity="0.35"/>
+<line x1="790.0" y1="252" x2="790.0" y2="303" class="axis" opacity="0.35"/>
+<line x1="990.0" y1="252" x2="990.0" y2="303" class="axis" opacity="0.35"/>
+<rect class="track" x="190" y="258" width="800" height="17" rx="4"/>
+<rect x="190" y="258" width="800.0" height="17" rx="4" fill="#e08a4f" opacity="1"/>
+<text class="val" x="1000" y="270.5">100% · PASS · 30s</text>
+<rect class="track" x="190" y="280" width="800" height="17" rx="4"/>
+<rect x="190" y="280" width="800.0" height="17" rx="4" fill="#c9b79c" opacity="1"/>
+<text class="val" x="1000" y="292.5">100% · PASS · 207s</text>
+<line x1="34" y1="305" x2="1146" y2="305" class="grid"/>
+<text class="task" x="34" y="338">build-a-cli</text>
+<line x1="190.0" y1="310" x2="190.0" y2="361" class="axis" opacity="0.35"/>
+<line x1="390.0" y1="310" x2="390.0" y2="361" class="axis" opacity="0.35"/>
+<line x1="590.0" y1="310" x2="590.0" y2="361" class="axis" opacity="0.35"/>
+<line x1="790.0" y1="310" x2="790.0" y2="361" class="axis" opacity="0.35"/>
+<line x1="990.0" y1="310" x2="990.0" y2="361" class="axis" opacity="0.35"/>
+<rect class="track" x="190" y="316" width="800" height="17" rx="4"/>
+<rect x="190" y="316" width="800.0" height="17" rx="4" fill="#e08a4f" opacity="1"/>
+<text class="val" x="1000" y="328.5">100% · PASS · 50s</text>
+<rect class="track" x="190" y="338" width="800" height="17" rx="4"/>
+<rect x="190" y="338" width="800.0" height="17" rx="4" fill="#c9b79c" opacity="1"/>
+<text class="val" x="1000" y="350.5">100% · PASS · 270s</text>
+<line x1="34" y1="363" x2="1146" y2="363" class="grid"/>
+<text class="task" x="34" y="396">add-feature</text>
+<line x1="190.0" y1="368" x2="190.0" y2="419" class="axis" opacity="0.35"/>
+<line x1="390.0" y1="368" x2="390.0" y2="419" class="axis" opacity="0.35"/>
+<line x1="590.0" y1="368" x2="590.0" y2="419" class="axis" opacity="0.35"/>
+<line x1="790.0" y1="368" x2="790.0" y2="419" class="axis" opacity="0.35"/>
+<line x1="990.0" y1="368" x2="990.0" y2="419" class="axis" opacity="0.35"/>
+<rect class="track" x="190" y="374" width="800" height="17" rx="4"/>
+<rect x="190" y="374" width="240.0" height="17" rx="4" fill="#e08a4f" opacity="1"/>
+<text class="val" x="1000" y="386.5">30% · FAIL · TIMEOUT</text>
+<rect class="track" x="190" y="396" width="800" height="17" rx="4"/>
+<rect x="190" y="396" width="560.0" height="17" rx="4" fill="#c9b79c" opacity="1"/>
+<text class="val" x="1000" y="408.5">70% · TIMEOUT · TIMEOUT</text>
+<line x1="34" y1="421" x2="1146" y2="421" class="grid"/>
+<text class="task" x="34" y="454">make-ci-green</text>
+<line x1="190.0" y1="426" x2="190.0" y2="477" class="axis" opacity="0.35"/>
+<line x1="390.0" y1="426" x2="390.0" y2="477" class="axis" opacity="0.35"/>
+<line x1="590.0" y1="426" x2="590.0" y2="477" class="axis" opacity="0.35"/>
+<line x1="790.0" y1="426" x2="790.0" y2="477" class="axis" opacity="0.35"/>
+<line x1="990.0" y1="426" x2="990.0" y2="477" class="axis" opacity="0.35"/>
+<rect class="track" x="190" y="432" width="800" height="17" rx="4"/>
+<rect x="190" y="432" width="800.0" height="17" rx="4" fill="#e08a4f" opacity="1"/>
+<text class="val" x="1000" y="444.5">100% · PASS · 250s</text>
+<rect class="track" x="190" y="454" width="800" height="17" rx="4"/>
+<rect x="190" y="454" width="800.0" height="17" rx="4" fill="#c9b79c" opacity="1"/>
+<text class="val" x="1000" y="466.5">100% · PASS · 203s</text>
+<text class="h2" x="34" y="520">Wall time per cell (seconds, includes model inference and tool loop)</text>
+<text class="val-muted" x="1146" y="520" text-anchor="end">lower is better</text>
+<line x1="190.0" y1="526" x2="190.0" y2="804" class="grid"/>
+<text class="val-muted" x="190.0" y="818" text-anchor="middle">0s</text>
+<line x1="290.0" y1="526" x2="290.0" y2="804" class="grid"/>
+<line x1="390.0" y1="526" x2="390.0" y2="804" class="grid"/>
+<text class="val-muted" x="390.0" y="818" text-anchor="middle">120s</text>
+<line x1="490.0" y1="526" x2="490.0" y2="804" class="grid"/>
+<line x1="590.0" y1="526" x2="590.0" y2="804" class="grid"/>
+<text class="val-muted" x="590.0" y="818" text-anchor="middle">240s</text>
+<line x1="690.0" y1="526" x2="690.0" y2="804" class="grid"/>
+<line x1="790.0" y1="526" x2="790.0" y2="804" class="grid"/>
+<text class="val-muted" x="790.0" y="818" text-anchor="middle">360s</text>
+<line x1="890.0" y1="526" x2="890.0" y2="804" class="grid"/>
+<line x1="990.0" y1="526" x2="990.0" y2="804" class="grid"/>
+<text class="val-muted" x="990.0" y="818" text-anchor="middle">480s</text>
+<text class="task" x="34" y="552">make-it-run</text>
+<rect class="track" x="190" y="532" width="800" height="15" rx="4"/>
+<rect x="190" y="532" width="64.9" height="15" rx="4" fill="#e08a4f" opacity="1"/>
+<text class="val" x="261.9" y="543.5">39s</text>
+<rect class="track" x="190" y="551" width="800" height="15" rx="4"/>
+<rect x="190" y="551" width="179.8" height="15" rx="4" fill="#c9b79c" opacity="1"/>
+<text class="val" x="376.8" y="562.5">108s</text>
+<text class="task" x="34" y="598">fix-failing-test</text>
+<rect class="track" x="190" y="578" width="800" height="15" rx="4"/>
+<rect x="190" y="578" width="40.1" height="15" rx="4" fill="#e08a4f" opacity="1"/>
+<text class="val" x="237.1" y="589.5">24s</text>
+<rect class="track" x="190" y="597" width="800" height="15" rx="4"/>
+<rect x="190" y="597" width="184.2" height="15" rx="4" fill="#c9b79c" opacity="1"/>
+<text class="val" x="381.2" y="608.5">111s</text>
+<text class="task" x="34" y="644">misleading-error</text>
+<rect class="track" x="190" y="624" width="800" height="15" rx="4"/>
+<rect x="190" y="624" width="50.8" height="15" rx="4" fill="#e08a4f" opacity="1"/>
+<text class="val" x="247.8" y="635.5">30s</text>
+<rect class="track" x="190" y="643" width="800" height="15" rx="4"/>
+<rect x="190" y="643" width="344.8" height="15" rx="4" fill="#c9b79c" opacity="1"/>
+<text class="val" x="541.8" y="654.5">207s</text>
+<text class="task" x="34" y="690">build-a-cli</text>
+<rect class="track" x="190" y="670" width="800" height="15" rx="4"/>
+<rect x="190" y="670" width="83.6" height="15" rx="4" fill="#e08a4f" opacity="1"/>
+<text class="val" x="280.6" y="681.5">50s</text>
+<rect class="track" x="190" y="689" width="800" height="15" rx="4"/>
+<rect x="190" y="689" width="449.2" height="15" rx="4" fill="#c9b79c" opacity="1"/>
+<text class="val" x="646.2" y="700.5">270s</text>
+<text class="task" x="34" y="736">add-feature</text>
+<rect class="track" x="190" y="716" width="800" height="15" rx="4"/>
+<rect x="190" y="716" width="600.0" height="15" rx="4" fill="#e08a4f" opacity="0.75"/>
+<text class="val" x="797.0" y="727.5">TIMEOUT</text>
+<rect class="track" x="190" y="735" width="800" height="15" rx="4"/>
+<rect x="190" y="735" width="600.0" height="15" rx="4" fill="#8a4a45" opacity="0.75"/>
+<text class="val" x="797.0" y="746.5">TIMEOUT</text>
+<text class="task" x="34" y="782">make-ci-green</text>
+<rect class="track" x="190" y="762" width="800" height="15" rx="4"/>
+<rect x="190" y="762" width="416.3" height="15" rx="4" fill="#e08a4f" opacity="1"/>
+<text class="val" x="613.3" y="773.5">250s</text>
+<rect class="track" x="190" y="781" width="800" height="15" rx="4"/>
+<rect x="190" y="781" width="338.1" height="15" rx="4" fill="#c9b79c" opacity="1"/>
+<text class="val" x="535.1" y="792.5">203s</text>
+<rect x="34.0" y="842" width="269.0" height="78" rx="10" fill="#151515" stroke="#292929"/>
+<text class="card-label" x="48.0" y="864">TASKS SOLVED</text>
+<text class="card-num-accent" x="48.0" y="890">5/6</text>
+<text class="card-note" x="48.0" y="908">Base harness: 5/6</text>
+<rect x="315.0" y="842" width="269.0" height="78" rx="10" fill="#151515" stroke="#292929"/>
+<text class="card-label" x="329.0" y="864">MEAN SCORE</text>
+<text class="card-num" x="329.0" y="890">88%</text>
+<text class="card-note" x="329.0" y="908">Base harness: 95%</text>
+<rect x="596.0" y="842" width="269.0" height="78" rx="10" fill="#151515" stroke="#292929"/>
+<text class="card-label" x="610.0" y="864">MEAN TIME · SOLVED</text>
+<text class="card-num" x="610.0" y="890">79s</text>
+<text class="card-note" x="610.0" y="908">Base harness: 180s</text>
+<rect x="877.0" y="842" width="269.0" height="78" rx="10" fill="#151515" stroke="#292929"/>
+<text class="card-label" x="891.0" y="864">MEAN TIME · ALL CELLS</text>
+<text class="card-num" x="891.0" y="890">126s</text>
+<text class="card-note" x="891.0" y="908">Base harness: 210s</text>
+<text class="foot" x="34" y="952">Small matched subset (n=6 tasks, 1 trial): a plumbing/shakedown comparison, not a statistically powered leaderboard. Tokens/cost not metered.</text>
+<text class="foot" x="34" y="968">Runner: OpenBench legacy local runner · model: qwen3.5:4b via Ollama (32768 context) · both harnesses ran with danger-full-access in disposable workspaces.</text>
+</svg>
