@@ -39,9 +39,13 @@ The [Small-model tuning](/guides/small-model-tuning) guide describes the reposit
 
 ## OpenBench harness comparison
 
-The open-source [OpenBench](https://github.com/minghinmatthewlam/openbench) runner (`legacy` local runner, commit `db19345`) ran the same six core tasks on `qwen3.5:4b` through local Ollama with Mice and the unmodified upstream base harness at `0.2.3-alpha.4`. Each cell used a fresh disposable workspace, one trial, a 360-second timeout, a 32768-token context window, and `danger-full-access`; OpenBench's task `checker.sh` decided success. This is a small matched subset on one machine, not a statistically powered leaderboard and not a SWE-bench or Terminal-Bench result.
+OpenBench (open-source task runner, commit `db19345`, `legacy` local runner) ran the full 8-task core tier on `qwen3.5:4b` through local Ollama against Mice and the unmodified upstream base harness at `0.2.3-alpha.4`. Each cell used a fresh disposable workspace, one trial, a 360-second timeout, a 32768-token context window, and `danger-full-access`; OpenBench task checkers decided pass/fail and partial credit. This is a small matched subset on one machine, not a SWE-bench or Terminal-Bench result.
 
-![Bar charts comparing Mice and the upstream base harness on six OpenBench tasks with qwen3.5:4b](/assets/benchmarks/openbench-qwen3.5-4b.svg)
+![Scorecard comparing Mice and the upstream base harness: score per minute, solved time, total wall time, timeout partial credit, mean score, tasks solved](/assets/benchmarks/openbench-qwen3.5-4b-scorecard.svg)
+
+Score per minute combines checker score and wall time: Mice reaches **0.23** score points/min versus **0.20** for the base harness (1.2×), and finishes solved tasks in **79s** versus **180s** (2.3× faster). On the shared timed-out tasks the base harness collected more partial credit (52% vs 22%), and its mean checker score was higher (82% vs 71%); both solved 5/8 tasks.
+
+![Wall time per task for Mice and the upstream base harness](/assets/benchmarks/openbench-qwen3.5-4b-wall-time.svg)
 
 | Task | Mice | Mice time | Base harness | Base time |
 | --- | --- | --- | --- | --- |
@@ -51,9 +55,13 @@ The open-source [OpenBench](https://github.com/minghinmatthewlam/openbench) runn
 | `build-a-cli` | 100% · PASS | 50s | 100% · PASS | 270s |
 | `add-feature` | 30% · TIMEOUT | 360s | 70% · TIMEOUT | 360s |
 | `make-ci-green` | 100% · PASS | 250s | 100% · PASS | 203s |
-| **Solved** | **5/6** | | **5/6** | |
-| **Mean score** | **88%** | | **95%** | |
-| **Mean time, solved tasks** | **79s** | | **180s** | |
+| `taskflow` | 36% · TIMEOUT | 360s | 56% · TIMEOUT | 360s |
+| `webcore` | 0% · TIMEOUT | 360s | 30% · TIMEOUT | 360s |
+| **Solved** | **5/8** | | **5/8** | |
+| **Mean checker score** | **71%** | | **82%** | |
+| **Score per minute** | **0.23** | | **0.20** | |
+| **Mean solved time** | **79s** | | **180s** | |
+| **Total wall time** | **24.6 min** | | **33.0 min** | |
 
 Tokens and cost were not metered because both harnesses talked directly to local Ollama. Raw sanitized results: [openbench-qwen3.5-4b-summary.json](/assets/benchmarks/openbench-qwen3.5-4b-summary.json).
 

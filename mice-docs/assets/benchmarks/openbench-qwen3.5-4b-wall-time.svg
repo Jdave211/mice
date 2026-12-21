@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 980" width="1600" height="980" role="img" aria-labelledby="title desc">
+<rect width="1600" height="980" fill="#ffffff"/>
+<style>
+  text { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .title { font-size: 52px; font-weight: 700; fill: #111111; letter-spacing: -1.6px; }
+  .subtitle { font-size: 22px; font-weight: 400; fill: #6b6b6b; }
+  .legend { font-size: 21px; font-weight: 500; fill: #222222; }
+  .task { font-size: 20px; font-weight: 500; fill: #222222; }
+  .value { font-size: 18px; font-weight: 600; fill: #1f1f1f; }
+  .value-muted { font-size: 16px; font-weight: 400; fill: #8a8478; }
+  .tick { font-size: 16px; font-weight: 400; fill: #8a8a8a; }
+  .axis { font-size: 18px; font-weight: 500; fill: #555555; }
+  .foot { font-size: 14px; font-weight: 400; fill: #8a8a8a; }
+</style>
+<text id="title" x="80" y="84" class="title">Wall time per task</text>
+<text id="desc" x="80" y="126" class="subtitle">qwen3.5:4b · seconds per task · lower is better · 360s timeout</text>
+<g>
+  <rect x="1110" y="64" width="24" height="24" rx="1" fill="#1f6feb"/>
+  <text x="1146" y="84" class="legend">Mice</text>
+  <rect x="1280" y="64" width="24" height="24" rx="1" fill="#bfb9ab"/>
+  <text x="1316" y="84" class="legend">Base harness</text>
+</g>
+
+<text x="390.0" y="857" text-anchor="middle" class="tick">0s</text>
+<line x1="515.0" y1="185" x2="515.0" y2="831" stroke="#ececec" stroke-width="1.5"/>
+<line x1="640.0" y1="185" x2="640.0" y2="831" stroke="#ececec" stroke-width="1.5"/>
+<text x="640.0" y="857" text-anchor="middle" class="tick">120s</text>
+<line x1="765.0" y1="185" x2="765.0" y2="831" stroke="#ececec" stroke-width="1.5"/>
+<line x1="890.0" y1="185" x2="890.0" y2="831" stroke="#ececec" stroke-width="1.5"/>
+<text x="890.0" y="857" text-anchor="middle" class="tick">240s</text>
+<line x1="1015.0" y1="185" x2="1015.0" y2="831" stroke="#ececec" stroke-width="1.5"/>
+<line x1="1140.0" y1="185" x2="1140.0" y2="831" stroke="#ececec" stroke-width="1.5"/>
+<text x="1140.0" y="857" text-anchor="middle" class="tick">360s</text>
+<line x1="1265.0" y1="185" x2="1265.0" y2="831" stroke="#ececec" stroke-width="1.5"/>
+<line x1="1390.0" y1="185" x2="1390.0" y2="831" stroke="#ececec" stroke-width="1.5"/>
+<text x="1390.0" y="857" text-anchor="middle" class="tick">480s</text>
+<text x="350" y="254" text-anchor="end" class="task">make-it-run</text>
+<rect x="390" y="223" width="81.2" height="25" fill="#1f6feb"/>
+<text x="483.2" y="241" class="value">39.0 s</text>
+<rect x="390" y="252" width="224.8" height="25" fill="#bfb9ab"/>
+<text x="626.8" y="270" class="value">107.9 s</text>
+<text x="350" y="332" text-anchor="end" class="task">fix-failing-test</text>
+<rect x="390" y="301" width="50.2" height="25" fill="#1f6feb"/>
+<text x="452.2" y="319" class="value">24.1 s</text>
+<rect x="390" y="330" width="230.3" height="25" fill="#bfb9ab"/>
+<text x="632.3" y="348" class="value">110.5 s</text>
+<text x="350" y="410" text-anchor="end" class="task">misleading-error</text>
+<rect x="390" y="379" width="63.5" height="25" fill="#1f6feb"/>
+<text x="465.5" y="397" class="value">30.5 s</text>
+<rect x="390" y="408" width="431.0" height="25" fill="#bfb9ab"/>
+<text x="833.0" y="426" class="value">206.9 s</text>
+<text x="350" y="488" text-anchor="end" class="task">build-a-cli</text>
+<rect x="390" y="457" width="104.5" height="25" fill="#1f6feb"/>
+<text x="506.5" y="475" class="value">50.1 s</text>
+<rect x="390" y="486" width="561.5" height="25" fill="#bfb9ab"/>
+<text x="963.5" y="504" class="value">269.5 s</text>
+<text x="350" y="566" text-anchor="end" class="task">add-feature</text>
+<rect x="390" y="535" width="750.0" height="25" fill="#1f6feb"/>
+<text x="1152.0" y="553" class="value">360.0 s · timeout</text>
+<rect x="390" y="564" width="750.0" height="25" fill="#bfb9ab"/>
+<text x="1152.0" y="582" class="value">360.0 s · timeout</text>
+<text x="350" y="644" text-anchor="end" class="task">make-ci-green</text>
+<rect x="390" y="613" width="520.4" height="25" fill="#1f6feb"/>
+<text x="922.4" y="631" class="value">249.8 s</text>
+<rect x="390" y="642" width="422.6" height="25" fill="#bfb9ab"/>
+<text x="824.6" y="660" class="value">202.9 s</text>
+<text x="350" y="722" text-anchor="end" class="task">taskflow</text>
+<rect x="390" y="691" width="750.1" height="25" fill="#1f6feb"/>
+<text x="1152.1" y="709" class="value">360.1 s · timeout</text>
+<rect x="390" y="720" width="750.1" height="25" fill="#bfb9ab"/>
+<text x="1152.1" y="738" class="value">360.0 s · timeout</text>
+<text x="350" y="800" text-anchor="end" class="task">webcore</text>
+<rect x="390" y="769" width="750.1" height="25" fill="#1f6feb"/>
+<text x="1152.1" y="787" class="value">360.1 s · timeout</text>
+<rect x="390" y="798" width="750.1" height="25" fill="#bfb9ab"/>
+<text x="1152.1" y="816" class="value">360.0 s · timeout</text>
+<text x="80" y="954" class="foot">OpenBench core tier · 8 tasks · 1 trial · fresh disposable workspace per cell · tokens/cost not metered</text>
+</svg>

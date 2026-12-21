@@ -1,11 +1,13 @@
 {
-  "benchmark": "OpenBench core subset",
+  "benchmark": "OpenBench core tier",
+  "runner": "minghinmatthewlam/openbench",
   "runner_commit": "db19345",
   "model": "qwen3.5:4b",
   "context_window": 32768,
   "timeout_s": 360,
   "trials": 1,
   "permission_mode": "danger-full-access",
+  "tasks_total": 8,
   "tasks": [
     {
       "task": "make-it-run",
@@ -108,20 +110,72 @@
         "error": null,
         "outcome": "solved"
       }
+    },
+    {
+      "task": "taskflow",
+      "mice": {
+        "success": false,
+        "score": 0.36,
+        "wall_time_s": 360.06,
+        "error": "timeout after 360s",
+        "outcome": "timeout"
+      },
+      "base_harness": {
+        "success": false,
+        "score": 0.56,
+        "wall_time_s": 360.05,
+        "error": "timeout after 360s",
+        "outcome": "timeout"
+      }
+    },
+    {
+      "task": "webcore",
+      "mice": {
+        "success": false,
+        "score": 0.0,
+        "wall_time_s": 360.06,
+        "error": "timeout after 360s",
+        "outcome": "timeout"
+      },
+      "base_harness": {
+        "success": false,
+        "score": 0.3,
+        "wall_time_s": 360.02,
+        "error": "timeout after 360s",
+        "outcome": "timeout"
+      }
     }
   ],
-  "Mice": {
-    "solved": 5,
-    "tasks": 6,
-    "mean_score": 0.8833,
-    "mean_solved_wall_s": 78.69,
-    "mean_all_wall_s": 125.57
-  },
-  "Base harness": {
-    "solved": 5,
-    "tasks": 6,
-    "mean_score": 0.95,
-    "mean_solved_wall_s": 179.54,
-    "mean_all_wall_s": 209.62
+  "summary": {
+    "Mice": {
+      "solved": 5,
+      "tasks": 8,
+      "mean_score": 0.7075,
+      "total_wall_s": 1473.57,
+      "total_wall_min": 24.56,
+      "score_per_min": 0.2305,
+      "mean_solved_wall_s": 78.69,
+      "shared_timeout_tasks": [
+        "add-feature",
+        "taskflow",
+        "webcore"
+      ],
+      "shared_timeout_mean_score": 0.22
+    },
+    "Base harness": {
+      "solved": 5,
+      "tasks": 8,
+      "mean_score": 0.82,
+      "total_wall_s": 1977.76,
+      "total_wall_min": 32.96,
+      "score_per_min": 0.199,
+      "mean_solved_wall_s": 179.53,
+      "shared_timeout_tasks": [
+        "add-feature",
+        "taskflow",
+        "webcore"
+      ],
+      "shared_timeout_mean_score": 0.52
+    }
   }
 }
