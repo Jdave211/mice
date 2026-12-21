@@ -287,6 +287,60 @@ describe('promised-action guard', () => {
     await ctx.fiber.dispose()
   })
 
+  it('classifies whole-codebase synthesis and emits count and role assignments', async () => {
+    const ctx = new Context()
+    const dispose = installActionGuard(ctx)
+    type Message = { source: { kind: string; summary?: string }; content: readonly { text?: string }[] }
+    type Target = { session: { header: { origin?: string }; snapshotEvents: () => readonly never[] } }
+    const makeTarget = (): Target => ({ session: { header: {}, snapshotEvents: () => [] } })
+    const prompt = (text: string) => createUserMessage({ content: [{ type: 'text', text }], source: { kind: 'user' } })
+    const check = async (target: Target, text: string, turn = 1): Promise<readonly Message[]> => {
+      const messages = [prompt(text)]
+      const result = await ctx.waterfall('agent/pre-step', {
+        agent: target as never,
+        messages,
+        turn,
+        step: 1,
+        signal: new AbortController().signal,
+        modelSelection: { provider: 'local', model: 'qwen3.5:4b' },
+      }, async () => ({ kind: 'enter' as const, messages })) as { messages: readonly Message[] }
+      return result.messages
+    }
+    const whole = await check(makeTarget(), 'read this whole codebase and write a solid readme summarizing what it is and how it works')
+    expect(whole).toHaveLength(2)
+    const wholeReminder = whole[1]?.content[0]?.text ?? ''
+    expect(whole[1]?.source.summary).toBe('deep task should use subagents')
+    expect(wholeReminder).toContain('Task classified as codebase-understanding')
+    expect(wholeReminder).toContain('complex; delegation required: 3 subagents')
+    expect(wholeReminder).toContain('1) investigate')
+    expect(wholeReminder).toContain('2) review')
+    expect(wholeReminder).toContain('README.md')
+    const readme = await check(makeTarget(), 'what is this project about? create a readme file')
+    expect(readme).toHaveLength(2)
+    const readmeReminder = readme[1]?.content[0]?.text ?? ''
+    expect(readmeReminder).toContain('Task classified as codebase-understanding')
+    expect(readmeReminder).toContain('delegation required: 2 subagents')
+    expect(readmeReminder).toContain('1) investigate')
+    expect(readmeReminder).toContain('2) review')
+    expect(await check(makeTarget(), 'fix the parser bug')).toHaveLength(1)
+    expect(await check(makeTarget(), 'hello there')).toHaveLength(1)
+
+    const steer = vi.fn()
+    const events = [
+      { type: 'turn/start', data: { turn: 1 } },
+      { type: 'user/message', data: { content: [{ type: 'text', text: 'what is this project about? create a readme file' }], source: { kind: 'user' } } },
+      assistantEvent(1, 'The code looks mostly fine.'),
+    ]
+    await emitStop(ctx, { session: { snapshotEvents: () => events }, steer } as never, 1)
+    expect(steer).toHaveBeenCalledTimes(1)
+    const steered = steer.mock.calls[0]?.[0] as { source: { summary?: string }; content: Array<{ text?: string }> }
+    expect(steered.source.summary).toBe('deep task should use subagents')
+    expect(steered.content[0]?.text).toContain('Task classified as codebase-understanding')
+    expect(steered.content[0]?.text).toContain('2 subagents')
+    dispose()
+    await ctx.fiber.dispose()
+  })
+
   it('uses the turn-stopping fallback when a deep prompt skips subagents', async () => {
     const ctx = new Context()
     installActionGuard(ctx)

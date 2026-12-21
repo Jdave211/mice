@@ -14,6 +14,8 @@ import { createUserMessage } from '@mice-ai/mice-llm'
 import { extractTextContent } from '@mice-ai/mice-llm/message'
 import { isVerificationCommand } from './test-feedback.ts'
 import type { RepoMap } from './repo-map.ts'
+import { classifyTask } from './task-classifier.ts'
+import type { TaskClassification } from './task-classifier.ts'
 
 declare module '@mice-ai/mice-llm' {
   interface MessageSourceMap {
@@ -81,29 +83,21 @@ const BLOCKED_ACKNOWLEDGEMENT = new RegExp(
   'iu',
 )
 
-const DEEP_DELEGATION_TASK = new RegExp(
-  String.raw`\b(?:go\s+deep|deep\s+(?:dive|explore|exploration|analysis|review|audit)|`
-  + String.raw`thorough(?:ly)?\s+(?:explore|review|audit|inspect|analy[sz]e|check)|`
-  + String.raw`comprehensive\s+(?:review|audit|analysis|inspection)|`
-  + String.raw`traverse\s+(?:the\s+)?(?:codebase|repo|repository|project|workspace)|`
-  + String.raw`explore\s+(?:the\s+)?(?:codebase|repo|repository|project|workspace)|`
-  + String.raw`audit\s+(?:the\s+)?(?:codebase|repo|repository|project|workspace)|`
-  + String.raw`review\s+(?:the\s+)?(?:entire\s+)?(?:codebase|repo|repository|project|workspace)|`
-  + String.raw`find\s+(?:any\s+)?(?:issues?|problems?|bugs?|areas?\s+(?:for|of)\s+improvement|improvements?)`
-  + String.raw`[\s\S]{0,80}\b(?:code|codebase|repo|repository|project|workspace))\b`,
-  'iu',
-)
-
-const AUTO_DELEGATION_REMINDER = 'This is a deep codebase exploration/audit or multi-angle task. Proactively call the `subagents` tool now with 2-3 self-contained tasks and choose the independent roles yourself (for example investigate, review, or research); do not ask the user to name subagents or prescribe a count. End your turn with a brief status after launching them, then collect the completion notices and answer from their findings.'
-
-const AUDIT_ONLY_TASK = /\b(?:find|explore|audit|review|inspect|analy[sz]e|issues?|problems?|bugs?|improvements?)\b/iu
-const EDIT_REQUEST = /\b(?:fix|edit|change|update|implement|refactor|patch|add|remove|create|write|rewrite)\b/iu
-
-function autoDelegationReminder(prompt: string): string {
-  if (AUDIT_ONLY_TASK.test(prompt) && !EDIT_REQUEST.test(prompt)) {
-    return `${AUTO_DELEGATION_REMINDER} This request asks for findings, not edits: do not modify workspace files unless the user explicitly asks for changes.`
-  }
-  return AUTO_DELEGATION_REMINDER
+function delegationReminder(classification: TaskClassification, readOnly: boolean): string {
+  const plan = classification.plan
+  if (plan === null || plan.count === 0) return ''
+  const assignments = plan.assignments
+    .map((item, index) => `${String(index + 1)}) ${item.role} — ${item.focus}`)
+    .join(' ')
+  const countLabel = `${String(plan.count)} subagent${plan.count === 1 ? '' : 's'}`
+  const header = `Task classified as ${classification.category} (${classification.difficulty}; delegation ${classification.delegation}: ${countLabel}). `
+    + `Call the \`subagents\` tool now in ONE call with these self-contained tasks: ${assignments}`
+  const writeNote = readOnly
+    ? ' This request asks for findings, not edits: do not modify workspace files unless the user explicitly asks for changes.'
+    : ''
+  const parentNote = plan.parentNote === '' ? '' : ` ${plan.parentNote}`
+  const close = ' Do not ask the user to name subagents or prescribe a count. End your turn with a brief status after launching them, then collect the completion notices and answer from their findings.'
+  return `${header}${parentNote}${writeNote}${close}`
 }
 
 const VERIFY_EDIT_REMINDER = 'You edited code this turn but did not run a check, test, build, lint, or typecheck after the last edit. '
@@ -517,7 +511,8 @@ export function installActionGuard(ctx: Context, options: ActionGuardOptions = {
       visualFeedbackCounts.delete(agent)
     }
     if (step !== 1) return decision
-    const deep = autoDelegation && DEEP_DELEGATION_TASK.test(prompt)
+    const classification = prompt === '' ? undefined : classifyTask(prompt)
+    const deep = autoDelegation && classification?.plan !== null && classification?.plan !== undefined
     const readOnly = promptStates.get(agent)?.readOnly === true
     const extra: ReturnType<typeof createUserMessage>[] = readOnly && !deep
       ? [createUserMessage({
@@ -547,6 +542,9 @@ export function installActionGuard(ctx: Context, options: ActionGuardOptions = {
     }
     if (agent.session.header.origin === 'subagent' || (agent.session.header.delegationDepth ?? 0) > 0) return decision
     if (preStepped.get(agent) === turn) return extra.length === 0 ? decision : { ...decision, messages: [...decision.messages, ...extra] }
+    if (classification === undefined || classification.plan === null) {
+      return extra.length === 0 ? decision : { ...decision, messages: [...decision.messages, ...extra] }
+    }
     preStepped.set(agent, turn)
     return {
       ...decision,
@@ -554,7 +552,7 @@ export function installActionGuard(ctx: Context, options: ActionGuardOptions = {
         ...decision.messages,
         ...extra,
         createUserMessage({
-          content: [{ type: 'text', text: autoDelegationReminder(prompt) }],
+          content: [{ type: 'text', text: delegationReminder(classification, readOnly) }],
           source: { kind: 'mice-action-guard', form: 'notice', summary: 'deep task should use subagents' },
         }),
       ],
@@ -599,11 +597,13 @@ export function installActionGuard(ctx: Context, options: ActionGuardOptions = {
     const taskPrompt = latestTaskPrompt(agent, turn) ?? prompt
     const storedPrompt = promptStates.get(agent)?.prompt ?? ''
     const visualPrompt = taskPrompt !== '' ? taskPrompt : storedPrompt
+    const classification = prompt === '' ? undefined : classifyTask(prompt)
+    const readOnly = promptStates.get(agent)?.readOnly === true || isReadOnlyPrompt(prompt)
     let reminder: { readonly text: string; readonly summary: string } | undefined
     if (promised !== undefined) {
       reminder = { text: ACTION_REMINDER, summary: 'promised action without a tool call' }
-    } else if (autoDelegation && !turnCalledSubagent(agent, turn) && DEEP_DELEGATION_TASK.test(prompt)) {
-      reminder = { text: autoDelegationReminder(prompt), summary: 'deep task should use subagents' }
+    } else if (autoDelegation && !turnCalledSubagent(agent, turn) && classification?.plan !== null && classification?.plan !== undefined) {
+      reminder = { text: delegationReminder(classification, readOnly), summary: 'deep task should use subagents' }
     } else if (!turnCalledTool(agent, turn) && WORKSPACE_QUESTION.test(prompt)) {
       reminder = { text: EVIDENCE_REMINDER, summary: 'workspace question answered without inspection' }
     } else if (blockedWithoutExplanation(agent, turn)) {
