@@ -21,6 +21,8 @@ The `mice` command is the sole supported Node application launcher: profiles are
 | `mice web` | Boot the Web profile. |
 | `mice plugin --profile <name> <pnpm args>` | Manage a profile's plugins by forwarding to pnpm in the profile directory. |
 
+The local profiles (`local`, `local-tui`, `local-models`, `local-web`) install Ollama automatically when its executable is missing (`MICE_OLLAMA_AUTOINSTALL=0` disables this; `MICE_OLLAMA_INSTALL_TIMEOUT_MS` bounds it) and start a loopback `ollama serve` automatically when unreachable (`MICE_OLLAMA_AUTOSTART=0` disables startup; `MICE_OLLAMA_BIN` points to an existing executable). On an interactive TTY first run with no installed model, `mice` recommends a RAM-fit model and offers to download it through Mice; accepting persists the selection. Model downloads otherwise happen only through explicit commands such as `mice models use` or `/models use`.
+
 The invoking directory is the default workspace root. The `web`, `headless`, `local`, `local-models`, `local-tui`, `local-web`, `sdk`, `sdk-minimal`, and `acp` profiles auto-initialize on first use from shipped templates. Create or reset another profile at a non-shipped name with `--from-default-profile`, or initialize a base-backed profile through `mice plugin`. The `desktop` name is reserved for the Electron-owned profile, so the CLI rejects boot and config-dump requests for it. The npm CLI also rejects its plugin-management requests; the [Desktop-installed command](../desktop/README.md#bundled-command-runtime) can manage the initialized Desktop profile using that installation’s runtime.
 
 ## App arguments

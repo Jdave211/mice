@@ -1364,7 +1364,10 @@ export interface Config {
   node: string
   /** `SHA256:` host-key fingerprints trusted without confirmation when the host is not yet in known_hosts. */
   hostKeys: string[]
-  /** Absolute known_hosts file where trusted keys are recorded; read before the user's own files. Omission uses the MICE state directory. */
+  /**
+   * Absolute known_hosts file where trusted keys are recorded; read before the user's own files.
+   * Omission uses the MICE state directory.
+   */
   knownHostsFile?: string
   /** `ssh` argv prefix; it cannot contain options, so the transport's host-key options always apply. Use ssh_config for options. */
   ssh: string[]
@@ -2745,7 +2748,7 @@ export interface Config {
 ## `@mice-ai/mice-llm-ollama`
 
 - `inject`: `llm`
-- `source`: [`packages/llm/llm-ollama/src/index.ts:54`](../packages/llm/llm-ollama/src/index.ts)
+- `source`: [`packages/llm/llm-ollama/src/index.ts:64`](../packages/llm/llm-ollama/src/index.ts)
 
 ```ts config-catalog
 /** Plugin config; every field is optional. */
@@ -2762,6 +2765,8 @@ export interface Config {
   think?: boolean
   /** Automatically start a loopback Ollama server when unreachable; defaults to `MICE_OLLAMA_AUTOSTART` or true. */
   autoStart?: boolean
+  /** Automatically install Ollama when the executable is missing; defaults to `MICE_OLLAMA_AUTOINSTALL` or true. */
+  autoInstall?: boolean
   /** Maximum tool calls executed per assistant response. Defaults to 1. */
   maxToolCallsPerStep?: number
   /** Ollama keep_alive duration sent with chat requests. Defaults to `15m`. */

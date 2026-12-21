@@ -29,7 +29,7 @@ The llm group provides the harness's model-call capability: one provider-neutral
 | [`llm-compat-api-key/`](llm-compat-api-key/README.md) | API-key authentication and discovery for the official route | `ctx.llm` |
 | [`llm-compat-account/`](llm-compat-account/README.md) | Account-token authentication, invalidation, and discovery | `ctx.llm` |
 | [`llm-pi-ai/`](llm-pi-ai/README.md) | Serves configured provider routes through pi-ai catalogs and wire protocols, including hand-declared gateways | registers on `ctx.llm` |
-| [`llm-ollama/`](llm-ollama/README.md) | Serves one route through a local Ollama process with dynamic installed-model discovery and selection helpers | registers on `ctx.llm` |
+| [`llm-ollama/`](llm-ollama/README.md) | Serves one route through a local Ollama process with automatic Ollama install and server startup, dynamic installed-model discovery, and selection helpers | registers on `ctx.llm` |
 | [`compat-llm-api-extensions/`](compat-llm-api-extensions/README.md) | Registers lifecycle-owned top-level fields and `x-mice-` headers on official Mice requests | `ctx.compatLlmApiExtensions` |
 | [`plugin-package-inventory-compat/`](plugin-package-inventory-compat/README.md) | Contributes the active Loader package inventory to official Mice requests | contributes `mice_plugin_packages` |
 | [`llm-retry/`](llm-retry/README.md) | Retries failed model requests under each provider's policy at durable agent-step boundaries | listens to `agent/request-error` |

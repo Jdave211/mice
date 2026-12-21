@@ -30,7 +30,7 @@ kind: "package-bundle"
 mice --profile local-web
 ```
 
-`local-web` profile 模板依次叠放 `mice-base`、`mice-web-app`、`mice-local` 与 `mice-local-web`。`local` preset 会出现在 preset 选择器中，并作为新会话默认值。用 `MICE_OLLAMA_URL` 配置本地 Ollama 端点，用 `mice local-models use <model>` 配置持久模型，用 `MICE_LOCAL_MODEL` 覆盖单次运行模型，用 `MICE_LOCAL_CONTEXT_WINDOW` 设置后备上下文窗口，并用 `MICE_SEARXNG_URL` 配置搜索。
+`local-web` profile 模板依次叠放 `mice-base`、`mice-web-app`、`mice-local` 与 `mice-local-web`。`local` preset 会出现在 preset 选择器中，并作为新会话默认值。继承的 local 层会在缺少 Ollama 时自动安装（`MICE_OLLAMA_AUTOINSTALL=0` 禁用），并自动启动回环服务器（`MICE_OLLAMA_AUTOSTART=0` 禁用启动）。用 `MICE_OLLAMA_URL` 配置本地 Ollama 端点，用 `mice local-models use <model>` 配置持久模型，用 `MICE_LOCAL_MODEL` 覆盖单次运行模型，用 `MICE_LOCAL_CONTEXT_WINDOW` 设置后备上下文窗口，并用 `MICE_SEARXNG_URL` 配置搜索。
 
 <a id="understand-the-implementation"></a>
 ## 理解实现

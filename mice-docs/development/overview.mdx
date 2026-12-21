@@ -9,14 +9,14 @@ Mice is assembled from Cordis plugins in this repository. Product-facing docs ca
 
 1. `apps/cli` normalizes `mice` arguments (`mice-args.ts`) and maps `MICE_*` environment names to the internal launcher configuration.
 2. Profiles compose bundle patches for `local`, `local-tui`, `local-models`, and `local-web`.
-3. `packages/bundle/local` wires the Ollama adapter, lean tools, serial loop, compaction, tool budget, memory tools, and headless options.
+3. `packages/bundle/local` wires the Ollama adapter (automatic Ollama install and loopback server startup), lean tools, serial loop, compaction, tool budget, memory tools, and headless options.
 4. `packages/bundle/local-tui` mounts the interactive runner, plugins, MCP manager and connector catalog (`/connect`), browser controller, local Office document tools, document conversion tool, memory tools, Context RAM, and trace recorder.
 
 ## Components
 
 | Module | Responsibility |
 | --- | --- |
-| `packages/llm/llm-ollama` | Native Ollama adapter, model profile derivation, thinking effort, prompted/grammar tool fallback |
+| `packages/llm/llm-ollama` | Native Ollama adapter, automatic Ollama install and server startup, model profile derivation, thinking effort, prompted/grammar tool fallback |
 | `packages/bundle/local-tui/src/app.ts` | Streaming REPL, slash commands, spans, citation checks, context injection |
 | `packages/bundle/local-tui/src/memory.ts` | SQLite FTS5 memory, hybrid vectors, episodes, consolidation, recall |
 | `packages/bundle/local-tui/src/embedding.ts` | Optional Ollama embedding client and vector math |

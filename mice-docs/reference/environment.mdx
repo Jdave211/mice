@@ -45,6 +45,8 @@ Compatibility aliases from earlier environment names remain accepted; `MICE_*` t
 
 ```sh
 MICE_HOME=/tmp/mice-test MICE_MODEL=qwen3.5:4b mice
+MICE_OLLAMA_AUTOINSTALL=0 MICE_OLLAMA_AUTOSTART=0 mice  # require an existing server you manage
+MICE_OLLAMA_INSTALL_TIMEOUT_MS=900000 mice
 MICE_EMBED_MODEL=nomic-embed-text MICE_SUMMARY_MODEL=qwen3.5:0.8b mice
 MICE_SEARCH_ENGINE=yahoo mice
 MICE_SEARXNG_URL=http://127.0.0.1:8080 mice

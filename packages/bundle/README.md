@@ -26,7 +26,7 @@ This group maps the installable patch layers used by `mice --profile`. Each pack
 | [`acp-app`](acp-app/README.md) | Automation-only ACP stdio application over base | mounts the ACP bridge |
 | [`web-app`](web-app/README.md) | Browser application layer over base | mounts Web rows |
 | [`headless`](headless/README.md) | One-shot command-line task application over base | `headless-runner` |
-| [`local`](local/README.md) | Small-model one-shot profile over base and headless with a lean serial toolset and native local Ollama route | `local` route |
+| [`local`](local/README.md) | Small-model one-shot profile over base and headless with a lean serial toolset and native local Ollama route with automatic install/start | `local` route |
 | [`local-models`](local-models/README.md) | Standalone local Ollama model management command and profile | `local-models-app` |
 | [`local-tui`](local-tui/README.md) | Interactive terminal coding-agent profile over local with streaming, tool trace, approvals, slash commands, and persisted Sessions | `local-tui` runner |
 | [`local-web`](local-web/README.md) | Small-model Web preset layered over web-app and local | `local` preset |

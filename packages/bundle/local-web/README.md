@@ -30,7 +30,7 @@ Start the browser surface with the local profile template:
 mice --profile local-web
 ```
 
-The `local-web` profile template stacks `mice-base`, `mice-web-app`, `mice-local`, and `mice-local-web`. The `local` preset appears in the preset selector and is the default for new sessions. Configure the local Ollama endpoint with `MICE_OLLAMA_URL`, the persisted model with `mice local-models use <model>`, one-run model overrides with `MICE_LOCAL_MODEL`, the fallback context window with `MICE_LOCAL_CONTEXT_WINDOW`, and search with `MICE_SEARXNG_URL`.
+The `local-web` profile template stacks `mice-base`, `mice-web-app`, `mice-local`, and `mice-local-web`. The `local` preset appears in the preset selector and is the default for new sessions. The inherited local layer installs Ollama automatically when missing (`MICE_OLLAMA_AUTOINSTALL=0` disables it) and starts a loopback server automatically (`MICE_OLLAMA_AUTOSTART=0` disables startup). Configure the local Ollama endpoint with `MICE_OLLAMA_URL`, the persisted model with `mice local-models use <model>`, one-run model overrides with `MICE_LOCAL_MODEL`, the fallback context window with `MICE_LOCAL_CONTEXT_WINDOW`, and search with `MICE_SEARXNG_URL`.
 
 <a id="understand-the-implementation"></a>
 ## Understand the implementation

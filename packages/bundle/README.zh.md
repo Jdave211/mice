@@ -26,7 +26,7 @@ kind: "package-group"
 | [`acp-app`](acp-app/README.zh.md) | 基于 base、仅用于自动化的 ACP stdio 应用 | 挂载 ACP bridge |
 | [`web-app`](web-app/README.zh.md) | 基于 base 的浏览器应用层 | 挂载多条 Web 配置行 |
 | [`headless`](headless/README.zh.md) | 基于 base 的一次性命令行任务应用 | `headless-runner` |
-| [`local`](local/README.zh.md) | 基于 base 与 headless 的小模型一次性 profile，提供精简串行工具集与原生本地 Ollama 路由 | `local` 路由 |
+| [`local`](local/README.zh.md) | 基于 base 与 headless 的小模型一次性 profile，提供精简串行工具集与自动安装/启动的原生本地 Ollama 路由 | `local` 路由 |
 | [`local-models`](local-models/README.zh.md) | 独立的本地 Ollama 模型管理命令与 profile | `local-models-app` |
 | [`local-tui`](local-tui/README.zh.md) | 基于 local 的交互式终端编程 agent profile：流式输出、工具轨迹、审批、斜杠命令与持久化 Session | `local-tui` 运行器 |
 | [`local-web`](local-web/README.zh.md) | 叠在 web-app 与 local 之上的小模型 Web preset | `local` preset |

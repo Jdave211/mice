@@ -29,7 +29,7 @@ llm 组提供 harness 的模型调用能力：一个提供方无关的服务，�
 | [`llm-compat-api-key/`](llm-compat-api-key/README.zh.md) | API key 鉴权与 official 模型发现 | `ctx.llm` |
 | [`llm-compat-account/`](llm-compat-account/README.zh.md) | 账号 token 鉴权、失效处理与模型发现 | `ctx.llm` |
 | [`llm-pi-ai/`](llm-pi-ai/README.zh.md) | 通过 pi-ai 目录与协议格式服务配置的提供方路由，包括手工声明的网关 | 注册到 `ctx.llm` |
-| [`llm-ollama/`](llm-ollama/README.zh.md) | 通过本地 Ollama 进程服务一个路由，动态发现已安装模型并导出选择辅助函数 | 注册到 `ctx.llm` |
+| [`llm-ollama/`](llm-ollama/README.zh.md) | 通过本地 Ollama 进程服务一个路由，自动安装并启动 Ollama 服务器，动态发现已安装模型并导出选择辅助函数 | 注册到 `ctx.llm` |
 | [`compat-llm-api-extensions/`](compat-llm-api-extensions/README.zh.md) | 在官方 Mice 请求上注册具有生命周期归属的顶层字段与 `x-mice-` 标头 | `ctx.compatLlmApiExtensions` |
 | [`plugin-package-inventory-compat/`](plugin-package-inventory-compat/README.zh.md) | 为官方 Mice 请求贡献当前启用的 Loader 包清单 | 贡献 `mice_plugin_packages` |
 | [`llm-retry/`](llm-retry/README.zh.md) | 在持久 agent 步骤边界上按各提供方策略重试失败的模型请求 | 监听 `agent/request-error` |

@@ -52,6 +52,8 @@ export MICE_PERMISSION_MODE=workspace-write  # optional; starts unrestricted
 mice
 ```
 
+Local profiles install Ollama automatically when the `ollama` executable is missing and start a loopback server automatically when unreachable. Set `MICE_OLLAMA_AUTOINSTALL=0` to disable installation, `MICE_OLLAMA_AUTOSTART=0` to disable server startup, or `MICE_OLLAMA_BIN` to point at an existing executable.
+
 `mice` maps `MICE_*` names to the launcher configuration; compatibility aliases from earlier environment names remain accepted.
 
 ## Search configuration

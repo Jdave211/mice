@@ -22,6 +22,8 @@ mice -p "answer once"             # alias for one-shot run
 mice models <command>             # local model manager
 ```
 
+On an interactive TTY first run with no installed local model, `mice` recommends a RAM-fit model and offers to download it through Mice; accepting persists it as the default selection. Declining or cancelling exits with explicit `mice models use` / `/models use` guidance. With `MICE_OLLAMA_AUTOINSTALL=0` disabled, point `MICE_OLLAMA_BIN` at an existing executable or let `MICE_OLLAMA_AUTOSTART=0` require a server you manage.
+
 ## `mice models`
 
 | Command | Purpose |

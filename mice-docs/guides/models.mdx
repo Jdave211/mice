@@ -7,6 +7,12 @@ Mice routes every request through the native Ollama adapter (`/api/chat`, `/api/
 
 For every local Ollama model family that can run on consumer hardware (up to 40 GB variants), see the [Models](/reference/models) catalog.
 
+## Install and model onboarding
+
+Mice does not require a separate Ollama install. When the `ollama` executable is missing, Mice installs it automatically with Homebrew on macOS when available, the official install script on macOS/Linux, or winget/the official installer on Windows; `MICE_OLLAMA_AUTOINSTALL=0` disables installation and `MICE_OLLAMA_INSTALL_TIMEOUT_MS` bounds it. It then starts `ollama serve` on a local loopback endpoint and waits for readiness; `MICE_OLLAMA_AUTOSTART=0` and `MICE_OLLAMA_START_TIMEOUT_MS` control startup, and `MICE_OLLAMA_BIN` points at an existing executable.
+
+Mice acts as the download intermediary. If no local model is installed, an interactive `mice` TTY run recommends a RAM-fit model from the curated catalog and asks before pulling it through Ollama with progress; accepting downloads it, persists `$MICE_HOME/local-model.json`, and uses it for the session. Declining or cancelling exits cleanly. Models otherwise download only through explicit commands such as `mice models use <tag>`, `mice models pull <tag>`, `/model use <tag>`, or `/models use <tag>`.
+
 ## Switch models
 
 ```sh title="models.sh"

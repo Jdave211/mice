@@ -21,6 +21,8 @@
 | `mice web` | 启动 Web profile。 |
 | `mice plugin --profile <name> <pnpm args>` | 通过在 profile 目录中转发给 pnpm 来管理该 profile 的插件。 |
 
+本地 profile（`local`、`local-tui`、`local-models`、`local-web`）会在缺少 `ollama` 可执行文件时自动安装（`MICE_OLLAMA_AUTOINSTALL=0` 禁用；`MICE_OLLAMA_INSTALL_TIMEOUT_MS` 限制等待时间），并在回环 `ollama serve` 不可达时自动启动（`MICE_OLLAMA_AUTOSTART=0` 禁用启动；`MICE_OLLAMA_BIN` 指向已有可执行文件）。交互式 TTY 首次运行且没有已安装模型时，`mice` 会推荐适配内存的模型并询问是否通过 Mice 下载；接受后会持久化选择。除此之外，模型只通过 `mice models use` 或 `/models use` 等显式命令下载。
+
 运行命令时所在的目录将作为默认 workspace 根目录。`web`、`headless`、`local`、`local-models`、`local-tui`、`local-web`、`sdk`、`sdk-minimal` 和 `acp` profile 在首次使用时会从随附模板自动初始化。使用 `--from-default-profile` 可以基于这些模板之一，在非内置名称处创建或重置其他 profile；通过 `mice plugin` 则可以初始化一个以 base 为基础的 profile。`desktop` 名称保留给 Electron 持有的 profile，因此 CLI（命令行界面）会拒绝针对它的启动和配置 dump 请求。npm CLI 也会拒绝其插件管理请求；[Desktop 内置命令](../desktop/README.zh.md#bundled-command-runtime)可以使用该安装的运行时管理已初始化的 Desktop profile。
 
 ## 应用参数
