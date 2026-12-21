@@ -4,22 +4,53 @@ description: "Mice is a terminal agent harness for Ollama and quantized models �
 ---
 
 ```sh
-pnpm install
-pnpm run build
-pnpm mice
+npm install -g @mice-ai/mice
+mice models use qwen3.5:4b
+mice
 ```
 
 <Note>
-  Mice starts your installed local Ollama server automatically, uses an already-installed local model when no selection exists, needs no API key, sends no telemetry, and never downloads a model unless you run `mice models use` or `mice models pull`.
+  Mice starts your installed local Ollama server automatically, uses an already-installed local model when no selection exists, needs no API key, sends no telemetry, and never downloads a model unless you run `mice models use` or `mice models pull`. The current `latest` is `0.2.3-alpha.5`; newer prereleases also publish under the `alpha` npm tag (`@mice-ai/mice@alpha`).
 </Note>
+
+## See it in action
+
+Example terminal session with a local `qwen3.5:4b` model installed:
+
+```console
+$ mice models list
+  Mice · installed local models (1)  * selected
+    * qwen3.5:4b  4.0 GB  256K ctx  completion, vision, thinking, tools
+
+$ mice
+mice › Reply with exactly OK
+▸ mice
+OK
+```
+
+Ask a real task in a project directory and the model chooses tools itself:
+
+```text
+$ cd my-project && mice
+mice › fix the failing test and explain the change
+⚙ mice · glob {"pattern":"**/*.test.*"}
+✓ mice · glob found 4 files
+⚙ mice · read {"file_path":"src/parser.ts"}
+✓ mice · read 120 lines
+⚙ mice · bash {"command":"npm test"}
+✓ mice · bash 2 failed, 14 passed
+...
+▸ mice
+The parser rejected a trailing comma; I updated src/parser.ts and all tests pass.
+```
 
 ## Start
 
-Four short pages take you from a checkout to a working local agent.
+Four short pages take you from install or a source checkout to a working local agent.
 
 <CardGroup cols={2}>
   <Card title="Overview" href="/getting-started/overview">What Mice is, what it includes, and how the pieces fit together.</Card>
-  <Card title="Installation" href="/getting-started/installation">Build from a checkout, check requirements, and install optional Chromium.</Card>
+  <Card title="Installation" href="/getting-started/installation">Install the npm prerelease or build from a checkout, check requirements, and install optional Chromium.</Card>
   <Card title="Quickstart" href="/getting-started/quickstart">Run the terminal agent, ask a question, and let it choose a tool.</Card>
   <Card title="Local setup" href="/getting-started/local-setup">Install Ollama, pull a model, and inspect the derived model profile.</Card>
 </CardGroup>
@@ -42,7 +73,6 @@ Topic-oriented walkthroughs for the terminal, tools, memory, search, documents, 
 | [MCP and plugins](/guides/mcp-and-plugins) | Paste-to-register MCP servers, `/plugin` bundle and row controls |
 | [Permissions](/guides/permissions) | Default unrestricted access, permission presets, nested-folder roots, approvals, loop guardrails |
 | [Evals and traces](/guides/evals-and-traces) | Core/agent eval suites, baselines, thresholds, trace-linked spans |
-| [Small-model tuning and benchmarks](/guides/small-model-tuning) | Repository map, edit/test feedback, playbooks, and benchmark readiness workflow |
 
 ## Reference
 

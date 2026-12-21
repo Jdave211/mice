@@ -1,17 +1,28 @@
 ---
 title: "Quickstart"
-description: "Run the terminal agent, ask a question, and let it choose whether to call a tool."
+description: "Install Mice, run the terminal agent, ask a question, and let it choose whether to call a tool."
 ---
 
 Mice is a conversation first. You do not have to tell it which tool to call — the model decides whether to answer directly or use the workspace, web, memory, or document tools.
 
-## 1. Start Mice
+## 1. Install and start Mice
+
+Install the published prerelease and make sure a local Ollama model is available. See [Installation](/getting-started/installation) for requirements and source builds.
 
 ```sh
+npm install -g @mice-ai/mice
+mice models use qwen3.5:4b   # optional when a local model is already installed
 mice
 ```
 
-You get a banner with the selected model, mode, workspace directory, and session id. Type a request and press Enter.
+You get a banner with the selected model, mode, workspace directory, and session id. Type a request and press Enter:
+
+```console
+$ mice
+mice › Reply with exactly OK
+▸ mice
+OK
+```
 
 ## 2. Chat or act
 
@@ -19,10 +30,10 @@ You get a banner with the selected model, mode, workspace directory, and session
 › Hi! How are you doing today?
 Hello! I'm doing well, thanks for asking. How can I help?
 
-› what was the score of liverpool most recent game?
-⚙ web_search {"queries":["Liverpool latest game result","Liverpool FC most recent match score"]}
+› what is the latest Node.js release?
+⚙ web_search {"queries":["latest Node.js release version"]}
 ✓ web_search ...
-Liverpool won 4-2 against Bournemouth on December 16, 2026 at Anfield.
+Node.js 24 is the current LTS line; Node.js 26 is the current release line.
 ```
 
 Plain chat answers without a tool. Web questions trigger `web_search` automatically. Coding tasks use file, search, and shell tools as needed.
@@ -36,7 +47,15 @@ mice
 ```
 
 ```text
-› Convert resume.pdf to both resume.docx and resume.md. Keep the original PDF unchanged.
+mice › Convert resume.pdf to both resume.docx and resume.md. Keep the original PDF unchanged.
+⚙ mice · read_document {"file_path":"resume.pdf"}
+✓ mice · read_document extracted resume.pdf
+⚙ mice · convert_document {"input":"resume.pdf","output":"resume.md","format":"md"}
+✓ mice · convert_document wrote resume.md
+⚙ mice · convert_document {"input":"resume.pdf","output":"resume.docx","format":"docx"}
+✓ mice · convert_document wrote resume.docx
+▸ mice
+Converted resume.pdf to resume.md and resume.docx.
 ```
 
 Mice calls `convert_document` to extract the PDF text and write Markdown and Word outputs.
@@ -52,13 +71,19 @@ Mice calls `convert_document` to extract the PDF text and write Markdown and Wor
 
 ## 5. One-shot mode
 
-For scripts and CI, use `mice run`:
+For scripts and CI, use `mice run` or `mice -p`:
 
 ```sh
 mice run "summarize the files in this repository"
+mice -p "summarize this repository"
 ```
 
-`mice run` uses the local profile with compact tool trace output on stderr and exits after the answer.
+```console
+$ mice run "Reply with exactly OK"
+OK
+```
+
+`mice run` uses the `local` profile with compact tool trace output on stderr and exits after the answer.
 
 ## Next steps
 

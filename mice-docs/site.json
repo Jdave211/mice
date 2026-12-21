@@ -1,13 +1,13 @@
 {
   "name": "Mice",
   "description": "Mice documentation: a local-first terminal coding agent for Ollama and quantized models.",
-  "version": "0.2.3-alpha.4",
+  "version": "0.2.3-alpha.5",
   "favicon": "/favicon.png",
   "logo": {
     "light": "/logo/mice-logo.png",
     "dark": "/logo/mice-logo.png"
   },
-  "install": "pnpm mice",
+  "install": "npm install -g @mice-ai/mice",
   "navbar": {
     "links": [
       {

@@ -466,6 +466,7 @@ for (const path of orderedPaths) {
   }).join('')
   const tocHtml = toc.length === 0 ? '' : `<aside class="toc"><p class="toc-title">on this page</p>${tocLinks}</aside>`
   const routeHref = path === 'index' ? '/' : `/${path}`
+  const installCommand = docs.install ?? 'npm install -g @mice-ai/mice'
   const navLinks = (docs.navbar?.links ?? []).map((link) => {
     const href = resolveLink(link.href ?? '/', path)
     const activeClass = href === routeHref ? ' class="active"' : ''
@@ -486,7 +487,7 @@ for (const path of orderedPaths) {
   <header class="topbar">
     <div class="wrap topbar-inner">
       <a class="brand" href="/"><img class="brand-mark" src="/logo/mice-logo.png" alt="Mice logo"><span class="brand-word">mice</span><span class="brand-sub">docs</span></a>
-      <nav class="topnav">${navLinks}<button class="install-pill" type="button" data-copy="pnpm mice" aria-label="Copy: pnpm mice">pnpm mice<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></nav>
+      <nav class="topnav">${navLinks}<button class="install-pill" type="button" data-copy="${escapeHtml(installCommand)}" aria-label="Copy: ${escapeHtml(installCommand)}">${escapeHtml(installCommand)}<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></nav>
       <button class="nav-toggle" type="button" onclick="const d=document.querySelector('.mobile-menu');if(d)d.open=!d.open">menu</button>
     </div>
   </header>
