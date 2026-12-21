@@ -29,7 +29,7 @@ import type { BrowserControl } from './browser-plugin.ts'
 import { ContextRam } from './context-ram.ts'
 import { formatTraceSpans, type TraceRecorder, type TraceSpan, type TraceSpanKind } from './trace.ts'
 import type { ModelWakeProbe } from './model-wake.ts'
-import { DOWNLOADABLE_MODEL_OPTIONS, renderDownloadableModels, renderModelGuide, renderModelRecommendations } from './model-options.ts'
+import { DOWNLOADABLE_MODEL_OPTIONS, downloadableModelFit, recommendDownloadableModel, renderDownloadableModels, renderModelGuide, renderModelRecommendations } from './model-options.ts'
 import { CONNECTOR_CATALOG, renderConnectorCatalog, type ConnectorConnectCallbacks, type ConnectorControl } from './connectors.ts'
 import {
   DEFAULT_TASK_MODE,
@@ -212,6 +212,8 @@ export interface TuiAppOptions {
   readonly tools?: ToolControl | undefined
   /** Persist one local model tag as the default selection; optional. */
   readonly persistModelSelection?: ((model: string) => Promise<void>) | undefined
+  /** Update the model selection used for new Agents after an onboarding download; optional. */
+  readonly setDefaultModel?: ((model: string) => void) | undefined
   /** Optional connector catalog lifecycle for `/connect`; omitted when the profile has no MCP manager. */
   readonly connectors?: ConnectorControl | undefined
   /** Optional structured span recorder for local tracing. */
@@ -436,6 +438,10 @@ export class TuiApp {
       this.ctx.on('subagent/end', (info) => { this.handleSubagentEnd(info) }),
     ]
     try {
+      if (!await this.offerInitialModelDownload()) {
+        await this.shutdown(0)
+        return
+      }
       const handle = await this.options.openAgent(this.options.resumeSessionId)
       this.attachHandle(handle)
       this.phase = 'idle'
@@ -450,6 +456,59 @@ export class TuiApp {
     } finally {
       this.disposeRootListeners()
     }
+  }
+
+  private async offerInitialModelDownload(): Promise<boolean> {
+    const llm = this.options.llm
+    if (llm === undefined || llm.pullModel === undefined) return true
+    if (this.options.resumeSessionId !== undefined || this.output.isTTY !== true) return true
+    let installed
+    try {
+      installed = await llm.listModels('local')
+    } catch (_modelListUnavailable) {
+      // Let the normal Agent/model-start error path report an unavailable local server.
+      return true
+    }
+    if (installed.length > 0) return true
+    const ramGB = Math.round(totalmem() / (1024 ** 3))
+    const option = recommendDownloadableModel(DOWNLOADABLE_MODEL_OPTIONS, ramGB)
+    if (option === undefined) return true
+    const fit = downloadableModelFit(option, ramGB)
+    const fitLabel = fit === 'comfortable'
+      ? this.palette.green(`fits comfortably in ${ramGB} GB RAM`)
+      : this.palette.yellow(`tight fit in ${ramGB} GB RAM`)
+    this.write(`  ${this.palette.yellow('no local Ollama models installed')} ${this.palette.dim('· Mice can download one through Ollama for you')}\n`)
+    this.write(`  ${this.palette.cyan('Recommended')} ${this.palette.bold(option.tag)} ${this.palette.dim(`· ${option.sizeGB.toFixed(1)} GB · ${option.note} ·`)} ${fitLabel}\n`)
+    const answer = await this.askUserLine(`Download ${option.tag} through Mice now? [Y/n] `)
+    if (answer === undefined) return false
+    const normalized = answer.trim().toLowerCase()
+    if (normalized !== '' && normalized !== 'y' && normalized !== 'yes') {
+      this.write(`  No model downloaded. Later run ${this.palette.cyan(`mice models use ${option.tag}`)} or ${this.palette.cyan(`/models use ${option.tag}`)}; browse ${this.palette.cyan('mice models guide')}.\n`)
+      return false
+    }
+    const controller = new AbortController()
+    this.modelPullController = controller
+    this.phase = 'downloading'
+    this.startWork(`Downloading ${option.tag}…`)
+    try {
+      await llm.pullModel(option.tag, (progress) => {
+        if (this.work !== undefined) this.work.label = this.downloadLabel(option.tag, progress)
+      }, controller.signal)
+    } catch (error: unknown) {
+      if (controller.signal.aborted) {
+        this.write(`  ${this.palette.yellow('!')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('· download cancelled')}\n`)
+        return false
+      }
+      throw error
+    } finally {
+      this.clearWork()
+      this.modelPullController = undefined
+      this.phase = 'starting'
+    }
+    if (this.options.persistModelSelection !== undefined) await this.options.persistModelSelection(option.tag)
+    this.options.setDefaultModel?.(option.tag)
+    this.write(`  ${this.palette.green('✓')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('·')} downloaded ${option.tag} through Mice\n`)
+    return true
   }
 
   private requireAgent(): Agent {

@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Use `mice-llm-ollama` to route model requests to a locally running Ollama process over its native HTTP API. It registers one provider route (default `local`), starts an installed loopback Ollama server automatically when needed, discovers installed models dynamically from `/api/tags`, resolves per-model context length and vision capability from `/api/show`, and streams text, reasoning, tool calls, and images through `/api/chat`. No API key is sent and no cloud route is involved. It also exports the local client and selection-file helpers used by the `local-models` command.
+Use `mice-llm-ollama` to route model requests to a locally running Ollama process over its native HTTP API. It registers one provider route (default `local`), installs Ollama automatically when its executable is missing, starts a loopback Ollama server automatically when needed, discovers installed models dynamically from `/api/tags`, resolves per-model context length and vision capability from `/api/show`, and streams text, reasoning, tool calls, and images through `/api/chat`. No API key is sent and no cloud route is involved. It also exports the local client and selection-file helpers used by the `local-models` command.
 
 ## Table of Contents
 
@@ -24,7 +24,7 @@ Use `mice-llm-ollama` to route model requests to a locally running Ollama proces
 <a id="use-this-package"></a>
 ## Use this package
 
-Mount the plugin in a composition that already provides `ctx.llm` (and optionally `ctx.attachments` for image reads) on a machine with Ollama installed. For a loopback HTTP endpoint that is not answering, the client starts `ollama serve` in the background and waits for it automatically; opening the Ollama app or running a separate server is not required.
+Mount the plugin in a composition that already provides `ctx.llm` (and optionally `ctx.attachments` for image reads). Mice does not require Ollama to be preinstalled: when the executable is missing and automatic installation is enabled, it installs Ollama with Homebrew on macOS when available, otherwise the official install script on macOS/Linux or winget/the official installer on Windows. For a loopback HTTP endpoint that is not answering, the client starts `ollama serve` in the background and waits for it automatically; opening the Ollama app or running a separate server is not required.
 
 ```yaml
 - name: '@mice-ai/mice-llm'
@@ -48,16 +48,17 @@ Mount the plugin in a composition that already provides `ctx.llm` (and optionall
 | `think` | omitted | Passed to `/api/chat` as `think`; omission keeps Ollama's own default |
 | `maxToolCallsPerStep` | `1` | Maximum tool calls executed from one assistant response |
 | `autoStart` | `true` | Start a local loopback Ollama server when a request cannot connect; `MICE_OLLAMA_AUTOSTART=0` disables |
+| `autoInstall` | `true` | Install Ollama automatically when the executable is missing; `MICE_OLLAMA_AUTOINSTALL=0` disables |
 | `keepAlive` | `15m` | Ollama `keep_alive` sent with `/api/chat`, keeping the local model warm between turns |
 
-Auto-start discovers `ollama` on `PATH` and standard install locations, or use `MICE_OLLAMA_BIN` / `MICE_OLLAMA_BIN`. `MICE_OLLAMA_START_TIMEOUT_MS` bounds startup waiting (default `30000`).
+Auto-start discovers `ollama` on `PATH` and standard install locations, or use `MICE_OLLAMA_BIN`. When the executable is still missing, automatic installation uses Homebrew on macOS when available, the official install script on macOS/Linux, or winget/the official installer on Windows; `MICE_OLLAMA_INSTALL_TIMEOUT_MS` bounds installation (default `600000`). `MICE_OLLAMA_START_TIMEOUT_MS` bounds startup waiting (default `30000`).
 
-`OllamaClient` and the selection/server helpers are exported from the package root and `@mice-ai/mice-llm-ollama/client`: `listTags`, `show`, `pull`, `deleteModel`, `request`, `ensureServer`, `pickInstalledModel`, `readLocalModelSelection`, `writeLocalModelSelection`, `ensureOllamaServer`, `isLoopbackOllamaBaseURL`, `resolveOllamaBinary`, and `ollamaServeEnvironment`.
+`OllamaClient` and the selection/server helpers are exported from the package root and `@mice-ai/mice-llm-ollama/client`: `listTags`, `show`, `pull`, `deleteModel`, `request`, `ensureServer`, `pickInstalledModel`, `readLocalModelSelection`, `writeLocalModelSelection`, `ensureOllamaServer`, `installOllama`, `ollamaInstallCommand`, `isLoopbackOllamaBaseURL`, `isOllamaAutoInstallEnabled`, `resolveOllamaBinary`, and `ollamaServeEnvironment`.
 
 <a id="understand-the-implementation"></a>
 ## Understand the implementation
 
-`OllamaAdapter` extends the Harness `LlmAdapter`. `OllamaClient.request` tries the endpoint, and on a connection failure to a loopback HTTP URL calls `ensureOllamaServer`, which probes `/api/tags`, spawns detached `ollama serve` with a matching `OLLAMA_HOST` and `OLLAMA_GO_TEMPLATE=0` when needed, polls until ready, and retries the request once. The plugin's `agent/created` hook also selects the first installed generation model when a local provider selection is blank. `listModels` calls `GET /api/tags` on each query, so installed models appear without configuration changes. `resolveModel` calls `POST /api/show` (cached per model for the adapter lifetime) to obtain the model's `*.context_length` and `capabilities` (vision toggles image input); a missing model maps to `UNKNOWN_MODEL`. Each adapter serializes `/api/chat` calls through a FIFO queue so parallel agents never overlap on the local Ollama server; a queued request can be cancelled while waiting and an active stream releases the queue when it ends or aborts. `stream` sends one `/api/chat` request with streamed NDJSON: it converts Harness system, developer, user, assistant, and tool messages into Ollama chat messages, turns tool definitions into function tools, presets `options.num_ctx` to the resolved context window, and maps streamed `content`, `thinking`, and `tool_calls` into Harness text, reasoning, and tool-call blocks. A terminal `done` record supplies usage counts and the finish reason. HTTP errors, unreachable endpoints, malformed NDJSON, and empty responses become structured `LlmError` failures. Image blocks are resolved through the mounted attachment service and sent as base64; offloaded images become placeholder text.
+`OllamaAdapter` extends the Harness `LlmAdapter`. `OllamaClient.request` tries the endpoint, and on a connection failure to a loopback HTTP URL calls `ensureOllamaServer`, which probes `/api/tags`, installs Ollama when the executable is missing and automatic installation is enabled, spawns detached `ollama serve` with a matching `OLLAMA_HOST` and `OLLAMA_GO_TEMPLATE=0` when needed, polls until ready, and retries the request once. The plugin's `agent/created` hook also selects the first installed generation model when a local provider selection is blank. `listModels` calls `GET /api/tags` on each query, so installed models appear without configuration changes. `resolveModel` calls `POST /api/show` (cached per model for the adapter lifetime) to obtain the model's `*.context_length` and `capabilities` (vision toggles image input); a missing model maps to `UNKNOWN_MODEL`. Each adapter serializes `/api/chat` calls through a FIFO queue so parallel agents never overlap on the local Ollama server; a queued request can be cancelled while waiting and an active stream releases the queue when it ends or aborts. `stream` sends one `/api/chat` request with streamed NDJSON: it converts Harness system, developer, user, assistant, and tool messages into Ollama chat messages, turns tool definitions into function tools, presets `options.num_ctx` to the resolved context window, and maps streamed `content`, `thinking`, and `tool_calls` into Harness text, reasoning, and tool-call blocks. A terminal `done` record supplies usage counts and the finish reason. HTTP errors, unreachable endpoints, malformed NDJSON, and empty responses become structured `LlmError` failures. Image blocks are resolved through the mounted attachment service and sent as base64; offloaded images become placeholder text.
 
 <a id="model-experience"></a>
 ## Model Experience
@@ -81,7 +82,7 @@ Requests are stateless HTTP calls; no adapter-side cache state is kept. Ollama m
 - **Native Ollama API only.** The adapter speaks `/api/chat`, `/api/tags`, and `/api/show`; it does not talk to OpenAI-compatible servers such as LM Studio, llama.cpp, or vLLM.
 - **No streaming tool-argument deltas.** Ollama returns complete tool calls in a single chunk; the adapter emits one `tool-call-delta` per call.
 - **Context length defaults when metadata is absent.** Models whose `/api/show` lacks a `context_length` field use the configured fallback, which may differ from the model's trained window.
-- **Auto-start covers local HTTP loopback endpoints.** If the `ollama` executable is missing, the endpoint is remote, or the URL uses HTTPS, Mice reports the unreachable endpoint and expects a server you manage (install Ollama or set `MICE_OLLAMA_BIN`, or set `MICE_OLLAMA_AUTOSTART=0` to disable auto-start).
+- **Automatic install and start cover local HTTP loopback endpoints.** If automatic installation or server startup fails, the endpoint is remote, or the URL uses HTTPS, Mice reports the failure and expects a server you manage (set `MICE_OLLAMA_BIN`, install Ollama manually, or set `MICE_OLLAMA_AUTOINSTALL=0` / `MICE_OLLAMA_AUTOSTART=0` to disable automation).
 
 <a id="dev-note"></a>
 ### Dev Note

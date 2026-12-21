@@ -121,6 +121,29 @@ export function downloadableModelFit(
 }
 
 /**
+ * Pick one recommended download for first-run onboarding.
+ * @param options - curated downloadable catalog.
+ * @param ramGB - total system RAM in gibibytes.
+ * @param task - optional task filter, defaulting to coding.
+ * @returns a fitting option, preferring qwen3.5:4b for coding machines.
+ */
+export function recommendDownloadableModel(
+  options: readonly DownloadableModelOption[],
+  ramGB: number,
+  task = 'coding',
+): DownloadableModelOption | undefined {
+  const fitting = options.filter(option => downloadableModelFit(option, ramGB) !== 'too-large')
+  const preferred = fitting.find(option => option.tag === 'qwen3.5:4b'
+    && (task === '' || option.tasks.includes(task)))
+  if (preferred !== undefined) return preferred
+  const matching = fitting.filter(option => task === '' || option.tasks.includes(task))
+  const pool = matching.length > 0 ? matching : fitting
+  return pool.filter(option => downloadableModelFit(option, ramGB) === 'comfortable')
+    .sort((left, right) => left.sizeGB - right.sizeGB)[0]
+    ?? pool.sort((left, right) => left.sizeGB - right.sizeGB)[0]
+}
+
+/**
  * Filter the curated downloadable catalog by tag, note, or capability.
  * @param options - catalog entries.
  * @param query - lowercased filter text.
@@ -232,7 +255,7 @@ export function renderDownloadableModels(
     `  ${palette.dim('Example')}              /models use ${exampleTag}`,
     `  ${palette.dim('Optional embeddings')}  /models pull nomic-embed-text  ${palette.dim('(set MICE_EMBED_MODEL=nomic-embed-text)')}`,
     '',
-    `  ${palette.dim('Mice starts Ollama automatically; nothing downloads until you run a command. /models lists installed models.')}`,
+    `  ${palette.dim('Mice installs and starts Ollama automatically; models download only when you ask. /models lists installed models.')}`,
   )
   return `${lines.join('\n')}\n`
 }

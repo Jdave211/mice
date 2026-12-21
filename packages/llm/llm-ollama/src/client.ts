@@ -115,6 +115,8 @@ function errorText(body: unknown, status: number): string {
 export interface OllamaClientOptions {
   /** Automatically start a loopback Ollama server when a request cannot connect; defaults `MICE_OLLAMA_AUTOSTART` or true. */
   readonly autoStart?: boolean
+  /** Automatically install Ollama when the executable is missing; defaults `MICE_OLLAMA_AUTOINSTALL` or true. */
+  readonly autoInstall?: boolean
   /** Override the server starter; defaults {@link ensureOllamaServer}. */
   readonly startServer?: (baseURL: string, fetchImpl: typeof fetch) => Promise<unknown>
 }
@@ -124,6 +126,7 @@ export class OllamaClient {
   /** Normalized base URL without a trailing slash. */
   readonly baseURL: string
   private readonly autoStart: boolean
+  private readonly autoInstall: boolean | undefined
   private readonly startServer: (baseURL: string, fetchImpl: typeof fetch) => Promise<unknown>
   private serverStart: Promise<void> | undefined
 
@@ -134,7 +137,12 @@ export class OllamaClient {
   ) {
     this.baseURL = normalizeOllamaBaseURL(baseURL)
     this.autoStart = options.autoStart ?? isOllamaAutoStartEnabled()
-    this.startServer = options.startServer ?? ((url, fetchImpl) => ensureOllamaServer({ baseURL: url, fetchImpl }))
+    this.autoInstall = options.autoInstall
+    this.startServer = options.startServer ?? ((url, fetchImpl) => ensureOllamaServer({
+      baseURL: url,
+      fetchImpl,
+      ...(this.autoInstall === undefined ? {} : { autoInstall: this.autoInstall }),
+    }))
   }
 
   private headers(accept: string): Record<string, string> {

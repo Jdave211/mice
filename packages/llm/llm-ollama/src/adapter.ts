@@ -59,6 +59,8 @@ export interface OllamaAdapterOptions {
   keepAlive?: string
   /** Automatically start a loopback Ollama server when unreachable; defaults true. */
   autoStart?: boolean
+  /** Automatically install Ollama when its executable is missing; defaults `MICE_OLLAMA_AUTOINSTALL` or true. */
+  autoInstall?: boolean
 }
 
 interface OllamaToolCall {
@@ -328,7 +330,10 @@ export class OllamaAdapter extends LlmAdapter {
     fetchImpl: typeof fetch = fetch,
   ) {
     super()
-    this.client = new OllamaClient(options.baseURL, fetchImpl, options.autoStart === undefined ? {} : { autoStart: options.autoStart })
+    this.client = new OllamaClient(options.baseURL, fetchImpl, {
+      ...(options.autoStart === undefined ? {} : { autoStart: options.autoStart }),
+      ...(options.autoInstall === undefined ? {} : { autoInstall: options.autoInstall }),
+    })
   }
 
   /**

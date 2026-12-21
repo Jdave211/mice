@@ -24,7 +24,7 @@ kind: "package-bundle"
 <a id="use-this-package"></a>
 ## 使用本包
 
-当 `mice` 发现本地回环 Ollama 服务器未运行时，会自动启动已安装的服务器。无需先打开 Ollama，可直接使用以下命令：
+当 Ollama 缺失时 Mice 会自动安装，当 `mice` 发现本地回环 Ollama 服务器未运行时也会自动启动服务器。无需先打开 Ollama，可直接使用以下命令：
 
 ```sh
 mice models list              # installed models; * marks the selected one
@@ -42,7 +42,7 @@ mice models recommend --task coding   # fit-grouped cards with install commands 
 mice models delete llama3.2:3b
 ```
 
-`MICE_OLLAMA_URL`（后备：`MICE_LOCAL_BASE_URL`，其次 `http://127.0.0.1:11434`）把应用指向本地 Ollama 进程。当该回环端点不可达时，`OllamaClient` 会在后台启动已安装的 `ollama serve`（`MICE_OLLAMA_BIN` 指定可执行文件；`MICE_OLLAMA_AUTOSTART=0` 禁用启动；`MICE_OLLAMA_START_TIMEOUT_MS` 限制等待时间）。`pull` 通过本地 API 以流式进度下载模型；`use` 在缺失时下载并原子写入选择文件。没有选择文件时，命令与 profile 会自动使用首个已安装的生成模型。`local`、`local-tui` 与 `local-web` profile 读取同一个选择文件；`MICE_MODEL` 对单次运行优先。
+`MICE_OLLAMA_URL`（后备：`MICE_LOCAL_BASE_URL`，其次 `http://127.0.0.1:11434`）把应用指向本地 Ollama 进程。当该回环端点不可达时，`OllamaClient` 会在缺少可执行文件时安装 Ollama（`MICE_OLLAMA_AUTOINSTALL=0` 禁用安装；`MICE_OLLAMA_INSTALL_TIMEOUT_MS` 限制安装时间），并在后台启动 `ollama serve`（`MICE_OLLAMA_BIN` 指定可执行文件；`MICE_OLLAMA_AUTOSTART=0` 禁用启动；`MICE_OLLAMA_START_TIMEOUT_MS` 限制等待时间）。`pull` 通过本地 API 以流式进度下载模型；`use` 在缺失时下载并原子写入选择文件。没有选择文件时，命令与 profile 会自动使用首个已安装的生成模型。`local`、`local-tui` 与 `local-web` profile 读取同一个选择文件；`MICE_MODEL` 对单次运行优先。
 
 <a id="understand-the-implementation"></a>
 ## 理解实现
@@ -61,7 +61,7 @@ bundle（组合包）补丁插入一个 `@mice-ai/mice-local-models` 应用配�
 ## 已知限制与延期工作
 <a id="known-limitations-and-deferred-work"></a>
 
-- **自动启动需要已安装 Ollama。** 当找到可执行文件时，Mice 会为回环端点启动 `ollama serve`；远程 URL 或缺少可执行文件时需要手动管理服务器（可用 `MICE_OLLAMA_BIN` 指定路径）。
+- **自动安装与启动适用于回环端点。** Mice 会在缺少 Ollama 时安装它，并为回环端点启动 `ollama serve`；远程 URL 或安装失败时需要手动管理服务器（可用 `MICE_OLLAMA_BIN` 指定路径）。
 - **选择状态属于当前 Harness home。** 使用不同 `$MICE_HOME` 的运行会读取不同的选择文件。
 - **删除所选模型会清空选择。** profile 随后自动选择已安装的生成模型；没有已安装模型时，本地 profile 的默认回退是 `qwen3.5:9b`。
 - **评测基线来自本地历史。** 门禁对比使用 `evals.jsonl` 中同模型同套件的先前记录；如需重置基线，删除或归档该文件。

@@ -5,6 +5,7 @@ import {
   filterDownloadableModels,
   renderDownloadableModels,
   renderModelGuide,
+  recommendDownloadableModel,
   renderModelRecommendations,
 } from '../src/model-options.ts'
 import { createPalette } from '../src/render.ts'
@@ -85,6 +86,8 @@ describe('model recommendations and guide rendering', () => {
       new Set(),
       createPalette(false),
     )).toContain('no curated model fits')
+    expect(recommendDownloadableModel(DOWNLOADABLE_MODEL_OPTIONS, 16)?.tag).toBe('qwen3.5:4b')
+    expect(recommendDownloadableModel(DOWNLOADABLE_MODEL_OPTIONS, 4)).toBeUndefined()
   })
 
   it('groups the full guide by comfortable, tight, and too-large fits', () => {

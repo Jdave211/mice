@@ -3,7 +3,7 @@ title: "Quickstart"
 description: "Install Mice, run the terminal agent, ask a question, and let it choose whether to call a tool."
 ---
 
-A working local agent in two minutes. Install Mice, point it at an Ollama model, and give it a task from your terminal. You do not choose tools — the model decides when to answer directly and when to read files, run commands, search the web, or delegate in parallel.
+A working local agent in two minutes. Install Mice, let it install/start Ollama and download a model through Mice, and give it a task from your terminal. You do not choose tools — the model decides when to answer directly and when to read files, run commands, search the web, or delegate in parallel.
 
 ## 1. Install
 
@@ -16,13 +16,13 @@ The current `latest` is `0.2.3-alpha.7`. Prerelease builds publish under the `al
 
 ## 2. Pick a local model
 
-Mice talks to Ollama and starts a local loopback server automatically. If you already have an installed model, Mice uses it when no selection exists. To download and select one explicitly:
+Mice talks to Ollama, installs Ollama automatically when missing, and starts a local loopback server automatically. If you already have an installed model, Mice uses it when no selection exists; on a first interactive run with no models, Mice offers to download a recommended model through Mice. To download and select one explicitly:
 
 ```sh title="pick-a-model.sh"
 mice models use qwen3.5:4b
 ```
 
-Nothing is downloaded unless you run `mice models use` or `mice models pull`. `mice models guide` shows fit-grouped recommendations for your machine, and `mice models profile` prints the derived context budget and tool policy. See [Local setup](/getting-started/local-setup) for endpoints and keep-alive.
+Nothing is downloaded unless you accept the first-run download prompt or run `mice models use` or `mice models pull`. `mice models guide` shows fit-grouped recommendations for your machine, and `mice models profile` prints the derived context budget and tool policy. See [Local setup](/getting-started/local-setup) for endpoints and keep-alive.
 
 ## 3. Your first session
 

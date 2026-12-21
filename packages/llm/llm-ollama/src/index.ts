@@ -26,12 +26,22 @@ export {
 export type { OllamaClientOptions } from './client.ts'
 export {
   ensureOllamaServer,
+  installOllama,
   isLoopbackOllamaBaseURL,
+  isOllamaAutoInstallEnabled,
   isOllamaAutoStartEnabled,
+  ollamaInstallCommand,
   ollamaServeEnvironment,
   resolveOllamaBinary,
 } from './server.ts'
-export type { EnsureOllamaServerOptions, OllamaServerStatus } from './server.ts'
+export type {
+  EnsureOllamaServerOptions,
+  InstallOllamaOptions,
+  OllamaInstallCommand,
+  OllamaInstallMethod,
+  OllamaInstallResult,
+  OllamaServerStatus,
+} from './server.ts'
 export type { OllamaModelTag, OllamaPullProgress, OllamaShow } from './client.ts'
 export { OllamaAdapter } from './adapter.ts'
 export { deriveModelProfile } from './model-profile.ts'
@@ -64,6 +74,8 @@ export interface Config {
   think?: boolean
   /** Automatically start a loopback Ollama server when unreachable; defaults to `MICE_OLLAMA_AUTOSTART` or true. */
   autoStart?: boolean
+  /** Automatically install Ollama when the executable is missing; defaults to `MICE_OLLAMA_AUTOINSTALL` or true. */
+  autoInstall?: boolean
   /** Maximum tool calls executed per assistant response. Defaults to 1. */
   maxToolCallsPerStep?: number
   /** Ollama keep_alive duration sent with chat requests. Defaults to `15m`. */
@@ -77,6 +89,7 @@ export const Config: z<Config> = z.object({
   maxTokens: z.number().default(4096),
   think: z.boolean(),
   autoStart: z.boolean().default(true),
+  autoInstall: z.boolean(),
   maxToolCallsPerStep: z.number().default(1),
   keepAlive: z.string().default('15m'),
 })
@@ -115,6 +128,7 @@ export function apply(ctx: Context, config: Config): void {
     maxTokens,
     ...(config.think === undefined ? {} : { think: config.think }),
     ...(config.autoStart === undefined ? {} : { autoStart: config.autoStart }),
+    ...(config.autoInstall === undefined ? {} : { autoInstall: config.autoInstall }),
     maxToolCallsPerStep,
     keepAlive,
     ...(attachments === undefined ? {} : { attachments }),

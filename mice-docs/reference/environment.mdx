@@ -14,6 +14,8 @@ Environment variables override configuration for one invocation. `MICE_*` names 
 | `MICE_CONTEXT_WINDOW` | `32768` | Fallback context window when `/api/show` reports none |
 | `MICE_OLLAMA_KEEP_ALIVE` | `15m` | Ollama keep-alive duration; `0` unloads after each reply |
 | `MICE_OLLAMA_AUTOSTART` | enabled | Start a local loopback `ollama serve` when unreachable; `0` disables |
+| `MICE_OLLAMA_AUTOINSTALL` | enabled | Install Ollama automatically when the executable is missing; `0` disables automatic installation |
+| `MICE_OLLAMA_INSTALL_TIMEOUT_MS` | `600000` | Maximum wait for automatic Ollama installation |
 | `MICE_OLLAMA_BIN` | auto-detected | Explicit `ollama` executable path for auto-start |
 | `MICE_OLLAMA_START_TIMEOUT_MS` | `30000` | Maximum wait for auto-started Ollama readiness |
 | `MICE_SEARCH_ENGINE` | `startpage` | Primary Playwright search engine: `startpage`, `yahoo`, `google`, `brave`, `bing` |

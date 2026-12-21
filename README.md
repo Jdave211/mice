@@ -6,7 +6,7 @@ Mice is a local-first coding harness for local models. It runs a complete termin
 
 ## Install
 
-Mice requires Node.js `^24.22.3 || >=26.13.1` and a local Ollama installation.
+Mice requires Node.js `^24.22.3 || >=26.13.1`. If Ollama is missing, Mice installs it automatically (disable with `MICE_OLLAMA_AUTOINSTALL=0`) and starts the local server.
 
 Install the CLI globally from npm (the current release is the `0.2.3-alpha.7` prerelease, also tagged on `alpha`; use `@latest` or `@alpha` while only prerelease versions exist):
 
@@ -24,12 +24,12 @@ To run from a checkout instead, see [Quick start](#run-from-source).
 
 ## Quick start
 
-Install Ollama once, then run Mice from a built checkout. Mice starts a local Ollama server automatically and uses an already-installed local model; to download and select a model through Mice, run `mice models use`:
+Run Mice from a built checkout. Mice installs Ollama automatically when missing, starts the local Ollama server, and uses an already-installed local model. When no model is installed, interactive `mice` offers to download a recommended model through Mice; you can also download and select one explicitly with `mice models use`:
 
 ```sh
 pnpm install
 pnpm run build
-pnpm mice models use qwen3.5:4b   # optional when a local model is already installed
+pnpm mice models use qwen3.5:4b   # optional; first interactive mice can also offer a download
 pnpm mice
 ```
 
@@ -38,7 +38,7 @@ pnpm mice
 ## What is built in
 
 - **Interactive terminal agent** — one-command `/connect` setup for curated remote tools (GitHub, Linear, Sentry, Vercel, Supabase, Figma, Notion, Dropbox, Slack, Gmail, Google Calendar, Google Drive) plus the local `office` skill and Word/Excel/PowerPoint/PDF tools; branded `mice ›` prompt and `▸ mice` output headers, live `✻ mice · …` working spinner with elapsed time and current step, separate cold-model `Waking <model>…` phase and `awake in` duration before `Thinking…`, separate `▸ mice · thinking` output when enabled, `⚙`/`✓ mice · <tool>` calls and results, in-session `/models use <tag>` downloads with progress and `Ctrl-C` cancellation, Markdown rendered into terminal styling without raw `**`/`#`/backtick markers, approvals, `Ctrl-C` cancellation, `/help`, `/model`, `/models`, `/profile`, `/tools`, `/task`, `/permission`, `/think`, `/context`, `/skills`, `/search`, `/new`, `/clear`, `/trace [spans]`, `/export`, and `/exit`.
-- **Just run `mice`** — starts a locally installed Ollama server automatically, discovers already-installed models, and downloads models only through explicit `mice models use`/`pull` commands; no need to open the Ollama app or configure an endpoint.
+- **Just run `mice`** — installs Ollama automatically when missing, starts the local server automatically, discovers already-installed models, and offers/downloads models through Mice only after you accept the prompt or run `mice models use`/`pull`; no need to open the Ollama app or configure an endpoint.
 - **Local model optimization** — native Ollama adapter, installed-model discovery, hardware-aware `ModelProfile`, compact context budgets, compaction/pruning, serial tool calls, tool-call budget guard, prompted-JSON/grammar-constrained fallback for models without native tool templates, keep-alive tuning, and model `guide`/`recommend`/`profile`/`eval` commands, including fit-grouped recommendation cards with install commands and `/model available` grouped download cards.
 - **Coding and document tools** — `read`, `write`, `edit`, `glob`, `grep`, `bash`, `todo_write`, `read_image`, and `convert_document` for local PDF/Markdown/HTML/DOCX conversion; serialized execution with read-before-edit and bounded output.
 - **Small-model harness tuning** — a token-budgeted `repo_map` (TypeScript/JavaScript compiler AST plus lightweight Python, Go, Rust, C-family, shell, and Markdown symbol extraction with relative import links) injects a compact task-focused map with detected project languages and check commands from root manifests (`package.json`, `go.mod`, `Cargo.toml`, Python/pytest manifests, `Makefile`) on the first step of coding turns; successful writes/edits get immediate syntax (including Go `gofmt -e` and Rust `rustfmt`) and local-linter diagnostics (`edit feedback`); failed test/build/lint commands and finished failed background `job_output` reads return a structured failure summary for the next fix step; the same coding kit runs in one-shot `local` (`mice run`) and interactive `local-tui`; subagent playbooks add reproduce-first debugging, TDD, repo-map navigation, verification, and evidence-before-claims workflows; built-in harness guidance seeds a small-model coding playbook and the bundled `swe-coding` skill expands the SWE feature/bug/test workflow when the skill tool is available.
@@ -60,6 +60,8 @@ pnpm mice
 | `MICE_CONTEXT_WINDOW` | Fallback context window when Ollama metadata is unavailable |
 | `MICE_OLLAMA_KEEP_ALIVE` | Ollama model keep-alive duration, default `15m`; `0` unloads after each reply |
 | `MICE_OLLAMA_BIN` | Optional path to the `ollama` executable when auto-start cannot find it |
+| `MICE_OLLAMA_AUTOINSTALL` | Install Ollama automatically when missing; `0` disables automatic installation |
+| `MICE_OLLAMA_INSTALL_TIMEOUT_MS` | Maximum wait for an automatic Ollama install, default `600000` |
 | `MICE_OLLAMA_AUTOSTART` | Auto-start a local loopback Ollama server; `0` disables |
 | `MICE_OLLAMA_START_TIMEOUT_MS` | Maximum wait for an auto-started server, default `30000` |
 | `MICE_SEARCH_ENGINE` | Primary rendered search engine: `startpage` (default), `yahoo`, `google`, `brave`, or `bing` |

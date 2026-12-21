@@ -3,7 +3,7 @@ title: "Models and Ollama"
 description: "Switch local models, understand derived profiles, and control context and thinking."
 ---
 
-Mice routes every request through the native Ollama adapter (`/api/chat`, `/api/tags`, `/api/show`). The local profiles do not expose a cloud model route. When a loopback endpoint is stopped, Mice starts the installed `ollama serve` automatically (disable with `MICE_OLLAMA_AUTOSTART=0`). If no selection exists, Mice uses an installed generation model; download models explicitly with `mice models pull` or `mice models use`.
+Mice routes every request through the native Ollama adapter (`/api/chat`, `/api/tags`, `/api/show`). The local profiles do not expose a cloud model route. When Ollama is missing, Mice installs it automatically (`MICE_OLLAMA_AUTOINSTALL=0` disables this); when a loopback endpoint is stopped, Mice starts `ollama serve` automatically (`MICE_OLLAMA_AUTOSTART=0` disables startup). If no selection exists, Mice uses an installed generation model. An interactive first run with no models offers to download a recommended model through Mice; explicit downloads use `mice models pull`, `mice models use`, or `/models use`.
 
 For every local Ollama model family that can run on consumer hardware (up to 40 GB variants), see the [Models](/reference/models) catalog.
 

@@ -3,7 +3,7 @@ title: "Installation"
 description: "Requirements, npm installation, checkout build, and optional local tools for Mice."
 ---
 
-Install the published prerelease globally with npm, or build from a checkout when contributing. Mice requires Node.js and a local Ollama installation.
+Install the published prerelease globally with npm, or build from a checkout when contributing. Mice requires Node.js; if Ollama is missing, Mice installs it automatically, starts the local server, and downloads models through Mice when you ask.
 
 ## Install from npm
 
@@ -26,7 +26,7 @@ npx @mice-ai/mice@latest --version
 ## Requirements
 
 - **Node.js** `^24.22.3 || >=26.13.1`
-- **Ollama** installed locally; Mice starts the local server automatically. You can use an already-installed model or pull one through Mice.
+- **Ollama** — Mice installs it automatically when missing (Homebrew on macOS when available, otherwise the official installer; `MICE_OLLAMA_AUTOINSTALL=0` disables automatic installation), starts the loopback server automatically, and can pull models through Mice. You can use an already-installed model or download one with `mice models use <tag>` or `/models use <tag>`.
 - Optional: Playwright Chromium for browser tools and headless web search
 - Optional: an Ollama embedding model (`MICE_EMBED_MODEL`) and a summarizer model (`MICE_SUMMARY_MODEL`)
 - Source builds only: **pnpm** with Corepack available
@@ -58,7 +58,7 @@ mice models list
 mice models profile
 ```
 
-If you already have a local model installed, Mice uses it automatically. To download and select one through Mice:
+If you already have a local model installed, Mice uses it automatically. When none is installed, an interactive `mice` run offers to download a recommended model through Mice; to download and select one explicitly:
 
 ```sh
 mice models use qwen3.5:4b

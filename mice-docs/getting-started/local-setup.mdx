@@ -3,20 +3,22 @@ title: "Local setup"
 description: "Use Ollama models on your own machine with no API key or cloud route."
 ---
 
-Mice talks to Ollama over HTTP. Everything model-related stays on the local endpoint you configure, and Mice can start a local loopback server for you.
+Mice talks to Ollama over HTTP. Everything model-related stays on the local endpoint you configure, and Mice handles installation, server startup, and model downloads for you.
 
-## Ollama starts with Mice
+## Ollama installs and starts with Mice
 
-Install Ollama once for your platform. When the configured local endpoint is not running, Mice starts `ollama serve` in the background, waits for its API, and retries the request — no need to open the Ollama app or run a separate server. It launches with `OLLAMA_GO_TEMPLATE=0` for reliable native tool calls.
+You do not need to install Ollama separately. When the `ollama` executable is missing, Mice installs it automatically with Homebrew on macOS when available, the official install script on macOS/Linux, or winget/the official installer on Windows. It then starts `ollama serve` in the background, waits for its API, and retries the request — no need to open the Ollama app or run a separate server. It launches with `OLLAMA_GO_TEMPLATE=0` for reliable native tool calls.
 
+- `MICE_OLLAMA_AUTOINSTALL=0` disables automatic Ollama installation; install it yourself or point at an existing binary.
+- `MICE_OLLAMA_INSTALL_TIMEOUT_MS=600000` bounds installer runtime.
 - `MICE_OLLAMA_AUTOSTART=0` disables auto-start.
 - `MICE_OLLAMA_BIN=/path/to/ollama` points at a non-standard executable.
 - `MICE_OLLAMA_START_TIMEOUT_MS=30000` bounds readiness waiting.
-- Auto-start applies to local HTTP loopback endpoints (`localhost`, `127.0.0.1`, `::1`); a remote URL needs a server you manage.
+- Automatic install/start applies to local HTTP loopback endpoints (`localhost`, `127.0.0.1`, `::1`); a remote URL needs a server you manage.
 
 ## Pull a model
 
-Mice never downloads a model unless you ask it to. If you already have a local model installed, Mice automatically uses it when no explicit selection exists. To download and select one through Mice:
+Mice is the model download intermediary: it only downloads a model after you accept its prompt or run a command. If no local model is installed, an interactive `mice` run offers a recommended model (typically `qwen3.5:4b` on 16 GB machines) and pulls it through Ollama with progress. If you already have a local model installed, Mice uses it automatically when no explicit selection exists. You can also download and select one explicitly:
 
 ```sh title="models.sh"
 mice models use qwen3.5:4b          # download if needed, then select

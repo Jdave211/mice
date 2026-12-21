@@ -24,7 +24,7 @@ Use `mice models` (also `mice local-models`) to manage local Ollama models witho
 <a id="use-this-package"></a>
 ## Use this package
 
-Mice starts a locally installed Ollama server automatically when a loopback `mice` request finds it stopped. Use the commands without opening Ollama first:
+Mice installs Ollama automatically when missing and starts the local server automatically when a loopback `mice` request finds it stopped. Use the commands without opening Ollama first:
 
 ```sh
 mice models list              # installed models; * marks the selected one
@@ -42,7 +42,7 @@ mice models recommend --task coding   # fit-grouped cards with install commands 
 mice models delete llama3.2:3b
 ```
 
-`MICE_OLLAMA_URL` (fallback: `MICE_LOCAL_BASE_URL`, then `http://127.0.0.1:11434`) points the app at the local Ollama process. When that loopback endpoint is unreachable, `OllamaClient` launches the installed `ollama serve` in the background (`MICE_OLLAMA_BIN` overrides the binary; `MICE_OLLAMA_AUTOSTART=0` disables startup; `MICE_OLLAMA_START_TIMEOUT_MS` bounds the wait). `pull` downloads a model through the local API with streamed progress; `use` downloads when missing and atomically writes the selection file. When no selection exists, commands and profiles use the first installed generation model automatically. The `local`, `local-tui`, and `local-web` profiles read the same selection file; `MICE_MODEL` takes precedence for a single run.
+`MICE_OLLAMA_URL` (fallback: `MICE_LOCAL_BASE_URL`, then `http://127.0.0.1:11434`) points the app at the local Ollama process. When that loopback endpoint is unreachable, `OllamaClient` installs Ollama if the executable is missing (`MICE_OLLAMA_AUTOINSTALL=0` disables installation; `MICE_OLLAMA_INSTALL_TIMEOUT_MS` bounds it) and launches `ollama serve` in the background (`MICE_OLLAMA_BIN` overrides the binary; `MICE_OLLAMA_AUTOSTART=0` disables startup; `MICE_OLLAMA_START_TIMEOUT_MS` bounds the wait). `pull` downloads a model through the local API with streamed progress; `use` downloads when missing and atomically writes the selection file. When no selection exists, commands and profiles use the first installed generation model automatically. The `local`, `local-tui`, and `local-web` profiles read the same selection file; `MICE_MODEL` takes precedence for a single run.
 
 <a id="understand-the-implementation"></a>
 ## Understand the implementation
@@ -61,7 +61,7 @@ None; the command changes the next run's default model selection, not an active 
 ## Known Limitations and Deferred Work
 <a id="known-limitations-and-deferred-work"></a>
 
-- **Ollama must be installed to auto-start a server.** Mice starts `ollama serve` for loopback endpoints when the binary is found; remote URLs and missing binaries require a server you manage (`MICE_OLLAMA_BIN` can point to the executable).
+- **Automatic install and start cover loopback endpoints.** Mice installs Ollama when missing and starts `ollama serve` for loopback endpoints; remote URLs and failed installs require a server you manage (`MICE_OLLAMA_BIN` can point to the executable).
 - **Selection is local to the Harness home.** Runs with a different `$MICE_HOME` read a different selection file.
 - **Deleting the selected model clears selection.** The profiles then auto-select an installed generation model; with no installed models, the local-profile default fallback is `qwen3.5:9b`.
 - **Eval baselines are local history.** Gate comparisons use previous `evals.jsonl` records for the same model and suite; delete or archive that file to reset the baseline.

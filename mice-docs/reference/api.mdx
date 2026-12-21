@@ -43,6 +43,7 @@ import {
   OllamaClient,
   deriveModelProfile,
   ensureOllamaServer,
+  installOllama,
   pickInstalledModel,
   readLocalModelSelection,
   writeLocalModelSelection,
@@ -68,6 +69,8 @@ const status = await ensureOllamaServer({
 })
 
 console.log(status.alreadyRunning ? 'already up' : `started pid ${status.pid}`)
+// ensureOllamaServer installs Ollama when missing (MICE_OLLAMA_AUTOINSTALL=0 disables it).
+// installOllama({ ... }) exposes the platform installer directly.
 ```
 
 ### Convert a document
@@ -148,7 +151,8 @@ These are part of the documented runtime surface but belong to pages above or ar
 | `TraceRecorder` / `TraceSpan` / `TraceSpanKind` | JSONL trace sink and span record schema. |
 | `ModelWakeProbe` / `ModelWakeState` | Ollama `/api/ps` wake probe for `Waking <model>…` status. |
 | `OllamaAdapter` / `OllamaClient` / `OllamaAdapterOptions` | Native Ollama chat, tool, image, and metadata client with loopback server auto-start. |
-| `ensureOllamaServer` / `OllamaServerStatus` / `EnsureOllamaServerOptions` | Background `ollama serve` bootstrap and readiness probe for local endpoints. |
+| `ensureOllamaServer` / `OllamaServerStatus` / `EnsureOllamaServerOptions` | Background Ollama auto-install, `ollama serve` bootstrap, and readiness probe for local endpoints. |
+| `installOllama` / `OllamaInstallResult` / `ollamaInstallCommand` | Platform installer selection (Homebrew, winget, official installer) and automatic executable discovery. |
 | `deriveModelProfile` / `ModelProfile` | Derived tier, context budget, tool-call mode, thinking default, and denied tools. |
 | `pickInstalledModel` / `readLocalModelSelection` / `writeLocalModelSelection` | Persisted model selection helpers. |
 | `PlaywrightSearchProvider` / `PlaywrightSearchOptions` | Headless Playwright search provider with serialized queries and engine fallback. |

@@ -24,7 +24,7 @@ kind: "package-bundle"
 <a id="use-this-package"></a>
 ## 使用本包
 
-下载一个本地模型并将其设为默认，然后运行一个任务。所有模型相关操作都通过原生 Ollama API 留在本设备上；不挂载模型 API key 或云路由。当本地 Ollama 未运行时，Mice 会自动以 `OLLAMA_GO_TEMPLATE=0` 启动 `ollama serve` 以获得可靠的原生工具调用，并在没有选择文件时使用已安装的模型；设置 `MICE_OLLAMA_AUTOSTART=0` 可禁用自动启动。网页搜索默认使用无需密钥的 Playwright 浏览器提供方，在无头 Chromium 中渲染 Startpage 结果（可选择 Yahoo 以使用实时比分小组件）；可用 `MICE_SEARCH_ENGINE=yahoo|google|brave|bing` 选择其他主要引擎，搜索引擎发起机器人校验时会自动回退；也可以设置 `MICE_SEARXNG_URL` 指向在 `search.formats` 中启用 `json` 的 SearXNG 实例改用该实例。
+下载一个本地模型并将其设为默认，然后运行一个任务。所有模型相关操作都通过原生 Ollama API 留在本设备上；不挂载模型 API key 或云路由。当 Ollama 缺失时 Mice 会自动安装（`MICE_OLLAMA_AUTOINSTALL=0` 禁用）。当本地 Ollama 未运行时，Mice 会自动以 `OLLAMA_GO_TEMPLATE=0` 启动 `ollama serve` 以获得可靠的原生工具调用（`MICE_OLLAMA_AUTOSTART=0` 禁用自动启动），并在没有选择文件时使用已安装的模型。网页搜索默认使用无需密钥的 Playwright 浏览器提供方，在无头 Chromium 中渲染 Startpage 结果（可选择 Yahoo 以使用实时比分小组件）；可用 `MICE_SEARCH_ENGINE=yahoo|google|brave|bing` 选择其他主要引擎，搜索引擎发起机器人校验时会自动回退；也可以设置 `MICE_SEARXNG_URL` 指向在 `search.formats` 中启用 `json` 的 SearXNG 实例改用该实例。
 
 ```sh
 mice local-models use qwen3.5:9b
@@ -37,6 +37,8 @@ mice --profile local "make the failing test in tests/test_parser.py pass"
 |---|---|---|
 | `MICE_OLLAMA_URL` | `$MICE_LOCAL_BASE_URL` 或 `http://127.0.0.1:11434` | 本地 Ollama 根地址（不含 `/api`） |
 | `MICE_OLLAMA_AUTOSTART` | 启用 | 设为 `0` 则要求手动启动 Ollama 服务器 |
+| `MICE_OLLAMA_AUTOINSTALL` | 启用 | 设为 `0` 关闭缺少 Ollama 时的自动安装 |
+| `MICE_OLLAMA_INSTALL_TIMEOUT_MS` | `600000` | 自动安装超时 |
 | `MICE_OLLAMA_BIN` | 自动检测 | 自动启动使用的显式 `ollama` 可执行文件路径 |
 | `MICE_OLLAMA_START_TIMEOUT_MS` | `30000` | 自动启动就绪超时 |
 | `MICE_MODEL` | `$MICE_HOME/local-model.json` 或已安装模型 | 单次运行的模型覆盖；`mice models use <model>` 设置持久默认值 |
@@ -61,7 +63,7 @@ mice --profile local "make the failing test in tests/test_parser.py pass"
 
 补丁按 id 覆盖已有的 base 与 headless 配置项，并插入 Playwright 浏览器、Bing、SearXNG 提供方配置项与共享 `local-coding` 插件（`@mice-ai/mice-local-tui/coding`，关闭 subagent 引导）；`web.searchProvider` 在设置 `MICE_SEARXNG_URL` 时选择 `searxng`，否则选择 `playwright`。共享编码工具包注册 `repo_map`（含来自根目录 manifest 的项目画像）、第一步主动定向、编辑时语法/lint 反馈、结构化失败检查反馈（含已结束失败 `job_output` 读取）、常驻小模型编码 playbook 以及内置 `swe-coding` skill；skill 工具保持启用并限制目录描述长度，以便按需加载内置与项目 skill。它禁用 `session-title-llm`、`plan-mode`、goal、agent team、subagent 工具、workflow、反馈命令与云端搜索提供方，同时通过所选搜索提供方与 `http` 启用 `web_search` 与 `web_fetch`，来源上限为五个，输出上限为 12,000 字符；HTTP 抓取器最多保留 1,000,000 个原始 HTML 字符，`web_fetch` 在裁剪输出前最多转换 1,000,000 个源字符，避免脚本较多的页面在可读内容之前被截断。它启用 `fs-observation-policy`，使写入与编辑前必须已读取文件；`read` 限制为 400 行和 16,384 字节；移除 `apply_patch`；限制 glob 与 grep 输出；保留托管后台任务，并自动把超时的前台命令提升为后台任务；设置 `tool-bash.requireDescription: false` 使小模型只需提供 `command`；并把 `agent-loop.maxParallelToolCalls` 设为 `1`。压缩使用 0.75 阈值比例、2,048 token 余量、保留 4,096 token 以及 1,024 token 摘要；工具结果裁剪对超过 2,200 字符的结果保留前 1,000 与后 300 字符。`tool-todo` 要求只有一个进行中项，并每 8 步注入提醒；`repeat-tool-reminder` 在连续 2、3、5 次相同调用时提醒，并默认把每回合模型工具调用限制为 64 次（可用 `MICE_MAX_TOOL_CALLS_PER_TURN` 覆盖，`0` 表示不限制）。设置 `MICE_SUMMARY_MODEL` 时，`compaction-basic` 会通过 `local` provider 与该模型执行自动历史摘要；否则压缩沿用会话目标模型。
 
-它禁用云端模型路由配置项与遥测，并插入原生 `llm-ollama` 适配器作为 `local` 路由，从 Ollama 动态发现已安装模型、自动启动回环服务器，并将每次响应限制为一个工具调用。`agent-default-model` 配置项依次选择 `MICE_MODEL`（旧版 `MICE_LOCAL_MODEL`）、`$MICE_HOME/local-model.json` 中持久化的模型、首个已安装的本地生成模型，最后回退到 `qwen3.5:9b`。
+它禁用云端模型路由配置项与遥测，并插入原生 `llm-ollama` 适配器作为 `local` 路由，从 Ollama 动态发现已安装模型、在缺少 Ollama 时自动安装、自动启动回环服务器，并将每次响应限制为一个工具调用。`agent-default-model` 配置项依次选择 `MICE_MODEL`（旧版 `MICE_LOCAL_MODEL`）、`$MICE_HOME/local-model.json` 中持久化的模型、首个已安装的本地生成模型，最后回退到 `qwen3.5:9b`。
 
 <a id="model-experience"></a>
 ## 模型体验
@@ -83,7 +85,7 @@ persona 在会话开始时固定；除 `web_fetch` 就绪状态与条件工具�
 ## 已知限制与延期工作
 <a id="known-limitations-and-deferred-work"></a>
 
-- **`local` profile 仅支持一次性运行。** 它组合 `mice-headless`，不包含交互式追问；交互式终端 agent 请使用 `mice` / `mice --profile local-tui`，浏览器界面请使用 `local-web` profile。Ollama 服务缺失或不可达时运行失败。
+- **`local` profile 仅支持一次性运行。** 它组合 `mice-headless`，不包含交互式追问；交互式终端 agent 请使用 `mice` / `mice --profile local-tui`，浏览器界面请使用 `local-web` profile。自动安装/启动失败或 Ollama 服务不可达时运行失败。
 - **仅限原生 Ollama API。** `local` 路由使用 `/api/chat`；其他 OpenAI 兼容本地服务器需要不同的适配器。
 - **单次调用约束仅靠提示词。** harness 通过 `maxParallelToolCalls: 1` 串行化工具执行，但不会拒绝模型在单步响应中输出的多个工具调用。
 - **无头网页搜索可能被公共搜索引擎校验拦截。** 无需密钥的 Playwright 提供方默认使用 Startpage，并在页面出现机器人校验时回退到 Yahoo/Bing/Brave；Google 经常向共享 IP 的无头浏览器返回验证码，可能只能通过 `MICE_SEARCH_ENGINE=google` 触发回退。页面结构也可能随时变化；如需受控端点，请通过 `MICE_SEARXNG_URL` 配置启用 `json` 的自托管 SearXNG 实例。

@@ -182,6 +182,7 @@ async function harness(options: {
   modelWake?: ModelWakeProbe
   wakePollMs?: number
   persistModelSelection?: (model: string) => Promise<void>
+  setDefaultModel?: (model: string) => void
   connectors?: ConnectorControl
   sessionTitle?: { get(session: Session): { readonly title: string } | undefined }
   columns?: number
@@ -245,6 +246,7 @@ async function harness(options: {
     modelWake: options.modelWake,
     wakePollMs: options.wakePollMs,
     persistModelSelection: options.persistModelSelection,
+    setDefaultModel: options.setDefaultModel,
     connectors: options.connectors,
     sessionTitle: options.sessionTitle,
     exit: (code) => { exits.push(code) },
@@ -325,6 +327,73 @@ function textEvent(text: string): SessionEvent {
 }
 
 describe('TuiApp', () => {
+  it('offers a first-run model download through Mice when none is installed', async () => {
+    let installed = false
+    const pulls: string[] = []
+    const persisted: string[] = []
+    const setDefault = vi.fn()
+    const h = await harness({
+      tty: true,
+      llm: {
+        listModels: async () => installed ? [{ provider: 'local', id: 'qwen3.5:4b', name: 'qwen3.5:4b' }] : [],
+        resolveModelInfo: async () => ({ provider: 'local', id: 'qwen3.5:4b', name: 'qwen3.5:4b', context: { contextWindow: 16384 } }),
+        pullModel: async (model, onProgress) => {
+          pulls.push(model)
+          onProgress({ status: 'pulling manifest', total: 100, completed: 0 })
+          onProgress({ status: 'downloading', total: 100, completed: 50 })
+          onProgress({ status: 'success', total: 100, completed: 100 })
+          installed = true
+        },
+      },
+      persistModelSelection: async (model) => { persisted.push(model) },
+      setDefaultModel: setDefault,
+    })
+    await vi.waitFor(() => { expect(h.text()).toContain('no local Ollama models installed') })
+    expect(h.text()).toContain('Recommended')
+    expect(h.text()).toContain('qwen3.5:4b')
+    expect(pulls).toEqual([])
+    h.input.type('y')
+    await vi.waitFor(() => { expect(h.text()).toContain('downloaded qwen3.5:4b through Mice') })
+    expect(pulls).toEqual(['qwen3.5:4b'])
+    expect(persisted).toEqual(['qwen3.5:4b'])
+    expect(setDefault).toHaveBeenCalledWith('qwen3.5:4b')
+    await vi.waitFor(() => { expect(h.text()).toContain('Mice · local terminal agent') })
+    h.input.type('/exit')
+    await h.run
+    expect(h.exits).toEqual([0])
+  })
+
+  it('skips the first-run download when declined or when a model is already installed', async () => {
+    const pullModel = vi.fn()
+    const declined = await harness({
+      tty: true,
+      llm: {
+        listModels: async () => [],
+        resolveModelInfo: async () => ({ provider: 'local', id: 'qwen3.5:4b', name: 'qwen3.5:4b' }),
+        pullModel,
+      },
+    })
+    await vi.waitFor(() => { expect(declined.text()).toContain('no local Ollama models installed') })
+    declined.input.type('n')
+    await vi.waitFor(() => { expect(declined.text()).toContain('No model downloaded') })
+    await declined.run
+    expect(declined.exits).toEqual([0])
+    expect(pullModel).not.toHaveBeenCalled()
+
+    const ready = await harness({
+      tty: true,
+      llm: {
+        listModels: async () => [{ provider: 'local', id: 'qwen3.5:4b', name: 'qwen3.5:4b' }],
+        resolveModelInfo: async () => ({ provider: 'local', id: 'qwen3.5:4b', name: 'qwen3.5:4b' }),
+        pullModel,
+      },
+    })
+    await vi.waitFor(() => { expect(ready.text()).toContain('Mice · local terminal agent') })
+    expect(ready.text()).not.toContain('no local Ollama models installed')
+    ready.input.type('/exit')
+    await ready.run
+  })
+
   it('prints a banner, streams a turn with tool trace, flushes, and exits cleanly', async () => {
     const registered = new Map<string, PromptContext>()
     const h = await harness({

@@ -18,7 +18,7 @@ mice models eval --suite all          # measure the model on this machine
 ## What is built in
 
 - **A terminal agent** — run `mice` in any directory, chat, and let the model decide whether to answer directly or call a tool. Streaming output, live status, slash commands, session resume, and cancellation work in the same terminal UI.
-- **A local model manager** — `mice models` lists, selects, profiles, recommends, evaluates, and deletes Ollama models. Mice starts a local Ollama server automatically and never downloads a model unless you ask.
+- **A local model manager** — `mice models` lists, selects, profiles, recommends, evaluates, and deletes Ollama models. Mice installs Ollama automatically when missing, starts the local server automatically, and acts as download intermediary: models download through Mice only after you accept its prompt or run a command.
 - **Subagents** — one prompt can start a batch of role-based child agents in parallel (`investigate`, `research`, `implement`, `review`, `general`). Each child has its own context, output contract, restricted tool allowlist, and lazily loaded playbooks.
 - **A local tool runtime** — file tools, shell, web search and fetch, PDF and Office document conversion and rendering, persistent local static servers, managed background jobs, MCP servers, plugins, and opt-in Playwright browser automation.
 - **Memory and automations** — SQLite FTS5 memory with optional local embeddings, durable facts, reusable procedures, background episode consolidation, scheduled tasks created through chat, and structured working-memory slots.
@@ -26,7 +26,7 @@ mice models eval --suite all          # measure the model on this machine
 
 ## What Mice is not
 
-Mice does not require a cloud route or API key. It does not auto-download models, silently rewrite files outside the normal tools and permissions, or send telemetry when composed with the local profile.
+Mice does not require a cloud route or API key. It does not auto-download models without asking, silently rewrite files outside the normal tools and permissions, or send telemetry when composed with the local profile.
 
 ## Design choices
 
@@ -42,4 +42,4 @@ Mice does not require a cloud route or API key. It does not auto-download models
 
 ## Next steps
 
-Start with [Installation](/getting-started/installation), then run your first prompt in [Quickstart](/getting-started/quickstart). If Ollama is not running yet, follow [Local setup](/getting-started/local-setup), or see [Subagents](/guides/subagents) for parallel delegation.
+Start with [Installation](/getting-started/installation), then run your first prompt in [Quickstart](/getting-started/quickstart). If Ollama or a model is missing, Mice installs/starts Ollama and offers a model download; see [Local setup](/getting-started/local-setup) or [Subagents](/guides/subagents) for parallel delegation.

@@ -49,6 +49,6 @@ The preview build fails if an internal link points to a missing page. It writes 
 
 - Keep model-facing prompts and tool descriptions compact; local context is a budget.
 - Add a failing test for tool-selection, memory, document, and search changes before fixing behavior.
-- Never auto-download models; keep new enrichment paths optional with graceful fallbacks.
+- Never download models silently; keep new enrichment paths optional with graceful fallbacks.
 - Preserve existing facts when transforming documents; do not invent numbers or schema details.
 - Keep docs pages in `mice-docs/` as `.mdx` with frontmatter `title` and `description` so the local preview can render and index them.

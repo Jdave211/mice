@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-使用 `mice-llm-ollama` 可通过原生 HTTP API 把模型请求路由到本地运行的 Ollama 进程。它注册一个 provider 路由（默认 `local`），在需要时自动启动已安装的回环 Ollama 服务器，从 `/api/tags` 动态发现已安装模型，从 `/api/show` 解析每个模型的上下文长度与视觉能力，并通过 `/api/chat` 流式处理文本、推理、工具调用与图像。不发送 API key，也不涉及云路由。它还导出 `local-models` 命令使用的本地客户端与选择文件辅助函数。
+使用 `mice-llm-ollama` 可通过原生 HTTP API 把模型请求路由到本地运行的 Ollama 进程。它注册一个 provider 路由（默认 `local`），在缺少可执行文件时自动安装 Ollama，在需要时自动启动回环 Ollama 服务器，从 `/api/tags` 动态发现已安装模型，从 `/api/show` 解析每个模型的上下文长度与视觉能力，并通过 `/api/chat` 流式处理文本、推理、工具调用与图像。不发送 API key，也不涉及云路由。它还导出 `local-models` 命令使用的本地客户端与选择文件辅助函数。
 
 ## 目录
 
@@ -24,7 +24,7 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-在已提供 `ctx.llm`（读取图像时可选提供 `ctx.attachments`）且本机已安装 Ollama 的组合中挂载该插件。对于未响应的回环 HTTP 端点，客户端会在后台启动 `ollama serve` 并自动等待其就绪；无需打开 Ollama 应用或单独运行服务器。
+在已提供 `ctx.llm`（读取图像时可选提供 `ctx.attachments`）的组合中挂载该插件。Mice 不要求预先安装 Ollama：当可执行文件缺失且启用了自动安装时，macOS 上优先通过 Homebrew 安装，否则在 macOS/Linux 上运行官方安装脚本，在 Windows 上使用 winget 或官方安装程序。对于未响应的回环 HTTP 端点，客户端会在后台启动 `ollama serve` 并自动等待其就绪；无需打开 Ollama 应用或单独运行服务器。
 
 ```yaml
 - name: '@mice-ai/mice-llm'
@@ -48,16 +48,17 @@ kind: "package-reference"
 | `think` | 省略 | 作为 `think` 传给 `/api/chat`；省略时沿用 Ollama 自身默认值 |
 | `maxToolCallsPerStep` | `1` | 单次助手响应中最多执行的工具调用数 |
 | `autoStart` | `true` | 请求无法连接时自动启动本地回环 Ollama 服务器；`MICE_OLLAMA_AUTOSTART=0` 禁用 |
+| `autoInstall` | `true` | 缺少可执行文件时自动安装 Ollama；`MICE_OLLAMA_AUTOINSTALL=0` 禁用 |
 | `keepAlive` | `15m` | 随 `/api/chat` 发送的 Ollama `keep_alive`，让本地模型在回合之间保持加载 |
 
-自动启动会在 `PATH` 与常见安装位置查找 `ollama`，也可用 `MICE_OLLAMA_BIN` / `MICE_OLLAMA_BIN` 指定。`MICE_OLLAMA_START_TIMEOUT_MS` 限制启动等待时间（默认 `30000`）。
+自动启动会在 `PATH` 与常见安装位置查找 `ollama`，也可用 `MICE_OLLAMA_BIN` 指定。可执行文件仍缺失时，自动安装会在 macOS 上优先使用 Homebrew，在 macOS/Linux 上使用官方安装脚本，在 Windows 上使用 winget 或官方安装程序；`MICE_OLLAMA_INSTALL_TIMEOUT_MS` 限制安装等待时间（默认 `600000`）。`MICE_OLLAMA_START_TIMEOUT_MS` 限制启动等待时间（默认 `30000`）。
 
-包根与 `@mice-ai/mice-llm-ollama/client` 导出 `OllamaClient` 与选择/服务器辅助函数：`listTags`、`show`、`pull`、`deleteModel`、`request`、`ensureServer`、`pickInstalledModel`、`readLocalModelSelection`、`writeLocalModelSelection`、`ensureOllamaServer`、`isLoopbackOllamaBaseURL`、`resolveOllamaBinary` 与 `ollamaServeEnvironment`。
+包根与 `@mice-ai/mice-llm-ollama/client` 导出 `OllamaClient` 与选择/服务器辅助函数：`listTags`、`show`、`pull`、`deleteModel`、`request`、`ensureServer`、`pickInstalledModel`、`readLocalModelSelection`、`writeLocalModelSelection`、`ensureOllamaServer`、`installOllama`、`ollamaInstallCommand`、`isLoopbackOllamaBaseURL`、`isOllamaAutoInstallEnabled`、`resolveOllamaBinary` 与 `ollamaServeEnvironment`。
 
 <a id="understand-the-implementation"></a>
 ## 理解实现
 
-`OllamaAdapter` 继承 Harness 的 `LlmAdapter`。`OllamaClient.request` 先请求端点；当回环 HTTP URL 连接失败时，调用 `ensureOllamaServer` 探测 `/api/tags`，必要时以匹配的 `OLLAMA_HOST` 和 `OLLAMA_GO_TEMPLATE=0` 分离启动 `ollama serve`，轮询直到就绪，然后重试请求一次。插件的 `agent/created` 钩子也会在本地 provider 选择为空时选中首个已安装的生成模型。`listModels` 每次查询时调用 `GET /api/tags`，因此已安装模型无需修改配置即可出现。`resolveModel` 调用 `POST /api/show`（在适配器生命周期内按模型缓存）获取模型的 `*.context_length` 与 `capabilities`（视觉能力决定是否支持图像输入）；缺失模型映射为 `UNKNOWN_MODEL`。每个适配器通过 FIFO 队列串行化 `/api/chat` 调用，使并行 agent 不会同时占用本地 Ollama 服务器；排队中的请求等待时可被取消，活动流结束或被中止时会释放队列。`stream` 发送一次 `/api/chat` 请求并流式读取 NDJSON：把 Harness 的 system、developer、user、assistant 与 tool 消息转换为 Ollama 聊天消息，把工具定义转换为 function 工具，将 `options.num_ctx` 设为解析出的上下文窗口，并把流式 `content`、`thinking` 与 `tool_calls` 映射为 Harness 文本、推理与工具调用块。终止记录 `done` 提供用量计数与结束原因。HTTP 错误、端点不可达、非法 NDJSON 与空响应都会变成结构化的 `LlmError` 失败。图像块通过挂载的附件服务解析并以 base64 发送；已卸载图像变成占位文本。
+`OllamaAdapter` 继承 Harness 的 `LlmAdapter`。`OllamaClient.request` 先请求端点；当回环 HTTP URL 连接失败时，调用 `ensureOllamaServer` 探测 `/api/tags`，在可执行文件缺失且启用自动安装时安装 Ollama，必要时以匹配的 `OLLAMA_HOST` 和 `OLLAMA_GO_TEMPLATE=0` 分离启动 `ollama serve`，轮询直到就绪，然后重试请求一次。插件的 `agent/created` 钩子也会在本地 provider 选择为空时选中首个已安装的生成模型。`listModels` 每次查询时调用 `GET /api/tags`，因此已安装模型无需修改配置即可出现。`resolveModel` 调用 `POST /api/show`（在适配器生命周期内按模型缓存）获取模型的 `*.context_length` 与 `capabilities`（视觉能力决定是否支持图像输入）；缺失模型映射为 `UNKNOWN_MODEL`。每个适配器通过 FIFO 队列串行化 `/api/chat` 调用，使并行 agent 不会同时占用本地 Ollama 服务器；排队中的请求等待时可被取消，活动流结束或被中止时会释放队列。`stream` 发送一次 `/api/chat` 请求并流式读取 NDJSON：把 Harness 的 system、developer、user、assistant 与 tool 消息转换为 Ollama 聊天消息，把工具定义转换为 function 工具，将 `options.num_ctx` 设为解析出的上下文窗口，并把流式 `content`、`thinking` 与 `tool_calls` 映射为 Harness 文本、推理与工具调用块。终止记录 `done` 提供用量计数与结束原因。HTTP 错误、端点不可达、非法 NDJSON 与空响应都会变成结构化的 `LlmError` 失败。图像块通过挂载的附件服务解析并以 base64 发送；已卸载图像变成占位文本。
 
 <a id="model-experience"></a>
 ## 模型体验
@@ -82,7 +83,7 @@ kind: "package-reference"
 - **仅限原生 Ollama API。** 适配器使用 `/api/chat`、`/api/tags` 与 `/api/show`；不支持 LM Studio、llama.cpp 或 vLLM 等 OpenAI 兼容服务器。
 - **没有流式工具参数增量。** Ollama 在单个块中返回完整工具调用；适配器为每次调用发出一个 `tool-call-delta`。
 - **缺少元数据时使用默认上下文长度。** `/api/show` 缺少 `context_length` 的模型使用配置的后备值，可能与模型训练窗口不同。
-- **自动启动仅覆盖本地 HTTP 回环端点。** 如果缺少 `ollama` 可执行文件、端点位于远程或 URL 使用 HTTPS，Mice 会报告端点不可达并期望你自行管理服务器（可安装 Ollama 或设置 `MICE_OLLAMA_BIN`，或设置 `MICE_OLLAMA_AUTOSTART=0` 关闭自动启动）。
+- **自动安装与启动仅覆盖本地 HTTP 回环端点。** 如果自动安装或服务器启动失败、端点位于远程或 URL 使用 HTTPS，Mice 会报告失败并期望你自行管理服务器（设置 `MICE_OLLAMA_BIN`、手动安装 Ollama，或设置 `MICE_OLLAMA_AUTOINSTALL=0` / `MICE_OLLAMA_AUTOSTART=0` 关闭自动化）。
 
 <a id="dev-note"></a>
 ### 开发备注

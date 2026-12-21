@@ -226,7 +226,7 @@ async function run(
   const fs = ctx.get('fs')
   const cwd = fs === undefined ? process.cwd() : fs.processPath(await fs.resolve('.'))
   const selection = defaultModel.currentSelection()
-  const baseSelection: ModelSelection = config.model === undefined
+  let baseSelection: ModelSelection = config.model === undefined
     ? { ...selection }
     : { ...selection, model: config.model }
   const applyPermission = (agent: Agent): void => {
@@ -397,6 +397,9 @@ async function run(
     ...(ctx.get('sessionTitle') === undefined ? {} : { sessionTitle: ctx.get('sessionTitle') }),
     persistModelSelection: async (model) => {
       await writeLocalModelSelection(miceHomePath('local-model.json'), model)
+    },
+    setDefaultModel: (model) => {
+      baseSelection = { ...baseSelection, model }
     },
     connectors: connectorControl,
     permissionPresets: permissionControl,
