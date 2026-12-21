@@ -1,0 +1,6 @@
+[build]
+  command = "node mice-docs/preview.mjs --out mice-docs/.preview"
+  publish = "mice-docs/.preview"
+
+[build.environment]
+  NODE_VERSION = "24"

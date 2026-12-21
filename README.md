@@ -120,7 +120,7 @@ The interactive terminal product lives in `packages/bundle/local-tui`; `apps/cli
 
 ## Documentation
 
-Product documentation lives in [mice-docs](mice-docs/) and is built with a zero-dependency static generator (`site.json` + `.mdx` + `preview.mjs`). Build it with `pnpm docs:mice`, or serve it locally at `http://127.0.0.1:4173` with `pnpm docs:mice:dev`.
+Product documentation lives in [mice-docs](mice-docs/) and is deployed to Netlify at [theharnesscompany.ca](https://theharnesscompany.ca) (also `mice.theharnesscompany.ca`). It is built with a zero-dependency static generator (`site.json` + `.mdx` + `preview.mjs`). Build it with `pnpm docs:mice`, or serve it locally at `http://127.0.0.1:4173` with `pnpm docs:mice:dev`.
 
 ## Safety
 

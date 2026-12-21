@@ -1,0 +1,44 @@
+name: Deploy Mice docs
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'mice-docs/**'
+      - 'netlify.toml'
+      - '.github/workflows/deploy-mice-docs.yml'
+
+concurrency:
+  group: mice-docs-netlify
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version: '24'
+
+      - name: Build docs
+        run: node mice-docs/preview.mjs --out mice-docs/.preview
+
+      - name: Deploy to Netlify
+        working-directory: ${{ runner.temp }}
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: >-
+          npx --yes netlify-cli@latest deploy --prod
+          --dir="$GITHUB_WORKSPACE/mice-docs/.preview"
+          --site="$NETLIFY_SITE_ID"
+          --no-build
