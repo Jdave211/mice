@@ -102,6 +102,10 @@ function inlineMarkdown(text, page) {
     codeSpans.push(`<code>${code}</code>`)
     return token
   })
+  value = value.replace(/!\[([^\]]*)\]\(([^)]+)\)/gu, (_match, alt, href) => {
+    const src = resolveLink(href.replace(/&amp;/gu, '&'), page)
+    return `<img class="inline-img" src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" loading="lazy">`
+  })
   value = value.replace(/\[([^\]]+)\]\(([^)]+)\)/gu, (_match, label, href) => {
     const url = resolveLink(href.replace(/&amp;/gu, '&'), page)
     return `<a href="${escapeHtml(url)}">${label}</a>`
@@ -114,22 +118,135 @@ function inlineMarkdown(text, page) {
   return value
 }
 
-function highlightCode(code, language) {
-  const escaped = escapeHtml(code)
-  if (/^(?:json|jsonc)$/iu.test(language)) {
-    return escaped
-      .replace(/(&quot;[^&]*?&quot;)(\s*:)/gu, '<span class="tok-key">$1</span>$2')
-      .replace(/(:\s*)(&quot;.*?&quot;)/gu, '$1<span class="tok-string">$2</span>')
-  }
-  if (/^(?:sh|bash|zsh|shell|console)$/iu.test(language)) {
-    return escaped.replace(/(^|\n)(#.*)$/gu, '$1<span class="tok-comment">$2</span>')
-  }
-  return escaped
-    .replace(/(^|\n)(\/\/.*|#.*)$/gu, '$1<span class="tok-comment">$2</span>')
-    .replace(/(&quot;[^&\n]*?&quot;|'[^'\n]*?')/gu, '<span class="tok-string">$1</span>')
-    .replace(/\b(const|let|var|function|async|await|return|import|from|export|if|else|for|of|new|type|interface|class|extends|true|false|null|undefined)\b/gu, '<span class="tok-keyword">$1</span>')
+const CODE_LABELS = {
+  sh: 'shell', bash: 'shell', zsh: 'shell', shell: 'shell', console: 'console',
+  ts: 'typescript', typescript: 'typescript', js: 'javascript', javascript: 'javascript',
+  json: 'json', jsonc: 'json', python: 'python', py: 'python', yaml: 'yaml', yml: 'yaml',
+  text: 'terminal',
 }
 
+const SHELL_COMMANDS = new Set([
+  'npm', 'npx', 'pnpm', 'node', 'mice', 'git', 'gh', 'python', 'python3', 'pip', 'pytest',
+  'ollama', 'cd', 'export', 'echo', 'mkdir', 'cp', 'mv', 'rm', 'cat', 'ls', 'sh', 'bash',
+  'curl', 'npx', 'corepack', 'code', 'open', 'source', 'printf', 'which',
+])
+
+const GENERIC_KEYWORDS = {
+  ts: ['const', 'let', 'var', 'function', 'async', 'await', 'return', 'import', 'from', 'export', 'if', 'else', 'for', 'of', 'new', 'type', 'interface', 'class', 'extends', 'true', 'false', 'null', 'undefined', 'throw', 'try', 'catch', 'finally', 'switch', 'case', 'default'],
+  javascript: ['const', 'let', 'var', 'function', 'async', 'await', 'return', 'import', 'from', 'export', 'if', 'else', 'for', 'of', 'new', 'class', 'extends', 'true', 'false', 'null', 'undefined', 'throw', 'try', 'catch', 'finally', 'switch', 'case', 'default'],
+  python: ['def', 'async', 'await', 'return', 'import', 'from', 'as', 'if', 'elif', 'else', 'for', 'in', 'while', 'with', 'class', 'True', 'False', 'None', 'try', 'except', 'finally', 'raise', 'yield', 'lambda', 'pass', 'break', 'continue'],
+}
+
+function span(cls, text) {
+  return `<span class="${cls}">${escapeHtml(text)}</span>`
+}
+
+function highlightJson(code) {
+  const re = /("(?:\\.|[^"\\])*")(\s*:)?|(-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|\b(true|false|null)\b|([{}\[\],:])/gu
+  let out = ''
+  let last = 0
+  for (const match of code.matchAll(re)) {
+    out += escapeHtml(code.slice(last, match.index))
+    if (match[1] !== undefined) {
+      out += match[2] !== undefined
+        ? span('tok-key', match[1]) + escapeHtml(match[2])
+        : span('tok-string', match[1])
+    } else if (match[3] !== undefined) out += span('tok-number', match[3])
+    else if (match[4] !== undefined) out += span('tok-constant', match[4])
+    else if (match[5] !== undefined) out += span('tok-punctuation', match[5])
+    last = match.index + match[0].length
+  }
+  return out + escapeHtml(code.slice(last))
+}
+
+function highlightInlineTokens(text) {
+  const re = /("(?:\\.|[^"\\])*")(\s*:)?|('(?:\\.|[^'\\])*')|(\b(?:true|false|null)\b)|(\b\d+(?:\.\d+)?\b)/gu
+  let out = ''
+  let last = 0
+  for (const match of text.matchAll(re)) {
+    out += escapeHtml(text.slice(last, match.index))
+    if (match[1] !== undefined) {
+      out += match[2] !== undefined
+        ? span('tok-key', match[1]) + escapeHtml(match[2])
+        : span('tok-string', match[1])
+    } else if (match[3] !== undefined) out += span('tok-string', match[3])
+    else if (match[4] !== undefined) out += span('tok-constant', match[4])
+    else if (match[5] !== undefined) out += span('tok-number', match[5])
+    last = match.index + match[0].length
+  }
+  return out + escapeHtml(text.slice(last))
+}
+
+function highlightShellLine(line) {
+  if (/^\s*#/u.test(line)) return span('tok-comment', line)
+  const re = /(#.*$)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\$\{?[A-Za-z_][A-Za-z0-9_]*\}?)|(https?:\/\/[^\s]+)|(--?[A-Za-z][A-Za-z0-9-]*)|(&&|\|\||[|;<>])|(\b[A-Za-z_][A-Za-z0-9_.-]*\b)|(\b\d+(?:\.\d+)?\b)/gu
+  let out = ''
+  let last = 0
+  for (const match of line.matchAll(re)) {
+    out += escapeHtml(line.slice(last, match.index))
+    if (match[1] !== undefined) out += span('tok-comment', match[1])
+    else if (match[2] !== undefined) out += span('tok-string', match[2])
+    else if (match[3] !== undefined) out += span('tok-variable', match[3])
+    else if (match[4] !== undefined) out += span('tok-url', match[4])
+    else if (match[5] !== undefined) out += span('tok-flag', match[5])
+    else if (match[6] !== undefined) out += span('tok-operator', match[6])
+    else if (match[7] !== undefined) out += SHELL_COMMANDS.has(match[7]) ? span('tok-command', match[7]) : escapeHtml(match[7])
+    else if (match[8] !== undefined) out += span('tok-number', match[8])
+    last = match.index + match[0].length
+  }
+  return out + escapeHtml(line.slice(last))
+}
+
+function highlightTranscriptLine(line) {
+  const prompt = /^(\s*)(mice ›|›)\s?(.*)$/u.exec(line)
+  if (prompt !== null) return `${prompt[1]}${span('tok-prompt', prompt[2])} ${highlightInlineTokens(prompt[3] ?? '')}`
+  const dollar = /^(\s*)\$ (.*)$/u.exec(line)
+  if (dollar !== null) return `${dollar[1]}${span('tok-prompt', '$')} ${highlightShellLine(dollar[2] ?? '')}`
+  const tool = /^(\s*)([⚙✓✗▸✻✳●○↺!])\s+mice\s+·\s?(.*)$/u.exec(line)
+  if (tool !== null) {
+    const markerClass = tool[2] === '✓' ? 'tok-ok'
+      : tool[2] === '✗' ? 'tok-error'
+        : tool[2] === '⚙' ? 'tok-tool'
+          : tool[2] === '▸' ? 'tok-arrow'
+            : tool[2] === '!' ? 'tok-error' : 'tok-spinner'
+    return `${tool[1]}${span(markerClass, tool[2])} ${span('tok-brand', 'mice')} ${span('tok-dim', '·')} ${highlightInlineTokens(tool[3] ?? '')}`
+  }
+  return highlightInlineTokens(line)
+}
+
+function highlightGeneric(code, language) {
+  const keywords = GENERIC_KEYWORDS[language]
+  if (keywords === undefined) return escapeHtml(code)
+  const comment = language === 'python' ? '#[^\\n]*' : '\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/'
+  const re = new RegExp(`(${comment})|("(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*'|\`(?:\\\\.|[^\`\\\\])*\`)|\\b(${keywords.join('|')})\\b|\\b(\\d+(?:\\.\\d+)?)\\b|([A-Za-z_$][\\w$]*)(?=\\s*\\()`, 'gu')
+  let out = ''
+  let last = 0
+  for (const match of code.matchAll(re)) {
+    out += escapeHtml(code.slice(last, match.index))
+    if (match[1] !== undefined) out += span('tok-comment', match[1])
+    else if (match[2] !== undefined) out += span('tok-string', match[2])
+    else if (match[3] !== undefined) out += span('tok-keyword', match[3])
+    else if (match[4] !== undefined) out += span('tok-number', match[4])
+    else if (match[5] !== undefined) out += span('tok-function', match[5])
+    last = match.index + match[0].length
+  }
+  return out + escapeHtml(code.slice(last))
+}
+
+function highlightCode(code, language) {
+  const lang = (language ?? 'text').toLowerCase()
+  if (/^(?:json|jsonc)$/u.test(lang)) return highlightJson(code)
+  if (/^(?:python|py)$/u.test(lang)) return highlightGeneric(code, 'python')
+  if (/^(?:ts|typescript)$/u.test(lang)) return highlightGeneric(code, 'ts')
+  if (/^(?:js|javascript)$/u.test(lang)) return highlightGeneric(code, 'javascript')
+  if (lang === 'console') {
+    return code.split('\n').map(line => /^\s*\$ /u.test(line) ? highlightTranscriptLine(line) : highlightTranscriptLine(line)).join('\n')
+  }
+  if (/^(?:sh|bash|zsh|shell)$/u.test(lang)) {
+    return code.split('\n').map(highlightShellLine).join('\n')
+  }
+  return code.split('\n').map(highlightTranscriptLine).join('\n')
+}
 function parseAttributes(source) {
   const attributes = {}
   for (const match of source.matchAll(/([a-zA-Z][\w-]*)=("[^"]*"|'[^']*'|\{[^}]*\})/gu)) {
@@ -184,8 +301,8 @@ function renderBlocks(source, page, context = {}) {
       }
       index += 1
       const rawCode = code.join('\n')
-      const label = language === 'text' ? '' : language
-      html.push(`<div class="code-card"><button class="code-copy" data-code="${encodeURIComponent(rawCode)}" aria-label="Copy code">copy</button><pre><code>${highlightCode(rawCode, language)}</code></pre></div>`)
+      const label = CODE_LABELS[language.toLowerCase()] ?? (language || 'text')
+      html.push(`<figure class="code-card"><div class="code-card-head"><span class="code-lang">${escapeHtml(label)}</span><button class="code-copy" data-code="${encodeURIComponent(rawCode)}" aria-label="Copy code">copy</button></div><pre><code data-language="${escapeHtml(language || 'text')}">${highlightCode(rawCode, language)}</code></pre></figure>`)
       continue
     }
     if (/^<CardGroup\b/u.test(line)) {
@@ -317,6 +434,17 @@ function renderBlocks(source, page, context = {}) {
         index += 1
       }
       html.push(`<blockquote><p>${inlineMarkdown(quoteLines.join(' '), page)}</p></blockquote>`)
+      continue
+    }
+    const figureTag = /^<Figure\b([^>]*?)\/?>$/u.exec(line.trim())
+    if (figureTag !== null) {
+      const attrs = parseAttributes(figureTag[1] ?? '')
+      const src = resolveLink(attrs.src ?? '', page)
+      const href = attrs.href === undefined ? src : resolveLink(attrs.href, page)
+      const alt = escapeHtml(attrs.alt ?? '')
+      const caption = attrs.caption === undefined ? '' : `<figcaption>${inlineMarkdown(attrs.caption, page)}</figcaption>`
+      html.push(`<figure class="doc-figure"><a href="${escapeHtml(href)}" target="_blank" rel="noreferrer"><img src="${escapeHtml(src)}" alt="${alt}" loading="lazy"></a>${caption}</figure>`)
+      index += 1
       continue
     }
     if (/^<[a-zA-Z]/u.test(line.trim())) {
@@ -466,7 +594,7 @@ for (const path of orderedPaths) {
   }).join('')
   const tocHtml = toc.length === 0 ? '' : `<aside class="toc"><p class="toc-title">on this page</p>${tocLinks}</aside>`
   const routeHref = path === 'index' ? '/' : `/${path}`
-  const installCommand = docs.install ?? 'npm install -g @mice-ai/mice'
+  const installCommand = docs.install ?? 'npm install -g @mice-ai/mice@latest'
   const navLinks = (docs.navbar?.links ?? []).map((link) => {
     const href = resolveLink(link.href ?? '/', path)
     const activeClass = href === routeHref ? ' class="active"' : ''

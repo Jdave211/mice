@@ -4,13 +4,13 @@ description: "Mice is a terminal agent harness for Ollama and quantized models â
 ---
 
 ```sh
-npm install -g @mice-ai/mice
+npm install -g @mice-ai/mice@latest
 mice models use qwen3.5:4b
 mice
 ```
 
 <Note>
-  Mice starts your installed local Ollama server automatically, uses an already-installed local model when no selection exists, needs no API key, sends no telemetry, and never downloads a model unless you run `mice models use` or `mice models pull`. The current `latest` is `0.2.3-alpha.5`; newer prereleases also publish under the `alpha` npm tag (`@mice-ai/mice@alpha`).
+  Mice starts your installed local Ollama server automatically, uses an already-installed local model when no selection exists, needs no API key, sends no telemetry, and never downloads a model unless you run `mice models use` or `mice models pull`. The current `latest` is `0.2.3-alpha.5`; use `@latest` or `@alpha` because npm requires a tag while only prerelease versions exist.
 </Note>
 
 ## See it in action
@@ -62,6 +62,8 @@ Topic-oriented walkthroughs for the terminal, tools, memory, search, documents, 
 | Guide | What it covers |
 | --- | --- |
 | [The Mice terminal](/guides/terminal) | Streaming REPL, spinner, reasoning, Markdown, slash commands, task modes |
+| [Subagents](/guides/subagents) | Parallel role-based child agents, tool allowlists, playbooks, completion notices, proactive delegation |
+| [Automations](/guides/automations) | Durable scheduled tasks created through chat with `this_session`, `new_once`, and `new` targets |
 | [Small-model tuning and benchmarks](/guides/small-model-tuning) | `repo_map` with project checks, edit-time lint/syntax feedback, structured test-failure feedback, coding playbook and `swe-coding` skill, benchmark readiness |
 | [Models and Ollama](/guides/models) | Model profiles, context budgets, thinking toggles, local-only routing |
 | [Connectors and tools](/guides/connectors) | One-command `/connect` setup for GitHub, Slack, Notion, Google Workspace, and local Office/PDF tools |
@@ -73,6 +75,7 @@ Topic-oriented walkthroughs for the terminal, tools, memory, search, documents, 
 | [MCP and plugins](/guides/mcp-and-plugins) | Paste-to-register MCP servers, `/plugin` bundle and row controls |
 | [Permissions](/guides/permissions) | Default unrestricted access, permission presets, nested-folder roots, approvals, loop guardrails |
 | [Evals and traces](/guides/evals-and-traces) | Core/agent eval suites, baselines, thresholds, trace-linked spans |
+| [Benchmarks](/guides/benchmarks) | Trust Me Bro Benchmarks taxonomy and diagrams, agent failure modes, and measured Mice diagnostics |
 
 ## Reference
 

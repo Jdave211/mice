@@ -1,0 +1,100 @@
+---
+title: "Subagents"
+description: "Run parallel role-based child agents for codebase investigation, web research, scoped implementation, review, and general delegation."
+---
+
+`subagents` is Mice's parallel delegation tool. One call starts a batch of fresh child agents, each with its own context, a role-specific prompt and output contract, a restricted tool allowlist, and lazy role playbooks. Children run in the background in the same workspace and report findings back through completion notices, so the parent can keep working or end its turn and resume when results arrive.
+
+## Delegate a deep task
+
+For deep codebase exploration, audits, multi-angle reviews, and independent parallel work, Mice proactively calls `subagents` with 2-3 roles on its own. You can also ask directly:
+
+```text
+mice › audit the parser and tests in parallel
+⚙ mice · subagents {"tasks":[{"role":"investigate","task":"trace the parser test failure","name":"parser-trace"},{"role":"review","task":"review parser edge cases","name":"parser-review"}]}
+Started 2 subagents in parallel:
+- parser-trace (investigate)
+- parser-review (review)
+```
+
+Each child gets its own context; children do not see the parent conversation, so every task must be a complete, self-contained prompt. The tool returns child names immediately and the parent is told not to poll with `job_list`, `job_output`, `job_wait`, or `job_kill`.
+
+While children run, the terminal shows their count and roles, for example `✻ mice · 2 subagents working (investigate, review) · 12s ›`. When a child finishes, a notice starts the parent's next turn with the result:
+
+```text
+  ✓ mice · subagent parser-review finished (completed)
+  ✓ mice · subagent parser-trace finished (completed)
+▸ mice
+Review found one missing edge-case test in transpose_test.py; investigation traced the parser failure to the trailing-space branch in transpose.py.
+```
+
+## Roles and tool allowlists
+
+Every role starts with a role prompt, an explicit output contract, and a pre-request deny list for tools outside its allowlist. Dynamically mounted MCP and plugin tools outside the allowlist are denied too.
+
+| Role | Use it for | Allowed tools | Output contract |
+| --- | --- | --- | --- |
+| `investigate` | Diagnosing bugs, failures, logs, and unfamiliar code; no edits | `read`, `read_image`, `glob`, `grep`, `project_search`, `repo_map`, `web_search`, `web_fetch`, `browser_navigate`, `browser_snapshot`, `browser_screenshot`, `memory_search`, `todo_write`, `read_document`, `skill`, `document_render` | Findings first: file paths, observed evidence, impact, and recommendation; never edit files or claim unverified visual fidelity |
+| `research` | Thorough cited web research and source comparison; no edits | `read`, `glob`, `grep`, `project_search`, `repo_map`, `web_search`, `web_fetch`, `browser_navigate`, `browser_snapshot`, `browser_click`, `browser_type`, `browser_screenshot`, `memory_search`, `memory_save`, `todo_write`, `read_document` | Concise synthesis with sources and dates; separate verified facts, conflicts, and uncertainty |
+| `implement` | A scoped code or document change with verification | `read`, `read_image`, `glob`, `grep`, `write`, `edit`, `bash`, `project_search`, `repo_map`, `memory_search`, `memory_save`, `todo_write`, `read_document`, `convert_document`, `skill`, `document_render`, `document_convert`, `document_recalculate`, `serve_http` | Changed workspace-relative files, checks actually run with results, and unresolved limits |
+| `review` | Read-only bug, regression, security, and test-gap review | `read`, `read_image`, `glob`, `grep`, `project_search`, `repo_map`, `web_search`, `web_fetch`, `browser_navigate`, `browser_snapshot`, `browser_screenshot`, `memory_search`, `todo_write`, `read_document`, `skill`, `document_render` | Prioritized findings by severity with file region, scenario, and missing test; state what was checked when none |
+| `general` | Any other self-contained delegated task | Read/search, write/edit, `bash`, web search/fetch, browser, memory, docs/Office, `skill`, `render`, `serve_http`, `todo_write` | Direct outcome, concrete evidence or paths, verification, and limitations |
+
+No role can call `subagents` again from inside the child, manage scheduled tasks, or call `add_mcp_server`. The `investigate` and `review` roles cannot modify files; `research` cannot write workspace files; `implement` is the role with focused edit and shell access.
+
+## Batch call shape
+
+The model calls `subagents` with a `tasks` array of 1-8 entries. Each entry has:
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `role` | yes | `general`, `investigate`, `research`, `implement`, or `review` |
+| `task` | yes | Complete self-contained instructions: what to inspect or change, constraints, and what to return |
+| `name` | no | Unique lower-case child name matching `[a-z][a-z0-9-]{0,31}`; cannot be `lead` or duplicate another task |
+
+```json
+{
+  "tasks": [
+    {
+      "role": "implement",
+      "task": "Fix the failing transpose test in transpose.py. Read the stub and tests, keep the tests unchanged, and report the changed file and pytest result.",
+      "name": "fix-transpose"
+    },
+    {
+      "role": "review",
+      "task": "Review transpose.py after the main agent edits it for edge cases in empty input, ragged rows, and trailing spaces. Do not edit files.",
+      "name": "transpose-review"
+    }
+  ]
+}
+```
+
+All independent tasks belong in one call. The default tree concurrency limit is eight children; a call with more tasks than the current limit fails validation before starting any child. The child starts in the caller's workspace directory and uses the same local model unless a configured child route overrides it.
+
+## Role playbooks
+
+Mice retrieves the top 1-3 built-in role playbooks matching each task lazily and injects only those procedures into that child's prompt. The parent does not carry the playbook text. Playbooks live in `$MICE_HOME/mice-role-procedures.db` (override with `MICE_ROLE_PROCEDURES_DB`), and successful or failed child outcomes update their selection statistics.
+
+| Role | Built-in playbooks include |
+| --- | --- |
+| `investigate` | `trace-error-root-cause`, `map-unfamiliar-codebase`, `systematic-debugging-reproduce-first` |
+| `research` | `verify-current-facts`, `compare-primary-sources` |
+| `implement` | `scoped-change-and-verify`, `tdd-red-green-refactor`, `navigate-with-repo-map`, `verify-before-finish`, `preserve-office-structure` |
+| `review` | `read-only-code-review`, `security-and-test-gaps` |
+| `general` | `complete-delegated-task`, `evidence-before-claims`, `office-document-fidelity` |
+
+Playbook recall is optional: a damaged or unavailable store never blocks delegation. Candidates are promoted only after held-out evaluation improvement; retired candidates are pruned after 30 days.
+
+## Proactive delegation and completion
+
+- Mice injects subagent guidance into the parent model prompt and uses a pre-step notice plus an action guard for deep codebase exploration, audits, and multi-angle tasks. The guard steers the model to choose 2-3 roles itself instead of waiting for the user to name subagents or a count.
+- If the model says it will start subagents but ends its turn without calling the tool, the turn-stopping guard corrects it with one reminder step.
+- Children run independently after the tool returns. End the parent turn with a brief status when no unrelated work remains; completion notices arrive automatically and start the next parent turn.
+- Active child names and recent completed findings are kept in the parent's runtime context (`<mice-subagents>` and the `subagents` working-memory slot) so findings survive compaction and later follow-up questions.
+- The parent must collect needed notices, review integrated edits, and run relevant tests before giving a final answer.
+
+## Limits and safety
+
+Subagents share the same workspace and permissions as the parent. Their approval prompts are disabled and they cannot manage scheduled tasks, so delegate work that stays within the current workspace permissions. Concurrent edits can conflict; assign distinct files to `implement` children or serialize edits through the parent, then inspect the combined diff and rerun tests. A child finishes with a stop reason and may return partial output or an error; the completion notice reports that instead of hiding the failure.
+
+Related guides: [Automations](/guides/automations), [Memory and skills](/guides/memory), [Permissions](/guides/permissions), and [Tools](/guides/tools).

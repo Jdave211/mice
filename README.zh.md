@@ -10,10 +10,10 @@ Mice 是面向 Ollama 本地部署与量化模型的本地优先终端编程智�
 
 Mice 需要 Node.js `^24.22.3 || >=26.13.1` 以及本地安装的 Ollama。
 
-从 npm 全局安装 CLI（当前发布版本是 `0.2.3-alpha.5` 预发布版，同时也带有 `alpha` 标签）：
+从 npm 全局安装 CLI（当前发布版本是 `0.2.3-alpha.5` 预发布版，同时也带有 `alpha` 标签；在仅存在预发布版本时请使用 `@latest` 或 `@alpha`）：
 
 ```sh
-npm install -g @mice-ai/mice
+npm install -g @mice-ai/mice@latest
 mice --version
 mice
 ```

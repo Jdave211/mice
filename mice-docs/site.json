@@ -7,7 +7,7 @@
     "light": "/logo/mice-logo.png",
     "dark": "/logo/mice-logo.png"
   },
-  "install": "npm install -g @mice-ai/mice",
+  "install": "npm install -g @mice-ai/mice@latest",
   "navbar": {
     "links": [
       {
@@ -58,6 +58,7 @@
         "pages": [
           "guides/overview",
           "guides/terminal",
+          "guides/subagents",
           "guides/small-model-tuning",
           "guides/automations",
           "guides/models",
@@ -69,7 +70,8 @@
           "guides/sessions",
           "guides/mcp-and-plugins",
           "guides/permissions",
-          "guides/evals-and-traces"
+          "guides/evals-and-traces",
+          "guides/benchmarks"
         ]
       },
       {

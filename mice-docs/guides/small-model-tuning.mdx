@@ -1,6 +1,6 @@
 ---
 title: "Small-model tuning and benchmarks"
-description: "Repository maps, edit and test feedback, playbooks, and a measured path from local evals to SWE-bench and Terminal-Bench."
+description: "Repository maps, edit and test feedback, playbooks, and a measured path from local evals to external benchmarks."
 ---
 
 Mice is tuned for 2B–12B local models: bounded observations, explicit verification, and short feedback loops matter more than raw model size. This guide covers the harness mechanisms that make those loops concrete and how to measure them before running external benchmarks.
@@ -75,9 +75,11 @@ mice run "fix the small bug in ..." # real local-model smoke run
 
 Check pass rate, step count, token usage, latency, and failure categories. Use `mice models eval` baselines and gates to avoid regressions when changing model guidance or feedback hooks.
 
-## SWE-bench and Terminal-Bench readiness
+## Benchmark diagnostics and external readiness
 
-External benchmark runs require environment setup beyond Mice itself:
+Use the [Benchmarks](/guides/benchmarks) page to map the satirical Trust Me Bro Benchmarks (TMB) evaluations and their diagrams to Mice failure modes: overclaiming, nonsense pushback, unsolicited actions, token efficiency, counting, and visual verification. TMB scores are made up, so they are a checklist of behaviors to diagnose, not a leaderboard Mice can claim.
+
+Mice's measured evidence comes from local evals and traces first. External benchmark claims require environment setup beyond Mice itself:
 
 - **SWE-bench**: the official `swebench` evaluation harness runs task containers in Docker and needs the dataset and container images available locally. Adapt the harness entry so each task invokes the built `mice` CLI in the task checkout (one-shot `mice run` or the headless profile) with a fixed model and timeout, then let the official harness execute the repository tests.
 - **Terminal-Bench**: use the official Harbor task runner with a Docker-compatible backend and the Terminal-Bench task set. Run the same built `mice` entry in the task container, capturing exit code, trace, and token/tool counts.

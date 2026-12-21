@@ -1,6 +1,6 @@
 ---
-title: "Automations and subagents"
-description: "Create scheduled tasks through chat and run parallel subagents for investigation, research, review, and implementation."
+title: "Automations"
+description: "Create durable scheduled tasks through chat and let them call tools when due."
 ---
 
 Mice can set up durable scheduled tasks from ordinary chat and run independent subagents in parallel. Both are exposed as model-facing tools, so you describe the outcome instead of composing scheduler files or orchestration scripts.
@@ -33,25 +33,6 @@ Ask naturally to inspect or change automations — for example “list my schedu
 
 ## Parallel subagents
 
-Ask for multiple independent pieces of work in one request:
+Parallel delegation lives in the dedicated [Subagents](/guides/subagents) guide: it covers the `subagents` tool, role prompts and tool allowlists, lazy playbooks, completion notices, proactive delegation for deep tasks, and workspace safety limits.
 
-```text
-mice › investigate why the build fails, research the latest Ollama tool-calling guidance, and draft a fix in parallel
-⚙ mice · subagents {"tasks":[{"role":"investigate","task":"Trace why pnpm build fails..."},{"role":"research","task":"Research Ollama tool-calling best practices..."},{"role":"implement","task":"Fix the failing source change..."}]}
-Started 3 subagents in parallel:
-- agent-1 (investigate)
-- agent-2 (research)
-- agent-3 (implement)
-```
-
-The `subagents` tool starts one fresh child per task and returns immediately; Mice also proactively chooses 2-3 roles for deep codebase exploration, audits, and independent parallel work, so the user does not need to name subagents or specify a count. Children work in the same workspace with the same local model, each in its own context with a role-specific tool allowlist (for example review/investigate cannot edit or run shell; research gets web tools; implement gets filesystem, bash, and tests), an explicit output contract, and only the lazy 1-3 role playbooks matching that task; completion notices return to the parent automatically.
-
-| Role | Child behavior |
-| --- | --- |
-| `investigate` | Trace code, files, logs, or behavior and return evidence-backed findings with file paths; no edits |
-| `research` | Run thorough web research with `web_search`/`web_fetch` (and browser tools), verify sources/dates, cite URLs, and save verified findings only when asked; no workspace edits |
-| `implement` | Implement a scoped change with workspace tools, run relevant checks/tests, and summarize changed files and verification |
-| `review` | Read-only review for bugs, regressions, security issues, and missing tests |
-| `general` | A self-contained task using the available tools |
-
-The parent can continue useful work or end its turn while children run; a completion notice starts the next parent step. Submit all independent tasks in one `subagents` call, give each a complete prompt (children do not see the parent conversation), and collect the needed results before the final answer. For high-stakes research, verify findings in a fresh reviewer/research child or against primary sources before relying on them. The default tree concurrency limit is eight children. Delegated children cannot use scheduled tasks, and their approval prompts are disabled, so work that needs wider permissions or scheduled edits should stay with the root agent. Concurrent edits can conflict; assign distinct files or review the combined diff and rerun relevant tests before finishing.
+Use the `subagents` tool when a task splits into independent investigation, research, implementation, or review work; keep scheduled task management in this guide.

@@ -8,8 +8,9 @@ Each guide is self-contained and focused on one part of the harness.
 | Guide | Read it when you want to… |
 | --- | --- |
 | [The Mice terminal](/guides/terminal) | Understand the streaming REPL, status lines, slash commands, and one-shot mode |
+| [Subagents](/guides/subagents) | Run parallel role-based child agents, check tool allowlists and playbooks, and collect completion notices |
 | [Small-model tuning and benchmarks](/guides/small-model-tuning) | Use shared `repo_map` with project checks, edit/test feedback, coding playbook and `swe-coding` skill, and measure before running external benchmarks |
-| [Automations and subagents](/guides/automations) | Set up scheduled tasks and parallel subagents through chat |
+| [Automations](/guides/automations) | Set up durable scheduled tasks through chat and connect them to tools |
 | [Models and Ollama](/guides/models) | Switch models, inspect profiles, control thinking, and tune context |
 | [Connectors and tools](/guides/connectors) | Connect GitHub, Slack, Notion, Google Workspace, and other remote tools with `/connect`; use the local Office/PDF stack |
 | [Tools](/guides/tools) | Know what the model can call and how tool output is bounded |
@@ -20,6 +21,7 @@ Each guide is self-contained and focused on one part of the harness.
 | [MCP and plugins](/guides/mcp-and-plugins) | Register MCP servers by pasting config and toggle plugin rows |
 | [Permissions](/guides/permissions) | Control read/write access, approvals, and loop guardrails |
 | [Evals and traces](/guides/evals-and-traces) | Run model evals, compare baselines, and gate regressions |
+| [Benchmarks](/guides/benchmarks) | Map the Trust Me Bro Benchmark evaluations and diagrams to Mice harness diagnostics |
 
 <Note>
   Plain chat is autonomous: the model decides whether a tool is needed. Nothing in the default mode forces a tool call, and `/task` is only an optional narrowing switch.

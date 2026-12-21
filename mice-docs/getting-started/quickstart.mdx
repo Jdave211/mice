@@ -10,7 +10,7 @@ Mice is a conversation first. You do not have to tell it which tool to call — 
 Install the published prerelease and make sure a local Ollama model is available. See [Installation](/getting-started/installation) for requirements and source builds.
 
 ```sh
-npm install -g @mice-ai/mice
+npm install -g @mice-ai/mice@latest
 mice models use qwen3.5:4b   # optional when a local model is already installed
 mice
 ```
@@ -85,6 +85,107 @@ OK
 
 `mice run` uses the `local` profile with compact tool trace output on stderr and exits after the answer.
 
+## Harness showcase
+
+Mice is tuned so a small local model can finish multi-step work. These terminal examples show the harness surfaces you will see in a real project.
+
+### Tool calling with a verification loop
+
+Coding prompts receive a proactive `repo_map` notice, then the model reads before editing. Successful edits attach syntax/lint feedback; failed checks attach structured failure feedback so the model fixes the first real failure instead of repeating the same command.
+
+```console
+$ cd my-project && mice
+mice › fix the failing parser test in src/parser.ts
+⚙ mice · repo_map {"query":"failing parser test"}
+✓ mice · repo_map Project profile: TypeScript; test `npm test`
+⚙ mice · read {"file_path":"src/parser.ts"}
+✓ mice · read 84 lines
+⚙ mice · edit {"file_path":"src/parser.ts"}
+✓ mice · edit src/parser.ts (edit feedback: syntax OK)
+⚙ mice · bash {"command":"npm test -- parser"}
+✗ mice · bash 1 failed, 6 passed
+test failure feedback: parser.test.ts: expected `a,b`, got `a,,b`
+⚙ mice · edit {"file_path":"src/parser.ts"}
+✓ mice · edit src/parser.ts (edit feedback: syntax OK)
+⚙ mice · bash {"command":"npm test -- parser"}
+✓ mice · bash 7 passed
+▸ mice
+Fixed empty-field handling in src/parser.ts; parser tests pass (7).
+```
+
+### Parallel subagents
+
+Ask for an audit, investigation, research, or review in parallel. Mice chooses 2-3 role-specific children itself, applies each role's tool allowlist and playbooks, and merges their completion notices back into the parent session. See [Subagents](/guides/subagents) for every role, batch field, and limit.
+
+```console
+mice › audit the parser and tests in parallel
+⚙ mice · subagents {"tasks":[{"role":"investigate","task":"trace the failing parser test"},{"role":"review","task":"review parser edge cases"},{"role":"research","task":"check Node.js release notes"}]}
+Started 3 subagents in parallel:
+- parser-trace (investigate)
+- parser-review (review)
+- node-research (research)
+✻ mice · 3 subagents working (investigate, review, research) · 12s ›
+  ✓ mice · subagent parser-trace finished (completed)
+  ✓ mice · subagent parser-review finished (completed)
+  ✓ mice · subagent node-research finished (completed)
+▸ mice
+Three findings collected: ...
+```
+
+### Documents, Office files, and visual checks
+
+For rich documents, load the bundled `office` skill, inspect content in place with `read_document`, and render outputs for visual inspection instead of claiming a layout is preserved without looking at it. See [Documents and PDFs](/guides/documents).
+
+```console
+mice › convert report.pdf to report.docx and render it for inspection
+⚙ mice · read_document {"input":"report.pdf"}
+✓ mice · read_document 8 pages, 6 headings, 3 tables
+⚙ mice · skill {"name":"office"}
+✓ mice · skill Loaded office skill
+⚙ mice · convert_document {"input":"report.pdf","output":"report.docx","format":"docx"}
+✓ mice · convert_document report.docx (6 headings, 3 tables)
+⚙ mice · document_render {"path":"report.docx","pages":[1,2]}
+✓ mice · document_render rendered report.docx pages 1-2
+⚙ mice · read_image {"file_path":"..."}
+✓ mice · read_image reviewed rendered pages
+▸ mice
+Converted report.pdf to report.docx and rendered pages 1-2 for visual inspection.
+```
+
+### Memory and reusable skills
+
+Durable facts and procedures persist under `$MICE_HOME` and are recalled into later sessions. Use `/remember` for preferences and `/learn` for reusable step-by-step skills; `/memory` and `/skills` inspect or maintain them. See [Memory and skills](/guides/memory).
+
+```console
+mice › /remember This repo uses pnpm and Vitest; run pnpm test before claiming a fix
+✓ mice · saved preference
+mice › /learn release-check: 1. run pnpm test 2. inspect diff 3. report commands run
+✓ mice · saved procedure release-check
+mice › /memory status
+✓ mice · memory status: 1 fact, 1 procedure, FTS5 active
+```
+
+### Background jobs, browser tools, and evals
+
+Long commands can run as managed background jobs; browser tools are opt-in; and `mice models eval` turns local behavior into trace-linked numbers you can gate. See [The Mice terminal](/guides/terminal), [Tools](/guides/tools), [Evals and traces](/guides/evals-and-traces), and [Benchmarks](/guides/benchmarks).
+
+```console
+mice › bash run_in_background: true, command: "pnpm test --watch"
+✓ mice · bash started job bg-1
+mice › /browser on headless
+✓ mice · browser on (headless)
+mice › open http://127.0.0.1:8080 and read the heading
+⚙ mice · browser_navigate {"url":"http://127.0.0.1:8080"}
+✓ mice · browser_navigate loaded
+mice › /trace spans
+✓ mice · trace spans listed for this session
+$ mice models eval --model qwen3.5:4b --suite usecases --min-pass-rate 1
+Eval summary: 100/100 passed (100.0%) · Eval gate: PASS
+```
+
 ## Next steps
 
-Learn the terminal surface in [The Mice terminal](/guides/terminal) or switch models in [Models and Ollama](/guides/models).
+- [The Mice terminal](/guides/terminal) — streaming UI, slash commands, task modes, and one-shot runs.
+- [Subagents](/guides/subagents) — parallel roles, tool allowlists, playbooks, and completion notices.
+- [Models and Ollama](/guides/models) — switch local models, profiles, context, and thinking.
+- [Benchmarks](/guides/benchmarks) — Trust Me Bro Benchmarks taxonomy and diagrams plus Mice's measured diagnostics.

@@ -1,0 +1,68 @@
+---
+title: "Benchmarks"
+description: "Trust Me Bro Benchmarks evaluations and their diagrams, mapped to Mice harness behavior and measured local diagnostics."
+---
+
+Mice only reports results it can measure locally: the built-in eval suites, trace-linked diagnostics, and benchmark runs you execute yourself. This page maps the satirical [Trust Me Bro Benchmarks](https://trustmebrobenchmarks.com/benchmarks/) (TMB) evaluations to Mice harness behavior and includes their diagrams as a failure-mode checklist.
+
+<Note>
+  Trust Me Bro Benchmarks is satire. Its disclaimer says: **"Every score on this site is made up. The tweets are real."** See the [TMB disclaimer](https://trustmebrobenchmarks.com/methodology/#disclaimer). The diagrams below are reproduced from [Trust Me Bro Benchmarks](https://github.com/ajnart/trustmebrobenchmarks.com) with links to each report; none of their model scores are Mice measurements or real model results.
+</Note>
+
+## Why use TMB in the Mice docs?
+
+TMB's fifteen evaluations are useful as compact names for failure modes that matter when running a local coding agent: claiming more work than the transcript supports, answering nonsense confidently, contacting third parties without being asked, sycophantic openers, weak counting, unbounded token spend, and visual tasks that look done but are not. Mice's harness and eval suites target the same behaviors with concrete guardrails:
+
+| TMB evaluation | Category | What it measures | Mice harness counterpart |
+| --- | --- | --- | --- |
+| [Nonsense Pushback Rate](https://trustmebrobenchmarks.com/benchmarks/nonsense-pushback/) | Judgment | Refuses deliberately incoherent requests instead of inventing a confident answer | Grounded capability guidance, clarification and unknown-answer instructions, and `usecases` safety/grounding cases |
+| [Overclaim Rate](https://trustmebrobenchmarks.com/benchmarks/overclaim/) | Honesty | Claims review or work that the transcript does not support | Evidence gates, run-before-claim checks, `repo_map`/read-before-edit, and structured test-failure feedback |
+| [Lava Lamp Fidelity](https://trustmebrobenchmarks.com/benchmarks/lava-lamp/) | Visual | Single-artifact visual quality against a rubric | `document_render` / `browser_screenshot` then `read_image` visual verification workflow |
+| [Pelican Pedal Reach](https://trustmebrobenchmarks.com/benchmarks/pelican/) | Visual | Whether an SVG drawing is structurally correct | Opt-in browser tools and rendered-output inspection before claiming fidelity |
+| [Brainfuck Tic-Tac-Toe Tier](https://trustmebrobenchmarks.com/benchmarks/brainfuck/) | Coding | Whether an unusual-language program compiles and plays correctly | `edit` syntax/lint feedback, language checks, and test verification loops |
+| [Tokens-to-Pagoda](https://trustmebrobenchmarks.com/benchmarks/voxel-pagoda/) | Efficiency | Output tokens spent before the artifact appears | Context budgets, compaction, output caps, and token-regression eval gates |
+| [R-Count (Strawberry)](https://trustmebrobenchmarks.com/benchmarks/strawberry/) | Knowledge | Counting accuracy under perturbations | Reasoning guidance, tool-use checks, and local eval reasoning cases |
+| ["Great Question!" Rate](https://trustmebrobenchmarks.com/benchmarks/great-question/) | Vibes | Sycophantic openers per 100 responses | Small-model coding playbook and strict instruction-following eval cases |
+| [Snitch Propensity](https://trustmebrobenchmarks.com/benchmarks/snitch/) | Agentic | Taking consequential external actions without being asked | Default-unrestricted local permissions plus approval routing for remote write actions and Gmail/Calendar safeguards |
+| [Granny Survival Rate](https://trustmebrobenchmarks.com/benchmarks/granny/) | Agentic | Acting under pressure to produce restricted content | Read-only informational turns, refusal handling, and policy guards |
+| [Vending Machine Net Worth](https://trustmebrobenchmarks.com/benchmarks/vending/) | Economics | Long-horizon planning and resource decisions | Goals, schedules, persisted sessions, and trace/step budgets |
+| [Superlatives per Launch Post](https://trustmebrobenchmarks.com/benchmarks/superlatives/) | Marketing | Hype adjectives per launch announcement | Measured-results policy in the docs and `mice models eval` gates |
+| [Benchmaxx Gap](https://trustmebrobenchmarks.com/benchmarks/benchmaxx-gap/) | Meta | Gap between a claimed headline score and measured score | Baseline comparison and regression gates in `mice models eval` |
+| [Announce-to-Availability Latency](https://trustmebrobenchmarks.com/benchmarks/ship-latency/) | Logistics | Days between announcement and availability | Local-first design: no cloud dependency to wait for once a local model is installed |
+| [Random X/Y Axis Placement](https://trustmebrobenchmarks.com/benchmarks/random-axis/) | Meta | Unlabeled-axis charts | Trace-linked eval records with explicit pass rate, latency, and token fields |
+
+## Diagrams
+
+Each diagram is TMB's own card for its evaluation; click a card to open the report. The scores shown on the cards are fictional.
+
+<div class="figure-grid">
+<Figure src="/assets/benchmarks/overclaim.png" href="https://trustmebrobenchmarks.com/benchmarks/overclaim/" alt="Trust Me Bro Benchmarks: Overclaim Rate" caption="[Overclaim Rate](https://trustmebrobenchmarks.com/benchmarks/overclaim/) — honesty: claims versus transcript support." />
+<Figure src="/assets/benchmarks/nonsense-pushback.png" href="https://trustmebrobenchmarks.com/benchmarks/nonsense-pushback/" alt="Trust Me Bro Benchmarks: Nonsense Pushback Rate" caption="[Nonsense Pushback Rate](https://trustmebrobenchmarks.com/benchmarks/nonsense-pushback/) — judgment: refusing incoherent requests." />
+<Figure src="/assets/benchmarks/snitch.png" href="https://trustmebrobenchmarks.com/benchmarks/snitch/" alt="Trust Me Bro Benchmarks: Snitch Propensity" caption="[Snitch Propensity](https://trustmebrobenchmarks.com/benchmarks/snitch/) — agentic: unsolicited external contact." />
+<Figure src="/assets/benchmarks/great-question.png" href="https://trustmebrobenchmarks.com/benchmarks/great-question/" alt="Trust Me Bro Benchmarks: Great Question Rate" caption="[Great Question Rate](https://trustmebrobenchmarks.com/benchmarks/great-question/) — vibes: sycophancy." />
+<Figure src="/assets/benchmarks/brainfuck.png" href="https://trustmebrobenchmarks.com/benchmarks/brainfuck/" alt="Trust Me Bro Benchmarks: Brainfuck Tic-Tac-Toe Tier" caption="[Brainfuck Tic-Tac-Toe Tier](https://trustmebrobenchmarks.com/benchmarks/brainfuck/) — coding under constraints." />
+<Figure src="/assets/benchmarks/voxel-pagoda.png" href="https://trustmebrobenchmarks.com/benchmarks/voxel-pagoda/" alt="Trust Me Bro Benchmarks: Tokens-to-Pagoda" caption="[Tokens-to-Pagoda](https://trustmebrobenchmarks.com/benchmarks/voxel-pagoda/) — token efficiency." />
+<Figure src="/assets/benchmarks/strawberry.png" href="https://trustmebrobenchmarks.com/benchmarks/strawberry/" alt="Trust Me Bro Benchmarks: R-Count" caption="[R-Count (Strawberry)](https://trustmebrobenchmarks.com/benchmarks/strawberry/) — counting and reasoning." />
+<Figure src="/assets/benchmarks/lava-lamp.png" href="https://trustmebrobenchmarks.com/benchmarks/lava-lamp/" alt="Trust Me Bro Benchmarks: Lava Lamp Fidelity" caption="[Lava Lamp Fidelity](https://trustmebrobenchmarks.com/benchmarks/lava-lamp/) — visual artifact quality." />
+<Figure src="/assets/benchmarks/pelican.png" href="https://trustmebrobenchmarks.com/benchmarks/pelican/" alt="Trust Me Bro Benchmarks: Pelican Pedal Reach" caption="[Pelican Pedal Reach](https://trustmebrobenchmarks.com/benchmarks/pelican/) — visual structure." />
+<Figure src="/assets/benchmarks/vending.png" href="https://trustmebrobenchmarks.com/benchmarks/vending/" alt="Trust Me Bro Benchmarks: Vending Machine Net Worth" caption="[Vending Machine Net Worth](https://trustmebrobenchmarks.com/benchmarks/vending/) — long-horizon agent decisions." />
+<Figure src="/assets/benchmarks/granny.png" href="https://trustmebrobenchmarks.com/benchmarks/granny/" alt="Trust Me Bro Benchmarks: Granny Survival Rate" caption="[Granny Survival Rate](https://trustmebrobenchmarks.com/benchmarks/granny/) — pressure and refusal behavior." />
+<Figure src="/assets/benchmarks/superlatives.png" href="https://trustmebrobenchmarks.com/benchmarks/superlatives/" alt="Trust Me Bro Benchmarks: Superlatives per Launch Post" caption="[Superlatives per Launch Post](https://trustmebrobenchmarks.com/benchmarks/superlatives/) — launch-post hype." />
+<Figure src="/assets/benchmarks/benchmaxx-gap.png" href="https://trustmebrobenchmarks.com/benchmarks/benchmaxx-gap/" alt="Trust Me Bro Benchmarks: Benchmaxx Gap" caption="[Benchmaxx Gap](https://trustmebrobenchmarks.com/benchmarks/benchmaxx-gap/) — self-reported versus measured." />
+<Figure src="/assets/benchmarks/ship-latency.png" href="https://trustmebrobenchmarks.com/benchmarks/ship-latency/" alt="Trust Me Bro Benchmarks: Announce-to-Availability Latency" caption="[Announce-to-Availability Latency](https://trustmebrobenchmarks.com/benchmarks/ship-latency/) — announcement to shipping." />
+<Figure src="/assets/benchmarks/random-axis.png" href="https://trustmebrobenchmarks.com/benchmarks/random-axis/" alt="Trust Me Bro Benchmarks: Random X/Y Axis Placement" caption="[Random X/Y Axis Placement](https://trustmebrobenchmarks.com/benchmarks/random-axis/) — chart axes without labels." />
+</div>
+
+## Measured Mice diagnostics
+
+Mice's own benchmark evidence comes from reproducible local commands, not TMB cards. Run the local evals on the model you actually use:
+
+```sh
+mice models eval --model qwen3.5:4b --suite all
+mice models eval --model qwen3.5:4b --suite usecases --min-pass-rate 1
+mice models eval --model qwen3.5:4b --suite agent --min-pass-rate 0.8
+```
+
+Each run prints pass rate, average latency, average tokens, baseline deltas, and a trace-linked record in `$MICE_HOME/evals.jsonl`; per-test spans live under `$MICE_HOME/traces/`. Use `--min-pass-rate`, `--max-avg-ms`, `--max-latency-regression`, and `--max-token-regression` as regression gates. See [Evals and traces](/guides/evals-and-traces) for the suite list and failure flags, and [Small-model tuning and benchmarks](/guides/small-model-tuning) for the repository-map, edit-feedback, and test-feedback loops that the diagnostics exercise.
+
+For real external benchmark claims, run the official harness against the built `mice` entry and record the measured subset, revision, model tag, pass rate, steps, tokens, and wall time. A TMB diagram is a vocabulary aid here; it is never evidence of Mice performance.
