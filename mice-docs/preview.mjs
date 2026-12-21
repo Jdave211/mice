@@ -649,6 +649,12 @@ for (const path of orderedPaths) {
   const title = meta.title ?? info.label
   const description = meta.description ?? ''
   const isHome = path === 'index'
+  const shareTitle = isHome ? 'Mice' : `${title} · Mice docs`
+  const shareDescription = isHome
+    ? 'A local-first coding agent with tools and parallel subagents for local models.'
+    : description
+  const shareUrl = `https://theharnesscompany.ca${isHome ? '/' : `/${path}`}`
+  const shareImage = 'https://theharnesscompany.ca/logo/mice-logo.png'
   const eyebrow = isHome ? 'documentation' : info.group.toLowerCase()
   const routePath = isHome ? '/' : `/${path}`
   const plainBody = markdownToPlain(body)
@@ -693,6 +699,18 @@ for (const path of orderedPaths) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(isHome ? 'Documentation · Mice' : `${title} · Mice docs`)}</title>
   <meta name="description" content="${escapeHtml(description)}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mice">
+  <meta property="og:title" content="${escapeHtml(shareTitle)}">
+  <meta property="og:description" content="${escapeHtml(shareDescription)}">
+  <meta property="og:url" content="${escapeHtml(shareUrl)}">
+  <meta property="og:image" content="${shareImage}">
+  <meta property="og:image:alt" content="Mice pixel mouse logo">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="${escapeHtml(shareTitle)}">
+  <meta name="twitter:description" content="${escapeHtml(shareDescription)}">
+  <meta name="twitter:image" content="${shareImage}">
+  <meta name="twitter:image:alt" content="Mice pixel mouse logo">
   <link rel="icon" href="/favicon.png" type="image/png">
   <link rel="stylesheet" href="/assets/docs.css">
 </head>
