@@ -320,6 +320,17 @@ describe('release families', () => {
     },
   )
 
+  it('rejects bundled Mice packages in a release tarball', () => {
+    const pkg = member('apps/cli', '@mice-ai/mice')
+    const family = releaseFamily('mice')
+    const manifest = { name: pkg.name, version: pkg.version }
+    expect(() => { family.validatePackedManifest(pkg, manifest) }).not.toThrow()
+    for (const field of ['bundleDependencies', 'bundledDependencies']) {
+      expect(() => { family.validatePackedManifest(pkg, { ...manifest, [field]: ['@mice-ai/mice-acp'] }) })
+        .toThrow('packed bundled dependencies break global npm installation')
+    }
+  })
+
   it('checks packed identities and preserves independent vendor versions', () => {
     const pkg = member('vendor/example', '@mice-ai/example')
     const family = releaseFamily('vendor')
@@ -449,6 +460,8 @@ describe('release families', () => {
       .toThrow(/@mice-ai\/mice packed no source/)
     expect(() => { mice.validatePayload(installed, ['package/lib/index.js', ...docs, 'package/src/bin.ts']) })
       .not.toThrow()
+    expect(() => { mice.validatePayload(installed, ['package/lib/index.js', ...docs, 'package/src/bin.ts', 'package/node_modules/@mice-ai/mice-acp/package.json']) })
+      .toThrow('packed node_modules')
   })
 
   it('requires a staged documentation tree only for the family that publishes it', () => {

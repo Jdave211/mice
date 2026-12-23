@@ -43,8 +43,8 @@ function validatePackedMember(family: ReleaseFamily, member: ReleaseMember, dest
   const filename = tarballName(member)
   const tarball = join(destination, filename)
   if (!existsSync(tarball)) throw new Error(`${member.name} produced no tarball at ${tarball}`)
-  family.validatePayload(member, tarballFiles(tarball))
   family.validatePackedManifest(member, packedManifest(tarball))
+  family.validatePayload(member, tarballFiles(tarball))
   return filename
 }
 

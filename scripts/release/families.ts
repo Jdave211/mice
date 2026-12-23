@@ -401,6 +401,9 @@ class MiceFamily extends ReleaseFamily {
    */
   validatePayload(member: ReleaseMember, files: readonly string[]): void {
     if (member.name !== this.installedEntry.packageName) return
+    if (files.some(file => file.startsWith('package/node_modules/'))) {
+      throw new Error(`${member.name} packed node_modules; publish dependencies separately`)
+    }
     if (!files.some(file => file.startsWith('package/docs/') && file.endsWith('.md'))) {
       throw new Error(`${member.name} packed no documentation`)
     }
@@ -420,6 +423,9 @@ class MiceFamily extends ReleaseFamily {
   /** Require the packed MICE runtime graph to stay on the shared exact release version. */
   override validatePackedManifest(member: ReleaseMember, manifest: Readonly<Record<string, unknown>>): void {
     super.validatePackedManifest(member, manifest)
+    if (manifest.bundleDependencies !== undefined || manifest.bundledDependencies !== undefined) {
+      throw new Error(`${member.name}: packed bundled dependencies break global npm installation; publish dependencies separately`)
+    }
     for (const section of ['dependencies', 'optionalDependencies', 'peerDependencies']) {
       const dependencies = manifest[section]
       if (dependencies === null || typeof dependencies !== 'object' || Array.isArray(dependencies)) continue
