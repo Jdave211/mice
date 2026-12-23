@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-acp",
   "description": "Automation-only Agent Client Protocol server for driving Mice agents over JSON-RPC stdio",
-  "version": "0.2.3-alpha.8",
+  "version": "0.2.3-alpha.9",
   "publishConfig": {
     "access": "public"
   },

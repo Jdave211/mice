@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-environment-ssh-config",
   "description": "Execution environments contributed from OpenSSH configuration aliases",
-  "version": "0.2.3-alpha.8",
+  "version": "0.2.3-alpha.9",
   "publishConfig": {
     "access": "public"
   },

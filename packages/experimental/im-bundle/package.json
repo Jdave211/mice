@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-im-bundle",
   "description": "Experimental IM automation: Feishu/Lark and QQ bots created from the plugin page, each with its own agent session",
-  "version": "0.2.3-alpha.8",
+  "version": "0.2.3-alpha.9",
   "publishConfig": {
     "access": "public"
   },

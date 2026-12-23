@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-tool-web",
   "description": "Model-facing web tools (web_search, web_fetch) over the Mice web capability seam (ctx.web)",
-  "version": "0.2.3-alpha.8",
+  "version": "0.2.3-alpha.9",
   "publishConfig": {
     "access": "public"
   },

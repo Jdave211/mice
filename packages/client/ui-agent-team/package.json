@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-client-ui-agent-team",
   "description": "Web shared task board for a subagent tree",
-  "version": "0.2.3-alpha.8",
+  "version": "0.2.3-alpha.9",
   "publishConfig": {
     "access": "public"
   },

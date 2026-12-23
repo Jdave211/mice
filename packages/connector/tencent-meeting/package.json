@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-tencent-meeting",
   "description": "Tencent Meeting plugin: the official tmeet with its skill, and account connection from the Plugins page",
-  "version": "0.2.3-alpha.8",
+  "version": "0.2.3-alpha.9",
   "icon": "./icon.svg",
   "publishConfig": {
     "access": "public"

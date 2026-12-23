@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-web",
   "description": "Abstract web access capability seam (ctx.web) for the Mice — search/fetch provider registry, registration-order-independent selection, request/result vocabulary, and the WebError taxonomy",
-  "version": "0.2.3-alpha.8",
+  "version": "0.2.3-alpha.9",
   "publishConfig": {
     "access": "public"
   },

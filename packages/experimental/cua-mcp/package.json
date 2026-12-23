@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-cua-mcp",
   "description": "Computer Use as an MCP stdio server: a mice profile bundle that exposes cua_run_code to external agent harnesses",
-  "version": "0.2.3-alpha.8",
+  "version": "0.2.3-alpha.9",
   "icon": "./icon.svg",
   "publishConfig": {
     "access": "public"

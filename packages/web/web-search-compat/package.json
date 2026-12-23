@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-web-search-compat",
   "description": "Mice-backed search provider (native web_search via the Anthropic-compatible API) for the Mice web capability seam (ctx.web)",
-  "version": "0.2.3-alpha.8",
+  "version": "0.2.3-alpha.9",
   "publishConfig": {
     "access": "public"
   },

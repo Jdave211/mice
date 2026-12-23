@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-subprocess-local",
   "description": "Local-subprocess implementation of the Mice subprocess seam",
-  "version": "0.2.3-alpha.8",
+  "version": "0.2.3-alpha.9",
   "publishConfig": {
     "access": "public"
   },

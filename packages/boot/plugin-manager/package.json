@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-plugin-manager",
   "description": "Current-profile plugin and bundle management shared by mice CLI, Web and agent tools",
-  "version": "0.2.3-alpha.8",
+  "version": "0.2.3-alpha.9",
   "publishConfig": {
     "access": "public"
   },

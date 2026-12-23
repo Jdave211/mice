@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-read-aloud-bundle",
   "description": "Experimental read-aloud of assistant replies with Mice cloud speech synthesis",
-  "version": "0.2.3-alpha.8",
+  "version": "0.2.3-alpha.9",
   "icon": "./icon.svg",
   "publishConfig": {
     "access": "public"

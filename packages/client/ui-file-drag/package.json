@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-client-ui-file-drag",
   "description": "Application-owned file drag transfers and localized failure feedback",
-  "version": "0.2.3-alpha.8",
+  "version": "0.2.3-alpha.9",
   "publishConfig": {
     "access": "public"
   },

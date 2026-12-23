@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-local-models",
   "description": "Mice local Ollama model manager: list, download, switch, profile, guide, recommend, evaluate, and delete installed models",
-  "version": "0.2.3-alpha.8",
+  "version": "0.2.3-alpha.9",
   "publishConfig": {
     "access": "public"
   },

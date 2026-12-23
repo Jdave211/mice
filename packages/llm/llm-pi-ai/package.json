@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-llm-pi-ai",
   "description": "pi-ai-backed Mice adapter for the Mice LLM seam (design-verification twin of mice-llm-compat)",
-  "version": "0.2.3-alpha.8",
+  "version": "0.2.3-alpha.9",
   "publishConfig": {
     "access": "public"
   },

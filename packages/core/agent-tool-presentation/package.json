@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-agent-tool-presentation",
   "description": "Deprecated tool presentation selector; use mice-tool-registry-native or mice-tool-registry-ptc directly",
-  "version": "0.2.3-alpha.8",
+  "version": "0.2.3-alpha.9",
   "publishConfig": {
     "access": "public"
   },

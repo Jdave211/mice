@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-client-shortcuts",
   "description": "Application keyboard command registry and physical-key routing",
-  "version": "0.2.3-alpha.8",
+  "version": "0.2.3-alpha.9",
   "publishConfig": {
     "access": "public"
   },

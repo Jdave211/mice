@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-text-to-speech-compat",
   "description": "Mice speech synthesis through the /v1/tools/tts API, authenticated by the Mice account or API key",
-  "version": "0.2.3-alpha.8",
+  "version": "0.2.3-alpha.9",
   "publishConfig": {
     "access": "public"
   },

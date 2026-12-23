@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-sdk-app",
   "description": "The mice SDK profile bundle: stdio JSON-RPC serving and process lifecycle over mice-base",
-  "version": "0.2.3-alpha.8",
+  "version": "0.2.3-alpha.9",
   "publishConfig": {
     "access": "public"
   },

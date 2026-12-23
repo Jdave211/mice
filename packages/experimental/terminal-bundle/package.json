@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-experimental-terminal-bundle",
   "description": "Let the agent run long-lived commands in terminals you can watch in the sidebar.",
-  "version": "0.2.3-alpha.8",
+  "version": "0.2.3-alpha.9",
   "icon": "./icon.svg",
   "publishConfig": {
     "access": "public"

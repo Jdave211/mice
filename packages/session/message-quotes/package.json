@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-message-quotes",
   "description": "Selected-text quotation and Markdown blockquote presentation",
-  "version": "0.2.3-alpha.8",
+  "version": "0.2.3-alpha.9",
   "publishConfig": {
     "access": "public"
   },

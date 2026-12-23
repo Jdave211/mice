@@ -1,7 +1,7 @@
 {
   "name": "@mice-ai/mice-client-ui-read-aloud",
   "description": "Read assistant replies aloud from the message action row",
-  "version": "0.2.3-alpha.8",
+  "version": "0.2.3-alpha.9",
   "publishConfig": {
     "access": "public"
   },
