@@ -1539,7 +1539,7 @@ describe('TuiApp', () => {
     await h.run
   })
 
-  it('controls opt-in browser tools through /browser', async () => {
+  it('controls browser tools through /browser', async () => {
     const enable = vi.fn(async (headed: boolean) => `Playwright browser started (${headed ? 'headed' : 'headless'} Chromium).`)
     const disable = vi.fn(async () => 'Playwright browser stopped.')
     const status = vi.fn(async () => 'Playwright browser is off.')

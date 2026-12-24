@@ -2,10 +2,11 @@ import { describe, expect, it, vi } from 'vitest'
 import { createBrowserSession, createBrowserTools } from '../src/browser-plugin.ts'
 
 describe('Playwright browser session and tools', () => {
-  it('reports off status and rejects actions with clear codes when not started', async () => {
+  it('is on by default, auto-starts headless Chromium, and rejects actions when disabled', async () => {
     const session = createBrowserSession()
-    expect(await session.status()).toContain('Playwright browser is off')
+    expect(await session.status()).toContain('Playwright browser is on (headless Chromium); it starts on the first browser tool call.')
     expect(await session.disable()).toBe('Playwright browser was not running.')
+    expect(await session.status()).toContain('Playwright browser is off')
     await expect(session.snapshot()).rejects.toMatchObject({ code: 'BROWSER_OFF' })
     await expect(session.navigate('https://example.com')).rejects.toMatchObject({ code: 'BROWSER_OFF' })
     await expect(session.click('e1')).rejects.toMatchObject({ code: 'BROWSER_OFF' })
@@ -21,13 +22,14 @@ describe('Playwright browser session and tools', () => {
     await expect(session.navigate('https://example.com')).rejects.toMatchObject({ code: 'BROWSER_OFF' })
   })
 
-  it('validates browser input before starting and reports missing executable', async () => {
+  it('attempts headless startup by default on the first browser action and reports missing executable', async () => {
     const session = createBrowserSession()
     await expect(session.navigate('not-a-url')).rejects.toMatchObject({ code: 'INVALID_ARGS' })
     await expect(session.navigate('http://')).rejects.toMatchObject({ code: 'INVALID_ARGS' })
     await expect(session.navigate('javascript:alert(1)')).rejects.toMatchObject({ code: 'INVALID_ARGS' })
     vi.stubEnv('MICE_BROWSER_EXECUTABLE', '/definitely/missing/chrome')
     try {
+      await expect(session.navigate('https://example.com')).rejects.toMatchObject({ code: 'BROWSER_NOT_INSTALLED' })
       await expect(session.enable(false)).rejects.toMatchObject({ code: 'BROWSER_NOT_INSTALLED' })
     } finally {
       vi.unstubAllEnvs()

@@ -1,9 +1,10 @@
 /**
- * Opt-in Playwright Chromium browser session and model-facing tools for Mice.
- * A single headed or headless browser is launched on demand by `/browser on`;
- * tools navigate, snapshot interactive elements with refs, click, type, and
- * screenshot. The browser persists across turns until `/browser off` or Mice
- * exits.
+ * Playwright Chromium browser session and model-facing tools for Mice.
+ * The browser is on by default and starts headless Chromium on the first browser
+ * tool call; `/browser on [headless|headed]` switches mode and `/browser off`
+ * disables it. Tools navigate, snapshot interactive elements with refs, click,
+ * type, and screenshot. The browser persists across turns until `/browser off`
+ * or Mice exits.
  * @module @mice-ai/mice-local-tui/browser-plugin
  */
 
@@ -127,14 +128,7 @@ export function createBrowserSession(): BrowserSession {
   let context: BrowserContext | undefined
   let page: Page | undefined
   let headedMode = false
-
-  const ensurePage = async (): Promise<Page> => {
-    if (browser === undefined || context === undefined) {
-      throw new HarnessError('Browser is off. Start it with /browser on [headless|headed] first.', 'BROWSER_OFF')
-    }
-    if (page === undefined || page.isClosed()) page = await context.newPage()
-    return page
-  }
+  let enabled = true
 
   const snapshotPage = async (target: Page): Promise<SnapshotResult> => await target.evaluate(SNAPSHOT_SCRIPT)
 
@@ -148,42 +142,70 @@ export function createBrowserSession(): BrowserSession {
     if (activeBrowser !== undefined) await activeBrowser.close().catch(() => undefined)
   }
 
+  const launch = async (headed: boolean): Promise<void> => {
+    await closeAll()
+    const { chromium } = await import('playwright-core')
+    const configured = process.env.MICE_BROWSER_EXECUTABLE?.trim()
+    let executablePath = configured === undefined || configured === '' ? undefined : configured
+    if (executablePath !== undefined && !existsSync(executablePath)) {
+      throw new HarnessError(`MICE_BROWSER_EXECUTABLE "${executablePath}" does not exist`, 'BROWSER_NOT_INSTALLED')
+    }
+    if (executablePath === undefined) {
+      const bundled = chromium.executablePath()
+      if (!existsSync(bundled)) throw new HarnessError(BROWSER_INSTALL_HINT, 'BROWSER_NOT_INSTALLED')
+      executablePath = bundled
+    }
+    try {
+      browser = await chromium.launch({ headless: !headed, executablePath })
+      context = await browser.newContext({ viewport: { width: 1280, height: 720 } })
+      page = await context.newPage()
+    } catch (error: unknown) {
+      await closeAll()
+      throw new HarnessError(
+        `could not launch Playwright Chromium: ${error instanceof Error ? error.message : String(error)}`,
+        'BROWSER_LAUNCH_FAILED',
+        { cause: error },
+      )
+    }
+    headedMode = headed
+  }
+
+  const ensurePage = async (): Promise<Page> => {
+    if (!enabled) {
+      throw new HarnessError('Browser is off. Turn it on with /browser on [headless|headed] first.', 'BROWSER_OFF')
+    }
+    if (browser === undefined || context === undefined || !browser.isConnected()) {
+      await launch(headedMode)
+    }
+    if (context === undefined) {
+      throw new HarnessError('Browser is off. Turn it on with /browser on [headless|headed] first.', 'BROWSER_OFF')
+    }
+    if (page === undefined || page.isClosed()) page = await context.newPage()
+    return page
+  }
+
   return {
     async enable(headed: boolean): Promise<string> {
-      await closeAll()
-      const { chromium } = await import('playwright-core')
-      const configured = process.env.MICE_BROWSER_EXECUTABLE?.trim()
-      let executablePath = configured === undefined || configured === '' ? undefined : configured
-      if (executablePath !== undefined && !existsSync(executablePath)) {
-        throw new HarnessError(`MICE_BROWSER_EXECUTABLE "${executablePath}" does not exist`, 'BROWSER_NOT_INSTALLED')
-      }
-      if (executablePath === undefined) {
-        const bundled = chromium.executablePath()
-        if (!existsSync(bundled)) throw new HarnessError(BROWSER_INSTALL_HINT, 'BROWSER_NOT_INSTALLED')
-        executablePath = bundled
-      }
+      enabled = true
       try {
-        browser = await chromium.launch({ headless: !headed, executablePath })
-        context = await browser.newContext({ viewport: { width: 1280, height: 720 } })
-        page = await context.newPage()
+        await launch(headed)
       } catch (error: unknown) {
-        await closeAll()
-        throw new HarnessError(
-          `could not launch Playwright Chromium: ${error instanceof Error ? error.message : String(error)}`,
-          'BROWSER_LAUNCH_FAILED',
-          { cause: error },
-        )
+        enabled = false
+        throw error
       }
-      headedMode = headed
       return `Playwright browser started (${headed ? 'headed' : 'headless'} Chromium). Use browser_navigate, browser_snapshot, browser_click, browser_type, and browser_screenshot; /browser off closes it.`
     },
     async disable(): Promise<string> {
       const wasRunning = browser !== undefined
+      enabled = false
       await closeAll()
       return wasRunning ? 'Playwright browser stopped.' : 'Playwright browser was not running.'
     },
     async status(): Promise<string> {
-      if (browser === undefined || !browser.isConnected()) return 'Playwright browser is off. Use /browser on [headless|headed].'
+      if (!enabled) return 'Playwright browser is off. Use /browser on [headless|headed].'
+      if (browser === undefined || !browser.isConnected()) {
+        return `Playwright browser is on (${headedMode ? 'headed' : 'headless'} Chromium); it starts on the first browser tool call.`
+      }
       const url = page === undefined || page.isClosed() ? 'about:blank' : page.url()
       return `Playwright browser is running (${headedMode ? 'headed' : 'headless'} Chromium) at ${url}.`
     },
@@ -261,7 +283,7 @@ export function createBrowserTools(browserSession: BrowserSession): ToolDefiniti
   return [
     defineTool({
       name: 'browser_navigate',
-      description: 'Open an http(s) URL in the opt-in Playwright browser and return the page title, URL, interactive element refs, and visible text. Requires /browser on.',
+      description: 'Open an http(s) URL in the Playwright browser (starts headless Chromium on first use) and return the page title, URL, interactive element refs, and visible text.',
       parameters: {
         url: { type: 'string', required: true, description: 'HTTP or HTTPS URL to open.' },
       },
@@ -269,7 +291,7 @@ export function createBrowserTools(browserSession: BrowserSession): ToolDefiniti
       guidance: {
         section: 'tool:browser',
         order: 'TOOL_WEB_FETCH',
-        text: 'Use browser_navigate for JavaScript-rendered, interactive, or login-protected pages when the Playwright browser is running (/browser on). After navigation use the returned [eN] refs with browser_click and browser_type; call browser_snapshot after manual page changes. Prefer web_search/web_fetch for simple static pages.',
+        text: 'Use browser_navigate for JavaScript-rendered, interactive, or login-protected pages; browser tools are on by default and headless Chromium starts on first use (/browser off disables). After navigation use the returned [eN] refs with browser_click and browser_type; call browser_snapshot after manual page changes. Prefer web_search/web_fetch for simple static pages.',
         retirement: 'Browser tools are no longer available; use web_fetch or ask the user to restart the browser session.',
       },
       async execute(args) {

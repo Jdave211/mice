@@ -59,7 +59,7 @@ Informational or analysis prompts are classified as read-only for the turn: writ
 | `memory_save` | `text`, optional `kind` (`fact\|profile\|procedure`), `scope`, `title` | Durable memory item |
 | `memory_forget` | `id` | Delete one memory item |
 | `add_mcp_server` | pasted config / command / URL | Registers an MCP server plugin row |
-| `browser_navigate` | `url` | Opt-in Playwright browser session |
+| `browser_navigate` | `url` | Playwright browser (on by default; headless Chromium starts on first use) |
 | `browser_snapshot` | — | Visible text and numbered refs |
 | `browser_click` | `ref` | Click a snapshot ref |
 | `browser_type` | `ref`, `text` | Type into a snapshot ref |
