@@ -13,6 +13,21 @@ Mice does not require a separate Ollama install. When the `ollama` executable is
 
 Mice acts as the download intermediary. If no local model is installed, an interactive `mice` TTY run recommends a RAM-fit model from the curated catalog and asks before pulling it through Ollama with progress; accepting downloads it, persists `$MICE_HOME/local-model.json`, and uses it for the session. Declining or cancelling exits cleanly. Models otherwise download only through explicit commands such as `mice models use <tag>`, `mice models pull <tag>`, `/model use <tag>`, or `/models use <tag>`.
 
+## Hugging Face GGUF models
+
+Install any GGUF model straight from Hugging Face and switch to it with one command:
+
+```sh title="huggingface.sh"
+mice models hf hf.co/bartowski/Llama-3.2-1B-Instruct-GGUF
+mice models hf https://huggingface.co/bartowski/Llama-3.2-1B-Instruct-GGUF:Q8_0
+mice models hf https://huggingface.co/<owner>/<repo>/blob/main/<file>.gguf
+mice models use hf.co/<owner>/<repo>:Q4_K_M
+```
+
+`mice models hf` accepts a model page URL, direct GGUF link, `hf.co/owner/repo[:quant]`, or bare `owner/repo[:quant]`. Before downloading, Mice resolves the repository's GGUF files, chooses the quantization (`--quant` or `:tag` selects one explicitly; otherwise it prefers `Q4_K_M` and falls back to a smaller fitting quant), and prints the download size, RAM fit, free disk space, and a rough speed estimate from active weight size. It refuses installs that fail the RAM or disk precheck unless `--force` is passed. `--no-select` installs without switching. Downloads use Ollama's native `hf.co/...` pull support, so the installed tag is `hf.co/<owner>/<repo>:<quant>`. Gated or private repos use `HF_TOKEN` or `HUGGING_FACE_HUB_TOKEN`; `HF_ENDPOINT` overrides the Hugging Face base URL. Split GGUF files and chat-template metadata are handled by Ollama.
+
+Inside a session, `/models hf <source>` and `/models use hf.co/...` run the same precheck, install, and switch. You can also paste a Hugging Face link in natural language: the model-facing `install_hf_model` tool prechecks the model, installs it through Ollama, switches this session, and saves the default selection (`quant`, `switch: false`, and `force: true` are available tool parameters). Prechecks are conservative heuristics: actual speed depends on GPU offload, backend, and context size.
+
 ## Switch models
 
 ```sh title="models.sh"
@@ -27,7 +42,7 @@ mice models recommend         # recommendations for this machine
 
 Inside a session, `/model <tag>` switches the active model for that session without changing the persisted selection. `/model use <tag>` downloads and switches for the current session only; `/models use <tag>` also saves the default selection in `$MICE_HOME/local-model.json`. `/models pull <tag>` downloads without switching, `/models delete <tag>` removes an installed model and switches to another installed model when the active one is deleted, and `/model available [filter]` lists downloadable models as fit-grouped cards with installed badges and in-session plus shell commands.
 
-The model also knows Mice’s harness commands through seeded local memory and an always-present self-knowledge prompt section, so asking it to delete a model points you to `/models delete <tag>` (or handles a verified non-current model through the CLI) instead of inventing a command.
+The model also knows Mice’s harness commands through seeded local memory and an always-present self-knowledge prompt section, so asking it to delete a model points you to `/models delete <tag>` (or handles a verified non-current model through the CLI) instead of inventing a command. When you give it a Hugging Face link and ask to install or switch, it calls `install_hf_model` instead of only printing a command.
 
 ## Derived model profiles
 

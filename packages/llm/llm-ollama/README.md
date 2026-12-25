@@ -55,6 +55,8 @@ Auto-start discovers `ollama` on `PATH` and standard install locations, or use `
 
 `OllamaClient` and the selection/server helpers are exported from the package root and `@mice-ai/mice-llm-ollama/client`: `listTags`, `show`, `pull`, `deleteModel`, `request`, `ensureServer`, `pickInstalledModel`, `readLocalModelSelection`, `writeLocalModelSelection`, `ensureOllamaServer`, `installOllama`, `ollamaInstallCommand`, `isLoopbackOllamaBaseURL`, `isOllamaAutoInstallEnabled`, `resolveOllamaBinary`, and `ollamaServeEnvironment`.
 
+Hugging Face GGUF helpers are exported from the package root: `parseHuggingFaceSource` accepts model page URLs, direct `.gguf` links, `hf.co/owner/repo[:quant]`, and bare `owner/repo[:quant]`; `resolveHuggingFaceModel` reads the Hugging Face repository tree (grouping split GGUF shards, ignoring `mmproj` projectors, using `HF_TOKEN`/`HUGGING_FACE_HUB_TOKEN` for gated repos and `HF_ENDPOINT` for alternate hosts); `planHuggingFaceModel` selects a quantization (explicit tag/filename or fitting default preferring `Q4_K_M`) and runs `precheckHuggingFaceModel` for RAM fit, free disk, and a rough active-weight speed estimate; `installHuggingFaceModel`/`installHuggingFacePlan` pull the deterministic `hf.co/<repo>:<quant>` tag through Ollama and verify `/api/tags`. `probeHuggingFaceHardware` and `formatHuggingFacePlan` provide host facts and terminal-ready lines.
+
 <a id="understand-the-implementation"></a>
 ## Understand the implementation
 
@@ -82,6 +84,7 @@ Requests are stateless HTTP calls; no adapter-side cache state is kept. Ollama m
 - **Native Ollama API only.** The adapter speaks `/api/chat`, `/api/tags`, and `/api/show`; it does not talk to OpenAI-compatible servers such as LM Studio, llama.cpp, or vLLM.
 - **No streaming tool-argument deltas.** Ollama returns complete tool calls in a single chunk; the adapter emits one `tool-call-delta` per call.
 - **Context length defaults when metadata is absent.** Models whose `/api/show` lacks a `context_length` field use the configured fallback, which may differ from the model's trained window.
+- **Hugging Face pulls require Ollama support and a compatible GGUF.** `installHuggingFaceModel` delegates downloading to Ollama's `hf.co/...` pull, so older Ollama builds or unsupported architectures fail at pull time. Precheck speed and RAM figures are rough heuristics; gated/private repositories need a token and license acceptance on Hugging Face.
 - **Automatic install and start cover local HTTP loopback endpoints.** If automatic installation or server startup fails, the endpoint is remote, or the URL uses HTTPS, Mice reports the failure and expects a server you manage (set `MICE_OLLAMA_BIN`, install Ollama manually, or set `MICE_OLLAMA_AUTOINSTALL=0` / `MICE_OLLAMA_AUTOSTART=0` to disable automation).
 
 <a id="dev-note"></a>

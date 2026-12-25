@@ -52,7 +52,7 @@ Assistant Markdown is rendered into terminal styling: markers such as `**`, `###
 
 ```text title="Slash commands"
 /model [tag | use <tag> | pull <tag> | available [filter]]
-/models [use | pull | delete <tag> | recommend [task] | guide]
+/models [use | pull | hf <source> | delete <tag> | recommend [task] | guide]
 /connect [id | id off]
 /plugin [list | add | remove | enable | disable | rows | toggle | mcp …]
 /profile
@@ -78,7 +78,7 @@ Assistant Markdown is rendered into terminal styling: markers such as `**`, `###
 | --- | --- |
 | `/help` | Show the command list |
 | `/model` | Switch to an installed model for this session, download with `use <tag>`, or list downloadable models |
-| `/models` | List installed models; download, select, delete, or show hardware-fit recommendation cards |
+| `/models` | List installed models; download or select Ollama models, precheck/install/switch Hugging Face GGUF models with `hf <source>`, delete, or show hardware-fit recommendation cards |
 | `/connect` | List or connect curated remote MCP connectors with live status |
 | `/profile` | Show model context, output cap, modalities, and thinking state |
 | `/tools` | List tools visible to the model in the current mode |
@@ -91,7 +91,7 @@ Assistant Markdown is rendered into terminal styling: markers such as `**`, `###
 | `/learn` | Save a reusable procedural skill |
 | `/skills` | List or search procedural skills |
 | `/plugin` | Manage bundles, plugin rows, and MCP registration |
-| `/browser` | Toggle opt-in Playwright browser tools |
+| `/browser` | Toggle Playwright browser tools (on by default) |
 | `/search` | Show search route status or SearXNG patch help |
 | `/trace` | Toggle tool trace lines or show recent trace spans |
 | `/export` | Export the session trace as JSONL |

@@ -18,6 +18,8 @@ Environment variables override configuration for one invocation. `MICE_*` names 
 | `MICE_OLLAMA_INSTALL_TIMEOUT_MS` | `600000` | Maximum wait for automatic Ollama installation |
 | `MICE_OLLAMA_BIN` | auto-detected | Explicit `ollama` executable path for auto-start |
 | `MICE_OLLAMA_START_TIMEOUT_MS` | `30000` | Maximum wait for auto-started Ollama readiness |
+| `HF_TOKEN` / `HUGGING_FACE_HUB_TOKEN` | unset | Bearer token for gated or private Hugging Face repos in `mice models hf`; `HF_TOKEN` takes precedence |
+| `HF_ENDPOINT` | `https://huggingface.co` | Hugging Face base URL for model metadata lookup |
 | `MICE_SEARCH_ENGINE` | `startpage` | Primary Playwright search engine: `startpage`, `yahoo`, `google`, `brave`, `bing` |
 | `MICE_SEARXNG_URL` | unset | Use SearXNG JSON search at this URL |
 | `MICE_BING_URL` | `https://www.bing.com/search` | Bing HTML endpoint override for the Bing provider |

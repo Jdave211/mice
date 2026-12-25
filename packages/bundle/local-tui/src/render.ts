@@ -245,6 +245,7 @@ export function renderHelp(palette: Palette): string {
     ['/help', 'show this help'],
     ['/model [tag|use <tag>|available]', 'show/switch the model, download and switch, or list downloadable models'],
     ['/models [use|pull|delete <tag>|recommend [task]|guide]', 'list, download, select, delete, recommend, or guide local models'],
+    ['/models hf <huggingface-url-or-repo>', 'precheck, install, and switch to a GGUF model from Hugging Face'],
     ['/connect [id|id off]', 'list and connect curated remote MCP tools (GitHub, Slack, Notion, Google...)'],
     ['/plugin [list|add|remove|enable|disable|rows|toggle|mcp]', 'manage profile bundles, plugin rows, and pasted MCP servers'],
     ['/remember <fact>', 'save a durable user preference or fact'],

@@ -62,6 +62,7 @@ describe('model guidance for connectors and Office tools', () => {
       'Mice harness: workspace files',
       'Mice harness: actions',
       'Mice harness: subagents and automations',
+      'Mice harness: Hugging Face models',
       'Mice harness: connectors',
       'Mice harness: capabilities',
     ])

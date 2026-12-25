@@ -34,10 +34,23 @@ On an interactive TTY first run with no installed local model, `mice` recommends
 | `mice models profile [model]` | Derived harness profile (tier, category, context, tool mode, thinking) |
 | `mice models guide` | Hardware-aware model cards grouped by RAM fit, plus rules of thumb |
 | `mice models recommend [--task <task>]` | Fit-grouped model cards with install commands, optionally filtered by task |
-| `mice models pull <model>` | Install/start Ollama if needed and download one model with streamed progress |
-| `mice models use <model>` | Install/start Ollama if needed, download if missing, then persist selection |
+| `mice models pull <model>` | Install/start Ollama if needed and download a model from Ollama or Hugging Face with streamed progress |
+| `mice models use <model>` | Install/start Ollama if needed, download an Ollama tag or Hugging Face URL/repo if missing, then persist selection |
+| `mice models hf <source>` | Precheck RAM/disk/speed, install a GGUF model from Hugging Face, and switch to it |
 | `mice models delete <model>` | Delete an installed model; clears selection if selected |
 | `mice models eval [options]` | Run eval suites with baseline comparison and gates |
+
+### `mice models hf` options
+
+`<source>` accepts a Hugging Face model page, direct `.gguf` link, `hf.co/owner/repo[:quant]`, or `owner/repo[:quant]`.
+
+| Option | Meaning |
+| --- | --- |
+| `--quant <tag>` | Choose a quantization tag or GGUF filename instead of the automatic fitting pick |
+| `--no-select` | Install without switching the default selection |
+| `--force` | Install even when the RAM or disk precheck fails |
+
+`mice models hf` prints download size, RAM fit, free disk space, and a rough active-weight speed estimate before downloading. `HF_TOKEN` or `HUGGING_FACE_HUB_TOKEN` authenticates gated/private repos, and `HF_ENDPOINT` overrides the Hugging Face endpoint.
 
 ### `mice models eval` options
 

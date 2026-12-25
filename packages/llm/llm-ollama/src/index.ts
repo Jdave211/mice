@@ -43,6 +43,34 @@ export type {
   OllamaServerStatus,
 } from './server.ts'
 export type { OllamaModelTag, OllamaPullProgress, OllamaShow } from './client.ts'
+export {
+  formatHuggingFaceBytes,
+  formatHuggingFacePlan,
+  installHuggingFaceModel,
+  installHuggingFacePlan,
+  parseHuggingFaceSource,
+  planHuggingFaceModel,
+  precheckHuggingFaceModel,
+  probeHuggingFaceHardware,
+  resolveHuggingFaceModel,
+} from './huggingface.ts'
+export type {
+  HuggingFaceGgufFile,
+  HuggingFaceHardware,
+  HuggingFaceInstallOptions,
+  HuggingFaceInstallPlan,
+  HuggingFaceInstallResult,
+  HuggingFaceModelRef,
+  HuggingFaceModelResolution,
+  HuggingFaceOllamaClient,
+  HuggingFacePlanInstallOptions,
+  HuggingFacePrecheck,
+  HuggingFaceRamFit,
+  HuggingFaceRequestOptions,
+  HuggingFaceSpeedEstimate,
+  HuggingFaceSpeedLevel,
+  ParseHuggingFaceSourceOptions,
+} from './huggingface.ts'
 export { OllamaAdapter } from './adapter.ts'
 export { deriveModelProfile } from './model-profile.ts'
 export type { ModelCategory, ModelProfile, ModelProfileHardware, ModelSizeTier, ToolCallMode } from './model-profile.ts'

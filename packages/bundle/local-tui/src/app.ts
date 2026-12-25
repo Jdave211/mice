@@ -17,6 +17,14 @@ import type { SubagentRunEndInfo, SubagentRunInfo } from '@mice-ai/mice-subagent
 import type {} from '@mice-ai/mice-system-prompt'
 import { createUserMessage, ReasoningEffortId } from '@mice-ai/mice-llm'
 import type { LlmModelInfo, LlmResolvedModelInfo } from '@mice-ai/mice-llm'
+import {
+  formatHuggingFacePlan,
+  installHuggingFacePlan,
+  parseHuggingFaceSource,
+  planHuggingFaceModel,
+  probeHuggingFaceHardware,
+  type HuggingFaceInstallResult,
+} from '@mice-ai/mice-llm-ollama'
 import { extractTextContent } from '@mice-ai/mice-llm/message'
 import type { Session, SessionEvent } from '@mice-ai/mice-session'
 import type {} from '@mice-ai/mice-session-title'
@@ -1734,6 +1742,14 @@ export class TuiApp {
     const space = trimmedArgument.search(/\s/u)
     const action = (space === -1 ? trimmedArgument : trimmedArgument.slice(0, space)).toLowerCase()
     const rest = space === -1 ? '' : trimmedArgument.slice(space + 1).trim()
+    if (action === 'hf' || action === 'huggingface') {
+      if (rest === '') {
+        this.write(`${this.palette.yellow('usage:')} /models hf <huggingface-url-or-repo>\n`)
+        return
+      }
+      await this.commandInstallHuggingFaceModel(rest, 'use', true)
+      return
+    }
     if (action === 'use' || action === 'pull') {
       if (rest === '') {
         this.write(`${this.palette.yellow('usage:')} /models ${action} <tag>\n`)
@@ -1851,6 +1867,10 @@ export class TuiApp {
       this.write(`${this.palette.yellow('usage:')} /models ${mode} <tag>\n`)
       return
     }
+    if (parseHuggingFaceSource(trimmed) !== undefined) {
+      await this.commandInstallHuggingFaceModel(trimmed, mode, persist)
+      return
+    }
     const agent = this.requireAgent()
     const selection = agent.model.current()
     const provider = selection?.provider ?? 'local'
@@ -1890,6 +1910,61 @@ export class TuiApp {
     if (persist && this.options.persistModelSelection !== undefined) await this.options.persistModelSelection(trimmed)
     agent.model.select({ provider, model: trimmed })
     this.write(`  ${this.palette.green('✓')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('·')} using ${trimmed} in this session${persisted ? ' · saved as default' : ''}\n`)
+  }
+
+  private async commandInstallHuggingFaceModel(source: string, mode: 'use' | 'pull', persist: boolean): Promise<void> {
+    const trimmed = source.trim()
+    const parsed = parseHuggingFaceSource(trimmed, { allowBareRepo: true })
+    if (parsed === undefined) {
+      this.write(`${this.palette.red('✗')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('· models')} not a Hugging Face model source: "${trimmed}"\n`)
+      return
+    }
+    const agent = this.requireAgent()
+    const selection = agent.model.current()
+    const provider = selection?.provider ?? 'local'
+    const llm = this.options.llm
+    if (llm === undefined) throw new Error('model catalog is unavailable')
+    const pullModel = llm.pullModel
+    if (pullModel === undefined) throw new Error('model downloads are unavailable in this profile')
+    const plan = await planHuggingFaceModel(trimmed, { hardware: probeHuggingFaceHardware() })
+    this.write(`${formatHuggingFacePlan(plan).map(line => `  ${this.palette.dim(line)}`).join('\n')}\n`)
+    const controller = new AbortController()
+    this.modelPullController = controller
+    this.phase = 'downloading'
+    this.startWork(`Downloading ${plan.reference}…`)
+    let result: HuggingFaceInstallResult
+    try {
+      result = await installHuggingFacePlan({
+        pull: async (model, onProgress, signal) => {
+          await pullModel(model, progress => onProgress(progress), signal)
+        },
+        listTags: async () => (await llm.listModels(provider)).map(model => ({ name: model.id, model: model.id })),
+      }, plan, {
+        signal: controller.signal,
+        onProgress: (progress) => {
+          if (this.work !== undefined) this.work.label = this.downloadLabel(plan.reference, progress)
+        },
+      })
+    } catch (error: unknown) {
+      if (controller.signal.aborted) {
+        this.write(`  ${this.palette.yellow('!')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('· download cancelled')}\n`)
+        return
+      }
+      throw error
+    } finally {
+      this.clearWork()
+      this.modelPullController = undefined
+      if (this.phase === 'downloading') this.phase = 'idle'
+    }
+    if (mode === 'pull') {
+      const lead = result.alreadyInstalled ? 'already installed' : 'installed'
+      this.write(`  ${this.palette.green('✓')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('·')} ${result.installedName} is ${lead}; switch with /models use ${result.installedName}\n`)
+      return
+    }
+    const persisted = persist && this.options.persistModelSelection !== undefined
+    if (persist && this.options.persistModelSelection !== undefined) await this.options.persistModelSelection(result.installedName)
+    agent.model.select({ provider, model: result.installedName })
+    this.write(`  ${this.palette.green('✓')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('·')} using ${result.installedName} in this session${persisted ? ' · saved as default' : ''}\n`)
   }
 
   private downloadLabel(tag: string, progress: ModelPullProgress): string {

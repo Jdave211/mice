@@ -24,7 +24,12 @@ import type {} from '@mice-ai/mice-session-title'
 import type {} from '@mice-ai/mice-tools'
 import type {} from '@mice-ai/mice-subagent'
 import { SessionQueryError } from '@mice-ai/mice-session-query'
-import { OllamaClient, writeLocalModelSelection } from '@mice-ai/mice-llm-ollama'
+import {
+  OllamaClient,
+  installHuggingFaceModel,
+  probeHuggingFaceHardware,
+  writeLocalModelSelection,
+} from '@mice-ai/mice-llm-ollama'
 import type { SessionId, SessionOrigin } from '@mice-ai/mice-session'
 import { TuiApp, type ModelCatalog, type PermissionControl, type PluginControl } from './app.ts'
 import { createConnectorControl } from './connector-control.ts'
@@ -46,6 +51,7 @@ import { createEmbeddingFromEnv } from './embedding.ts'
 import { createDistillerFromEnv } from './distiller.ts'
 import { LocalTraceRecorder, type TraceRecorder } from './trace.ts'
 import { createBrowserSession, createBrowserTools, type BrowserControl } from './browser-plugin.ts'
+import { createInstallHuggingFaceModelTool } from './huggingface-tool.ts'
 import { DEFAULT_TASK_MODE, TASK_MODES, isTaskMode } from './modes.ts'
 import { createReadlineInput, type TuiInput, type TuiOutput } from './line-input.ts'
 import { createPalette, errorMessage } from './render.ts'
@@ -85,6 +91,8 @@ export type { CollectWorkspaceFilesOptions, WorkspaceFile } from './workspace-fi
 export type { MemoryConsolidationResult, MemoryEntry, LocalMemoryOptions, MemoryKind, MemorySaveInput, MemoryScope, MemorySearchOptions, MemorySource, MemoryStatus, MemoryStoreControl } from './memory.ts'
 export { BROWSER_PLAYWRIGHT_PACKAGE, createBrowserSession, createBrowserTools } from './browser-plugin.ts'
 export type { BrowserControl, BrowserSession } from './browser-plugin.ts'
+export { createInstallHuggingFaceModelTool } from './huggingface-tool.ts'
+export type { HuggingFaceInstallToolOptions } from './huggingface-tool.ts'
 export type { ServeHttpAction, ServeHttpRecord, ServeHttpStoreOptions, ServeHttpToolOptions } from './serve-http.ts'
 export { convertDocument, createDocumentTool, createReadDocumentTool, describeTextCoverage, markdownToHtml } from './documents.ts'
 export type { ConvertDocumentInput, ConvertDocumentResult, DocumentFormat } from './documents.ts'
@@ -303,6 +311,27 @@ async function run(
     ?? process.env.MICE_LOCAL_BASE_URL
     ?? 'http://127.0.0.1:11434'
   const ollamaClient = new OllamaClient(ollamaBaseURL)
+  const persistHuggingFaceSelection = async (model: string): Promise<void> => {
+    await writeLocalModelSelection(miceHomePath('local-model.json'), model)
+    baseSelection = { ...baseSelection, model }
+  }
+  ctx.inject(['tools'], (child) => {
+    child.tools.register(createInstallHuggingFaceModelTool({
+      install: (source, installOptions) => installHuggingFaceModel({
+        pull: async (model, onProgress, signal) => {
+          for await (const record of ollamaClient.pull(model, signal)) onProgress(record)
+        },
+        listTags: signal => ollamaClient.listTags(signal),
+      }, source, {
+        signal: installOptions.signal,
+        hardware: probeHuggingFaceHardware(),
+        onPlan: installOptions.onPlan,
+        ...(installOptions.quant === undefined ? {} : { quant: installOptions.quant }),
+        force: installOptions.force === true,
+      }),
+      persistSelection: persistHuggingFaceSelection,
+    }))
+  })
   const llmCatalog: ModelCatalog | undefined = llm === undefined
     ? undefined
     : {

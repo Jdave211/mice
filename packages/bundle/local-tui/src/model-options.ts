@@ -252,6 +252,7 @@ export function renderDownloadableModels(
     `  ${palette.dim('In this session')}      /models use <tag>  ${palette.dim('(downloads if missing, then switches)')}`,
     `  ${palette.dim('From a shell')}         mice models use <tag>  ${palette.dim('(downloads if missing, then saves default)')}`,
     `  ${palette.dim('Download only')}        /models pull <tag>  ·  mice models pull <tag>`,
+    `  ${palette.dim('Hugging Face GGUF')}    /models hf <url>  ·  mice models hf <url>  ${palette.dim('(prechecks size, RAM, disk, speed)')}`,
     `  ${palette.dim('Example')}              /models use ${exampleTag}`,
     `  ${palette.dim('Optional embeddings')}  /models pull nomic-embed-text  ${palette.dim('(set MICE_EMBED_MODEL=nomic-embed-text)')}`,
     '',
@@ -358,6 +359,6 @@ export function renderModelGuide(
     lines.push('', `  ${palette.bold(title)} ${palette.dim(`(${group.length})`)}`)
     for (const option of group) lines.push(...renderOptionCard(option, hardware, installed, palette, true))
   }
-  lines.push('', `  ${palette.dim('Use')} /models use <tag> ${palette.dim('to download if needed and switch ·')} /models delete <tag> ${palette.dim('to remove')}`)
+  lines.push('', `  ${palette.dim('Use')} /models use <tag> ${palette.dim('to download if needed and switch ·')} /models hf <url> ${palette.dim('for Hugging Face GGUF ·')} /models delete <tag> ${palette.dim('to remove')}`)
   return `${lines.join('\n')}\n`
 }

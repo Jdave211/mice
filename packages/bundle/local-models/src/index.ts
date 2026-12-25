@@ -17,12 +17,15 @@ import {
   OllamaClient,
   OllamaRequestError,
   deriveModelProfile,
+  formatHuggingFacePlan,
+  installHuggingFaceModel,
   normalizeOllamaBaseURL,
+  parseHuggingFaceSource,
   pickInstalledModel,
   readLocalModelSelection,
   writeLocalModelSelection,
 } from '@mice-ai/mice-llm-ollama'
-import type { OllamaShow } from '@mice-ai/mice-llm-ollama'
+import type { OllamaPullProgress, OllamaShow } from '@mice-ai/mice-llm-ollama'
 import type {} from '@mice-ai/cordis'
 import { LOCAL_MODEL_CATALOG, hasDiskSpace, modelFit, requiredFreeGB } from './catalog.ts'
 import { renderInstalledModels, renderModelGuide, renderModelRecommendations, type InstalledModelRow } from './render.ts'
@@ -125,28 +128,38 @@ function recommend(selectionFile: string, task: string): void {
   process.stdout.write(renderModelRecommendations(LOCAL_MODEL_CATALOG, hw, task))
 }
 
-async function pullWithProgress(client: OllamaClient, model: string): Promise<void> {
+function pullProgressWriter(): { write(record: OllamaPullProgress): void; finish(): void } {
   let lastStatus = ''
   let lastPercent = -1
-  for await (const record of client.pull(model)) {
-    const status = record.status ?? ''
-    const percent = record.total !== undefined && record.total > 0 && record.completed !== undefined
-      ? Math.floor((record.completed / record.total) * 100)
-      : undefined
-    if (percent !== undefined) {
-      if (status === lastStatus && percent === lastPercent) continue
-      lastStatus = status
-      lastPercent = percent
-      process.stdout.write(`\r${status} ${percent}% (${formatBytes(record.completed)} / ${formatBytes(record.total)})   `)
-      if (percent >= 100) process.stdout.write('\n')
-    } else if (status !== '' && status !== lastStatus) {
-      if (lastPercent >= 0) process.stdout.write('\n')
-      lastStatus = status
-      lastPercent = percent ?? -1
-      process.stdout.write(`${status}\n`)
-    }
+  return {
+    write(record) {
+      const status = record.status ?? ''
+      const percent = record.total !== undefined && record.total > 0 && record.completed !== undefined
+        ? Math.floor((record.completed / record.total) * 100)
+        : undefined
+      if (percent !== undefined) {
+        if (status === lastStatus && percent === lastPercent) return
+        lastStatus = status
+        lastPercent = percent
+        process.stdout.write(`\r${status} ${percent}% (${formatBytes(record.completed)} / ${formatBytes(record.total)})   `)
+        if (percent >= 100) process.stdout.write('\n')
+      } else if (status !== '' && status !== lastStatus) {
+        if (lastPercent >= 0) process.stdout.write('\n')
+        lastStatus = status
+        lastPercent = percent ?? -1
+        process.stdout.write(`${status}\n`)
+      }
+    },
+    finish() {
+      if (lastPercent >= 0 && lastPercent < 100) process.stdout.write('\n')
+    },
   }
-  if (lastPercent >= 0 && lastPercent < 100) process.stdout.write('\n')
+}
+
+async function pullWithProgress(client: OllamaClient, model: string): Promise<void> {
+  const writer = pullProgressWriter()
+  for await (const record of client.pull(model)) writer.write(record)
+  writer.finish()
 }
 
 
@@ -640,9 +653,53 @@ export function apply(ctx: Context, config: Config): void {
     })
     process.stdout.write(renderInstalledModels(rows))
   }
+  const installHuggingFace = async (
+    source: string,
+    options: { quant?: string; select: boolean; force: boolean },
+  ): Promise<void> => {
+    const writer = pullProgressWriter()
+    try {
+      const result = await installHuggingFaceModel({
+        pull: async (model, onProgress, signal) => {
+          for await (const record of client.pull(model, signal)) {
+            writer.write(record)
+            onProgress(record)
+          }
+          writer.finish()
+        },
+        listTags: signal => client.listTags(signal),
+      }, source, {
+        ...(options.quant === undefined ? {} : { quant: options.quant }),
+        force: options.force,
+        hardware: hardware(config.selectionFile),
+        onPlan: (plan) => {
+          process.stdout.write(`${formatHuggingFacePlan(plan).join('\n')}\n`)
+        },
+      })
+      if (result.alreadyInstalled) {
+        process.stdout.write(`Already installed: ${result.installedName}\n`)
+      } else {
+        process.stdout.write(`Installed ${result.installedName}\n`)
+      }
+      if (!options.select) {
+        process.stdout.write(`Select it with: mice models use ${result.installedName}\n`)
+        return
+      }
+      await writeLocalModelSelection(config.selectionFile, result.installedName)
+      const show = await client.show(result.installedName).catch(() => undefined)
+      const profile = deriveModelProfile(result.installedName, show, hardware(config.selectionFile))
+      process.stdout.write(`Selected local model: ${result.installedName}\nprofile: ${profile.summary}\n`)
+    } finally {
+      writer.finish()
+    }
+  }
   const use = async (model: string): Promise<void> => {
     const trimmed = model.trim()
     if (trimmed === '') throw new Error('model name must not be blank')
+    if (parseHuggingFaceSource(trimmed) !== undefined) {
+      await installHuggingFace(trimmed, { select: true, force: false })
+      return
+    }
     const tags = await client.listTags()
     if (!tags.some(tag => tag.name === trimmed || tag.model === trimmed)) {
       const hw = hardware(config.selectionFile)
@@ -797,21 +854,47 @@ export function apply(ctx: Context, config: Config): void {
     .action((options: { task: string }) => { void run(async () => { recommend(config.selectionFile, options.task) }) })
   program
     .command('pull')
-    .argument('<model>', 'Ollama model name, for example qwen3.5:9b')
-    .description('Download a model from Ollama into the local model store')
+    .argument('<model>', 'Ollama model name, Hugging Face URL/repo, or hf.co reference')
+    .description('Download a model from Ollama or Hugging Face into the local model store')
     .action((model: string) => {
       void run(async () => {
         const trimmed = model.trim()
         if (trimmed === '') throw new Error('model name must not be blank')
+        if (parseHuggingFaceSource(trimmed) !== undefined) {
+          await installHuggingFace(trimmed, { select: false, force: false })
+          return
+        }
         await pullWithProgress(client, trimmed)
         process.stdout.write(`Downloaded ${trimmed}. Select it with: mice models use ${trimmed}\n`)
       })
     })
   program
     .command('use')
-    .argument('<model>', 'Ollama model name, for example qwen3.5:9b')
-    .description('Select a model as the default, downloading it when it is not installed')
+    .argument('<model>', 'Ollama model name or Hugging Face model URL/repo')
+    .description('Select a model as the default, downloading it from Ollama or Hugging Face when missing')
     .action((model: string) => { void run(() => use(model)) })
+  program
+    .command('hf')
+    .argument('<source>', 'Hugging Face GGUF model URL, owner/repo, or hf.co reference (optionally :quant)')
+    .option('--quant <quant>', 'quantization tag or GGUF filename, for example Q4_K_M')
+    .option('--no-select', 'install without switching the selected model')
+    .option('--force', 'install even when the RAM or disk precheck fails')
+    .description('Precheck, install, and switch to a GGUF model straight from Hugging Face')
+    .action((source: string, options: { quant?: string; select?: boolean; force?: boolean }) => {
+      void run(async () => {
+        const trimmed = source.trim()
+        if (trimmed === '') throw new Error('Hugging Face source must not be blank')
+        const parsed = parseHuggingFaceSource(trimmed, { allowBareRepo: true })
+        if (parsed === undefined) {
+          throw new Error('source must be a Hugging Face model URL, hf.co/owner/repo, or owner/repo')
+        }
+        await installHuggingFace(trimmed, {
+          ...(options.quant === undefined ? {} : { quant: options.quant }),
+          select: options.select !== false,
+          force: options.force === true,
+        })
+      })
+    })
   program
     .command('delete')
     .argument('<model>', 'installed model name')

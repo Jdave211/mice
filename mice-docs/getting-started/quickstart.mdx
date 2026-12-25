@@ -22,7 +22,7 @@ irm https://theharnesscompany.ca/install.ps1 | iex
 mice --version
 ```
 
-The native installer puts official Node.js 24.22.3 and the matching Mice runtime under `~/.local/share/mice`, creates `~/.local/bin/mice` (`mice.cmd` on Windows), and adds that directory to your shell profile or user PATH when missing. You can also [install from npm](/getting-started/installation#install-from-npm) into a user-owned prefix. The current `latest` is `0.2.3-alpha.13`; prerelease builds publish under the `alpha` tag, so `@latest`, `@alpha`, and `MICE_VERSION=alpha` select the newest prerelease. See [Installation](/getting-started/installation) for requirements, options, and source builds.
+The native installer puts official Node.js 24.22.3 and the matching Mice runtime under `~/.local/share/mice`, creates `~/.local/bin/mice` (`mice.cmd` on Windows), and adds that directory to your shell profile or user PATH when missing. You can also [install from npm](/getting-started/installation#install-from-npm) into a user-owned prefix. The current `latest` is `0.2.3-alpha.14`; prerelease builds publish under the `alpha` tag, so `@latest`, `@alpha`, and `MICE_VERSION=alpha` select the newest prerelease. See [Installation](/getting-started/installation) for requirements, options, and source builds.
 
 ## 2. Pick a local model
 
@@ -32,7 +32,7 @@ Mice talks to Ollama, installs Ollama automatically when missing, and starts a l
 mice models use qwen3.5:4b
 ```
 
-Nothing is downloaded unless you accept the first-run download prompt or run `mice models use` or `mice models pull`. `mice models guide` shows fit-grouped recommendations for your machine, and `mice models profile` prints the derived context budget and tool policy. See [Local setup](/getting-started/local-setup) for endpoints and keep-alive.
+Nothing is downloaded unless you accept the first-run download prompt or run `mice models use` or `mice models pull`. `mice models guide` shows fit-grouped recommendations for your machine, and `mice models profile` prints the derived context budget and tool policy. Any Hugging Face GGUF model also works: `mice models hf <huggingface-url-or-repo>` prechecks size, RAM fit, disk, and rough speed, installs through Ollama, and switches to it. See [Local setup](/getting-started/local-setup) for endpoints and keep-alive.
 
 ## 3. Your first session
 

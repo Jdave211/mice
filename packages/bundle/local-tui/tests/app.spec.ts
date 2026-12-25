@@ -1709,6 +1709,119 @@ describe('TuiApp', () => {
     await h.run
   })
 
+  it('installs from Hugging Face by slash command and switches with precheck output', async () => {
+    const installed = new Set(['qwen3.5:4b'])
+    const pulls: string[] = []
+    const persisted: string[] = []
+    const llm: ModelCatalog = {
+      listModels: async () => [...installed].map(id => ({ provider: 'local', id, name: id })),
+      resolveModelInfo: async (provider, model): Promise<LlmResolvedModelInfo> => ({
+        provider,
+        id: model,
+        name: model,
+        context: { contextWindow: 16384 },
+      }),
+      pullModel: async (model, onProgress, signal) => {
+        pulls.push(model)
+        onProgress({ status: 'pulling manifest' })
+        if (signal?.aborted === true) throw new DOMException('aborted', 'AbortError')
+        installed.add(model)
+      },
+    }
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(JSON.stringify([
+      { type: 'file', path: 'model-Q4_K_M.gguf', size: 2_000_000_000 },
+    ]), { status: 200, headers: { 'content-type': 'application/json' } }))
+    try {
+      const h = await harness({
+        llm,
+        persistModelSelection: async (model) => { persisted.push(model) },
+      })
+      const plain = (): string => h.text().replace(/\x1b\[[0-9;?]*[A-Za-z]/gu, '')
+      h.input.type('/models hf')
+      await vi.waitFor(() => { expect(plain()).toContain('usage: /models hf <huggingface-url-or-repo>') })
+      h.input.type('/models hf not-a-source')
+      await vi.waitFor(() => { expect(plain()).toContain('not a Hugging Face model source') })
+      h.input.type('/models hf hf.co/owner/repo')
+      await vi.waitFor(() => { expect(plain()).toContain('using hf.co/owner/repo:Q4_K_M in this session') })
+      expect(pulls).toEqual(['hf.co/owner/repo:Q4_K_M'])
+      expect(persisted).toEqual(['hf.co/owner/repo:Q4_K_M'])
+      expect(h.selections.at(-1)).toEqual({ provider: 'local', model: 'hf.co/owner/repo:Q4_K_M' })
+      expect(plain()).toContain('precheck:')
+      expect(plain()).toContain('estimated speed:')
+      h.input.type('/models pull hf.co/owner/repo:Q4_K_M')
+      await vi.waitFor(() => { expect(plain()).toContain('hf.co/owner/repo:Q4_K_M is already installed; switch with /models use hf.co/owner/repo:Q4_K_M') })
+      h.input.type('/models use https://huggingface.co/owner/repo:Q4_K_M')
+      await vi.waitFor(() => { expect(persisted).toHaveLength(2) })
+      expect(pulls).toEqual(['hf.co/owner/repo:Q4_K_M'])
+      expect(persisted).toEqual(['hf.co/owner/repo:Q4_K_M', 'hf.co/owner/repo:Q4_K_M'])
+      h.input.type('/exit')
+      await h.run
+    } finally {
+      fetchSpy.mockRestore()
+    }
+  })
+
+  it('cancels a Hugging Face download with Ctrl-C and reports unavailable model support', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(JSON.stringify([
+      { type: 'file', path: 'model-Q4_K_M.gguf', size: 2_000_000_000 },
+    ]), { status: 200, headers: { 'content-type': 'application/json' } }))
+    try {
+      let aborted = false
+      const llm: ModelCatalog = {
+        listModels: async () => [{ provider: 'local', id: 'qwen3.5:4b', name: 'qwen3.5:4b' }],
+        resolveModelInfo: async (provider, model): Promise<LlmResolvedModelInfo> => ({
+          provider,
+          id: model,
+          name: model,
+          context: { contextWindow: 16384 },
+        }),
+        pullModel: async (_model, onProgress, signal) => {
+          onProgress({ status: 'pulling layer' })
+          await new Promise<void>((_resolve, reject) => {
+            signal?.addEventListener('abort', () => {
+              aborted = true
+              onProgress({ status: 'late progress' })
+              reject(new DOMException('aborted', 'AbortError'))
+            }, { once: true })
+          })
+        },
+      }
+      const h = await harness({ llm })
+      const plain = (): string => h.text().replace(/\x1b\[[0-9;?]*[A-Za-z]/gu, '')
+      h.input.type('/models hf hf.co/owner/repo')
+      await vi.waitFor(() => { expect(plain()).toContain('Downloading hf.co/owner/repo:Q4_K_M') })
+      h.input.interrupt()
+      await vi.waitFor(() => { expect(plain()).toContain('download cancelled') })
+      expect(aborted).toBe(true)
+      expect(h.selections).toEqual([{ provider: 'local', model: 'qwen3.5:4b' }])
+      h.input.type('/exit')
+      await h.run
+
+      const noCatalog = await harness({})
+      const noCatalogText = (): string => noCatalog.text().replace(/\x1b\[[0-9;?]*[A-Za-z]/gu, '')
+      noCatalog.input.type('/models hf hf.co/owner/repo')
+      await vi.waitFor(() => { expect(noCatalogText()).toContain('model catalog is unavailable') })
+      noCatalog.input.type('/exit')
+      await noCatalog.run
+
+      const noPull = await harness({
+        llm: {
+          listModels: async () => [],
+          resolveModelInfo: async (provider, model): Promise<LlmResolvedModelInfo> => ({
+            provider, id: model, name: model, context: { contextWindow: 16384 },
+          }),
+        },
+      })
+      const noPullText = (): string => noPull.text().replace(/\x1b\[[0-9;?]*[A-Za-z]/gu, '')
+      noPull.input.type('/models hf hf.co/owner/repo')
+      await vi.waitFor(() => { expect(noPullText()).toContain('model downloads are unavailable in this profile') })
+      noPull.input.type('/exit')
+      await noPull.run
+    } finally {
+      fetchSpy.mockRestore()
+    }
+  })
+
   it('shows progress and cancels an in-flight model download with Ctrl-C', async () => {
     let aborted = false
     const llm: ModelCatalog = {
