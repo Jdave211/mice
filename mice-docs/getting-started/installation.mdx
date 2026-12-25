@@ -69,15 +69,15 @@ mice models use qwen3.5:4b
 
 Opening the Ollama app or running `ollama serve` separately is not required for a local loopback endpoint.
 
-## Optional browser runtime
+## Browser runtime
 
-Browser tools are opt-in. Install Playwright Chromium once:
+Playwright browser tools are on by default: headless Chromium starts on the first browser tool call, and `/browser off` disables the tools until `/browser on [headless|headed]`. If Chromium is missing, install it once with:
 
 ```sh
 npx playwright-core install chromium
 ```
 
-Or point Mice at an existing Chromium/Chrome binary with `MICE_BROWSER_EXECUTABLE`. Headless web search uses the same Chromium runtime.
+Or point Mice at an existing Chromium/Chrome binary with `MICE_BROWSER_EXECUTABLE`. Headless web search uses the same Chromium runtime. Browser tools can reach external sites and read untrusted page content; see [Local data and network access](/getting-started/local-setup#local-data-and-network-access).
 
 ## Optional local models
 

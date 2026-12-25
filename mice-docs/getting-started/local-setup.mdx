@@ -5,6 +5,14 @@ description: "Use Ollama models on your own machine with no API key or cloud rou
 
 Mice talks to Ollama over HTTP. Everything model-related stays on the local endpoint you configure, and Mice handles installation, server startup, and model downloads for you.
 
+## Local data and network access
+
+Local model inference is not a confidentiality boundary. With a loopback `MICE_OLLAMA_URL`, prompts, file content, tool results, and model replies are sent to your local Ollama server rather than a cloud model API, and the local profile does not send telemetry. Mice still stores data locally and runs tools that can exchange data with other services:
+
+- **Local persistence is plaintext.** Sessions, memory, trace spans, profiles, and connector credentials live under `$MICE_HOME` (default `~/.mice`). The credential file and some state directories use owner-only permissions, but files are not encrypted at rest and other files follow your umask. Protect `~/.mice`, relocate it with `MICE_HOME` if needed, and avoid entering secrets or sensitive data you would not keep in a local plaintext file.
+- **Enabled tools can send data out.** Shell commands, file tools, web search and fetch, Playwright browser tools (on by default and started on first use), MCP servers, and `/connect` connectors can read local files and contact external services. Web pages, documents, tool output, and MCP responses are untrusted input that can steer model actions (prompt injection); read-only or workspace-write permissions and approvals reduce risk but do not prevent it.
+- **Remote endpoints change where prompts go.** Pointing `MICE_OLLAMA_URL` at a non-loopback server, or composing a provider that calls a cloud model API, sends prompts and context to that endpoint.
+
 ## Ollama installs and starts with Mice
 
 You do not need to install Ollama separately. When the `ollama` executable is missing, Mice installs it automatically with Homebrew on macOS when available, the official install script on macOS/Linux, or winget/the official installer on Windows. It then starts `ollama serve` in the background, waits for its API, and retries the request — no need to open the Ollama app or run a separate server. It launches with `OLLAMA_GO_TEMPLATE=0` for reliable native tool calls.

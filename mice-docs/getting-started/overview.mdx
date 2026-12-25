@@ -28,6 +28,8 @@ mice models eval --suite all          # measure the model on this machine
 
 Mice does not require a cloud route or API key. It does not auto-download models without asking, silently rewrite files outside the normal tools and permissions, or send telemetry when composed with the local profile.
 
+Local inference does not make Mice a confidentiality boundary: sessions, memory, traces, and connector credentials are stored as plaintext files under `$MICE_HOME`, and enabled tools can send local data to external services. See [Local data and network access](/getting-started/local-setup#local-data-and-network-access).
+
 ## Design choices
 
 | Choice | Why |
