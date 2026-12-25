@@ -155,9 +155,12 @@ export function createReadlineInput(input: TuiInput, output: TuiOutput): LineInp
         mutable._ttyWrite = originalTtyWrite
         if (activeCapture === release) activeCapture = undefined
       }
-      const onKeypressCapture = (sequence: string, key?: { readonly name?: string; readonly ctrl?: boolean }): void => {
+      const onKeypressCapture = (
+        sequence: string | undefined,
+        key?: { readonly name?: string; readonly ctrl?: boolean; readonly sequence?: string },
+      ): void => {
         handler({
-          sequence,
+          sequence: typeof sequence === 'string' ? sequence : (key?.sequence ?? ''),
           ...(key?.name === undefined ? {} : { name: key.name }),
           ...(key?.ctrl === undefined ? {} : { ctrl: key.ctrl }),
         })

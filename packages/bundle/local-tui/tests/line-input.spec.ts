@@ -73,6 +73,7 @@ describe('readline input terminal behavior', () => {
     input.write('\r')
     input.write('x')
     await vi.waitFor(() => { expect(keys.map(key => key.name)).toEqual(['down', 'up', 'return', 'x']) })
+    expect(keys[0]?.sequence).toBe('\x1b[B')
     expect(lines).toEqual([])
     expect(text).not.toContain('x')
     input.write('\x04')
