@@ -28,6 +28,15 @@ export interface SelectorRenderOptions {
   readonly windowSize: number
   /** Terminal styling helper. */
   readonly palette: Palette
+  /** Terminal width in columns; rows are truncated to avoid wrapping and redraw drift. */
+  readonly columns?: number | undefined
+}
+
+function fitText(text: string, limit: number): string {
+  if (!Number.isFinite(limit) || text.length <= limit) return text
+  if (limit <= 0) return ''
+  if (limit === 1) return '…'
+  return `${text.slice(0, limit - 1)}…`
 }
 
 /** Actions interpreted from one terminal keypress. */
@@ -102,18 +111,27 @@ export function selectorKeyAction(key: TuiKey): SelectorKeyAction | undefined {
 export function renderSelector(options: SelectorRenderOptions): string[] {
   const { items, palette } = options
   const count = items.length
+  const columns = options.columns ?? Number.POSITIVE_INFINITY
   const selectedIndex = count === 0 ? 0 : Math.max(0, Math.min(count - 1, options.selectedIndex))
   const { start, end } = selectorWindow(selectedIndex, count, options.windowSize)
+  const title = fitText(options.title, columns - 12)
   const lines = [
-    `  ${palette.cyan('▸')} ${palette.bold(palette.cyan('mice'))} ${palette.dim('·')} ${palette.bold(options.title)}`,
+    `  ${palette.cyan('▸')} ${palette.bold(palette.cyan('mice'))} ${palette.dim('·')} ${palette.bold(title)}`,
   ]
   for (const [offset, item] of items.slice(start, end).entries()) {
     const index = start + offset
     const selected = index === selectedIndex
     const marker = selected ? palette.cyan('❯') : palette.dim(' ')
-    const label = selected ? palette.bold(palette.cyan(item.label)) : item.label
-    const current = item.current === true ? `  ${palette.green('current')}` : ''
-    const detail = item.detail === undefined || item.detail === '' ? '' : `  ${palette.dim(item.detail)}`
+    const currentText = item.current === true ? '  current' : ''
+    const detailText = item.detail === undefined || item.detail === '' ? '' : item.detail
+    const rowLimit = Math.max(8, columns - 4)
+    const labelLimit = Math.max(4, rowLimit - currentText.length - (detailText === '' ? 0 : 2))
+    const labelText = fitText(item.label, labelLimit)
+    const detailLimit = rowLimit - labelText.length - currentText.length - 2
+    const shownDetail = detailText !== '' && detailLimit > 1 ? fitText(detailText, detailLimit) : ''
+    const label = selected ? palette.bold(palette.cyan(labelText)) : labelText
+    const current = currentText === '' ? '' : `  ${palette.green('current')}`
+    const detail = shownDetail === '' ? '' : `  ${palette.dim(shownDetail)}`
     lines.push(`  ${marker} ${label}${current}${detail}`)
   }
   const position = count === 0 ? '0/0' : `${selectedIndex + 1}/${count}`

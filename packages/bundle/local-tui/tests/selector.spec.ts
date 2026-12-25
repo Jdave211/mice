@@ -66,5 +66,41 @@ describe('terminal selector helpers', () => {
     expect(styled[2]).toContain('\x1b[')
     const empty = renderSelector({ title: 'none', items: [], selectedIndex: 0, windowSize: 5, palette })
     expect(empty.at(-1)).toContain('0/0')
+    const narrow = renderSelector({
+      title: 'very long repository name that should truncate',
+      items: [{
+        label: 'hf.co/very/long/model-tag:Q4_K_M',
+        detail: '5.6 GB · RAM fits comfortably · disk ok · slow',
+        current: true,
+      }],
+      selectedIndex: 0,
+      windowSize: 5,
+      palette,
+      columns: 42,
+    })
+    expect(narrow[0]?.length).toBeLessThanOrEqual(42)
+    expect(narrow[0]).toContain('…')
+    expect(narrow[1]?.length).toBeLessThanOrEqual(42)
+    expect(narrow[1]).toContain('current')
+    expect(narrow[1]).toContain('…')
+    const tiny = renderSelector({
+      title: 'title',
+      items: [{ label: 'model', detail: 'detail' }],
+      selectedIndex: 0,
+      windowSize: 5,
+      palette,
+      columns: 13,
+    })
+    expect(tiny[0]).toContain('…')
+    const zeroWidth = renderSelector({
+      title: 'title',
+      items: [{ label: 'model', detail: 'detail' }],
+      selectedIndex: 0,
+      windowSize: 5,
+      palette,
+      columns: 4,
+    })
+    expect(zeroWidth[0]).toContain('mice')
+    expect(zeroWidth[1]).not.toContain('detail')
   })
 })

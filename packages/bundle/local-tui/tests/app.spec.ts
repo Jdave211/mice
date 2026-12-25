@@ -1918,6 +1918,7 @@ describe('TuiApp', () => {
     try {
       const h = await harness({
         tty: true,
+        columns: 120,
         llm,
         persistModelSelection: async (model) => { persisted.push(model) },
       })

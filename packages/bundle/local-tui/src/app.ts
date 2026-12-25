@@ -2039,6 +2039,7 @@ export class TuiApp {
         selectedIndex,
         windowSize,
         palette: this.palette,
+        ...(this.output.columns === undefined ? {} : { columns: this.output.columns }),
       })
       if (renderedLines === 0) {
         this.output.write(`${lines.join('\n')}\n`)
