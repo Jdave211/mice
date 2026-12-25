@@ -18,12 +18,18 @@ import type {} from '@mice-ai/mice-system-prompt'
 import { createUserMessage, ReasoningEffortId } from '@mice-ai/mice-llm'
 import type { LlmModelInfo, LlmResolvedModelInfo } from '@mice-ai/mice-llm'
 import {
+  formatHuggingFaceBytes,
   formatHuggingFacePlan,
   installHuggingFacePlan,
   parseHuggingFaceSource,
   planHuggingFaceModel,
+  precheckHuggingFaceModel,
   probeHuggingFaceHardware,
+  resolveHuggingFaceModel,
+  type HuggingFaceGgufFile,
+  type HuggingFaceHardware,
   type HuggingFaceInstallResult,
+  type HuggingFaceModelResolution,
 } from '@mice-ai/mice-llm-ollama'
 import { extractTextContent } from '@mice-ai/mice-llm/message'
 import type { Session, SessionEvent } from '@mice-ai/mice-session'
@@ -385,6 +391,7 @@ export class TuiApp {
   private subagentClock = 0
   private modelPullController: AbortController | undefined
   private connectorController: AbortController | undefined
+  private lastTerminalObservation: string | undefined
   private pasteBuffer: string[] | undefined
   private readonly toolNames = new Map<string, string>()
   private readonly toolLabels = new Map<string, string>()
@@ -620,7 +627,13 @@ export class TuiApp {
 
   private workingMemoryContext(session: Session | undefined): string {
     if (session === undefined || this.agent === undefined || session !== this.agent.session) return ''
-    return this.contextRam.render().trim()
+    const parts: string[] = []
+    if (this.lastTerminalObservation !== undefined) {
+      parts.push(`<mice-terminal-observation>\n${this.lastTerminalObservation}\n</mice-terminal-observation>`)
+    }
+    const rendered = this.contextRam.render().trim()
+    if (rendered !== '') parts.push(rendered)
+    return parts.join('\n')
   }
 
   private subagentRuntimeContext(session: Session | undefined): string {
@@ -984,6 +997,7 @@ export class TuiApp {
       this.wakeResolved = false
       this.pendingLine = undefined
       this.announcePendingTitle()
+      this.lastTerminalObservation = undefined
       if (!this.isExiting()) {
         this.phase = 'idle'
         this.prompt()
@@ -1970,6 +1984,59 @@ export class TuiApp {
     }
   }
 
+  private async pickHuggingFaceQuant(
+    resolution: HuggingFaceModelResolution,
+    choices: readonly HuggingFaceGgufFile[],
+    hardware: HuggingFaceHardware,
+  ): Promise<HuggingFaceGgufFile | undefined> {
+    this.write(`  ${this.palette.cyan('▸')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('·')} ${this.palette.bold('choose a quantization')} ${this.palette.dim(`· ${resolution.ref.repoId}`)}\n`)
+    const width = Math.max(...choices.map(choice => choice.tag.length))
+    for (const [index, choice] of choices.entries()) {
+      const precheck = precheckHuggingFaceModel(choice, resolution.ref.repoId, hardware)
+      const ram = precheck.ramFit === 'comfortable'
+        ? this.palette.green('RAM fits comfortably')
+        : precheck.ramFit === 'tight'
+          ? this.palette.yellow(`RAM tight (needs ~${precheck.minRamGB} GB)`)
+          : this.palette.red(`RAM too large (needs ~${precheck.minRamGB} GB)`)
+      const disk = precheck.freeDiskGB === undefined
+        ? 'disk unknown'
+        : precheck.diskFit
+          ? 'disk ok'
+          : `disk short (${precheck.freeDiskGB} GB free; needs ~${precheck.diskRequiredGB} GB)`
+      this.write(`    ${this.palette.cyan(`${index + 1}.`)} ${this.palette.cyan(choice.tag.padEnd(width))}  ${this.palette.dim(formatHuggingFaceBytes(choice.sizeBytes).padEnd(8))}  ${ram}  ${this.palette.dim(disk)}  ${this.palette.dim(precheck.speed.level)}\n`)
+    }
+    for (;;) {
+      const answer = await this.askUserLine(`  ${this.palette.dim(`Select 1-${choices.length} or a tag (Enter cancels):`)} `)
+      this.phase = 'idle'
+      if (answer === undefined || answer.trim() === '') return undefined
+      const normalized = answer.trim().toLowerCase()
+      const number = /^\d+$/u.test(normalized) ? Number.parseInt(normalized, 10) : Number.NaN
+      if (Number.isInteger(number) && number >= 1 && number <= choices.length) return choices[number - 1]
+      const matched = choices.find(choice => choice.tag.toLowerCase() === normalized
+        || choice.quant?.toLowerCase() === normalized
+        || choice.path.toLowerCase() === normalized
+        || choice.path.split('/').at(-1)?.toLowerCase() === normalized)
+      if (matched !== undefined) return matched
+      this.write(`  ${this.palette.red('✗')} invalid choice "${answer.trim()}" — enter a number 1-${choices.length} or one of: ${choices.map(choice => choice.tag).join(', ')}\n`)
+    }
+  }
+
+  private huggingFaceObservation(
+    source: string,
+    choices: readonly HuggingFaceGgufFile[],
+    selectedTag?: string,
+    planLines?: readonly string[],
+  ): string {
+    const listing = choices.map((choice, index) => `${index + 1}. ${choice.tag} (${formatHuggingFaceBytes(choice.sizeBytes)})`).join('; ')
+    return [
+      `Previous terminal /models hf command for ${source}:`,
+      `Available quants: ${listing || '(resolved from a specific file link)'}.`,
+      ...(selectedTag === undefined ? ['No quantization was selected yet.'] : [`Selected quantization: ${selectedTag}.`]),
+      ...(planLines === undefined ? [] : planLines),
+      'If the user follows up with something like "use the smallest one" or names a quant tag, call install_hf_model with this source and the chosen quant.',
+    ].join('\n')
+  }
+
   private async commandInstallHuggingFaceModel(
     source: string,
     mode: 'use' | 'pull',
@@ -1989,12 +2056,35 @@ export class TuiApp {
     if (llm === undefined) throw new Error('model catalog is unavailable')
     const pullModel = llm.pullModel
     if (pullModel === undefined) throw new Error('model downloads are unavailable in this profile')
+    const hardware = probeHuggingFaceHardware()
+    let requestedQuant = options.quant ?? parsed.quant
+    let choices: readonly HuggingFaceGgufFile[] = []
+    if (requestedQuant === undefined) {
+      const resolution = await resolveHuggingFaceModel(trimmed)
+      choices = [...resolution.files].sort((left, right) => left.sizeBytes - right.sizeBytes || left.tag.localeCompare(right.tag))
+      if (choices.length > 1) {
+        const picked = await this.pickHuggingFaceQuant(resolution, choices, hardware)
+        if (picked === undefined) {
+          this.lastTerminalObservation = this.huggingFaceObservation(trimmed, choices)
+          this.write(`  ${this.palette.dim('No model selected.')}\n`)
+          return
+        }
+        requestedQuant = picked.tag
+      }
+    }
     const plan = await planHuggingFaceModel(trimmed, {
-      hardware: probeHuggingFaceHardware(),
-      ...(options.quant === undefined ? {} : { quant: options.quant }),
+      hardware,
+      ...(requestedQuant === undefined ? {} : { quant: requestedQuant }),
       force: options.force === true,
     })
-    this.write(`${formatHuggingFacePlan(plan).map(line => `  ${this.palette.dim(line)}`).join('\n')}\n`)
+    const planLines = formatHuggingFacePlan(plan)
+    this.lastTerminalObservation = this.huggingFaceObservation(
+      trimmed,
+      choices.length > 0 ? choices : [plan.file],
+      plan.file.tag,
+      planLines,
+    )
+    this.write(`${planLines.map(line => `  ${this.palette.dim(line)}`).join('\n')}\n`)
     const controller = new AbortController()
     this.modelPullController = controller
     this.phase = 'downloading'

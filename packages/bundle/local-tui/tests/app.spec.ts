@@ -1770,6 +1770,53 @@ describe('TuiApp', () => {
     }
   })
 
+  it('shows a Hugging Face quantization picker and shares choices with the next model turn', async () => {
+    const installed = new Set(['qwen3.5:4b'])
+    const pulls: string[] = []
+    const registered = new Map<string, PromptContext>()
+    const llm: ModelCatalog = {
+      listModels: async () => [...installed].map(id => ({ provider: 'local', id, name: id })),
+      resolveModelInfo: async (provider, model): Promise<LlmResolvedModelInfo> => ({
+        provider,
+        id: model,
+        name: model,
+        context: { contextWindow: 16384 },
+      }),
+      pullModel: async (model) => { pulls.push(model); installed.add(model) },
+    }
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(JSON.stringify([
+      { type: 'file', path: 'model-Q4_K_M.gguf', size: 1_000_000_000 },
+      { type: 'file', path: 'model-Q8_0.gguf', size: 2_000_000_000 },
+    ]), { status: 200, headers: { 'content-type': 'application/json' } }))
+    try {
+      const h = await harness({
+        llm,
+        systemPrompt: (definition) => { registered.set(definition.name, definition) },
+        persistModelSelection: async () => {},
+      })
+      const plain = (): string => h.text().replace(/\x1b\[[0-9;?]*[A-Za-z]/gu, '')
+      h.input.type('/models hf hf.co/owner/repo')
+      await vi.waitFor(() => { expect(plain()).toContain('choose a quantization') })
+      expect(plain()).toContain('Select 1-2 or a tag')
+      h.input.type('not-a-tag')
+      await vi.waitFor(() => { expect(plain()).toContain('invalid choice') })
+      h.input.type('2')
+      await vi.waitFor(() => { expect(plain()).toContain('using hf.co/owner/repo:Q8_0 in this session') })
+      expect(pulls).toEqual(['hf.co/owner/repo:Q8_0'])
+      expect(h.selections.at(-1)).toEqual({ provider: 'local', model: 'hf.co/owner/repo:Q8_0' })
+      const workingMemory = registered.get('mice:working-memory')
+      expect(workingMemory).toBeDefined()
+      const context = contextText(workingMemory!, h.agent.session)
+      expect(context).toContain('<mice-terminal-observation>')
+      expect(context).toContain('Q4_K_M (1.0 GB)')
+      expect(context).toContain('Selected quantization: Q8_0')
+      h.input.type('/exit')
+      await h.run
+    } finally {
+      fetchSpy.mockRestore()
+    }
+  })
+
   it('cancels a Hugging Face download with Ctrl-C and reports unavailable model support', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(JSON.stringify([
       { type: 'file', path: 'model-Q4_K_M.gguf', size: 2_000_000_000 },
