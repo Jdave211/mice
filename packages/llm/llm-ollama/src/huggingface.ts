@@ -597,13 +597,17 @@ export function formatHuggingFacePlan(plan: HuggingFaceInstallPlan): string[] {
   const disk = precheck.freeDiskGB === undefined
     ? 'disk free unknown'
     : `${precheck.diskFit ? 'ok' : 'short'} (${precheck.freeDiskGB} GB free, needs ~${precheck.diskRequiredGB} GB)`
-  return [
+  const lines = [
     `Hugging Face: ${plan.ref.repoId}`,
     `file: ${file.path} (${formatHuggingFaceBytes(file.sizeBytes)}${shards})`,
     `Ollama tag: ${plan.reference}`,
     `precheck: ${precheck.sizeGB.toFixed(1)} GB · RAM ${ram} (${precheck.ramGB} GB available, needs ~${precheck.minRamGB} GB; comfortable ~${precheck.comfortableRamGB} GB) · disk ${disk}`,
     `estimated speed: ${precheck.speed.level} — ${precheck.speed.note}`,
   ]
+  if (plan.availableTags.length > 1) {
+    lines.push(`available quants: ${plan.availableTags.join(', ')} (choose with :tag or --quant)`)
+  }
+  return lines
 }
 
 /**
@@ -656,7 +660,7 @@ export async function installHuggingFacePlan(
 ): Promise<HuggingFaceInstallResult> {
   if (!plan.precheck.canRun && options.force !== true) {
     throw new HarnessError(
-      `Hugging Face precheck failed for ${plan.reference}: ${plan.precheck.reasons.join('; ')}. Use --force to install anyway.`,
+      `Hugging Face precheck failed for ${plan.reference}: ${plan.precheck.reasons.join('; ')}. Pick a smaller quantization or use --force to install anyway.`,
       'HF_PRECHECK_FAILED',
     )
   }

@@ -1744,10 +1744,21 @@ export class TuiApp {
     const rest = space === -1 ? '' : trimmedArgument.slice(space + 1).trim()
     if (action === 'hf' || action === 'huggingface') {
       if (rest === '') {
-        this.write(`${this.palette.yellow('usage:')} /models hf <huggingface-url-or-repo>\n`)
+        this.write(`${this.palette.yellow('usage:')} /models hf <huggingface-url-or-repo> [--quant <tag>] [--no-select] [--force]\n`)
         return
       }
-      await this.commandInstallHuggingFaceModel(rest, 'use', true)
+      const parsedArgs = this.parseHuggingFaceCommandArgs(rest)
+      if (parsedArgs.source === undefined || parsedArgs.error !== undefined) {
+        const reason = parsedArgs.error === undefined ? 'missing Hugging Face source' : parsedArgs.error
+        this.write(`${this.palette.red('✗')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('· models')} ${reason} — usage: /models hf <huggingface-url-or-repo> [--quant <tag>] [--no-select] [--force]\n`)
+        return
+      }
+      await this.commandInstallHuggingFaceModel(
+        parsedArgs.source,
+        parsedArgs.noSelect ? 'pull' : 'use',
+        !parsedArgs.noSelect,
+        { ...(parsedArgs.quant === undefined ? {} : { quant: parsedArgs.quant }), force: parsedArgs.force },
+      )
       return
     }
     if (action === 'use' || action === 'pull') {
@@ -1912,7 +1923,59 @@ export class TuiApp {
     this.write(`  ${this.palette.green('✓')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('·')} using ${trimmed} in this session${persisted ? ' · saved as default' : ''}\n`)
   }
 
-  private async commandInstallHuggingFaceModel(source: string, mode: 'use' | 'pull', persist: boolean): Promise<void> {
+  private parseHuggingFaceCommandArgs(argument: string): {
+    source?: string
+    quant?: string
+    force: boolean
+    noSelect: boolean
+    error?: string
+  } {
+    const tokens = argument.trim().split(/\s+/u).filter(token => token !== '')
+    let source: string | undefined
+    let quant: string | undefined
+    let force = false
+    let noSelect = false
+    for (let index = 0; index < tokens.length; index += 1) {
+      const token = tokens[index] ?? ''
+      if (token === '--force') {
+        force = true
+        continue
+      }
+      if (token === '--no-select' || token === '--pull') {
+        noSelect = true
+        continue
+      }
+      if (token === '--quant') {
+        const value = tokens[index + 1]
+        if (value === undefined || value.startsWith('--')) return { force, noSelect, error: '--quant requires a tag' }
+        quant = value
+        index += 1
+        continue
+      }
+      if (token.startsWith('--quant=')) {
+        const value = token.slice('--quant='.length)
+        if (value === '') return { force, noSelect, error: '--quant requires a tag' }
+        quant = value
+        continue
+      }
+      if (token.startsWith('--')) return { force, noSelect, error: `unknown option "${token}"` }
+      if (source !== undefined) return { force, noSelect, error: `unexpected argument "${token}"` }
+      source = token
+    }
+    return {
+      ...(source === undefined ? {} : { source }),
+      ...(quant === undefined ? {} : { quant }),
+      force,
+      noSelect,
+    }
+  }
+
+  private async commandInstallHuggingFaceModel(
+    source: string,
+    mode: 'use' | 'pull',
+    persist: boolean,
+    options: { readonly quant?: string; readonly force?: boolean } = {},
+  ): Promise<void> {
     const trimmed = source.trim()
     const parsed = parseHuggingFaceSource(trimmed, { allowBareRepo: true })
     if (parsed === undefined) {
@@ -1926,7 +1989,11 @@ export class TuiApp {
     if (llm === undefined) throw new Error('model catalog is unavailable')
     const pullModel = llm.pullModel
     if (pullModel === undefined) throw new Error('model downloads are unavailable in this profile')
-    const plan = await planHuggingFaceModel(trimmed, { hardware: probeHuggingFaceHardware() })
+    const plan = await planHuggingFaceModel(trimmed, {
+      hardware: probeHuggingFaceHardware(),
+      ...(options.quant === undefined ? {} : { quant: options.quant }),
+      force: options.force === true,
+    })
     this.write(`${formatHuggingFacePlan(plan).map(line => `  ${this.palette.dim(line)}`).join('\n')}\n`)
     const controller = new AbortController()
     this.modelPullController = controller
@@ -1941,6 +2008,7 @@ export class TuiApp {
         listTags: async () => (await llm.listModels(provider)).map(model => ({ name: model.id, model: model.id })),
       }, plan, {
         signal: controller.signal,
+        force: options.force === true,
         onProgress: (progress) => {
           if (this.work !== undefined) this.work.label = this.downloadLabel(plan.reference, progress)
         },

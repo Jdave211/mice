@@ -302,6 +302,10 @@ describe('Hugging Face prechecks and formatting', () => {
     }
     expect(formatHuggingFacePlan(basePlan).join('\n')).toContain('fits comfortably')
     expect(formatHuggingFacePlan(basePlan).join('\n')).toContain('disk ok')
+    expect(formatHuggingFacePlan({
+      ...basePlan,
+      availableTags: ['Q4_K_M', 'Q6_K', 'Q8_0'],
+    }).join('\n')).toContain('available quants: Q4_K_M, Q6_K, Q8_0 (choose with :tag or --quant)')
     const tight = formatHuggingFacePlan({
       ...basePlan,
       precheck: precheckHuggingFaceModel(file, 'owner/repo', { ramGB: 8, freeDiskGB: 1 }),

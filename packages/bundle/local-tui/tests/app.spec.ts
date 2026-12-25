@@ -1739,6 +1739,10 @@ describe('TuiApp', () => {
       const plain = (): string => h.text().replace(/\x1b\[[0-9;?]*[A-Za-z]/gu, '')
       h.input.type('/models hf')
       await vi.waitFor(() => { expect(plain()).toContain('usage: /models hf <huggingface-url-or-repo>') })
+      h.input.type('/models hf hf.co/owner/repo --quant')
+      await vi.waitFor(() => { expect(plain()).toContain('--quant requires a tag') })
+      h.input.type('/models hf hf.co/owner/repo --bogus')
+      await vi.waitFor(() => { expect(plain()).toContain('unknown option "--bogus"') })
       h.input.type('/models hf not-a-source')
       await vi.waitFor(() => { expect(plain()).toContain('not a Hugging Face model source') })
       h.input.type('/models hf hf.co/owner/repo')
@@ -1754,6 +1758,11 @@ describe('TuiApp', () => {
       await vi.waitFor(() => { expect(persisted).toHaveLength(2) })
       expect(pulls).toEqual(['hf.co/owner/repo:Q4_K_M'])
       expect(persisted).toEqual(['hf.co/owner/repo:Q4_K_M', 'hf.co/owner/repo:Q4_K_M'])
+      h.input.type('/models hf hf.co/owner/repo --quant=Q4_K_M --no-select --force')
+      await vi.waitFor(() => { expect(plain()).toContain('hf.co/owner/repo:Q4_K_M is already installed') })
+      h.input.type('/models hf hf.co/owner/repo --quant Q4_K_M --force')
+      await vi.waitFor(() => { expect(persisted).toHaveLength(3) })
+      expect(pulls).toEqual(['hf.co/owner/repo:Q4_K_M'])
       h.input.type('/exit')
       await h.run
     } finally {
