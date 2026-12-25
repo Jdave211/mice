@@ -26,7 +26,19 @@ mice --version
 mice models list
 ```
 
-The installer does not use npm's global prefix, so root-owned `/usr/local` permissions and `EACCES` do not apply. It downloads official Node.js 24.22.3 and the matching Mice runtime into `~/.local/share/mice` (`%USERPROFILE%\.local\share\mice` on Windows), verifies the Node.js archive SHA-256 and the runtime package SHA-512 integrity checksum before extracting, writes the `mice` launcher to `~/.local/bin/mice` (`mice.cmd` on Windows), and adds `~/.local/bin` to `.zshrc`/`.bash_profile` or the Windows user PATH when missing. In the current macOS/Linux terminal run `export PATH="$HOME/.local/bin:$PATH"` first if `mice` is not found. Supported platforms are macOS arm64/x64, Linux arm64/x64 with glibc, and Windows x64 with the built-in `tar`. Set `MICE_VERSION` to install a specific version or dist-tag (default `latest`), `MICE_INSTALL_DIR` or `MICE_BIN_DIR` to relocate files, or `MICE_NO_MODIFY_PATH=1` to skip PATH setup.
+The installer does not use npm's global prefix, so root-owned `/usr/local` permissions and `EACCES` do not apply. It downloads official Node.js 24.22.3 and the matching Mice runtime into `~/.local/share/mice` (`%USERPROFILE%\.local\share\mice` on Windows), verifies the Node.js archive SHA-256 and the runtime package SHA-512 integrity checksum before extracting, writes the `mice` launcher to `~/.local/bin/mice` (`mice.cmd` on Windows), and adds `~/.local/bin` to `.zshrc`/`.bash_profile` or the Windows user PATH when missing. In the current macOS/Linux terminal run `export PATH="$HOME/.local/bin:$PATH"` first if `mice` is not found. Supported platforms are macOS arm64/x64, Linux arm64/x64 with glibc, and Windows x64 with the built-in `tar`.
+
+### Choose another install location
+
+Nothing is installed in `/usr/local` or any root-owned directory. By default everything stays under your home directory in `~/.local/share/mice` and `~/.local/bin`. To use different user-owned directories, export `MICE_INSTALL_DIR` and `MICE_BIN_DIR` before running the installer:
+
+```sh title="custom-prefix.sh"
+export MICE_INSTALL_DIR="$HOME/Applications/mice"
+export MICE_BIN_DIR="$HOME/bin"
+curl -fsSL https://theharnesscompany.ca/install.sh | bash
+```
+
+On Windows PowerShell set `$env:MICE_INSTALL_DIR` and `$env:MICE_BIN_DIR` before `irm ... | iex`. Set `MICE_NO_MODIFY_PATH=1` to skip PATH updates, and `MICE_VERSION` to install a specific version or dist-tag (default `latest`).
 
 <Note>
   The current `latest` is `0.2.3-alpha.15`. Prerelease builds publish under the `alpha` tag, so `@mice-ai/mice@alpha` and `MICE_VERSION=alpha` select the newest prerelease. npm rejects a bare `@mice-ai/mice` spec while every published version is a prerelease; include `@latest` or `@alpha` for npm installs until a non-prerelease version is published.
@@ -34,11 +46,21 @@ The installer does not use npm's global prefix, so root-owned `/usr/local` permi
 
 ## Install from npm
 
+The native installer above is recommended. If you prefer npm, install the package with Node.js `^24.22.3 || >=26.13.1`:
+
 ```sh title="npm-install.sh"
-npm install -g @mice-ai/mice@latest --prefix "$HOME/.local"
+npm install -g @mice-ai/mice@latest
 ```
 
-On macOS and Linux, install into `$HOME/.local` as shown when `npm config get prefix` points at a root-owned directory such as `/usr/local`; otherwise `npm install -g` fails with `EACCES` before the package can install. Do not use `sudo npm install -g`. Add `export PATH="$HOME/.local/bin:$PATH"` to `~/.zshrc` or `~/.bashrc` (or run it in the current terminal) before invoking `mice`, then verify with `mice --version`.
+If `npm config get prefix` points at a root-owned directory such as `/usr/local`, `npm install -g` fails with `EACCES` before the package can install. Do not use `sudo npm install -g`. Install into a user-owned prefix instead and add its `bin` directory to `PATH`:
+
+```sh title="npm-user-prefix.sh"
+npm install -g @mice-ai/mice@latest --prefix "$HOME/.local"
+export PATH="$HOME/.local/bin:$PATH"
+mice --version
+```
+
+You can replace `$HOME/.local` with any other writable directory and add `<prefix>/bin` to `PATH`. Add the `export PATH` line to `~/.zshrc` or `~/.bashrc` to keep it in new terminals.
 
 To try Mice without a global install:
 

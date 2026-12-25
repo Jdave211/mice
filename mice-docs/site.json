@@ -11,7 +11,7 @@
   "installOptions": [
     { "command": "curl -fsSL https://theharnesscompany.ca/install.sh | bash", "prompt": "$" },
     { "command": "irm https://theharnesscompany.ca/install.ps1 | iex", "prompt": "PS>" },
-    { "command": "npm install -g @mice-ai/mice@latest --prefix \"$HOME/.local\"", "prompt": "$" }
+    { "command": "npm install -g @mice-ai/mice@latest", "prompt": "$" }
   ],
   "navbar": {
     "links": [

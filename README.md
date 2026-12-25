@@ -22,15 +22,21 @@ irm https://theharnesscompany.ca/install.ps1 | iex
 
 Open a new terminal and run `mice --version` and `mice`. In the current macOS/Linux terminal, run `export PATH="$HOME/.local/bin:$PATH"` first if `mice` is not found.
 
-The installer does not use npm's global prefix, so root-owned `/usr/local` permissions and `EACCES` do not apply. It downloads official Node.js 24.22.3 and the matching Mice runtime into `~/.local/share/mice` (`%USERPROFILE%\.local\share\mice` on Windows), verifies the Node.js archive SHA-256 and runtime package SHA-512 integrity checksum, writes the `mice` launcher to `~/.local/bin/mice` (`mice.cmd` on Windows), and adds `~/.local/bin` to `.zshrc`/`.bash_profile` or the Windows user PATH when missing. Set `MICE_VERSION` for a specific release or dist-tag (default `latest`), or `MICE_INSTALL_DIR`/`MICE_BIN_DIR` to relocate files. Supported: macOS arm64/x64, Linux arm64/x64 (glibc), Windows x64.
+The installer does not use npm's global prefix, so root-owned `/usr/local` permissions and `EACCES` do not apply. It downloads official Node.js 24.22.3 and the matching Mice runtime into `~/.local/share/mice` (`%USERPROFILE%\.local\share\mice` on Windows), verifies the Node.js archive SHA-256 and runtime package SHA-512 integrity checksum, writes the `mice` launcher to `~/.local/bin/mice` (`mice.cmd` on Windows), and adds `~/.local/bin` to `.zshrc`/`.bash_profile` or the Windows user PATH when missing. To install under different user-owned directories, export `MICE_INSTALL_DIR` and `MICE_BIN_DIR` before running the installer; set `MICE_VERSION` for a specific release or dist-tag (default `latest`). Supported: macOS arm64/x64, Linux arm64/x64 (glibc), Windows x64.
 
-The npm package remains available if you prefer npm. Install it into a user-owned prefix to avoid `EACCES` on system-wide Node installs whose global prefix is `/usr/local` or another root-owned directory (Mice requires Node.js `^24.22.3 || >=26.13.1` for npm installs; the current release is the `0.2.3-alpha.15` prerelease, also tagged on `alpha`; use `@latest` or `@alpha` while only prerelease versions exist):
+The npm package remains available as a secondary option. Install the current `0.2.3-alpha.15` prerelease (also tagged `alpha`; use `@latest` or `@alpha` while only prerelease versions exist):
+
+```sh
+npm install -g @mice-ai/mice@latest
+```
+
+If `npm config get prefix` points at a root-owned directory such as `/usr/local`, npm fails with `EACCES` before Mice installs. Do not use `sudo npm install -g`; use a user-owned prefix instead and add its `bin` directory to `PATH`:
 
 ```sh
 npm install -g @mice-ai/mice@latest --prefix "$HOME/.local"
+export PATH="$HOME/.local/bin:$PATH"
+mice --version
 ```
-
-Add `export PATH="$HOME/.local/bin:$PATH"` to `~/.zshrc` or `~/.bashrc` (or run it in the current terminal) before running `mice --version` or `mice`.
 
 To run from a checkout instead, see [Quick start](#run-from-source).
 
