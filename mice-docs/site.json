@@ -1,13 +1,13 @@
 {
   "name": "Mice",
   "description": "Mice documentation: a local-first coding harness for local models.",
-  "version": "0.2.3-alpha.9",
+  "version": "0.2.3-alpha.13",
   "favicon": "/favicon.png",
   "logo": {
     "light": "/logo/mice-logo.png",
     "dark": "/logo/mice-logo.png"
   },
-  "install": "npm install -g @mice-ai/mice@latest",
+  "install": "npm install -g @mice-ai/mice@latest --prefix \"$HOME/.local\"",
   "navbar": {
     "links": [
       {

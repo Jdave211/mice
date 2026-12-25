@@ -8,13 +8,16 @@ Mice is a local-first coding harness for local models. It runs a complete termin
 
 Mice requires Node.js `^24.22.3 || >=26.13.1`. If Ollama is missing, Mice installs it automatically (disable with `MICE_OLLAMA_AUTOINSTALL=0`) and starts the local server.
 
-Install the CLI globally from npm (the current release is the `0.2.3-alpha.9` prerelease, also tagged on `alpha`; use `@latest` or `@alpha` while only prerelease versions exist):
+Install the CLI from npm into a user-owned prefix (the current release is the `0.2.3-alpha.13` prerelease, also tagged on `alpha`; use `@latest` or `@alpha` while only prerelease versions exist). This avoids `EACCES` on system-wide Node installs whose global prefix is `/usr/local` or another root-owned directory:
 
 ```sh
-npm install -g @mice-ai/mice@latest
+export PATH="$HOME/.local/bin:$PATH"
+npm install -g @mice-ai/mice@latest --prefix "$HOME/.local"
 mice --version
 mice
 ```
+
+Add `export PATH="$HOME/.local/bin:$PATH"` to `~/.zshrc` or `~/.bashrc` to keep `mice` on PATH in new terminals.
 
 To run from a checkout instead, see [Quick start](#run-from-source).
 

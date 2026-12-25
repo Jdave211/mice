@@ -8,13 +8,14 @@ Install the published prerelease globally with npm, or build from a checkout whe
 ## Install from npm
 
 ```sh title="install.sh"
-npm install -g @mice-ai/mice@latest
+export PATH="$HOME/.local/bin:$PATH"
+npm install -g @mice-ai/mice@latest --prefix "$HOME/.local"
 mice --version
 mice models list
 ```
 
 <Note>
-  The current `latest` is `0.2.3-alpha.9`. Prerelease builds publish under the `alpha` tag, so `@mice-ai/mice@alpha` opts into the newest prerelease. npm rejects a bare `@mice-ai/mice` spec while every published version is a prerelease; include `@latest` or `@alpha` until a non-prerelease version is published.
+  The current `latest` is `0.2.3-alpha.13`. Prerelease builds publish under the `alpha` tag, so `@mice-ai/mice@alpha` opts into the newest prerelease. npm rejects a bare `@mice-ai/mice` spec while every published version is a prerelease; include `@latest` or `@alpha` until a non-prerelease version is published.
 </Note>
 
 To try Mice without a global install:
@@ -24,6 +25,8 @@ npx @mice-ai/mice@latest --version
 ```
 
 ## Requirements
+
+On macOS and Linux, install into `$HOME/.local` as shown above when `npm config get prefix` points at a root-owned directory such as `/usr/local`; otherwise `npm install -g` fails with `EACCES` before the package can install. Do not use `sudo npm install -g`. Add `$HOME/.local/bin` to your shell startup file to keep `mice` on `PATH`.
 
 - **Node.js** `^24.22.3 || >=26.13.1`
 - **Ollama** — Mice installs it automatically when missing (Homebrew on macOS when available, otherwise the official installer; `MICE_OLLAMA_AUTOINSTALL=0` disables automatic installation), starts the loopback server automatically, and can pull models through Mice. You can use an already-installed model or download one with `mice models use <tag>` or `/models use <tag>`.
