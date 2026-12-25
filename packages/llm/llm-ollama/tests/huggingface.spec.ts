@@ -136,6 +136,7 @@ describe('resolveHuggingFaceModel', () => {
       { type: 'file', path: 'm-Q4_K_M.gguf', size: 1000 * GB },
       { type: 'file', path: 'm-Q8_0.gguf', lfs: { size: 2000 * GB } },
       { type: 'file', path: 'mmproj-model.gguf', size: 50 * GB },
+      { type: 'file', path: 'mmproj-empty.gguf' },
       { type: 'file', path: 'split-IQ4_XS-00002-of-00002.gguf', size: 30 },
       { type: 'file', path: 'split-IQ4_XS-00001-of-00002.gguf', lfs: { size: 20 } },
       { type: 'file', path: 'odd-Q4_0_4_4.gguf' },
@@ -152,13 +153,16 @@ describe('resolveHuggingFaceModel', () => {
       seenUrl = url
       seenInit = init
     })
+    const signal = new AbortController().signal
     const resolution = await resolveHuggingFaceModel('huggingface.co/owner/repo:Q8_0', {
       endpoint: 'https://hf.test///',
       token: 'secret-token',
       fetchImpl,
+      signal,
     })
     expect(seenUrl).toBe('https://hf.test/api/models/owner/repo/tree/main?recursive=true&expand=false')
     expect(seenInit?.headers).toEqual({ accept: 'application/json', authorization: 'Bearer secret-token' })
+    expect(seenInit?.signal).toBe(signal)
     expect(resolution.ref).toEqual({ repoId: 'owner/repo', revision: 'main', quant: 'Q8_0' })
     expect(resolution.files).toMatchObject([
       { path: 'bad-00000-of-00001.gguf', paths: ['bad-00000-of-00001.gguf'], sizeBytes: 6, tag: 'bad-00000-of-00001.gguf' },
@@ -176,6 +180,10 @@ describe('resolveHuggingFaceModel', () => {
       { path: 'split-IQ4_XS-00001-of-00002.gguf', paths: ['split-IQ4_XS-00001-of-00002.gguf', 'split-IQ4_XS-00002-of-00002.gguf'], sizeBytes: 50, quant: 'IQ4_XS', tag: 'IQ4_XS' },
     ])
     expect(resolution.files.some(file => file.path.includes('mmproj'))).toBe(false)
+    expect(resolution.companions).toEqual([
+      { path: 'mmproj-empty.gguf', sizeBytes: 0 },
+      { path: 'mmproj-model.gguf', sizeBytes: 50 * GB },
+    ])
   })
 
   it('uses HF_ENDPOINT and token environment variables and rejects malformed metadata', async () => {
@@ -296,12 +304,28 @@ describe('Hugging Face prechecks and formatting', () => {
       source: 'owner/repo',
       ref: { repoId: 'owner/repo', revision: 'main' },
       file,
+      companions: [],
       reference: 'hf.co/owner/repo:Q4_K_M',
       precheck: precheckHuggingFaceModel(file, 'owner/repo', { ramGB: 16, freeDiskGB: 20 }),
       availableTags: ['Q4_K_M'],
     }
     expect(formatHuggingFacePlan(basePlan).join('\n')).toContain('fits comfortably')
     expect(formatHuggingFacePlan(basePlan).join('\n')).toContain('disk ok')
+    const withCompanion = formatHuggingFacePlan({
+      ...basePlan,
+      companions: [{ path: 'mmproj-model.gguf', sizeBytes: 500_000_000 }],
+      precheck: precheckHuggingFaceModel(file, 'owner/repo', { ramGB: 16, freeDiskGB: 20 }, 500_000_000),
+    }).join('\n')
+    expect(withCompanion).toContain('companions: mmproj-model.gguf (500 MB)')
+    expect(withCompanion).toContain('needs ~4.8 GB')
+    expect(precheckHuggingFaceModel(file, 'owner/repo', { ramGB: 16, freeDiskGB: 3 }, 500_000_000)).toMatchObject({
+      sizeBytes: 2 * GB,
+      sizeGB: 2,
+      downloadSizeBytes: 2.5 * GB,
+      downloadSizeGB: 2.5,
+      diskRequiredGB: 4.8,
+      diskFit: false,
+    })
     expect(formatHuggingFacePlan({
       ...basePlan,
       availableTags: ['Q4_K_M', 'Q6_K', 'Q8_0'],
@@ -382,6 +406,34 @@ describe('Hugging Face planning and installation', () => {
     expect(noneFit.precheck.canRun).toBe(false)
   })
 
+  it('includes companion projector size in the download plan, precheck, and quant choice', async () => {
+    const files = [
+      { type: 'file', path: 'm-Q4_K_M.gguf', size: 10 * GB },
+      { type: 'file', path: 'm-Q4_K_S.gguf', size: 2 * GB },
+      { type: 'file', path: 'mmproj-model.gguf', size: 4 * GB },
+    ]
+    const planned = await planHuggingFaceModel('owner/repo', {
+      fetchImpl: fakeFetch(files),
+      hardware: { ramGB: 16, freeDiskGB: 9 },
+    })
+    expect(planned.file.path).toBe('m-Q4_K_S.gguf')
+    expect(planned.companions).toEqual([{ path: 'mmproj-model.gguf', sizeBytes: 4 * GB }])
+    expect(planned.precheck).toMatchObject({
+      sizeGB: 2,
+      downloadSizeBytes: 6 * GB,
+      downloadSizeGB: 6,
+      diskRequiredGB: 8.6,
+      diskFit: true,
+    })
+    const forced = await planHuggingFaceModel('owner/repo', {
+      fetchImpl: fakeFetch(files),
+      hardware: { ramGB: 16, freeDiskGB: 9 },
+      force: true,
+    })
+    expect(forced.file.path).toBe('m-Q4_K_M.gguf')
+    expect(forced.precheck).toMatchObject({ downloadSizeGB: 14, diskRequiredGB: 17.4, diskFit: false })
+  })
+
   it('uses probed hardware and preserves parsed source text', async () => {
     const ref: HuggingFaceModelRef = { repoId: 'owner/repo', revision: 'main', filePath: 'm-Q4_K_M.gguf' }
     const dir = mkdtempSync(join(tmpdir(), 'mice-hf-plan-'))
@@ -452,6 +504,21 @@ describe('Hugging Face planning and installation', () => {
       hardware: { ramGB: 2, freeDiskGB: 50 },
     })).rejects.toMatchObject({ code: 'HF_PRECHECK_FAILED' })
     expect(refusedPull).not.toHaveBeenCalled()
+
+    const fullDiskPull = vi.fn<HuggingFaceOllamaClient['pull']>(async () => {})
+    const fullDiskDeps: HuggingFaceOllamaClient = {
+      pull: fullDiskPull,
+      listTags: async () => [],
+    }
+    await expect(installHuggingFaceModel(fullDiskDeps, 'owner/repo', {
+      fetchImpl: fakeFetch(repoFiles),
+      hardware: { ramGB: 16, freeDiskGB: 0.5 },
+      force: true,
+    })).rejects.toMatchObject({
+      code: 'HF_DISK_INSUFFICIENT',
+      message: expect.stringContaining('Free disk space before installing'),
+    })
+    expect(fullDiskPull).not.toHaveBeenCalled()
 
     const forcedInstalled = { value: false }
     const forcedPull = vi.fn<HuggingFaceOllamaClient['pull']>(async () => { forcedInstalled.value = true })

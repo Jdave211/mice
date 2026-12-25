@@ -15,10 +15,13 @@ const plan: HuggingFaceInstallPlan = {
   source: 'owner/repo',
   ref: { repoId: 'owner/repo', revision: 'main' },
   file,
+  companions: [],
   reference: 'hf.co/owner/repo:Q4_K_M',
   precheck: {
     sizeBytes: file.sizeBytes,
     sizeGB: 2,
+    downloadSizeBytes: file.sizeBytes,
+    downloadSizeGB: 2,
     ramGB: 16,
     minRamGB: 6,
     comfortableRamGB: 10,

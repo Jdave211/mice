@@ -55,6 +55,7 @@ export {
   resolveHuggingFaceModel,
 } from './huggingface.ts'
 export type {
+  HuggingFaceCompanionFile,
   HuggingFaceGgufFile,
   HuggingFaceHardware,
   HuggingFaceInstallOptions,

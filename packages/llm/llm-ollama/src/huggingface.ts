@@ -37,12 +37,22 @@ export interface HuggingFaceGgufFile {
   readonly tag: string
 }
 
+/** Additional repository GGUF file Ollama downloads with the selected model, such as an mmproj projector. */
+export interface HuggingFaceCompanionFile {
+  /** Repository path of the companion GGUF file. */
+  readonly path: string
+  /** File size in bytes when reported by the repository metadata. */
+  readonly sizeBytes: number
+}
+
 /** Resolved repository GGUF choices. */
 export interface HuggingFaceModelResolution {
   /** Parsed source reference. */
   readonly ref: HuggingFaceModelRef
   /** Selectable GGUF files or split groups, sorted by name. */
   readonly files: readonly HuggingFaceGgufFile[]
+  /** Companion GGUF files downloaded automatically alongside any selected model. */
+  readonly companions: readonly HuggingFaceCompanionFile[]
 }
 
 /** Hardware facts used by the Hugging Face precheck. */
@@ -77,10 +87,14 @@ export interface HuggingFaceSpeedEstimate {
 
 /** Hardware and disk precheck result for one selectable GGUF file. */
 export interface HuggingFacePrecheck {
-  /** Selected download size in bytes. */
+  /** Selected model file size in bytes. */
   readonly sizeBytes: number
-  /** Selected download size in decimal gigabytes. */
+  /** Selected model file size in decimal gigabytes. */
   readonly sizeGB: number
+  /** Total download size in bytes, including automatically downloaded companion files. */
+  readonly downloadSizeBytes: number
+  /** Total download size in decimal gigabytes, including companion files. */
+  readonly downloadSizeGB: number
   /** Total system RAM used for the fit verdict. */
   readonly ramGB: number
   /** Conservative minimum RAM in gibibytes. */
@@ -111,6 +125,8 @@ export interface HuggingFaceInstallPlan {
   readonly ref: HuggingFaceModelRef
   /** Selected GGUF file or split group. */
   readonly file: HuggingFaceGgufFile
+  /** Companion GGUF files downloaded automatically alongside the selected model. */
+  readonly companions: readonly HuggingFaceCompanionFile[]
   /** Ollama model tag used by `/api/pull`. */
   readonly reference: string
   /** Precheck result for this machine. */
@@ -149,6 +165,8 @@ export interface HuggingFaceRequestOptions {
   readonly token?: string
   /** Inject a fetch implementation for tests. */
   readonly fetchImpl?: typeof fetch
+  /** Cancellation signal forwarded to Hugging Face metadata requests. */
+  readonly signal?: AbortSignal
 }
 
 /** Options controlling one Hugging Face installation. */
@@ -349,6 +367,16 @@ function buildGgufFiles(entries: readonly TreeEntry[]): HuggingFaceGgufFile[] {
   return files.sort((left, right) => left.path.localeCompare(right.path))
 }
 
+function buildCompanionFiles(entries: readonly TreeEntry[]): HuggingFaceCompanionFile[] {
+  return entries
+    .filter((entry) => {
+      const name = basename(entry.path).toLowerCase()
+      return /\.gguf$/iu.test(entry.path) && name.includes('mmproj')
+    })
+    .map(entry => ({ path: entry.path, sizeBytes: entry.size ?? 0 }))
+    .sort((left, right) => left.path.localeCompare(right.path))
+}
+
 function endpointFor(options: HuggingFaceRequestOptions): string {
   const raw = options.endpoint ?? process.env.HF_ENDPOINT ?? 'https://huggingface.co'
   return raw.replace(/\/+$/u, '')
@@ -391,7 +419,7 @@ export async function resolveHuggingFaceModel(
   const url = `${endpointFor(options)}/api/models/${ref.repoId}/tree/${encodeURIComponent(ref.revision)}?recursive=true&expand=false`
   let response: Response
   try {
-    response = await fetchImpl(url, { headers: authHeaders(options) })
+    response = await fetchImpl(url, { headers: authHeaders(options), signal: options.signal ?? null })
   } catch (error: unknown) {
     throw new HarnessError(`could not reach Hugging Face: ${error instanceof Error ? error.message : String(error)}`, 'HF_NETWORK_ERROR', { cause: error })
   }
@@ -424,7 +452,7 @@ export async function resolveHuggingFaceModel(
   if (files.length === 0) {
     throw new HarnessError(`Hugging Face repository ${ref.repoId} contains no GGUF files.`, 'HF_NO_GGUF')
   }
-  return { ref, files }
+  return { ref, files, companions: buildCompanionFiles(entries) }
 }
 
 const QUANT_PREFERENCE = ['Q4_K_M', 'Q4_K_S', 'Q5_K_M', 'Q3_K_M', 'Q5_K_S', 'Q6_K', 'Q8_0', 'Q4_0', 'Q2_K'] as const
@@ -510,20 +538,24 @@ export function probeHuggingFaceHardware(diskPath?: string): HuggingFaceHardware
  * @param file - selected GGUF file.
  * @param repoId - Hugging Face repository id, used for parameter-count hints.
  * @param hardware - total RAM and optional free disk space.
+ * @param companionSizeBytes - total size of companion files Ollama downloads with the model.
  * @returns precheck verdict and reasons.
  */
 export function precheckHuggingFaceModel(
   file: HuggingFaceGgufFile,
   repoId: string,
   hardware: HuggingFaceHardware,
+  companionSizeBytes = 0,
 ): HuggingFacePrecheck {
   const sizeGB = file.sizeBytes / 1e9
+  const downloadSizeBytes = file.sizeBytes + Math.max(0, companionSizeBytes)
+  const downloadSizeGB = downloadSizeBytes / 1e9
   const minRamGB = Math.ceil(sizeGB) + 4
   const comfortableRamGB = Math.ceil(sizeGB) + 8
   const ramFit: HuggingFaceRamFit = hardware.ramGB < minRamGB
     ? 'too-large'
     : hardware.ramGB >= comfortableRamGB ? 'comfortable' : 'tight'
-  const diskRequiredGB = Math.round((sizeGB * 1.1 + 2) * 10) / 10
+  const diskRequiredGB = Math.round((downloadSizeGB * 1.1 + 2) * 10) / 10
   const diskFit = hardware.freeDiskGB === undefined || hardware.freeDiskGB >= diskRequiredGB
   const speed = speedEstimate(file.sizeBytes, repoId, file.path, ramFit)
   const reasons: string[] = []
@@ -533,6 +565,8 @@ export function precheckHuggingFaceModel(
   return {
     sizeBytes: file.sizeBytes,
     sizeGB: Math.round(sizeGB * 10) / 10,
+    downloadSizeBytes,
+    downloadSizeGB: Math.round(downloadSizeGB * 10) / 10,
     ramGB: hardware.ramGB,
     minRamGB,
     comfortableRamGB,
@@ -550,6 +584,7 @@ function chooseFile(
   files: readonly HuggingFaceGgufFile[],
   ref: HuggingFaceModelRef,
   hardware: HuggingFaceHardware,
+  companionSizeBytes: number,
   quant: string | undefined,
   force: boolean,
 ): HuggingFaceGgufFile {
@@ -576,7 +611,7 @@ function chooseFile(
   const preferred = ranked[0]
   if (force && preferred !== undefined) return preferred
   const fits = ranked.filter((file) => {
-    const precheck = precheckHuggingFaceModel(file, ref.repoId, hardware)
+    const precheck = precheckHuggingFaceModel(file, ref.repoId, hardware, companionSizeBytes)
     return precheck.ramFit !== 'too-large' && precheck.diskFit
   })
   if (fits[0] !== undefined) return fits[0]
@@ -600,10 +635,16 @@ export function formatHuggingFacePlan(plan: HuggingFaceInstallPlan): string[] {
   const lines = [
     `Hugging Face: ${plan.ref.repoId}`,
     `file: ${file.path} (${formatHuggingFaceBytes(file.sizeBytes)}${shards})`,
-    `Ollama tag: ${plan.reference}`,
-    `precheck: ${precheck.sizeGB.toFixed(1)} GB · RAM ${ram} (${precheck.ramGB} GB available, needs ~${precheck.minRamGB} GB; comfortable ~${precheck.comfortableRamGB} GB) · disk ${disk}`,
-    `estimated speed: ${precheck.speed.level} — ${precheck.speed.note}`,
   ]
+  if (plan.companions.length > 0) {
+    const companionBytes = plan.companions.reduce((total, companion) => total + companion.sizeBytes, 0)
+    lines.push(`companions: ${plan.companions.map(companion => basename(companion.path)).join(', ')} (${formatHuggingFaceBytes(companionBytes)})`)
+  }
+  lines.push(
+    `Ollama tag: ${plan.reference}`,
+    `precheck: ${precheck.sizeGB.toFixed(1)} GB model · RAM ${ram} (${precheck.ramGB} GB available, needs ~${precheck.minRamGB} GB; comfortable ~${precheck.comfortableRamGB} GB) · disk ${disk}`,
+    `estimated speed: ${precheck.speed.level} — ${precheck.speed.note}`,
+  )
   if (plan.availableTags.length > 1) {
     lines.push(`available quants: ${plan.availableTags.join(', ')} (choose with :tag or --quant)`)
   }
@@ -618,17 +659,19 @@ export function formatHuggingFacePlan(plan: HuggingFaceInstallPlan): string[] {
  */
 export async function planHuggingFaceModel(
   source: string | HuggingFaceModelRef,
-  options: Omit<HuggingFaceInstallOptions, 'onProgress' | 'onPlan' | 'signal'> = {},
+  options: Omit<HuggingFaceInstallOptions, 'onProgress' | 'onPlan'> = {},
 ): Promise<HuggingFaceInstallPlan> {
   const resolution = await resolveHuggingFaceModel(source, options)
   const hardware = options.hardware ?? probeHuggingFaceHardware(options.diskPath)
-  const file = chooseFile(resolution.files, resolution.ref, hardware, options.quant, options.force === true)
-  const precheck = precheckHuggingFaceModel(file, resolution.ref.repoId, hardware)
+  const companionSizeBytes = resolution.companions.reduce((total, companion) => total + companion.sizeBytes, 0)
+  const file = chooseFile(resolution.files, resolution.ref, hardware, companionSizeBytes, options.quant, options.force === true)
+  const precheck = precheckHuggingFaceModel(file, resolution.ref.repoId, hardware, companionSizeBytes)
   const reference = `hf.co/${resolution.ref.repoId}:${file.tag}`
   return {
     source: typeof source === 'string' ? source.trim() : `${source.repoId}${source.filePath === undefined ? '' : `/${source.filePath}`}`,
     ref: resolution.ref,
     file,
+    companions: resolution.companions,
     reference,
     precheck,
     availableTags: resolution.files.map(optionTag),
@@ -662,6 +705,12 @@ export async function installHuggingFacePlan(
     throw new HarnessError(
       `Hugging Face precheck failed for ${plan.reference}: ${plan.precheck.reasons.join('; ')}. Pick a smaller quantization or use --force to install anyway.`,
       'HF_PRECHECK_FAILED',
+    )
+  }
+  if (plan.precheck.freeDiskGB !== undefined && plan.precheck.downloadSizeBytes > plan.precheck.freeDiskGB * 1e9) {
+    throw new HarnessError(
+      `Hugging Face download for ${plan.reference} needs ${plan.precheck.downloadSizeGB.toFixed(1)} GB free disk; ${plan.precheck.freeDiskGB} GB available. Free disk space before installing.`,
+      'HF_DISK_INSUFFICIENT',
     )
   }
   const tags = await deps.listTags(options.signal)

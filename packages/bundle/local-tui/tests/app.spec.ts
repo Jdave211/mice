@@ -1758,8 +1758,9 @@ describe('TuiApp', () => {
       await vi.waitFor(() => { expect(persisted).toHaveLength(2) })
       expect(pulls).toEqual(['hf.co/owner/repo:Q4_K_M'])
       expect(persisted).toEqual(['hf.co/owner/repo:Q4_K_M', 'hf.co/owner/repo:Q4_K_M'])
+      const beforeNoSelect = plain().length
       h.input.type('/models hf hf.co/owner/repo --quant=Q4_K_M --no-select --force')
-      await vi.waitFor(() => { expect(plain()).toContain('hf.co/owner/repo:Q4_K_M is already installed') })
+      await vi.waitFor(() => { expect(plain().slice(beforeNoSelect)).toContain('hf.co/owner/repo:Q4_K_M is already installed') })
       h.input.type('/models hf hf.co/owner/repo --quant Q4_K_M --force')
       await vi.waitFor(() => { expect(persisted).toHaveLength(3) })
       expect(pulls).toEqual(['hf.co/owner/repo:Q4_K_M'])
@@ -1787,6 +1788,7 @@ describe('TuiApp', () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(JSON.stringify([
       { type: 'file', path: 'model-Q4_K_M.gguf', size: 1_000_000_000 },
       { type: 'file', path: 'model-Q8_0.gguf', size: 2_000_000_000 },
+      { type: 'file', path: 'mmproj-model.gguf', size: 500_000_000 },
     ]), { status: 200, headers: { 'content-type': 'application/json' } }))
     try {
       const h = await harness({
@@ -1815,6 +1817,167 @@ describe('TuiApp', () => {
     } finally {
       fetchSpy.mockRestore()
     }
+  })
+
+  it('cancels the Hugging Face quantization picker without downloading or switching', async () => {
+    const installed = new Set(['qwen3.5:4b'])
+    const pulls: string[] = []
+    const registered = new Map<string, PromptContext>()
+    const llm: ModelCatalog = {
+      listModels: async () => [...installed].map(id => ({ provider: 'local', id, name: id })),
+      resolveModelInfo: async (provider, model): Promise<LlmResolvedModelInfo> => ({
+        provider,
+        id: model,
+        name: model,
+        context: { contextWindow: 16384 },
+      }),
+      pullModel: async (model) => { pulls.push(model); installed.add(model) },
+    }
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(JSON.stringify([
+      { type: 'file', path: 'model-Q4_K_M.gguf', size: 1_000_000_000 },
+      { type: 'file', path: 'model-Q8_0.gguf', size: 2_000_000_000 },
+    ]), { status: 200, headers: { 'content-type': 'application/json' } }))
+    try {
+      const h = await harness({
+        llm,
+        systemPrompt: (definition) => { registered.set(definition.name, definition) },
+      })
+      const plain = (): string => h.text().replace(/\x1b\[[0-9;?]*[A-Za-z]/gu, '')
+      h.input.type('/models hf hf.co/owner/repo')
+      await vi.waitFor(() => { expect(plain()).toContain('choose a quantization') })
+      h.input.type('')
+      await vi.waitFor(() => { expect(plain()).toContain('No model selected.') })
+      expect(pulls).toEqual([])
+      expect(h.selections.at(-1)).toEqual({ provider: 'local', model: 'qwen3.5:4b' })
+      const workingMemory = registered.get('mice:working-memory')
+      expect(workingMemory).toBeDefined()
+      const context = contextText(workingMemory!, h.agent.session)
+      expect(context).toContain('No quantization was selected yet.')
+      h.input.type('/exit')
+      await h.run
+    } finally {
+      fetchSpy.mockRestore()
+    }
+  })
+
+  it('cancels a Hugging Face resolution with Ctrl-C before any download starts', async () => {
+    let markStarted: (() => void) | undefined
+    const started = new Promise<void>((resolve) => { markStarted = resolve })
+    const pullModel = vi.fn(async () => {})
+    const llm: ModelCatalog = {
+      listModels: async () => [{ provider: 'local', id: 'qwen3.5:4b', name: 'qwen3.5:4b' }],
+      resolveModelInfo: async (provider, model): Promise<LlmResolvedModelInfo> => ({
+        provider,
+        id: model,
+        name: model,
+        context: { contextWindow: 16384 },
+      }),
+      pullModel,
+    }
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation((_input, init) => {
+      markStarted?.()
+      return new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => {
+          reject(new DOMException('aborted', 'AbortError'))
+        }, { once: true })
+      })
+    })
+    try {
+      const h = await harness({ llm })
+      const plain = (): string => h.text().replace(/\x1b\[[0-9;?]*[A-Za-z]/gu, '')
+      h.input.type('/models hf hf.co/owner/repo --quant Q4_K_M')
+      await started
+      h.input.interrupt()
+      await vi.waitFor(() => { expect(plain()).toContain('download cancelled') })
+      expect(pullModel).not.toHaveBeenCalled()
+      h.input.type('/exit')
+      await h.run
+    } finally {
+      fetchSpy.mockRestore()
+    }
+  })
+
+  it('blocks duplicate slash commands while a Hugging Face resolution is in flight', async () => {
+    const installed = new Set(['qwen3.5:4b'])
+    const pulls: string[] = []
+    const llm: ModelCatalog = {
+      listModels: async () => [...installed].map(id => ({ provider: 'local', id, name: id })),
+      resolveModelInfo: async (provider, model): Promise<LlmResolvedModelInfo> => ({
+        provider,
+        id: model,
+        name: model,
+        context: { contextWindow: 16384 },
+      }),
+      pullModel: async (model) => {
+        pulls.push(model)
+        installed.add(model)
+      },
+    }
+    let releaseFetch: (() => void) | undefined
+    let markStarted: (() => void) | undefined
+    const started = new Promise<void>((resolve) => { markStarted = resolve })
+    const gate = new Promise<void>((resolve) => { releaseFetch = resolve })
+    let calls = 0
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+      calls += 1
+      if (calls === 1) {
+        markStarted?.()
+        await gate
+      }
+      return new Response(JSON.stringify([
+        { type: 'file', path: 'model-Q4_K_M.gguf', size: 1_000_000_000 },
+      ]), { status: 200, headers: { 'content-type': 'application/json' } })
+    })
+    try {
+      const h = await harness({ llm, persistModelSelection: async () => {} })
+      const plain = (): string => h.text().replace(/\x1b\[[0-9;?]*[A-Za-z]/gu, '')
+      h.input.type('/models hf hf.co/owner/repo --quant Q4_K_M')
+      await started
+      h.input.type('/models hf hf.co/owner/repo --quant Q4_K_M')
+      await vi.waitFor(() => { expect(plain()).toContain('downloading model — Ctrl-C cancels') })
+      releaseFetch?.()
+      await vi.waitFor(() => { expect(plain()).toContain('using hf.co/owner/repo:Q4_K_M in this session') })
+      expect(pulls).toEqual(['hf.co/owner/repo:Q4_K_M'])
+      h.input.type('/exit')
+      await h.run
+    } finally {
+      fetchSpy.mockRestore()
+    }
+  })
+
+  it('blocks duplicate model installs while checking the installed catalog', async () => {
+    let releaseList: (() => void) | undefined
+    const gate = new Promise<void>((resolve) => { releaseList = resolve })
+    const installed = new Set(['qwen3.5:4b'])
+    const pulls: string[] = []
+    const listModels = vi.fn(async () => {
+      if (listModels.mock.calls.length === 1) await gate
+      return [...installed].map(id => ({ provider: 'local', id, name: id }))
+    })
+    const llm: ModelCatalog = {
+      listModels,
+      resolveModelInfo: async (provider, model): Promise<LlmResolvedModelInfo> => ({
+        provider,
+        id: model,
+        name: model,
+        context: { contextWindow: 16384 },
+      }),
+      pullModel: async (model) => {
+        pulls.push(model)
+        installed.add(model)
+      },
+    }
+    const h = await harness({ llm })
+    const plain = (): string => h.text().replace(/\x1b\[[0-9;?]*[A-Za-z]/gu, '')
+    h.input.type('/models use foo:1b')
+    await vi.waitFor(() => { expect(listModels).toHaveBeenCalledTimes(1) })
+    h.input.type('/models use foo:1b')
+    await vi.waitFor(() => { expect(plain()).toContain('downloading model — Ctrl-C cancels') })
+    releaseList?.()
+    await vi.waitFor(() => { expect(plain()).toContain('using foo:1b in this session') })
+    expect(pulls).toEqual(['foo:1b'])
+    h.input.type('/exit')
+    await h.run
   })
 
   it('cancels a Hugging Face download with Ctrl-C and reports unavailable model support', async () => {

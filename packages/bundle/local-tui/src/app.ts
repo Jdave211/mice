@@ -1901,29 +1901,34 @@ export class TuiApp {
     const provider = selection?.provider ?? 'local'
     const llm = this.options.llm
     if (llm === undefined) throw new Error('model catalog is unavailable')
-    const models = await llm.listModels(provider)
-    const installed = models.some(model => model.id === trimmed)
-    if (!installed) {
-      if (llm.pullModel === undefined) throw new Error('model downloads are unavailable in this profile')
-      const controller = new AbortController()
-      this.modelPullController = controller
-      this.phase = 'downloading'
-      this.startWork(`Downloading ${trimmed}…`)
-      try {
+    const controller = new AbortController()
+    this.modelPullController = controller
+    this.phase = 'downloading'
+    let installed = false
+    let downloaded = false
+    try {
+      const models = await llm.listModels(provider)
+      installed = models.some(model => model.id === trimmed)
+      if (!installed) {
+        if (llm.pullModel === undefined) throw new Error('model downloads are unavailable in this profile')
+        this.startWork(`Downloading ${trimmed}…`)
         await llm.pullModel(trimmed, (progress) => {
           if (this.work !== undefined) this.work.label = this.downloadLabel(trimmed, progress)
         }, controller.signal)
-      } catch (error: unknown) {
-        if (controller.signal.aborted) {
-          this.write(`  ${this.palette.yellow('!')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('· download cancelled')}\n`)
-          return
-        }
-        throw error
-      } finally {
-        this.clearWork()
-        this.modelPullController = undefined
-        if (this.phase === 'downloading') this.phase = 'idle'
+        downloaded = true
       }
+    } catch (error: unknown) {
+      if (controller.signal.aborted) {
+        this.write(`  ${this.palette.yellow('!')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('· download cancelled')}\n`)
+        return
+      }
+      throw error
+    } finally {
+      this.clearWork()
+      this.modelPullController = undefined
+      if (this.phase === 'downloading') this.phase = 'idle'
+    }
+    if (downloaded) {
       this.write(`  ${this.palette.green('✓')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('·')} downloaded ${trimmed}\n`)
     }
     if (mode === 'pull') {
@@ -1991,8 +1996,9 @@ export class TuiApp {
   ): Promise<HuggingFaceGgufFile | undefined> {
     this.write(`  ${this.palette.cyan('▸')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('·')} ${this.palette.bold('choose a quantization')} ${this.palette.dim(`· ${resolution.ref.repoId}`)}\n`)
     const width = Math.max(...choices.map(choice => choice.tag.length))
+    const companionSizeBytes = resolution.companions.reduce((total, companion) => total + companion.sizeBytes, 0)
     for (const [index, choice] of choices.entries()) {
-      const precheck = precheckHuggingFaceModel(choice, resolution.ref.repoId, hardware)
+      const precheck = precheckHuggingFaceModel(choice, resolution.ref.repoId, hardware, companionSizeBytes)
       const ram = precheck.ramFit === 'comfortable'
         ? this.palette.green('RAM fits comfortably')
         : precheck.ramFit === 'tight'
@@ -2057,40 +2063,42 @@ export class TuiApp {
     const pullModel = llm.pullModel
     if (pullModel === undefined) throw new Error('model downloads are unavailable in this profile')
     const hardware = probeHuggingFaceHardware()
-    let requestedQuant = options.quant ?? parsed.quant
-    let choices: readonly HuggingFaceGgufFile[] = []
-    if (requestedQuant === undefined) {
-      const resolution = await resolveHuggingFaceModel(trimmed)
-      choices = [...resolution.files].sort((left, right) => left.sizeBytes - right.sizeBytes || left.tag.localeCompare(right.tag))
-      if (choices.length > 1) {
-        const picked = await this.pickHuggingFaceQuant(resolution, choices, hardware)
-        if (picked === undefined) {
-          this.lastTerminalObservation = this.huggingFaceObservation(trimmed, choices)
-          this.write(`  ${this.palette.dim('No model selected.')}\n`)
-          return
-        }
-        requestedQuant = picked.tag
-      }
-    }
-    const plan = await planHuggingFaceModel(trimmed, {
-      hardware,
-      ...(requestedQuant === undefined ? {} : { quant: requestedQuant }),
-      force: options.force === true,
-    })
-    const planLines = formatHuggingFacePlan(plan)
-    this.lastTerminalObservation = this.huggingFaceObservation(
-      trimmed,
-      choices.length > 0 ? choices : [plan.file],
-      plan.file.tag,
-      planLines,
-    )
-    this.write(`${planLines.map(line => `  ${this.palette.dim(line)}`).join('\n')}\n`)
     const controller = new AbortController()
     this.modelPullController = controller
     this.phase = 'downloading'
-    this.startWork(`Downloading ${plan.reference}…`)
     let result: HuggingFaceInstallResult
     try {
+      let requestedQuant = options.quant ?? parsed.quant
+      let choices: readonly HuggingFaceGgufFile[] = []
+      if (requestedQuant === undefined) {
+        const resolution = await resolveHuggingFaceModel(trimmed, { signal: controller.signal })
+        choices = [...resolution.files].sort((left, right) => left.sizeBytes - right.sizeBytes || left.tag.localeCompare(right.tag))
+        if (choices.length > 1) {
+          const picked = await this.pickHuggingFaceQuant(resolution, choices, hardware)
+          if (picked === undefined) {
+            this.lastTerminalObservation = this.huggingFaceObservation(trimmed, choices)
+            this.write(`  ${this.palette.dim('No model selected.')}\n`)
+            return
+          }
+          requestedQuant = picked.tag
+        }
+        this.phase = 'downloading'
+      }
+      const plan = await planHuggingFaceModel(trimmed, {
+        hardware,
+        signal: controller.signal,
+        ...(requestedQuant === undefined ? {} : { quant: requestedQuant }),
+        force: options.force === true,
+      })
+      const planLines = formatHuggingFacePlan(plan)
+      this.lastTerminalObservation = this.huggingFaceObservation(
+        trimmed,
+        choices.length > 0 ? choices : [plan.file],
+        plan.file.tag,
+        planLines,
+      )
+      this.write(`${planLines.map(line => `  ${this.palette.dim(line)}`).join('\n')}\n`)
+      this.startWork(`Downloading ${plan.reference}…`)
       result = await installHuggingFacePlan({
         pull: async (model, onProgress, signal) => {
           await pullModel(model, progress => onProgress(progress), signal)
