@@ -3,20 +3,43 @@ title: "Installation"
 description: "Requirements, npm installation, checkout build, and optional local tools for Mice."
 ---
 
-Install the published prerelease globally with npm, or build from a checkout when contributing. Mice requires Node.js; if Ollama is missing, Mice installs it automatically, starts the local server, and downloads models through Mice when you ask.
+Install the published prerelease with the native installer or npm, or build from a checkout when contributing. The native installer supplies a user-local Node.js runtime and launcher without npm global permissions; npm installs require Node.js. If Ollama is missing, Mice installs it automatically, starts the local server, and downloads models through Mice when you ask.
+
+## Native installer
+
+macOS, Linux, and WSL:
+
+```sh title="install.sh"
+curl -fsSL https://theharnesscompany.ca/install.sh | bash
+export PATH="$HOME/.local/bin:$PATH"
+mice --version
+mice models list
+```
+
+Windows PowerShell:
+
+```powershell title="install.ps1"
+irm https://theharnesscompany.ca/install.ps1 | iex
+mice --version
+mice models list
+```
+
+The installer downloads official Node.js 24.22.3 and the matching Mice runtime into `~/.local/share/mice` (`%USERPROFILE%\.local\share\mice` on Windows), writes the `mice` launcher to `~/.local/bin` (`~/.local/bin/mice.cmd` on Windows), and adds that directory to your shell profile or user PATH when missing. Open a new terminal if `mice` is not yet on `PATH`; the `export PATH` line above makes it available in the current terminal on macOS/Linux. Supported platforms are macOS arm64/x64, Linux arm64/x64 with glibc, and Windows x64 with the built-in `tar`. Set `MICE_VERSION` to install a specific version or dist-tag (default `latest`), `MICE_INSTALL_DIR` or `MICE_BIN_DIR` to relocate files, or `MICE_NO_MODIFY_PATH=1` to skip PATH setup.
+
+<Note>
+  The current `latest` is `0.2.3-alpha.13`. Prerelease builds publish under the `alpha` tag, so `@mice-ai/mice@alpha` and `MICE_VERSION=alpha` select the newest prerelease. npm rejects a bare `@mice-ai/mice` spec while every published version is a prerelease; include `@latest` or `@alpha` for npm installs until a non-prerelease version is published.
+</Note>
 
 ## Install from npm
 
-```sh title="install.sh"
+```sh title="npm-install.sh"
 export PATH="$HOME/.local/bin:$PATH"
 npm install -g @mice-ai/mice@latest --prefix "$HOME/.local"
 mice --version
 mice models list
 ```
 
-<Note>
-  The current `latest` is `0.2.3-alpha.13`. Prerelease builds publish under the `alpha` tag, so `@mice-ai/mice@alpha` opts into the newest prerelease. npm rejects a bare `@mice-ai/mice` spec while every published version is a prerelease; include `@latest` or `@alpha` until a non-prerelease version is published.
-</Note>
+On macOS and Linux, install into `$HOME/.local` as shown when `npm config get prefix` points at a root-owned directory such as `/usr/local`; otherwise `npm install -g` fails with `EACCES` before the package can install. Do not use `sudo npm install -g`. Add `$HOME/.local/bin` to your shell startup file to keep `mice` on `PATH`.
 
 To try Mice without a global install:
 
@@ -26,9 +49,7 @@ npx @mice-ai/mice@latest --version
 
 ## Requirements
 
-On macOS and Linux, install into `$HOME/.local` as shown above when `npm config get prefix` points at a root-owned directory such as `/usr/local`; otherwise `npm install -g` fails with `EACCES` before the package can install. Do not use `sudo npm install -g`. Add `$HOME/.local/bin` to your shell startup file to keep `mice` on `PATH`.
-
-- **Node.js** `^24.22.3 || >=26.13.1`
+- **Node.js** `^24.22.3 || >=26.13.1` — installed automatically by the native installer under `$MICE_INSTALL_DIR`; required for npm installs and source builds
 - **Ollama** — Mice installs it automatically when missing (Homebrew on macOS when available, otherwise the official installer; `MICE_OLLAMA_AUTOINSTALL=0` disables automatic installation), starts the loopback server automatically, and can pull models through Mice. You can use an already-installed model or download one with `mice models use <tag>` or `/models use <tag>`.
 - Optional: Playwright Chromium for browser tools and headless web search
 - Optional: an Ollama embedding model (`MICE_EMBED_MODEL`) and a summarizer model (`MICE_SUMMARY_MODEL`)

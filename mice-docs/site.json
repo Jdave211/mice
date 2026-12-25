@@ -7,7 +7,7 @@
     "light": "/logo/mice-logo.png",
     "dark": "/logo/mice-logo.png"
   },
-  "install": "npm install -g @mice-ai/mice@latest --prefix \"$HOME/.local\"",
+  "install": "curl -fsSL https://theharnesscompany.ca/install.sh | bash",
   "navbar": {
     "links": [
       {

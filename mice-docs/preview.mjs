@@ -628,6 +628,8 @@ await mkdir(join(outDir, 'assets'), { recursive: true })
 await cp(join(root, 'assets'), join(outDir, 'assets'), { recursive: true })
 await cp(join(root, 'favicon.png'), join(outDir, 'favicon.png'))
 await cp(join(root, 'logo'), join(outDir, 'logo'), { recursive: true })
+await cp(join(root, 'install.sh'), join(outDir, 'install.sh'))
+await cp(join(root, 'install.ps1'), join(outDir, 'install.ps1'))
 
 const diagnostics = []
 const outputPaths = []

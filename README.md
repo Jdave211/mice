@@ -6,9 +6,28 @@ Mice is a local-first coding harness for local models. It runs a complete termin
 
 ## Install
 
-Mice requires Node.js `^24.22.3 || >=26.13.1`. If Ollama is missing, Mice installs it automatically (disable with `MICE_OLLAMA_AUTOINSTALL=0`) and starts the local server.
+Install Mice with the native installer. It downloads an official Node.js 24.22.3 runtime and the matching Mice runtime into your home directory and creates a `mice` launcher without npm or root permissions. If Ollama is missing, Mice installs it automatically (disable with `MICE_OLLAMA_AUTOINSTALL=0`) and starts the local server.
 
-Install the CLI from npm into a user-owned prefix (the current release is the `0.2.3-alpha.13` prerelease, also tagged on `alpha`; use `@latest` or `@alpha` while only prerelease versions exist). This avoids `EACCES` on system-wide Node installs whose global prefix is `/usr/local` or another root-owned directory:
+macOS, Linux, and WSL:
+
+```sh
+curl -fsSL https://theharnesscompany.ca/install.sh | bash
+export PATH="$HOME/.local/bin:$PATH"
+mice --version
+mice
+```
+
+Windows PowerShell:
+
+```powershell
+irm https://theharnesscompany.ca/install.ps1 | iex
+mice --version
+mice
+```
+
+Files install under `~/.local/share/mice` (`%USERPROFILE%\.local\share\mice` on Windows), with the launcher at `~/.local/bin/mice` (`mice.cmd` on Windows). The installer adds `~/.local/bin` to your shell profile or Windows user PATH when needed; open a new terminal or run the `export PATH` line above in the current one. Set `MICE_VERSION` for a specific release or dist-tag (default `latest`), or `MICE_INSTALL_DIR`/`MICE_BIN_DIR` to relocate files. Supported: macOS arm64/x64, Linux arm64/x64 (glibc), Windows x64.
+
+The npm package remains available if you prefer npm. Install it into a user-owned prefix to avoid `EACCES` on system-wide Node installs whose global prefix is `/usr/local` or another root-owned directory (Mice requires Node.js `^24.22.3 || >=26.13.1` for npm installs; the current release is the `0.2.3-alpha.13` prerelease, also tagged on `alpha`; use `@latest` or `@alpha` while only prerelease versions exist):
 
 ```sh
 export PATH="$HOME/.local/bin:$PATH"
