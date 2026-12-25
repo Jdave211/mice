@@ -3,6 +3,11 @@ title: "A local-first coding agent for models that run on your machine."
 description: "Mice is a local-first coding harness for local models: a terminal coding agent with workspace file and shell tools, code search, parallel role-based subagents, durable memory, MCP connectors, persistent sessions, evals, and trace spans, with no cloud key required."
 ---
 
+<div class="home-install">
+<button class="copy-line install-cycle" type="button" data-install-cycle data-copy="curl -fsSL https://theharnesscompany.ca/install.sh | bash" aria-label="Copy: curl -fsSL https://theharnesscompany.ca/install.sh | bash" title="curl -fsSL https://theharnesscompany.ca/install.sh | bash"><span class="copy-text"><span class="copy-dollar">$</span>curl -fsSL https://theharnesscompany.ca/install.sh | bash</span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+<p class="hero-note">One-liner native installer for macOS, Linux, WSL, and Windows: downloads a verified Node.js 24.22.3 runtime plus the matching Mice runtime into your home directory and adds a user-local <code>mice</code> launcher without npm global permissions. The command rotates every few seconds between the native installers and npm; click to copy the command currently shown.</p>
+</div>
+
 <div class="hero-code">
 <div class="hero-code-main">
 
@@ -25,9 +30,8 @@ description: "Mice is a local-first coding harness for local models: a terminal 
 
 </div>
 <div class="hero-side">
-<button class="copy-line" type="button" data-copy="curl -fsSL https://theharnesscompany.ca/install.sh | bash" aria-label="Copy: curl -fsSL https://theharnesscompany.ca/install.sh | bash"><span class="copy-text"><span class="copy-dollar">$</span>curl -fsSL https://theharnesscompany.ca/install.sh | bash</span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
 <button class="copy-line" type="button" data-copy="mice &quot;audit this codebase for bugs and missing tests&quot;" aria-label="Copy: mice audit prompt"><span class="copy-text"><span class="copy-dollar">$</span>mice "audit this codebase for bugs and missing tests"</span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
-<p class="hero-note">The native installer adds a user-local <code>mice</code> launcher without npm global permissions; Windows PowerShell has a matching installer. <code>mice</code> installs and starts Ollama automatically and uses an installed local model; a first run with none offers a download through Mice. Nothing downloads until you accept or run <code>mice models use</code> or <code>mice models pull</code>. One prompt can start a batch of role-based subagents in parallel.</p>
+<p class="hero-note"><code>mice</code> installs and starts Ollama automatically and uses an installed local model; a first run with none offers a download through Mice. Nothing downloads until you accept or run <code>mice models use</code> or <code>mice models pull</code>. One prompt can start a batch of role-based subagents in parallel.</p>
 </div>
 </div>
 

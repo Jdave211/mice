@@ -11,14 +11,17 @@ macOS, Linux, and WSL:
 
 ```sh title="install.sh"
 curl -fsSL https://theharnesscompany.ca/install.sh | bash
-export PATH="$HOME/.local/bin:$PATH"
-mice --version
 ```
 
 Windows PowerShell:
 
 ```powershell title="install.ps1"
 irm https://theharnesscompany.ca/install.ps1 | iex
+```
+
+Open a new terminal and verify:
+
+```sh title="verify.sh"
 mice --version
 ```
 
