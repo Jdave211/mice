@@ -23,7 +23,7 @@ import {
 } from '@mice-ai/mice-llm'
 import type { Session, SessionEvent, SessionId, SessionSeq } from '@mice-ai/mice-session'
 import { createInboxStub, createUnpublishedSession, MemorySessionDataService } from '@mice-ai/mice-agent-loop-testkit'
-import { TuiApp, type ConnectorConnectCallbacks, type ConnectorControl, type LineInput, type MemoryStoreControl, type ModelCatalog, type ModelWakeProbe, type PermissionControl, type PluginControl, type TaskMode, type ToolControl, type TraceRecorder, type TraceSpan } from '../src/index.ts'
+import { TuiApp, type ConnectorConnectCallbacks, type ConnectorControl, type LineInput, type MemoryStoreControl, type ModelCatalog, type ModelWakeProbe, type PermissionControl, type PluginControl, type TaskMode, type ToolControl, type TraceRecorder, type TraceSpan, type TuiKey } from '../src/index.ts'
 import { createPalette } from '../src/render.ts'
 
 /** Scripted line input with direct event triggers for deterministic tests. */
@@ -31,6 +31,8 @@ class FakeLineInput implements LineInput {
   private readonly lineHandlers = new Set<(line: string) => void>()
   private readonly interruptHandlers = new Set<() => void>()
   private readonly closeHandlers = new Set<() => void>()
+  private readonly keyHandlers = new Set<(key: TuiKey) => void>()
+  readonly supportsKeyCapture = true
   promptText = ''
   prompts = 0
   clearInputs = 0
@@ -75,6 +77,24 @@ class FakeLineInput implements LineInput {
 
   interrupt(): void {
     for (const handler of [...this.interruptHandlers]) handler()
+  }
+
+  captureKeys(handler: (key: TuiKey) => void): () => void {
+    this.keyHandlers.add(handler)
+    return () => { this.keyHandlers.delete(handler) }
+  }
+
+  press(name: string, options: { readonly ctrl?: boolean; readonly sequence?: string } = {}): void {
+    const key: TuiKey = {
+      sequence: options.sequence ?? name,
+      name,
+      ...(options.ctrl === undefined ? {} : { ctrl: options.ctrl }),
+    }
+    for (const handler of [...this.keyHandlers]) handler(key)
+  }
+
+  keyHandlerCount(): number {
+    return this.keyHandlers.size
   }
 }
 
@@ -1812,6 +1832,118 @@ describe('TuiApp', () => {
       expect(context).toContain('<mice-terminal-observation>')
       expect(context).toContain('Q4_K_M (1.0 GB)')
       expect(context).toContain('Selected quantization: Q8_0')
+      h.input.type('/exit')
+      await h.run
+    } finally {
+      fetchSpy.mockRestore()
+    }
+  })
+
+  it('selects an installed model with arrows and Enter, and cancels with Ctrl-C', async () => {
+    const models = [
+      { provider: 'local', id: 'qwen3.5:4b', name: 'qwen3.5:4b', description: '4.5B · Q4_K_M' },
+      { provider: 'local', id: 'mimo:9b', name: 'mimo:9b', description: '9B · Q4_K_M' },
+      { provider: 'local', id: 'gemma4:12b', name: 'gemma4:12b', description: '12B · Q4_K_M' },
+      { provider: 'local', id: 'qwen3.5:9b', name: 'qwen3.5:9b', description: '9B · Q8_0' },
+      { provider: 'local', id: 'lfm3:1.7b', name: 'lfm3:1.7b', description: '1.7B · Q4_K_M' },
+    ]
+    const persisted: string[] = []
+    const llm: ModelCatalog = {
+      listModels: async () => models,
+      resolveModelInfo: async (provider, model): Promise<LlmResolvedModelInfo> => ({
+        provider,
+        id: model,
+        name: model,
+        context: { contextWindow: 16384 },
+      }),
+    }
+    const h = await harness({
+      tty: true,
+      llm,
+      persistModelSelection: async (model) => { persisted.push(model) },
+    })
+    const plain = (): string => h.text().replace(/\x1b\[[0-9;?]*[A-Za-z]/gu, '')
+    h.input.type('/models')
+    await vi.waitFor(() => { expect(plain()).toContain('installed local models') })
+    expect(plain()).toContain('❯ qwen3.5:4b')
+    expect(plain()).toContain('current')
+    expect(plain()).toContain('1/5')
+    h.input.press('down')
+    await vi.waitFor(() => { expect(plain()).toContain('2/5') })
+    h.input.press('down')
+    await vi.waitFor(() => { expect(plain()).toContain('3/5') })
+    h.input.press('up')
+    await vi.waitFor(() => { expect(plain()).toContain('2/5') })
+    h.input.press('x')
+    expect(plain()).toContain('2/5')
+    h.input.press('return')
+    await vi.waitFor(() => { expect(plain()).toContain('using mimo:9b in this session · saved as default') })
+    expect(persisted).toEqual(['mimo:9b'])
+    expect(h.selections.at(-1)).toEqual({ provider: 'local', model: 'mimo:9b' })
+    expect(h.input.keyHandlerCount()).toBe(0)
+    const beforeCancel = plain().length
+    h.input.type('/models')
+    await vi.waitFor(() => { expect(plain().slice(beforeCancel)).toContain('installed local models') })
+    h.input.interrupt()
+    await vi.waitFor(() => { expect(plain().slice(beforeCancel)).toContain('No model selected.') })
+    expect(persisted).toEqual(['mimo:9b'])
+    expect(h.selections.at(-1)).toEqual({ provider: 'local', model: 'mimo:9b' })
+    h.input.type('/exit')
+    await h.run
+  })
+
+  it('selects a Hugging Face quantization with arrows and cancels with Escape', async () => {
+    const installed = new Set(['qwen3.5:4b'])
+    const pulls: string[] = []
+    const persisted: string[] = []
+    const llm: ModelCatalog = {
+      listModels: async () => [...installed].map(id => ({ provider: 'local', id, name: id })),
+      resolveModelInfo: async (provider, model): Promise<LlmResolvedModelInfo> => ({
+        provider,
+        id: model,
+        name: model,
+        context: { contextWindow: 16384 },
+      }),
+      pullModel: async (model) => {
+        pulls.push(model)
+        installed.add(model)
+      },
+    }
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(JSON.stringify([
+      { type: 'file', path: 'model-Q4_K_M.gguf', size: 1_000_000_000 },
+      { type: 'file', path: 'model-Q6_K.gguf', size: 2_000_000_000 },
+      { type: 'file', path: 'model-Q8_0.gguf', size: 3_000_000_000 },
+      { type: 'file', path: 'mmproj-model.gguf', size: 500_000_000 },
+    ]), { status: 200, headers: { 'content-type': 'application/json' } }))
+    try {
+      const h = await harness({
+        tty: true,
+        llm,
+        persistModelSelection: async (model) => { persisted.push(model) },
+      })
+      const plain = (): string => h.text().replace(/\x1b\[[0-9;?]*[A-Za-z]/gu, '')
+      h.input.type('/models hf hf.co/owner/repo')
+      await vi.waitFor(() => { expect(plain()).toContain('choose a quantization') })
+      expect(plain()).toContain('1/3')
+      expect(plain()).toContain('Q4_K_M')
+      expect(plain()).toContain('RAM fits comfortably')
+      h.input.press('down')
+      await vi.waitFor(() => { expect(plain()).toContain('2/3') })
+      h.input.press('down')
+      await vi.waitFor(() => { expect(plain()).toContain('3/3') })
+      h.input.press('up')
+      await vi.waitFor(() => { expect(plain()).toContain('2/3') })
+      h.input.press('return')
+      await vi.waitFor(() => { expect(plain()).toContain('using hf.co/owner/repo:Q6_K in this session') })
+      expect(pulls).toEqual(['hf.co/owner/repo:Q6_K'])
+      expect(persisted).toEqual(['hf.co/owner/repo:Q6_K'])
+      const beforeCancel = plain().length
+      h.input.type('/models hf hf.co/owner/repo')
+      await vi.waitFor(() => { expect(plain().slice(beforeCancel)).toContain('choose a quantization') })
+      h.input.press('escape')
+      await vi.waitFor(() => { expect(plain().slice(beforeCancel)).toContain('No model selected.') })
+      expect(pulls).toEqual(['hf.co/owner/repo:Q6_K'])
+      expect(persisted).toEqual(['hf.co/owner/repo:Q6_K'])
       h.input.type('/exit')
       await h.run
     } finally {

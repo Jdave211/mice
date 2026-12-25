@@ -69,7 +69,7 @@ export type { ConnectorControlServices, ConnectorCredentialsStore, ConnectorEdit
 export { DEFAULT_TASK_MODE, TASK_MODES, TASK_MODE_DESCRIPTIONS, isTaskMode, taskModeDeniedTools } from './modes.ts'
 export type { TaskMode } from './modes.ts'
 export { createReadlineInput } from './line-input.ts'
-export type { LineInput, TuiInput, TuiOutput } from './line-input.ts'
+export type { LineInput, TuiInput, TuiKey, TuiOutput } from './line-input.ts'
 export { createPalette, compactText, formatDuration, parseSlashCommand, previewToolArguments, renderBanner, renderHelp, renderModelLine } from './render.ts'
 export type { BannerInfo, Palette, SlashCommand } from './render.ts'
 export { SERVE_HTTP_DEFAULT_PORT, SERVE_HTTP_HOST, createServeHttpTool, runServeHttp } from './serve-http.ts'

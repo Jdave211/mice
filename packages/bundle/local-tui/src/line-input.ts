@@ -21,6 +21,16 @@ export interface TuiOutput extends NodeJS.WritableStream {
   readonly columns?: number | undefined
 }
 
+/** Navigation key delivered while an interactive selector captures terminal input. */
+export interface TuiKey {
+  /** Raw terminal sequence for the key. */
+  readonly sequence: string
+  /** Normalized key name such as `up`, `down`, `return`, or `escape`. */
+  readonly name?: string | undefined
+  /** Whether Ctrl was held. */
+  readonly ctrl?: boolean | undefined
+}
+
 /** Line-oriented interactive input with a replaceable prompt. */
 export interface LineInput {
   /**
@@ -55,6 +65,15 @@ export interface LineInput {
   clearInput(): void
   /** Close the underlying input; idempotent. */
   close(): void
+  /** Whether raw terminal keys can be captured for arrow-key selection. */
+  readonly supportsKeyCapture?: boolean | undefined
+  /**
+   * Temporarily capture terminal keypresses for an interactive selector while
+   * suspending line editing. Calling the returned disposer restores normal input.
+   * @param handler - invoked for each captured terminal key.
+   * @returns a disposer that releases key capture.
+   */
+  captureKeys?(handler: (key: TuiKey) => void): () => void
 }
 
 /**
@@ -74,10 +93,12 @@ export function createReadlineInput(input: TuiInput, output: TuiOutput): LineInp
     tabSize: 2,
   })
   let closed = false
+  let activeCapture: (() => void) | undefined
   const closeHandlers = new Set<() => void>()
   const finishClose = (): void => {
     if (closed) return
     closed = true
+    activeCapture?.()
     if (terminal) output.write('\r\x1b[2K')
     input.pause()
     for (const handler of [...closeHandlers]) handler()
@@ -86,10 +107,10 @@ export function createReadlineInput(input: TuiInput, output: TuiOutput): LineInp
   // Ctrl-D is advertised as exit; handle it even when the line still has text
   // (readline's built-in binding only deletes a character on a non-empty line).
   const onKeypress = (_sequence: string, key?: { readonly name?: string; readonly ctrl?: boolean }): void => {
-    if (!closed && key?.ctrl === true && key.name === 'd') rl.close()
+    if (!closed && activeCapture === undefined && key?.ctrl === true && key.name === 'd') rl.close()
   }
   input.on('keypress', onKeypress)
-  return {
+  const base: LineInput = {
     onLine(handler) {
       rl.on('line', handler)
       return () => { rl.off('line', handler) }
@@ -115,6 +136,36 @@ export function createReadlineInput(input: TuiInput, output: TuiOutput): LineInp
       if (closed) return
       rl.close()
       finishClose()
+    },
+    supportsKeyCapture: terminal,
+  }
+  if (!terminal) return base
+  return {
+    ...base,
+    captureKeys(handler) {
+      if (closed) return () => {}
+      activeCapture?.()
+      const mutable = rl as typeof rl & { _ttyWrite: (sequence: string, key?: { readonly name?: string; readonly ctrl?: boolean }) => void }
+      const originalTtyWrite = mutable._ttyWrite
+      let released = false
+      const release = (): void => {
+        if (released) return
+        released = true
+        input.off('keypress', onKeypressCapture)
+        mutable._ttyWrite = originalTtyWrite
+        if (activeCapture === release) activeCapture = undefined
+      }
+      const onKeypressCapture = (sequence: string, key?: { readonly name?: string; readonly ctrl?: boolean }): void => {
+        handler({
+          sequence,
+          ...(key?.name === undefined ? {} : { name: key.name }),
+          ...(key?.ctrl === undefined ? {} : { ctrl: key.ctrl }),
+        })
+      }
+      mutable._ttyWrite = () => {}
+      input.on('keypress', onKeypressCapture)
+      activeCapture = release
+      return release
     },
   }
 }

@@ -44,6 +44,7 @@ import { ContextRam } from './context-ram.ts'
 import { formatTraceSpans, type TraceRecorder, type TraceSpan, type TraceSpanKind } from './trace.ts'
 import type { ModelWakeProbe } from './model-wake.ts'
 import { DOWNLOADABLE_MODEL_OPTIONS, downloadableModelFit, recommendDownloadableModel, renderDownloadableModels, renderModelGuide, renderModelRecommendations } from './model-options.ts'
+import { moveSelection, renderSelector, selectorKeyAction, type SelectorItem } from './selector.ts'
 import { CONNECTOR_CATALOG, renderConnectorCatalog, type ConnectorConnectCallbacks, type ConnectorControl } from './connectors.ts'
 import {
   DEFAULT_TASK_MODE,
@@ -240,7 +241,7 @@ export interface TuiAppOptions {
   readonly sessionTitle?: { get(session: Session): { readonly title: string } | undefined } | undefined
 }
 
-type Phase = 'starting' | 'idle' | 'running' | 'downloading' | 'deleting' | 'connecting' | 'asking' | 'exiting'
+type Phase = 'starting' | 'idle' | 'running' | 'downloading' | 'deleting' | 'connecting' | 'asking' | 'selecting' | 'exiting'
 
 function formatTransferBytes(bytes: number): string {
   if (bytes >= 1e9) return `${(bytes / 1e9).toFixed(1)} GB`
@@ -391,6 +392,7 @@ export class TuiApp {
   private subagentClock = 0
   private modelPullController: AbortController | undefined
   private connectorController: AbortController | undefined
+  private selectorCancel: (() => void) | undefined
   private lastTerminalObservation: string | undefined
   private pasteBuffer: string[] | undefined
   private readonly toolNames = new Map<string, string>()
@@ -810,6 +812,7 @@ export class TuiApp {
         if (this.phase === 'downloading') status = 'downloading model — Ctrl-C cancels'
         else if (this.phase === 'deleting') status = 'deleting model — Ctrl-C cancels'
         else if (this.phase === 'connecting') status = 'connecting tool — Ctrl-C cancels'
+        else if (this.phase === 'selecting') status = 'selecting an option — use ↑/↓ and Enter'
         this.write(`  ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim(`· ${status}`)}\n`)
       }
       return
@@ -857,6 +860,10 @@ export class TuiApp {
       this.ensureNewline()
       this.write(`${this.palette.dim('^C')}\n`)
       this.prompt()
+      return
+    }
+    if (this.phase === 'selecting') {
+      this.selectorCancel?.()
       return
     }
     if (this.phase === 'downloading') {
@@ -1822,6 +1829,29 @@ export class TuiApp {
       this.write(`${this.palette.yellow('no models installed')} ${this.palette.dim(`for provider ${provider}`)} — browse /model available or download with: /models use <tag>\n`)
       return
     }
+    const captureKeys = this.input.captureKeys?.bind(this.input)
+    if (this.output.isTTY === true && captureKeys !== undefined) {
+      const currentIndex = models.findIndex(model => model.id === current)
+      const picked = await this.selectFromList(captureKeys, {
+        title: `installed local models · ${provider}`,
+        items: models.map(model => ({
+          label: model.id,
+          ...(model.description === undefined || model.description === '' ? {} : { detail: model.description }),
+          ...(model.id === current ? { current: true } : {}),
+        })),
+        initialIndex: currentIndex === -1 ? 0 : currentIndex,
+      })
+      const chosen = picked === undefined ? undefined : models[picked]
+      if (chosen === undefined) {
+        this.write(`  ${this.palette.dim('No model selected.')}\n`)
+        return
+      }
+      const persisted = this.options.persistModelSelection !== undefined
+      if (this.options.persistModelSelection !== undefined) await this.options.persistModelSelection(chosen.id)
+      agent.model.select({ provider, model: chosen.id })
+      this.write(`  ${this.palette.green('✓')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('·')} using ${chosen.id} in this session${persisted ? ' · saved as default' : ''}\n`)
+      return
+    }
     this.write(`${this.palette.cyan('▸')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('· installed local models')} ${this.palette.dim('· /models use <tag> · /models delete <tag> · /models recommend [task]')}\n${models.map(model => renderModelLine(model.id, model.description, model.id === current, this.palette)).join('')}`)
   }
 
@@ -1989,27 +2019,116 @@ export class TuiApp {
     }
   }
 
+  private async selectFromList(
+    captureKeys: NonNullable<LineInput['captureKeys']>,
+    options: {
+      readonly title: string
+      readonly items: readonly SelectorItem[]
+      readonly initialIndex?: number
+      readonly windowSize?: number
+    },
+  ): Promise<number | undefined> {
+    const count = options.items.length
+    let selectedIndex = Math.max(0, Math.min(count - 1, options.initialIndex ?? 0))
+    const windowSize = options.windowSize ?? 10
+    let renderedLines = 0
+    const render = (): void => {
+      const lines = renderSelector({
+        title: options.title,
+        items: options.items,
+        selectedIndex,
+        windowSize,
+        palette: this.palette,
+      })
+      if (renderedLines === 0) {
+        this.output.write(`${lines.join('\n')}\n`)
+      } else {
+        this.output.write(`\x1b[${renderedLines}A\r`)
+        for (const line of lines) this.output.write(`\x1b[2K${line}\n`)
+      }
+      renderedLines = lines.length
+      this.atLineStart = true
+    }
+    const clear = (): void => {
+      if (renderedLines === 0) return
+      this.output.write(`\x1b[${renderedLines}A\r\x1b[J`)
+      renderedLines = 0
+      this.atLineStart = true
+    }
+    this.phase = 'selecting'
+    let release: (() => void) | undefined
+    try {
+      return await new Promise<number | undefined>((resolve) => {
+        const finish = (value: number | undefined): void => {
+          this.selectorCancel = undefined
+          release?.()
+          clear()
+          if (this.phase === 'selecting') this.phase = 'idle'
+          resolve(value)
+        }
+        this.selectorCancel = () => { finish(undefined) }
+        release = captureKeys((key) => {
+          const action = selectorKeyAction(key)
+          if (action === 'up' || action === 'down') {
+            selectedIndex = moveSelection(selectedIndex, action === 'up' ? -1 : 1, count)
+            render()
+          } else if (action === 'select') {
+            finish(selectedIndex)
+          } else if (action === 'cancel') {
+            finish(undefined)
+          }
+        })
+        render()
+      })
+    } finally {
+      release?.()
+      clear()
+      this.selectorCancel = undefined
+      if (this.phase === 'selecting') this.phase = 'idle'
+    }
+  }
+
+  private huggingFaceQuantDetail(
+    choice: HuggingFaceGgufFile,
+    repoId: string,
+    hardware: HuggingFaceHardware,
+    companionSizeBytes: number,
+  ): string {
+    const precheck = precheckHuggingFaceModel(choice, repoId, hardware, companionSizeBytes)
+    const ram = precheck.ramFit === 'comfortable'
+      ? 'RAM fits comfortably'
+      : precheck.ramFit === 'tight'
+        ? `RAM tight (needs ~${precheck.minRamGB} GB)`
+        : `RAM too large (needs ~${precheck.minRamGB} GB)`
+    const disk = precheck.freeDiskGB === undefined
+      ? 'disk unknown'
+      : precheck.diskFit
+        ? 'disk ok'
+        : `disk short (${precheck.freeDiskGB} GB free; needs ~${precheck.diskRequiredGB} GB)`
+    return `${formatHuggingFaceBytes(choice.sizeBytes)} · ${ram} · ${disk} · ${precheck.speed.level}`
+  }
+
   private async pickHuggingFaceQuant(
     resolution: HuggingFaceModelResolution,
     choices: readonly HuggingFaceGgufFile[],
     hardware: HuggingFaceHardware,
   ): Promise<HuggingFaceGgufFile | undefined> {
+    const companionSizeBytes = resolution.companions.reduce((total, companion) => total + companion.sizeBytes, 0)
+    const captureKeys = this.input.captureKeys?.bind(this.input)
+    if (this.output.isTTY === true && captureKeys !== undefined) {
+      const picked = await this.selectFromList(captureKeys, {
+        title: `choose a quantization · ${resolution.ref.repoId}`,
+        items: choices.map(choice => ({
+          label: choice.tag,
+          detail: this.huggingFaceQuantDetail(choice, resolution.ref.repoId, hardware, companionSizeBytes),
+        })),
+      })
+      return picked === undefined ? undefined : choices[picked]
+    }
     this.write(`  ${this.palette.cyan('▸')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('·')} ${this.palette.bold('choose a quantization')} ${this.palette.dim(`· ${resolution.ref.repoId}`)}\n`)
     const width = Math.max(...choices.map(choice => choice.tag.length))
-    const companionSizeBytes = resolution.companions.reduce((total, companion) => total + companion.sizeBytes, 0)
     for (const [index, choice] of choices.entries()) {
-      const precheck = precheckHuggingFaceModel(choice, resolution.ref.repoId, hardware, companionSizeBytes)
-      const ram = precheck.ramFit === 'comfortable'
-        ? this.palette.green('RAM fits comfortably')
-        : precheck.ramFit === 'tight'
-          ? this.palette.yellow(`RAM tight (needs ~${precheck.minRamGB} GB)`)
-          : this.palette.red(`RAM too large (needs ~${precheck.minRamGB} GB)`)
-      const disk = precheck.freeDiskGB === undefined
-        ? 'disk unknown'
-        : precheck.diskFit
-          ? 'disk ok'
-          : `disk short (${precheck.freeDiskGB} GB free; needs ~${precheck.diskRequiredGB} GB)`
-      this.write(`    ${this.palette.cyan(`${index + 1}.`)} ${this.palette.cyan(choice.tag.padEnd(width))}  ${this.palette.dim(formatHuggingFaceBytes(choice.sizeBytes).padEnd(8))}  ${ram}  ${this.palette.dim(disk)}  ${this.palette.dim(precheck.speed.level)}\n`)
+      this.write(`    ${this.palette.cyan(`${index + 1}.`)} ${this.palette.cyan(choice.tag.padEnd(width))}  ${this.palette.dim(this.huggingFaceQuantDetail(choice, resolution.ref.repoId, hardware, companionSizeBytes))}\n`)
     }
     for (;;) {
       const answer = await this.askUserLine(`  ${this.palette.dim(`Select 1-${choices.length} or a tag (Enter cancels):`)} `)
