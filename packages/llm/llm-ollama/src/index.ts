@@ -56,6 +56,8 @@ export {
   probeHuggingFaceHardware,
   resolveHuggingFaceModel,
 } from './huggingface.ts'
+export { cleanupOrphanedOllamaBlobs } from './ollama-blobs.ts'
+export type { OllamaBlobCleanupOptions, OllamaBlobCleanupResult } from './ollama-blobs.ts'
 export type {
   HuggingFaceCompanionFile,
   HuggingFaceGgufFile,

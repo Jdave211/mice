@@ -10,6 +10,7 @@ import { homedir, totalmem } from 'node:os'
 import { basename } from 'node:path'
 import { HarnessError } from '@mice-ai/mice-error'
 import type { OllamaModelTag, OllamaPullProgress } from './client.ts'
+import { cleanupOrphanedOllamaBlobs } from './ollama-blobs.ts'
 
 /** Parsed Hugging Face model reference. */
 export interface HuggingFaceModelRef {
@@ -446,6 +447,7 @@ function buildGgufFiles(entries: readonly TreeEntry[]): HuggingFaceGgufFile[] {
     readonly primaryPath: string
     readonly plain: boolean
     readonly parts: Array<{ path: string; index: number }>
+    readonly total: number
     size: number
   }
   const groups = new Map<string, Group>()
@@ -454,6 +456,12 @@ function buildGgufFiles(entries: readonly TreeEntry[]): HuggingFaceGgufFile[] {
     const name = basename(entry.path).toLowerCase()
     if (name.includes('mmproj')) continue
     const shard = splitShard(entry.path)
+    if (shard !== undefined && shard.index > shard.total) {
+      throw new HarnessError(
+        `Hugging Face split GGUF "${entry.path}" is invalid: shard ${shard.index} exceeds total ${shard.total}.`,
+        'HF_INCOMPLETE_SHARDS',
+      )
+    }
     const key = shard === undefined ? entry.path : shard.base
     let group = groups.get(key)
     if (group === undefined) {
@@ -464,18 +472,43 @@ function buildGgufFiles(entries: readonly TreeEntry[]): HuggingFaceGgufFile[] {
         plain: shard === undefined,
         parts: [],
         size: 0,
+        total: shard === undefined ? 0 : shard.total,
       }
       groups.set(key, group)
     }
-    if (shard !== undefined && !group.plain) group.parts.push({ path: entry.path, index: shard.index })
+    if (shard !== undefined && !group.plain) {
+      if (group.total !== shard.total) {
+        throw new HarnessError(
+          `Hugging Face split GGUF "${entry.path}" is inconsistent: expected ${group.total} shards but found a file declaring ${shard.total}.`,
+          'HF_INCOMPLETE_SHARDS',
+        )
+      }
+      if (group.parts.some(part => part.index === shard.index)) {
+        throw new HarnessError(
+          `Hugging Face split GGUF "${entry.path}" is duplicated: shard ${shard.index} of ${shard.total} appears more than once.`,
+          'HF_INCOMPLETE_SHARDS',
+        )
+      }
+      group.parts.push({ path: entry.path, index: shard.index })
+    }
     group.size += entry.size ?? 0
   }
 
   const files: HuggingFaceGgufFile[] = []
   for (const group of groups.values()) {
-    const orderedPaths = group.plain
-      ? [group.primaryPath]
-      : group.parts.sort((left, right) => left.index - right.index).map(part => part.path)
+    let orderedPaths: string[]
+    if (group.plain) {
+      orderedPaths = [group.primaryPath]
+    } else {
+      const parts = [...group.parts].sort((left, right) => left.index - right.index)
+      if (parts.length !== group.total) {
+        throw new HarnessError(
+          `Hugging Face split GGUF "${group.primaryPath}" is incomplete: expected shards 1-${group.total}, found ${parts.length}. Link to a complete split model or choose another quantization.`,
+          'HF_INCOMPLETE_SHARDS',
+        )
+      }
+      orderedPaths = parts.map(part => part.path)
+    }
     const quant = quantFromFilename(group.primaryPath)
     files.push({
       path: group.primaryPath,
@@ -829,6 +862,19 @@ export async function planHuggingFaceModel(
   }
 }
 
+function failureText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
+function isDiskFullFailure(error: unknown, text: string): boolean {
+  const code = error instanceof Error && 'code' in error ? (error as { readonly code?: unknown }).code : undefined
+  return code === 'ENOSPC' || /no space left|enospc|disk (?:is )?full|not enough (?:disk |free )?space/iu.test(text)
+}
+
+function isAccessDeniedFailure(text: string): boolean {
+  return /\b(?:401|403)\b|unauthori[sz]ed|forbidden|access denied|gated|invalid token|authentication required/iu.test(text)
+}
+
 /** Options controlling installation from an already-resolved plan. */
 export interface HuggingFacePlanInstallOptions {
   /** Continue despite RAM or disk precheck failures. */
@@ -870,7 +916,38 @@ export async function installHuggingFacePlan(
   if (existing !== undefined) {
     return { ...plan, installedName: existing.name, alreadyInstalled: true }
   }
-  await deps.pull(plan.reference, options.onProgress ?? (() => {}), options.signal)
+  const seenDigests = new Set<string>()
+  try {
+    await deps.pull(plan.reference, (progress) => {
+      if (typeof progress.digest === 'string' && progress.digest !== '') seenDigests.add(progress.digest)
+      options.onProgress?.(progress)
+    }, options.signal)
+  } catch (error: unknown) {
+    if (options.signal?.aborted === true) throw error
+    const text = failureText(error)
+    if (isDiskFullFailure(error, text)) {
+      let freedBytes = 0
+      if (seenDigests.size > 0) {
+        const cleaned = await cleanupOrphanedOllamaBlobs({ digests: seenDigests })
+          .catch((_cleanupFailed: unknown) => undefined)
+        freedBytes = cleaned?.freedBytes ?? 0
+      }
+      const freed = freedBytes > 0 ? ` Removed ${formatHuggingFaceBytes(freedBytes)} of unfinished download data.` : ''
+      throw new HarnessError(
+        `Ollama ran out of disk space while pulling ${plan.reference}.${freed} Free disk space and retry, or pick a smaller quantization.`,
+        'HF_DISK_FULL',
+        { cause: error },
+      )
+    }
+    if (isAccessDeniedFailure(text)) {
+      throw new HarnessError(
+        `Ollama could not pull ${plan.reference}: ${text}. For gated or private Hugging Face repositories, accept the license on huggingface.co and provide Hugging Face credentials to Ollama (for example HF_TOKEN in the Ollama server environment).`,
+        'HF_PULL_ACCESS_DENIED',
+        { cause: error },
+      )
+    }
+    throw error
+  }
   const after = await deps.listTags(options.signal)
   const installed = after.find(tag => tag.name.toLowerCase() === plan.reference.toLowerCase()
     || tag.model?.toLowerCase() === plan.reference.toLowerCase())

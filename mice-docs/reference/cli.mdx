@@ -35,6 +35,7 @@ On an interactive TTY first run with no installed local model, `mice` recommends
 | `mice models guide` | Hardware-aware model cards grouped by RAM fit, plus rules of thumb |
 | `mice models recommend [--task <task>]` | Fit-grouped model cards with install commands, optionally filtered by task |
 | `mice models pull <model>` | Install/start Ollama if needed and download a model from Ollama or Hugging Face with streamed progress |
+| `mice models cleanup` | Remove unreferenced Ollama blob/partial files left by failed or interrupted pulls (skips files modified in the last minute) |
 | `mice models use <model>` | Install/start Ollama if needed, download an Ollama tag or Hugging Face URL/repo if missing, then persist selection |
 | `mice models hf <source>` | Precheck RAM/disk/speed, install a GGUF model from Hugging Face, and switch to it |
 | `mice models delete <model>` | Delete an installed model; clears selection if selected |

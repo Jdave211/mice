@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -346,6 +346,24 @@ describe('resolveHuggingFaceModel', () => {
     })
   })
 
+  it('rejects invalid, mismatched, duplicated, and incomplete split GGUF shards', async () => {
+    const resolve = (paths: readonly string[]): Promise<unknown> => resolveHuggingFaceModel('owner/repo', {
+      fetchImpl: fakeFetch(paths.map(path => ({ type: 'file', path, size: GB }))),
+    })
+    await expect(resolve(['m-00003-of-00002.gguf'])).rejects.toMatchObject({
+      code: 'HF_INCOMPLETE_SHARDS', message: expect.stringContaining('exceeds total'),
+    })
+    await expect(resolve(['m-00001-of-00002.gguf', 'm-00002-of-00003.gguf'])).rejects.toMatchObject({
+      code: 'HF_INCOMPLETE_SHARDS', message: expect.stringContaining('inconsistent'),
+    })
+    await expect(resolve(['m-00001-of-00002.gguf', 'm-00001-of-00002.gguf'])).rejects.toMatchObject({
+      code: 'HF_INCOMPLETE_SHARDS', message: expect.stringContaining('duplicated'),
+    })
+    await expect(resolve(['m-00001-of-00002.gguf'])).rejects.toMatchObject({
+      code: 'HF_INCOMPLETE_SHARDS', message: expect.stringContaining('expected shards 1-2, found 1'),
+    })
+  })
+
   it('accepts an already-parsed reference object', async () => {
     const ref: HuggingFaceModelRef = { repoId: 'owner/repo', revision: 'dev', quant: 'Q8_0' }
     const resolution = await resolveHuggingFaceModel(ref, { fetchImpl: fakeFetch([{ type: 'file', path: 'm-Q8_0.gguf', size: 1 }]) })
@@ -643,6 +661,78 @@ describe('Hugging Face planning and installation', () => {
     }), { force: true })
     expect(forced.installedName).toBe('hf.co/owner/repo:Q4_K_M')
     expect(forcedPull).toHaveBeenCalledTimes(1)
+  })
+
+  it('cleans unfinished blobs on disk-full pulls and hints for access-denied Ollama pulls', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'mice-hf-blobs-'))
+    const models = join(dir, 'models')
+    try {
+      const manifests = join(models, 'manifests', 'registry.ollama.ai', 'library', 'demo')
+      const blobs = join(models, 'blobs')
+      mkdirSync(manifests, { recursive: true })
+      mkdirSync(blobs, { recursive: true })
+      const usedDigest = `sha256:${'a'.repeat(64)}`
+      const trackedDigest = `sha256:${'b'.repeat(64)}`
+      writeFileSync(join(manifests, 'Q4_K_M'), JSON.stringify({ config: { digest: usedDigest }, layers: [{ digest: usedDigest }] }))
+      writeFileSync(join(blobs, `sha256-${'a'.repeat(64)}`), Buffer.alloc(10))
+      writeFileSync(join(blobs, `sha256-${'b'.repeat(64)}`), Buffer.alloc(1000))
+      writeFileSync(join(blobs, `sha256-${'b'.repeat(64)}-partial`), Buffer.alloc(500))
+      vi.stubEnv('OLLAMA_MODELS', models)
+      const hardware = { ramGB: 16, freeDiskGB: 50 }
+      const plan = await planHuggingFaceModel('owner/repo', { fetchImpl: fakeFetch(repoFiles), hardware })
+      const diskPull = vi.fn<HuggingFaceOllamaClient['pull']>(async (_model, onProgress) => {
+        onProgress({ status: 'pulling', digest: trackedDigest, total: 1000, completed: 100 })
+        throw new Error('write /blobs: no space left on device')
+      })
+      await expect(installHuggingFacePlan({ pull: diskPull, listTags: async () => [] }, plan)).rejects.toMatchObject({
+        code: 'HF_DISK_FULL', message: expect.stringContaining('Removed 2 KB of unfinished download data'),
+      })
+      expect(existsSync(join(blobs, `sha256-${'a'.repeat(64)}`))).toBe(true)
+      expect(existsSync(join(blobs, `sha256-${'b'.repeat(64)}`))).toBe(false)
+      expect(existsSync(join(blobs, `sha256-${'b'.repeat(64)}-partial`))).toBe(false)
+
+      const authPull = vi.fn<HuggingFaceOllamaClient['pull']>(async () => {
+        throw new Error('pull model manifest: 401 Unauthorized')
+      })
+      await expect(installHuggingFacePlan({ pull: authPull, listTags: async () => [] }, plan)).rejects.toMatchObject({
+        code: 'HF_PULL_ACCESS_DENIED', message: expect.stringContaining('HF_TOKEN'),
+      })
+
+      const genericPull = vi.fn<HuggingFaceOllamaClient['pull']>(async () => {
+        throw new Error('network reset')
+      })
+      await expect(installHuggingFacePlan({ pull: genericPull, listTags: async () => [] }, plan)).rejects.toThrow('network reset')
+
+      const noDigestPull = vi.fn<HuggingFaceOllamaClient['pull']>(async () => {
+        throw new Error('disk full')
+      })
+      await expect(installHuggingFacePlan({ pull: noDigestPull, listTags: async () => [] }, plan)).rejects.toMatchObject({
+        code: 'HF_DISK_FULL', message: expect.not.stringContaining('Removed'),
+      })
+
+      const controller = new AbortController()
+      controller.abort()
+      const abortPull = vi.fn<HuggingFaceOllamaClient['pull']>(async () => {
+        throw new Error('aborted pull')
+      })
+      await expect(installHuggingFacePlan({ pull: abortPull, listTags: async () => [] }, plan, { signal: controller.signal }))
+        .rejects.toThrow('aborted pull')
+
+      const corrupt = join(dir, 'corrupt')
+      mkdirSync(join(corrupt, 'manifests', 'registry.ollama.ai'), { recursive: true })
+      writeFileSync(join(corrupt, 'manifests', 'registry.ollama.ai', 'bad'), '{invalid')
+      vi.stubEnv('OLLAMA_MODELS', corrupt)
+      const cleanupFailsPull = vi.fn<HuggingFaceOllamaClient['pull']>(async (_model, onProgress) => {
+        onProgress({ status: 'pulling', digest: trackedDigest, total: 1000, completed: 100 })
+        throw new Error('no space left on device')
+      })
+      await expect(installHuggingFacePlan({ pull: cleanupFailsPull, listTags: async () => [] }, plan)).rejects.toMatchObject({
+        code: 'HF_DISK_FULL', message: expect.not.stringContaining('Removed'),
+      })
+    } finally {
+      vi.unstubAllEnvs()
+      rmSync(dir, { recursive: true, force: true })
+    }
   })
 
   it('rejects unverified pulls and default progress callbacks', async () => {

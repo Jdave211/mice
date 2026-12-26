@@ -16,6 +16,7 @@ import { parseCmdline } from '@mice-ai/mice-cmdline'
 import {
   OllamaClient,
   OllamaRequestError,
+  cleanupOrphanedOllamaBlobs,
   deriveModelProfile,
   diagnoseHuggingFaceSource,
   formatHuggingFacePlan,
@@ -901,6 +902,19 @@ export function apply(ctx: Context, config: Config): void {
           select: options.select !== false,
           force: options.force === true,
         })
+      })
+    })
+  program
+    .command('cleanup')
+    .description('Remove orphaned Ollama blob files left by failed or interrupted downloads')
+    .action(() => {
+      void run(async () => {
+        const result = await cleanupOrphanedOllamaBlobs({ minAgeMs: 60_000 })
+        if (result.removedFiles === 0) {
+          process.stdout.write('No orphaned Ollama blobs found.\n')
+          return
+        }
+        process.stdout.write(`Removed ${result.removedFiles} orphaned blob file${result.removedFiles === 1 ? '' : 's'}, freed ${formatBytes(result.freedBytes)}.\n`)
       })
     })
   program

@@ -30,6 +30,7 @@ Mice installs Ollama automatically when missing and starts the local server auto
 mice models list              # installed models; * marks the selected one
 mice models use qwen3.5:9b    # download if missing, then select as default
 mice models pull llama3.2:3b  # download only
+mice models cleanup  # remove orphaned Ollama blobs left by failed pulls
 mice models hf hf.co/bartowski/Llama-3.2-1B-Instruct-GGUF  # precheck, download from Hugging Face, switch
 mice models hf https://huggingface.co/bartowski/Llama-3.2-1B-Instruct-GGUF:Q8_0  # choose a quant
 mice models current           # print the selected or auto-discovered installed model
