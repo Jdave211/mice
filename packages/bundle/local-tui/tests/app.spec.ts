@@ -1832,6 +1832,12 @@ describe('TuiApp', () => {
       expect(context).toContain('<mice-terminal-observation>')
       expect(context).toContain('Q4_K_M (1.0 GB)')
       expect(context).toContain('Selected quantization: Q8_0')
+      expect(context).not.toContain('(choose with :tag or --quant)')
+      h.input.type('follow up on this model')
+      await vi.waitFor(() => {
+        const afterTurn = contextText(workingMemory!, h.agent.session)
+        expect(afterTurn).not.toContain('<mice-terminal-observation>')
+      })
       h.input.type('/exit')
       await h.run
     } finally {
@@ -2023,6 +2029,52 @@ describe('TuiApp', () => {
       h.input.interrupt()
       await vi.waitFor(() => { expect(plain()).toContain('download cancelled') })
       expect(pullModel).not.toHaveBeenCalled()
+      h.input.type('/exit')
+      await h.run
+    } finally {
+      fetchSpy.mockRestore()
+    }
+  })
+
+  it('bounds the terminal observation injected into working memory', async () => {
+    const installed = new Set(['qwen3.5:4b'])
+    const registered = new Map<string, PromptContext>()
+    const longFiles = Array.from({ length: 30 }, (_, index) => ({
+      type: 'file',
+      path: `hauhau-very-long-repository-model-name-${String(index).padStart(2, '0')}-variant-${'x'.repeat(40)}.gguf`,
+      size: (index + 1) * 1_000_000_000,
+    }))
+    const llm: ModelCatalog = {
+      listModels: async () => [...installed].map(id => ({ provider: 'local', id, name: id })),
+      resolveModelInfo: async (provider, model): Promise<LlmResolvedModelInfo> => ({
+        provider,
+        id: model,
+        name: model,
+        context: { contextWindow: 16384 },
+      }),
+      pullModel: async (model) => {
+        installed.add(model)
+      },
+    }
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(JSON.stringify(longFiles), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    }))
+    try {
+      const h = await harness({
+        llm,
+        systemPrompt: (definition) => { registered.set(definition.name, definition) },
+      })
+      const plain = (): string => h.text().replace(/\x1b\[[0-9;?]*[A-Za-z]/gu, '')
+      const chosen = longFiles[0]?.path ?? ''
+      h.input.type(`/models hf hf.co/owner/longrepo --quant ${chosen}`)
+      await vi.waitFor(() => { expect(plain()).toContain('using hf.co/owner/longrepo:') })
+      const workingMemory = registered.get('mice:working-memory')
+      expect(workingMemory).toBeDefined()
+      const context = contextText(workingMemory!, h.agent.session)
+      expect(context).toContain('<mice-terminal-observation>')
+      expect(context).toContain('…')
+      expect(context.length).toBeLessThan(900)
       h.input.type('/exit')
       await h.run
     } finally {

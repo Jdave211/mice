@@ -243,6 +243,8 @@ export interface TuiAppOptions {
 
 type Phase = 'starting' | 'idle' | 'running' | 'downloading' | 'deleting' | 'connecting' | 'asking' | 'selecting' | 'exiting'
 
+const TERMINAL_OBSERVATION_CHARS = 800
+
 function formatTransferBytes(bytes: number): string {
   if (bytes >= 1e9) return `${(bytes / 1e9).toFixed(1)} GB`
   if (bytes >= 1e6) return `${Math.round(bytes / 1e6)} MB`
@@ -631,7 +633,11 @@ export class TuiApp {
     if (session === undefined || this.agent === undefined || session !== this.agent.session) return ''
     const parts: string[] = []
     if (this.lastTerminalObservation !== undefined) {
-      parts.push(`<mice-terminal-observation>\n${this.lastTerminalObservation}\n</mice-terminal-observation>`)
+      const observation = this.lastTerminalObservation.trim()
+      const bounded = observation.length > TERMINAL_OBSERVATION_CHARS
+        ? `${observation.slice(0, TERMINAL_OBSERVATION_CHARS - 1)}…`
+        : observation
+      parts.push(`<mice-terminal-observation>\n${bounded}\n</mice-terminal-observation>`)
     }
     const rendered = this.contextRam.render().trim()
     if (rendered !== '') parts.push(rendered)
@@ -2158,7 +2164,7 @@ export class TuiApp {
       `Previous terminal /models hf command for ${source}:`,
       `Available quants: ${listing || '(resolved from a specific file link)'}.`,
       ...(selectedTag === undefined ? ['No quantization was selected yet.'] : [`Selected quantization: ${selectedTag}.`]),
-      ...(planLines === undefined ? [] : planLines),
+      ...(planLines === undefined ? [] : planLines.filter(line => !line.startsWith('available quants:'))),
       'If the user follows up with something like "use the smallest one" or names a quant tag, call install_hf_model with this source and the chosen quant.',
     ].join('\n')
   }
