@@ -33,7 +33,7 @@ export type SearchEngine = (typeof SEARCH_ENGINES)[number]
 
 /** Resolved browser search options. */
 export interface PlaywrightSearchOptions {
-  /** Primary search engine; defaults to `brave`. */
+  /** Primary search engine; defaults to `google`. */
   readonly engine: SearchEngine
   /** Per-search timeout in milliseconds. */
   readonly timeoutMs: number
@@ -294,9 +294,11 @@ export function parseRenderedSearchPage(page: RenderedSearchPage, maxSources = 5
   }
 }
 
+/** Canonical quality and reliability order for engine fallback. */
+const ENGINE_ORDER: readonly SearchEngine[] = ['google', 'brave', 'yahoo', 'startpage', 'bing']
+
 function engineFallbacks(primary: SearchEngine): SearchEngine[] {
-  const fallback: SearchEngine[] = ['startpage', 'yahoo', 'bing', 'brave']
-  return [primary, ...fallback.filter(engine => engine !== primary)]
+  return [primary, ...ENGINE_ORDER.filter(engine => engine !== primary)]
 }
 
 /** Playwright-backed browser search provider. */
@@ -308,6 +310,8 @@ export class PlaywrightSearchProvider implements WebSearchProvider {
     zh: '无需 API key 的无头 Playwright 浏览器搜索，返回渲染后的结果与小组件。',
   }
   private browser: Browser | undefined
+  /** Engines that already challenged this process with a bot check; skip them until all are blocked. */
+  private readonly blockedEngines = new Set<SearchEngine>()
 
   constructor(
     private readonly options: PlaywrightSearchOptions,
@@ -346,8 +350,8 @@ export class PlaywrightSearchProvider implements WebSearchProvider {
 
   /**
    * Render the configured engine and return its visible context, digest/widgets,
-   * and citeable sources. Falls back to Startpage/Yahoo/Bing/Brave when an engine presents a
-   * bot check. Concurrent searches are serialized so multi-query tool calls do
+   * and citeable sources. Falls back through Google/Brave/Yahoo/Startpage/Bing when an
+   * engine presents a bot check. Concurrent searches are serialized so multi-query tool calls do
    * not race the shared browser launch or trigger engine bot challenges.
    * @param request - validated search request.
    * @param signal - optional cancellation signal.
@@ -372,7 +376,13 @@ export class PlaywrightSearchProvider implements WebSearchProvider {
     const maxSources = request.maxResults ?? 5
     let lastError: unknown
     let emptyResult: WebSearchResult | undefined
-    for (const engine of engineFallbacks(this.options.engine)) {
+    const order = engineFallbacks(this.options.engine)
+    let candidates = order.filter(engine => !this.blockedEngines.has(engine))
+    if (candidates.length === 0) {
+      this.blockedEngines.clear()
+      candidates = [...order]
+    }
+    for (const engine of candidates) {
       let page: Page | undefined
       try {
         const context = await this.browser.newContext({
@@ -521,6 +531,7 @@ export class PlaywrightSearchProvider implements WebSearchProvider {
               return { ...parsed.result, content: content.length > 2200 ? `${content.slice(0, 2199)}…` : content }
             }
           } else {
+            this.blockedEngines.add(engine)
             lastError = new WebError(`search engine ${engine} presented a bot check`, 'WEB_PROVIDER_ERROR')
           }
         } finally {

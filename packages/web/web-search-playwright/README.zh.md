@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-`mice-web-search-playwright` 在无头 Playwright Chromium 中渲染真实搜索引擎页面，并把清洗后的结果标题、片段、可见上下文、小组件与可引用链接返回给 `ctx.web`。它是 Mice 默认的网页搜索路径：默认使用 Brave 获取包含实时比分、日期与赛程列表等丰富结果文本；搜索引擎出现机器人校验时自动回退到 Startpage、Yahoo 与 Bing；若未触发机器人校验也可选择 Google。无需 API key 或账号。
+`mice-web-search-playwright` 在无头 Playwright Chromium 中渲染真实搜索引擎页面，并把清洗后的结果标题、片段、可见上下文、小组件与可引用链接返回给 `ctx.web`。它是 Mice 默认的网页搜索路径：先尝试 Google，遇到机器人校验时依次回退到 Brave、Yahoo、Startpage 与 Bing。Brave 是由 Chromium 渲染的搜索网站，不是必须安装的浏览器应用，其丰富结果包含实时比分、日期与赛程。被校验拦截的引擎在当前进程后续搜索中跳过。无需 API key 或账号。
 
 ## 目录
 
@@ -34,7 +34,7 @@ kind: "package-reference"
 - name: '@mice-ai/mice-web-fetch-http'
 - name: '@mice-ai/mice-web-search-playwright'
   config:
-    engine: brave
+    engine: google
     timeoutMs: 20000
     settleMs: 1000
 - name: '@mice-ai/mice-tool-web'
@@ -42,7 +42,7 @@ kind: "package-reference"
 
 | 字段 | 默认值 | 含义 |
 |---|---|---|
-| `engine` | `brave` | 要渲染的搜索引擎：`brave`、`startpage`、`yahoo`、`google` 或 `bing` |
+| `engine` | `google` | 首先渲染的搜索引擎：`google`、`brave`、`yahoo`、`startpage` 或 `bing` |
 | `timeoutMs` | `20000` | 每次搜索的正整数导航超时毫秒数 |
 | `settleMs` | `1000` | DOM 内容加载后的非负渲染等待毫秒数 |
 | `executablePath` | Playwright Chromium 或 `MICE_BROWSER_EXECUTABLE` | 显式 Chromium/Chrome 可执行文件 |
@@ -74,7 +74,7 @@ kind: "package-reference"
 <a id="known-limitations-and-deferred-work"></a>
 ## 已知限制与延期工作
 
-- **无头搜索引擎可能触发机器人校验。** Google 经常向共享 IP 的无头浏览器返回验证码，Brave 也可能限流重复的无头查询，Startpage 也可能偶尔校验自动流量；提供方会回退到其余引擎，搜索结果页结构也可能随时变化。
+- **无头搜索引擎可能触发机器人校验。** Google 经常把共享 IP 的无头浏览器重定向到异常流量校验页，提供方会回退到 Brave 与其余引擎，并在当前进程中记住被校验的引擎；Brave 也可能限流重复的无头查询，Startpage 也可能偶尔校验自动流量，搜索结果页结构也可能随时变化。
 - **没有已登录的浏览器配置。** 搜索使用全新的隔离上下文，不包含用户 Cookie 或登录状态。
 - **浏览器启动增加延迟。** 首次搜索会启动 Chromium；插件挂载期间后续搜索复用同一进程。
 

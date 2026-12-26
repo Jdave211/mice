@@ -24,7 +24,7 @@ kind: "package-bundle"
 <a id="use-this-package"></a>
 ## 使用本包
 
-下载一个本地模型并将其设为默认，然后运行一个任务。所有模型相关操作都通过原生 Ollama API 留在本设备上；不挂载模型 API key 或云路由。当 Ollama 缺失时 Mice 会自动安装（`MICE_OLLAMA_AUTOINSTALL=0` 禁用）。当本地 Ollama 未运行时，Mice 会自动以 `OLLAMA_GO_TEMPLATE=0` 启动 `ollama serve` 以获得可靠的原生工具调用（`MICE_OLLAMA_AUTOSTART=0` 禁用自动启动），并在没有选择文件时使用已安装的模型。网页搜索默认使用无需密钥的 Playwright 浏览器提供方，在无头 Chromium 中渲染 Brave 结果（丰富片段包含实时比分、日期与赛程列表）；可用 `MICE_SEARCH_ENGINE=startpage|yahoo|google|bing` 选择其他主要引擎，搜索引擎发起机器人校验时会自动回退；也可以设置 `MICE_SEARXNG_URL` 指向在 `search.formats` 中启用 `json` 的 SearXNG 实例改用该实例。
+下载一个本地模型并将其设为默认，然后运行一个任务。所有模型相关操作都通过原生 Ollama API 留在本设备上；不挂载模型 API key 或云路由。当 Ollama 缺失时 Mice 会自动安装（`MICE_OLLAMA_AUTOINSTALL=0` 禁用）。当本地 Ollama 未运行时，Mice 会自动以 `OLLAMA_GO_TEMPLATE=0` 启动 `ollama serve` 以获得可靠的原生工具调用（`MICE_OLLAMA_AUTOSTART=0` 禁用自动启动），并在没有选择文件时使用已安装的模型。网页搜索默认使用无需密钥的 Playwright 浏览器提供方，在无头 Chromium 中先尝试 Google，再依次回退到 Brave、Yahoo、Startpage 与 Bing；可用 `MICE_SEARCH_ENGINE=brave|startpage|yahoo|bing` 选择其他主要引擎。Brave 只是由 Chromium 渲染的搜索网站，不是必须安装的浏览器应用，其丰富片段包含实时比分、日期与赛程列表。也可以设置 `MICE_SEARXNG_URL` 指向在 `search.formats` 中启用 `json` 的 SearXNG 实例改用该实例。
 
 ```sh
 mice local-models use qwen3.5:9b
@@ -43,7 +43,7 @@ mice --profile local "make the failing test in tests/test_parser.py pass"
 | `MICE_OLLAMA_START_TIMEOUT_MS` | `30000` | 自动启动就绪超时 |
 | `MICE_MODEL` | `$MICE_HOME/local-model.json` 或已安装模型 | 单次运行的模型覆盖；`mice models use <model>` 设置持久默认值 |
 | `MICE_CONTEXT_WINDOW` | `32768` | Ollama `/api/show` 未报告上下文长度时的后备值 |
-| `MICE_SEARCH_ENGINE` | `brave` | Playwright 搜索提供方渲染的主要搜索引擎：`brave`、`startpage`、`yahoo`、`google` 或 `bing` |
+| `MICE_SEARCH_ENGINE` | `google` | Playwright 搜索提供方渲染的主要搜索引擎：`google`、`brave`、`yahoo`、`startpage` 或 `bing` |
 | `MICE_SEARXNG_URL` | 未设置 | 设置后选择 `searxng` 提供方并使用该根地址；未设置时使用无需密钥的 Playwright 提供方（旧版 `MICE_SEARXNG_URL`） |
 | `MICE_BING_URL` | `https://www.bing.com/search` | 选择 `bing` 提供方时可选的 Bing HTML 端点覆盖（旧版 `MICE_BING_URL`） |
 | `MICE_EMBED_MODEL` | 未设置 | 可选的已安装 Ollama 嵌入模型，用于 FTS5 + 向量混合记忆；不自动下载 |
@@ -88,7 +88,7 @@ persona 在会话开始时固定；除 `web_fetch` 就绪状态与条件工具�
 - **`local` profile 仅支持一次性运行。** 它组合 `mice-headless`，不包含交互式追问；交互式终端 agent 请使用 `mice` / `mice --profile local-tui`，浏览器界面请使用 `local-web` profile。自动安装/启动失败或 Ollama 服务不可达时运行失败。
 - **仅限原生 Ollama API。** `local` 路由使用 `/api/chat`；其他 OpenAI 兼容本地服务器需要不同的适配器。
 - **单次调用约束仅靠提示词。** harness 通过 `maxParallelToolCalls: 1` 串行化工具执行，但不会拒绝模型在单步响应中输出的多个工具调用。
-- **无头网页搜索可能被公共搜索引擎校验拦截。** 无需密钥的 Playwright 提供方默认使用 Brave，并在页面出现机器人校验时回退到 Startpage/Yahoo/Bing；Google 经常向共享 IP 的无头浏览器返回验证码，可能只能通过 `MICE_SEARCH_ENGINE=google` 触发回退。页面结构也可能随时变化；如需受控端点，请通过 `MICE_SEARXNG_URL` 配置启用 `json` 的自托管 SearXNG 实例。
+- **无头网页搜索可能被公共搜索引擎校验拦截。** 无需密钥的 Playwright 提供方先尝试 Google，并在页面出现机器人校验时回退到 Brave/Yahoo/Startpage/Bing（当前进程中会被校验拦截的引擎在后续搜索中跳过）；Google 经常向共享 IP 的无头浏览器返回验证码，可能只能通过 `MICE_SEARCH_ENGINE=google` 触发回退。页面结构也可能随时变化；如需受控端点，请通过 `MICE_SEARXNG_URL` 配置启用 `json` 的自托管 SearXNG 实例。
 
 <a id="dev-note"></a>
 ### 开发备注

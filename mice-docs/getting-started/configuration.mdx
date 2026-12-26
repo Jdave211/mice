@@ -45,7 +45,7 @@ The full table lives in [Environment reference](/reference/environment). The mos
 export MICE_MODEL=qwen3.5:4b
 export MICE_OLLAMA_URL=http://127.0.0.1:11434
 export MICE_CONTEXT_WINDOW=16384
-export MICE_SEARCH_ENGINE=brave
+export MICE_SEARCH_ENGINE=google
 export MICE_EMBED_MODEL=nomic-embed-text
 export MICE_SUMMARY_MODEL=qwen3.5:0.8b
 export MICE_PERMISSION_MODE=workspace-write  # optional; starts unrestricted
@@ -58,7 +58,7 @@ Local profiles install Ollama automatically when the `ollama` executable is miss
 
 ## Search configuration
 
-By default web search renders Brave results with headless Playwright Chromium, including live scores, dates, and fixture text when present, and falls back through Startpage, Yahoo, and Bing. For a controlled endpoint, point `MICE_SEARXNG_URL` at a SearXNG instance with `json` enabled:
+By default web search tries Google in headless Playwright Chromium, then falls back through Brave, Yahoo, Startpage, and Bing. Brave is a search website rendered by Chromium, not a browser you need to install, and its results include live scores, dates, and fixture text when present. For a controlled endpoint, point `MICE_SEARXNG_URL` at a SearXNG instance with `json` enabled:
 
 ```sh
 MICE_SEARXNG_URL=http://127.0.0.1:8080 mice

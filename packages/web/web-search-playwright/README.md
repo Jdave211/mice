@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`mice-web-search-playwright` renders a real search engine page in headless Playwright Chromium and returns cleaned result titles, snippets, visible context, widgets, and citeable links to `ctx.web`. It is the default Mice web search path: Brave is the default engine for rich result text such as live scores, dates, and fixture lists, Startpage and Yahoo are automatic fallbacks alongside Bing, and Google can be selected when its bot check is not triggered. No API key or account is required.
+`mice-web-search-playwright` renders a real search engine page in headless Playwright Chromium and returns cleaned result titles, snippets, visible context, widgets, and citeable links to `ctx.web`. It is the default Mice web search path: Google is tried first, then Brave, Yahoo, Startpage, and Bing when an engine presents a bot check. Brave is a search website rendered by Chromium, not a required browser app, and its rich results carry live scores, dates, and fixtures. Challenged engines are skipped for the rest of the process. No API key or account is required.
 
 ## Table of Contents
 
@@ -34,7 +34,7 @@ The local Mice profile mounts this provider automatically. Configure another com
 - name: '@mice-ai/mice-web-fetch-http'
 - name: '@mice-ai/mice-web-search-playwright'
   config:
-    engine: brave
+    engine: google
     timeoutMs: 20000
     settleMs: 1000
 - name: '@mice-ai/mice-tool-web'
@@ -42,7 +42,7 @@ The local Mice profile mounts this provider automatically. Configure another com
 
 | Field | Default | Meaning |
 |---|---|---|
-| `engine` | `brave` | Search engine to render: `brave`, `startpage`, `yahoo`, `google`, or `bing` |
+| `engine` | `google` | First engine to render: `google`, `brave`, `yahoo`, `startpage`, or `bing` |
 | `timeoutMs` | `20000` | Positive per-search navigation timeout in milliseconds |
 | `settleMs` | `1000` | Non-negative render settle wait after DOM content loaded |
 | `executablePath` | Playwright Chromium or `MICE_BROWSER_EXECUTABLE` | Explicit Chromium/Chrome executable |
@@ -73,7 +73,7 @@ Independent of the model request prefix; search output appends to conversation h
 
 ## Known Limitations and Deferred Work
 
-- **Headless engines can present bot checks.** Google frequently returns a captcha to headless browsers from shared IPs, Brave may rate-limit repeated headless queries, and Startpage may occasionally challenge automated traffic; the provider falls back through the remaining engines, and result page structure may change without notice.
+- **Headless engines can present bot checks.** Google frequently redirects headless browsers on shared IPs to an unusual-traffic challenge, so the provider falls back to Brave and the remaining engines and remembers the challenged engine for the rest of the process; Brave may rate-limit repeated headless queries, Startpage may occasionally challenge automated traffic, and result page structure may change without notice.
 - **No authenticated browser profile.** Searches run in a fresh isolated context with no user cookies or logins.
 - **Browser startup adds latency.** The first search launches Chromium; later searches reuse the process while the plugin remains mounted.
 

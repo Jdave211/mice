@@ -123,7 +123,7 @@ try {
 
   $channel = if ([string]::IsNullOrWhiteSpace($env:MICE_VERSION)) { 'latest' } else { $env:MICE_VERSION }
   if ($channel -notmatch '^[A-Za-z0-9._+-]+$') {
-    Fail 'MICE_VERSION must be a version or npm dist-tag such as latest or 0.2.3-alpha.29.'
+    Fail 'MICE_VERSION must be a version or npm dist-tag such as latest or 0.2.3-alpha.30.'
   }
 
   Info "resolving Mice $channel"

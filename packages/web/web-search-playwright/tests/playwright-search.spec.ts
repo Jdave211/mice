@@ -127,7 +127,7 @@ describe('Playwright browser search helpers', () => {
       async () => ({ chromium: { launch: async () => browser } }) as never,
     )
     const result = await provider.search({ query: ' test ', maxResults: 2 })
-    expect(result.content).toContain('Search engine startpage was unavailable; rendered results came from yahoo')
+    expect(result.content).toContain('Search engine startpage was unavailable; rendered results came from google')
     expect(result.sources[0]?.url).toBe('https://example.com/a')
   })
 
@@ -182,11 +182,43 @@ describe('Playwright browser search helpers', () => {
     })
   })
 
+  it('skips a headless-blocked primary engine on later searches', async () => {
+    const visited: string[] = []
+    let currentUrl = ''
+    const page = {
+      goto: async (url: string) => { currentUrl = url; visited.push(url) },
+      waitForTimeout: async () => {},
+      evaluate: async () => currentUrl.includes('google.com')
+        ? { url: 'https://www.google.com/sorry/index?continue=x', title: 'Sorry', text: 'Our systems have detected unusual traffic', links: [] }
+        : { url: 'https://search.brave.com/search?q=x', title: 'Brave', text: 'Useful result', links: [{ url: 'https://example.com/a', title: 'Example result', snippet: 'Useful snippet' }] },
+      close: async () => {},
+    }
+    const browser = {
+      isConnected: () => true,
+      newContext: async () => ({ newPage: async () => page, close: async () => {} }),
+      close: async () => {},
+    }
+    const provider: PlaywrightSearchProvider = new plugin.PlaywrightSearchProvider(
+      { engine: 'google', timeoutMs: 1000, settleMs: 0, executablePath: process.execPath },
+      async () => ({ chromium: { launch: async () => browser } }) as never,
+    )
+    const first = await provider.search({ query: 'first', maxResults: 2 })
+    expect(first.content).toContain('Search engine google was unavailable; rendered results came from brave')
+    expect(visited[0]).toContain('google.com/search')
+    expect(visited[1]).toContain('search.brave.com')
+
+    const before = visited.length
+    const second = await provider.search({ query: 'second', maxResults: 2 })
+    expect(visited.slice(before)).toHaveLength(1)
+    expect(visited[before]).toContain('search.brave.com')
+    expect(second.sources[0]?.url).toBe('https://example.com/a')
+  })
+
   it('validates config and provider options', async () => {
     expect(plugin.name).toBe('web-search-playwright')
     expect(plugin.inject).toEqual(['web'])
     expect(plugin.SEARCH_ENGINES).toEqual(['startpage', 'yahoo', 'google', 'brave', 'bing'])
-    expect(plugin.Config({}).engine).toBe('brave')
+    expect(plugin.Config({}).engine).toBe('google')
     expect(plugin.PLAYWRIGHT_SEARCH_PROVIDER_ID).toBe('playwright')
     expect(() => new plugin.PlaywrightSearchProvider({ engine: 'brave', timeoutMs: 0, settleMs: 0 })).toThrow(/timeoutMs/)
     expect(() => new plugin.PlaywrightSearchProvider({ engine: 'yahoo', timeoutMs: 1000, settleMs: -1 })).toThrow(/settleMs/)

@@ -2463,7 +2463,7 @@ export class TuiApp {
   private async commandSearch(argument: string): Promise<void> {
     const action = argument.trim().toLowerCase()
     const searxng = process.env.MICE_SEARXNG_URL
-    const engine = process.env.MICE_SEARCH_ENGINE ?? 'brave'
+    const engine = process.env.MICE_SEARCH_ENGINE ?? 'google'
     if (action === 'json' || action === 'patch') {
       this.write(`${this.palette.dim('The local profile already composes the SearXNG provider; start SearXNG with json enabled and set MICE_SEARXNG_URL:')}\nMICE_SEARXNG_URL=http://127.0.0.1:8080 mice\n`)
       return
@@ -2482,7 +2482,7 @@ export class TuiApp {
       this.write(`${this.palette.dim('provider')} searxng (${searxng}) · ${healthy ? this.palette.green('healthy') : this.palette.yellow('unavailable')} ${detail} ${Date.now() - started}ms\n`)
       return
     }
-    const fallback = ['startpage', 'yahoo', 'bing', 'brave'].filter(candidate => candidate !== engine.toLowerCase()).map(candidate => candidate.slice(0, 1).toUpperCase() + candidate.slice(1)).join(' → ')
+    const fallback = ['google', 'brave', 'yahoo', 'startpage', 'bing'].filter(candidate => candidate !== engine.toLowerCase()).map(candidate => candidate.slice(0, 1).toUpperCase() + candidate.slice(1)).join(' → ')
     this.write([
       `${this.palette.dim('provider   ')} playwright headless Chromium · primary engine ${engine}`,
       `${this.palette.dim('fallbacks  ')} ${fallback}; Google is captcha-blocked on many shared IPs`,

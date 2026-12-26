@@ -8,15 +8,16 @@ Mice uses a keyless headless Playwright browser provider for `web_search`, plus 
 ## Default route
 
 ```text title="Fallback order"
-Brave → Startpage → Yahoo → Bing
+Google → Brave → Yahoo → Startpage → Bing
 ```
 
-- **Brave** is the default because its rendered results carry rich text such as live scores, dates, fixture lists, and tables, not only page descriptions.
-- **Startpage** and **Yahoo** are fallbacks; Yahoo renders live score cards and widgets well.
-- **Google** can be selected with `MICE_SEARCH_ENGINE=google`, but Google often shows a captcha to shared IPs; fallback still runs.
-- Brave may rate-limit repeated automated queries; fallback proceeds through the remaining engines.
+- **Google** is tried first because its result quality is strongest when it responds to headless Chromium, but shared IPs often receive an unusual-traffic challenge; the provider falls back automatically and skips a challenged engine for the rest of the process.
+- **Brave** is the next engine and renders rich text such as live scores, dates, fixture lists, and tables. Brave here is the search website rendered by headless Chromium — you do not need the Brave browser installed.
+- **Yahoo** and **Startpage** follow; Yahoo renders live score cards and widgets well, and **Bing** is the last fallback.
+- All keyless engines use the same headless Playwright Chromium runtime; if that browser is missing, `/browser install` downloads the matching build, or use `MICE_SEARXNG_URL` for a browserless HTTP JSON search endpoint.
 
 ```sh title="search.sh"
+MICE_SEARCH_ENGINE=google mice
 MICE_SEARCH_ENGINE=brave mice
 MICE_SEARCH_ENGINE=yahoo mice
 ```
