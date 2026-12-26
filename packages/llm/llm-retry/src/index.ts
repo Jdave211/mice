@@ -10,6 +10,7 @@ import type { Context, Events } from '@mice-ai/cordis'
 import z from '@mice-ai/schemastery'
 import { z as zod } from 'zod'
 import type { Agent, RequestErrorAction } from '@mice-ai/mice-agent'
+import { createUserMessage } from '@mice-ai/mice-llm'
 import type { LlmFailure, ResolvedRetryPolicy } from '@mice-ai/mice-llm'
 import type {} from '@mice-ai/mice-session-projection'
 import { brandString } from '@mice-ai/mice-brand'
@@ -42,6 +43,9 @@ export interface RetryInternals {
   /** Random sample in the inclusive zero-to-one range used for jitter. */
   random?: () => number
 }
+
+/** Corrective guidance for a model-visible invalid-tool-arguments retry. */
+const INVALID_TOOL_ARGUMENTS_NOTICE = 'Your previous response could not be used because a tool call had incomplete or invalid JSON arguments. Retry with complete valid JSON tool arguments. If you are writing a large file in one tool call, write a shorter initial file and extend it with edit calls instead.'
 
 type DownstreamOutcome =
   | { readonly type: 'decision'; readonly decision: RequestErrorAction }
@@ -184,6 +188,12 @@ export async function apply(ctx: Context, config: Config = {}, internals: RetryI
       }
     agent.session.append('llm/retry', eventData)
     if (!await cancellableDelay(delayMs, fusedSignal)) return
+    if (failure.code === 'INVALID_TOOL_ARGUMENTS' && retry === 1) {
+      agent.session.append('user/message', createUserMessage({
+        content: [{ type: 'text', text: INVALID_TOOL_ARGUMENTS_NOTICE }],
+        source: { kind: 'llm-retry', form: 'notice', summary: 'invalid tool arguments retry guidance' },
+      }), { surfaceOp: 'append' })
+    }
     agent.session.append('llm/retry-started', { retryId, turn, step, retry })
     return { kind: 'retry' }
   }

@@ -699,6 +699,20 @@ describe('OllamaAdapter', () => {
 
     handler = (url, _body, res) => {
       if (url.pathname === '/api/show') { res.writeHead(200, { 'content-type': 'application/json' }); res.end('{}'); return }
+      res.writeHead(500, { 'content-type': 'application/json' })
+      res.end(JSON.stringify({ error: 'llama-server returned invalid tool call arguments for "write": unexpected end of JSON input' }))
+    }
+    await expect(drain({})).rejects.toMatchObject({ code: 'INVALID_TOOL_ARGUMENTS', message: expect.stringContaining('invalid tool call arguments for "write"') })
+
+    handler = (url, _body, res) => {
+      if (url.pathname === '/api/show') { res.writeHead(200, { 'content-type': 'application/json' }); res.end('{}'); return }
+      res.writeHead(200, { 'content-type': 'application/x-ndjson' })
+      res.end(streamBody([{ error: 'llama-server returned invalid tool call arguments for "write": unexpected end of JSON input' }]))
+    }
+    await expect(drain({})).rejects.toMatchObject({ code: 'INVALID_TOOL_ARGUMENTS' })
+
+    handler = (url, _body, res) => {
+      if (url.pathname === '/api/show') { res.writeHead(200, { 'content-type': 'application/json' }); res.end('{}'); return }
       res.writeHead(200, { 'content-type': 'application/x-ndjson' })
       res.end('{bad json}\n')
     }

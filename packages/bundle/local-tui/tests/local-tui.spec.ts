@@ -96,6 +96,7 @@ describe('local-tui bundle', () => {
       expect(byId.get('agent-loop')?.config).toMatchObject({ maxParallelToolCalls: 1 })
       expect(byId.get('agent-default-model')?.config).toMatchObject({ provider: 'local' })
       expect(byId.get('llm-ollama')?.name).toBe('@mice-ai/mice-llm-ollama')
+      expect(byId.get('llm-ollama')?.config).toMatchObject({ maxTokens: 4096 })
     } finally {
       rmSync(home, { recursive: true, force: true })
     }

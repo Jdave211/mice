@@ -16,15 +16,15 @@
   config:
     catalogDescriptionMaxLength: 50
 
-# Keep 2048 output tokens for local replies; reserving 4096 under a 16k window
-# leaves too little room for conversation before compaction.
+# Give file writes and long replies 4096 output tokens; under a 16k window the
+# remaining message budget still triggers compaction at 85% pressure.
 - id: llm-ollama
   config:
     provider: local
     baseURL: !!js process.env.MICE_OLLAMA_URL ?? process.env.MICE_LOCAL_BASE_URL ?? 'http://127.0.0.1:11434'
     autoStart: !!js (process.env.MICE_OLLAMA_AUTOSTART ?? '1').toLowerCase() !== '0'
     contextWindow: !!js Number(process.env.MICE_CONTEXT_WINDOW ?? 32768)
-    maxTokens: 2048
+    maxTokens: 4096
     maxToolCallsPerStep: 1
     keepAlive: !!js process.env.MICE_OLLAMA_KEEP_ALIVE ?? '15m'
 

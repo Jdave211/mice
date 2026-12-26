@@ -3,6 +3,13 @@ import type { RetryId } from './brand.ts'
 
 export type { RetryId }
 
+declare module '@mice-ai/mice-llm' {
+  interface MessageSourceMap {
+    /** Model-visible corrective notice written before retrying invalid tool-call arguments. */
+    'llm-retry': { kind: 'llm-retry'; form: 'notice'; summary: string }
+  }
+}
+
 declare module '@mice-ai/mice-session/types' {
   interface SessionEventMap {
     /** Durable, non-surface record of one provider-routed retry scheduled after a failed request attempt. */

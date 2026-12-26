@@ -92,8 +92,14 @@ interface OllamaChatChunk {
   error?: unknown
 }
 
+/** Whether Ollama's server rejected model-generated tool-call JSON. */
+function isInvalidToolArgumentsMessage(message: string): boolean {
+  return /invalid tool call arguments|tool call arguments.*(?:invalid|unexpected end of json)/iu.test(message)
+}
+
 /** Classify an Ollama failure into a provider-neutral failure code. */
 function classifyError(message: string, status?: number): BuiltinLlmFailureCode {
+  if (isInvalidToolArgumentsMessage(message)) return 'INVALID_TOOL_ARGUMENTS'
   if (isContextWindowExceededError(message)) return CONTEXT_WINDOW_EXCEEDED_CODE
   if (status === 401 || status === 403) return 'AUTH'
   if (status === 404 || /model.*(?:not found|does not exist)|pull model/i.test(message)) return 'UNKNOWN_MODEL'
@@ -114,7 +120,8 @@ function toLlmError(error: unknown, model: string): LlmError {
   return new LlmError(`Ollama (${model}): ${message}`, classifyError(message), { cause: error })
 }
 
-function errorCodeForStatus(status: number): BuiltinLlmFailureCode | `HTTP_${number}` {
+function errorCodeForStatus(status: number, message = ''): BuiltinLlmFailureCode | `HTTP_${number}` {
+  if (isInvalidToolArgumentsMessage(message)) return 'INVALID_TOOL_ARGUMENTS'
   if (status === 401 || status === 403) return 'AUTH'
   if (status === 404) return 'UNKNOWN_MODEL'
   if (status === 429) return 'RATE_LIMIT'
@@ -531,7 +538,7 @@ export class OllamaAdapter extends LlmAdapter {
     if (!response.ok) {
       const payload = await response.json().catch(() => undefined) as { error?: unknown } | undefined
       const message = typeof payload?.error === 'string' ? payload.error : `Ollama request failed with HTTP ${response.status}`
-      throw new LlmError(`Ollama (${options.model}): ${message}`, errorCodeForStatus(response.status), { cause: response.status })
+      throw new LlmError(`Ollama (${options.model}): ${message}`, errorCodeForStatus(response.status, message), { cause: response.status })
     }
     if (response.body === null) {
       throw new LlmError(`Ollama (${options.model}) returned an empty response stream`, 'STREAM_CLOSED')
