@@ -6,17 +6,18 @@ describe('deriveModelProfile', () => {
     const show = { capabilities: ['completion', 'tools', 'vision', 'thinking'], model_info: { 'qwen3.context_length': 262144 }, details: { parameter_size: '9B' } }
     const profile = deriveModelProfile('mimo-v2.6:9b', show, { ramGB: 16 })
     expect(profile).toMatchObject({
-      sizeTier: 'small', category: 'agentic', contextBudget: 16384, toolCallMode: 'native-template',
+      sizeTier: 'small', category: 'agentic', contextBudget: 32768, toolCallMode: 'native-template',
       maxToolCallsPerStep: 1, think: false, deniedTools: [],
     })
     expect(profile.imageMaxDimension).toBe(1024)
   })
 
 
-  it('allows a 32k context budget for a 4-5B model on a 16 GB host', () => {
+  it('allows a 32k context budget for models up to 10B on a 16 GB host', () => {
     const show = { capabilities: ['completion', 'tools', 'vision', 'thinking'], model_info: { 'qwen3_5.context_length': 262144 }, details: { parameter_size: '4.5B' } }
     const profile = deriveModelProfile('qwen3.5:4b', show, { ramGB: 16 })
     expect(profile.contextBudget).toBe(32768)
+    expect(deriveModelProfile('mid:11b', { capabilities: ['tools'], details: { parameter_size: '11B' } }, { ramGB: 16 }).contextBudget).toBe(16384)
   })
 
   it('restricts tiny text-only tool-caller/extractor models', () => {

@@ -10,7 +10,8 @@ import { totalmem } from 'node:os'
 import type { Context } from '@mice-ai/cordis'
 import z from '@mice-ai/schemastery'
 import type {} from '@mice-ai/mice-attachment'
-import type {} from '@mice-ai/mice-llm'
+import { resolveRetryPolicy, RetryPolicySchema } from '@mice-ai/mice-llm'
+import type { RetryPolicyConfig } from '@mice-ai/mice-llm'
 import type {} from '@mice-ai/mice-tools'
 import type {} from '@mice-ai/mice-agent'
 import { OllamaAdapter } from './adapter.ts'
@@ -114,6 +115,8 @@ export interface Config {
   maxToolCallsPerStep?: number
   /** Ollama keep_alive duration sent with chat requests. Defaults to `15m`. */
   keepAlive?: string
+  /** Provider-owned model-request retry policy; omission uses normal mode with five retries. */
+  retryPolicy?: RetryPolicyConfig
 }
 
 export const Config: z<Config> = z.object({
@@ -126,6 +129,7 @@ export const Config: z<Config> = z.object({
   autoInstall: z.boolean(),
   maxToolCallsPerStep: z.number().default(1),
   keepAlive: z.string().default('15m'),
+  retryPolicy: RetryPolicySchema,
 })
 
 function resolveBaseURL(configBaseURL: string | undefined): string {
@@ -154,12 +158,14 @@ export function apply(ctx: Context, config: Config): void {
   }
   const keepAlive = config.keepAlive ?? '15m'
   if (keepAlive.trim() === '') throw new Error('llm-ollama: keepAlive must not be blank')
+  const retryPolicy = resolveRetryPolicy(config.retryPolicy, 'llm-ollama: retryPolicy')
   const attachments = ctx.get('attachments')
   const adapter = new OllamaAdapter({
     provider,
     baseURL: resolveBaseURL(config.baseURL),
     contextWindow,
     maxTokens,
+    retryPolicy,
     ...(config.think === undefined ? {} : { think: config.think }),
     ...(config.autoStart === undefined ? {} : { autoStart: config.autoStart }),
     ...(config.autoInstall === undefined ? {} : { autoInstall: config.autoInstall }),

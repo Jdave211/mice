@@ -4,9 +4,9 @@ import type { AddressInfo } from 'node:net'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { OllamaAdapter, OllamaClient, normalizeOllamaBaseURL, pickInstalledModel, readLocalModelSelection, writeLocalModelSelection } from '@mice-ai/mice-llm-ollama'
+import { Config as OllamaConfig, OllamaAdapter, OllamaClient, normalizeOllamaBaseURL, pickInstalledModel, readLocalModelSelection, writeLocalModelSelection } from '@mice-ai/mice-llm-ollama'
 import { OllamaRequestError } from '../src/client.ts'
-import { ReasoningEffortId } from '@mice-ai/mice-llm'
+import { ReasoningEffortId, resolveRetryPolicy } from '@mice-ai/mice-llm'
 
 let server: Server
 let base: string
@@ -172,6 +172,21 @@ describe('OllamaAdapter', () => {
     return new OllamaAdapter({ provider: 'local', baseURL: base, contextWindow: 32768, maxTokens: 4096, ...options })
   }
 
+  it('parses a provider retry policy in the plugin config and resolves its defaults', () => {
+    const parsed = OllamaConfig({ retryPolicy: { mode: 'normal', maxRetries: 1 } })
+    expect(parsed.retryPolicy).toMatchObject({
+      mode: 'normal',
+      maxRetries: 1,
+      backoff: { initialDelayMs: 500, maxDelayMs: 10_000, jitterRatio: 0.1 },
+    })
+  })
+
+  it('exposes a configured provider retry policy and defaults to the shared one when omitted', () => {
+    const policy = resolveRetryPolicy({ mode: 'normal', maxRetries: 1 }, 'test retryPolicy')
+    expect(adapter({ retryPolicy: policy }).providerRetryPolicy('local')).toBe(policy)
+    expect(adapter().providerRetryPolicy('local')).toBeUndefined()
+  })
+
   it('discovers installed models and resolves model metadata', async () => {
     handler = (url, _body, res) => {
       res.writeHead(200, { 'content-type': 'application/json' })
@@ -189,8 +204,8 @@ describe('OllamaAdapter', () => {
       { provider: 'local', id: 'qwen3.5:9b', name: 'qwen3.5:9b', description: '9B · Q4_K_M', inputModalities: ['text', 'image'] },
     ])
     expect(await a.resolveModel('local', 'qwen3.5:9b')).toEqual({
-      provider: 'local', id: 'qwen3.5:9b', name: 'qwen3.5:9b', description: expect.stringContaining('ctx 16384'), inputModalities: ['text'],
-      context: { contextWindow: 16384 }, defaultMaxTokens: 4096,
+      provider: 'local', id: 'qwen3.5:9b', name: 'qwen3.5:9b', description: expect.stringContaining('ctx 32768'), inputModalities: ['text'],
+      context: { contextWindow: 32768 }, defaultMaxTokens: 4096,
     })
 
     handler = (_url, _body, res) => {

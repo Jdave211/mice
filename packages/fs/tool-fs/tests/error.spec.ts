@@ -31,8 +31,16 @@ describe('remediateFsError', () => {
     expect(remedied.map(error => error.cause)).toEqual(sources)
   })
 
+  it('appends exact-copy guidance to FS_EDIT_NOT_FOUND while preserving the code and cause', () => {
+    const original = new FsError('old_string was not found in "x"', 'FS_EDIT_NOT_FOUND')
+    const remedied = remediateFsError(original, 'x')
+    expect(remedied.message).toBe('old_string was not found in "x" — re-read the file and copy the exact text, including whitespace')
+    expect(remedied.code).toBe('FS_EDIT_NOT_FOUND')
+    expect(remedied.cause).toBe(original)
+  })
+
   it('leaves other FsError codes untouched', () => {
-    const original = new FsError('no match anywhere', 'FS_EDIT_NOT_FOUND')
+    const original = new FsError('cannot patch "x": hunk does not match', 'FS_PATCH_MISMATCH')
     expect(remediateFsError(original, 'x')).toBe(original)
   })
 

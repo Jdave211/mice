@@ -16,8 +16,9 @@
   config:
     catalogDescriptionMaxLength: 50
 
-# Give file writes and long replies 4096 output tokens; under a 16k window the
-# remaining message budget still triggers compaction at 85% pressure.
+# Give file writes and long replies 4096 output tokens; under a 32k window for
+# models up to 10B on 16 GB (or 16k on constrained hosts), the remaining
+# message budget still triggers compaction at 85% pressure.
 - id: llm-ollama
   config:
     provider: local
@@ -27,8 +28,13 @@
     maxTokens: 4096
     maxToolCallsPerStep: 1
     keepAlive: !!js process.env.MICE_OLLAMA_KEEP_ALIVE ?? '15m'
+    # One corrective retry for malformed or truncated model output; fail fast
+    # instead of repeating a multi-minute local generation five times.
+    retryPolicy:
+      mode: normal
+      maxRetries: 1
 
-# Small local models need room in the 16k window for conversation: compact late,
+# Small local models need conversation room in a 16k-32k window: compact late,
 # retain a short tail, cap summaries, and avoid retrying failed summaries.
 - id: compaction-basic
   config:
@@ -38,11 +44,13 @@
     maxTokens: 512
     compactionRetries: 0
     auto: true
+# Keep ordinary file reads (up to 8,000 characters) intact in context; only
+# prune larger tool outputs, and retain 5,000 leading plus 1,500 trailing chars.
 - id: tool-result-pruner
   config:
-    thresholdChars: 1800
-    headChars: 800
-    tailChars: 200
+    thresholdChars: 8000
+    headChars: 5000
+    tailChars: 1500
 
 # Keep one bounded web_fetch output inline so the model can read the rendered
 # page directly instead of spilling it and re-reading the spill file.

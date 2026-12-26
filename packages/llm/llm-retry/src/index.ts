@@ -45,7 +45,7 @@ export interface RetryInternals {
 }
 
 /** Corrective guidance for a model-visible invalid-tool-arguments retry. */
-const INVALID_TOOL_ARGUMENTS_NOTICE = 'Your previous response could not be used because a tool call had incomplete or invalid JSON arguments. Retry with complete valid JSON tool arguments. If you are writing a large file in one tool call, write a shorter initial file and extend it with edit calls instead.'
+const INVALID_TOOL_ARGUMENTS_NOTICE = 'Your previous response could not be used because a tool call had incomplete or invalid JSON arguments. Retry with complete valid JSON tool arguments. For a long file or document, do not write the whole file in one call: write a shorter initial file with the first section, then extend it with edit calls using the final lines as old_string and those lines plus the next section as new_string.'
 
 type DownstreamOutcome =
   | { readonly type: 'decision'; readonly decision: RequestErrorAction }

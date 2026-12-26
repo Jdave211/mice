@@ -85,6 +85,15 @@ describe('model guidance for connectors and Office tools', () => {
     for (const seed of HARNESS_MEMORY_SEEDS) expect(seed.text.length).toBeLessThanOrEqual(460)
   })
 
+  it('keeps the always-present harness guidance compact for local context windows', () => {
+    const total = harnessSelfGuidance().length
+      + smallModelPlaybookGuidance().length
+      + automationGuidance().length
+      + connectorUsageGuidance([]).length
+      + officeUsageGuidance().length
+    expect(total).toBeLessThanOrEqual(6000)
+  })
+
   it('provides a compact small-model coding playbook for orientation, reproduction, feedback, and verification', () => {
     expect(SMALL_MODEL_PLAYBOOK_SECTION).toBe('harness:small-model-playbook')
     const playbook = smallModelPlaybookGuidance()

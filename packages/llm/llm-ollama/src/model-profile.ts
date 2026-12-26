@@ -85,7 +85,7 @@ function categoryOf(model: string, tier: ModelSizeTier, capabilities: readonly s
 function ramContextBudget(ramGB: number, tier: ModelSizeTier, parameterBillions: number | undefined): number {
   let base = 131072
   if (ramGB <= 8) base = 8192
-  else if (ramGB <= 16) base = parameterBillions !== undefined && parameterBillions <= 5 ? 32768 : 16384
+  else if (ramGB <= 16) base = parameterBillions !== undefined && parameterBillions <= 10 ? 32768 : 16384
   else if (ramGB <= 24) base = 32768
   else if (ramGB <= 32) base = 49152
   else if (ramGB <= 64) base = 65536

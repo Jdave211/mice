@@ -27,6 +27,7 @@ import type {
   LlmProviderInfo,
   LlmResolvedModelInfo,
   PreparedAdapterCall,
+  ResolvedRetryPolicy,
   RequestMessage,
   StreamChunk,
   TokenUsage,
@@ -61,6 +62,8 @@ export interface OllamaAdapterOptions {
   autoStart?: boolean
   /** Automatically install Ollama when its executable is missing; defaults `MICE_OLLAMA_AUTOINSTALL` or true. */
   autoInstall?: boolean
+  /** Provider-owned model-request retry policy; omission uses the normal default policy. */
+  retryPolicy?: ResolvedRetryPolicy
 }
 
 interface OllamaToolCall {
@@ -381,6 +384,10 @@ export class OllamaAdapter extends LlmAdapter {
 
   override providerInfo(provider: string): LlmProviderInfo {
     return { id: provider, name: 'Ollama (local)' }
+  }
+
+  override providerRetryPolicy(_provider: string): ResolvedRetryPolicy | undefined {
+    return this.options.retryPolicy
   }
 
   override async listModels(provider: string): Promise<readonly LlmModelInfo[]> {

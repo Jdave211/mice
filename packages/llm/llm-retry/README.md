@@ -55,7 +55,7 @@ Each scheduled retry is durable before its wait: the plugin appends a non-surfac
 
 ### Failures and recovery
 
-A failure before any final adapter is selected has no provider policy and delegates downstream unchanged. In normal mode, a failure code outside the eligible set, or an exhausted budget, delegates; in always mode, an over-cap provider delay uses the configured local backoff so the policy cannot terminate on that instruction. For `INVALID_TOOL_ARGUMENTS`, the first retry appends one logged user notice explaining that the previous tool-call arguments were incomplete or invalid and advising smaller initial writes extended with edit calls; later retries reuse that notice. No retry event, delay, provider error, or failed partial output reaches the model or derived messages.
+A failure before any final adapter is selected has no provider policy and delegates downstream unchanged. In normal mode, a failure code outside the eligible set, or an exhausted budget, delegates; in always mode, an over-cap provider delay uses the configured local backoff so the policy cannot terminate on that instruction. For `INVALID_TOOL_ARGUMENTS`, the first retry appends one logged user notice explaining that the previous tool-call arguments were incomplete or invalid and advising a shorter initial file holding the first section with later sections appended by edit calls whose final lines serve as `old_string`; later retries reuse that notice. No retry event, delay, provider error, or failed partial output reaches the model or derived messages.
 
 -----
 
@@ -113,7 +113,7 @@ Read these pages when the package-level contract is not enough. They move from t
 
 #### What the model sees
 
-A retried step reconstructs the same explicit provider/model request from durable surface history, except that the first retry after `INVALID_TOOL_ARGUMENTS` appends one logged `llm-retry` user notice advising complete valid JSON arguments and smaller initial writes extended with edit calls. Retry events, delays, provider errors, and failed partial output otherwise stay model-invisible; failed chunks never enter derived messages.
+A retried step reconstructs the same explicit provider/model request from durable surface history, except that the first retry after `INVALID_TOOL_ARGUMENTS` appends one logged `llm-retry` user notice advising complete valid JSON arguments, a shorter initial file holding the first section, and later sections appended by edit calls whose final lines serve as `old_string`. Retry events, delays, provider errors, and failed partial output otherwise stay model-invisible; failed chunks never enter derived messages.
 
 #### Token effect
 

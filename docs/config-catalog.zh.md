@@ -2750,7 +2750,8 @@ export interface Config {
 ## `@mice-ai/mice-llm-ollama`
 
 - `inject`: `llm`
-- `source`: [`packages/llm/llm-ollama/src/index.ts:98`](../packages/llm/llm-ollama/src/index.ts)
+- `refs`: [`RetryPolicyConfig`](../packages/llm/llm/src/index.ts)
+- `source`: [`packages/llm/llm-ollama/src/index.ts:99`](../packages/llm/llm-ollama/src/index.ts)
 
 ```ts config-catalog
 /** Plugin config; every field is optional. */
@@ -2773,6 +2774,8 @@ export interface Config {
   maxToolCallsPerStep?: number
   /** Ollama keep_alive duration sent with chat requests. Defaults to `15m`. */
   keepAlive?: string
+  /** Provider-owned model-request retry policy; omission uses normal mode with five retries. */
+  retryPolicy?: RetryPolicyConfig
 }
 ```
 <!-- END GENERATED config-catalog:@mice-ai/mice-llm-ollama -->
@@ -3214,7 +3217,7 @@ export interface ReplayModelConfig {
 ## `@mice-ai/mice-llm-retry`
 
 - `inject`: `agents` · `sessionProjections`
-- `source`: [`packages/llm/llm-retry/src/index.ts:26`](../packages/llm/llm-retry/src/index.ts)
+- `source`: [`packages/llm/llm-retry/src/index.ts:27`](../packages/llm/llm-retry/src/index.ts)
 
 ```ts config-catalog
 /** This policy executor has no config; providers own `retryPolicy`. */
@@ -3247,7 +3250,7 @@ export interface Config {
 ## `@mice-ai/mice-local-tui`
 
 - `inject`: `agentDefaultModel` · `agents` · `sessions` · `llm`
-- `source`: [`packages/bundle/local-tui/src/index.ts:135`](../packages/bundle/local-tui/src/index.ts)
+- `source`: [`packages/bundle/local-tui/src/index.ts:138`](../packages/bundle/local-tui/src/index.ts)
 
 ```ts config-catalog
 /** Plugin config resolved from the TUI startup service. */
@@ -6347,7 +6350,7 @@ export interface Config {
 ```ts config-catalog
 /** Plugin config for the browser search provider. */
 export interface Config {
-  /** Search engine to render: startpage, yahoo, google, brave, or bing; defaults to brave. */
+  /** Search engine to render first: google, brave, yahoo, startpage, or bing; defaults to google. */
   engine?: SearchEngine
   /** Per-search timeout in milliseconds; defaults to 20000. */
   timeoutMs?: number
