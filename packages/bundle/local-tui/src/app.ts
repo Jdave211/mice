@@ -121,6 +121,16 @@ export interface PluginBundleRow {
   readonly installed: boolean
   /** Whether the installation ships it as an optional bundle. */
   readonly optional: boolean
+  /** Whether Mice maintains this shipped optional or official catalog bundle. */
+  readonly official?: boolean | undefined
+  /** Where readable bundle files live, or `missing` for on-demand official catalog entries. */
+  readonly availability?: 'installation' | 'profile' | 'missing' | undefined
+  /** Exact install spec and version offered for an on-demand official bundle. */
+  readonly installTarget?: { readonly spec: string; readonly version: string } | undefined
+  /** Whether default GUI lists include this bundle; unsupported platforms set false. */
+  readonly listedByDefault?: boolean | undefined
+  /** Visibility error preventing installation or loading. */
+  readonly error?: { readonly code: string; readonly diagnostic?: string | undefined } | undefined
   /** One-line package description when present. */
   readonly description?: string | undefined
 }
@@ -2543,13 +2553,25 @@ export class TuiApp {
     }
     if (action === '' || action === 'list') {
       const bundles = await control.listBundles()
-      const shown = bundles.filter(bundle => bundle.installed || bundle.enabled)
+      const shown = bundles.filter(bundle => bundle.installed || bundle.enabled || bundle.availability === 'installation')
+      const available = bundles.filter(bundle => !bundle.installed && !bundle.enabled
+        && bundle.availability === 'missing' && bundle.installTarget !== undefined
+        && bundle.listedByDefault !== false && bundle.error === undefined)
       this.write(`${this.palette.bold(`Plugins (${shown.length})`)} ${this.palette.dim('· add|remove · enable|disable <bundle> · rows · toggle <row> · mcp <config>')}\n`)
       for (const bundle of shown) {
         const mark = bundle.enabled ? this.palette.green('[x]') : this.palette.dim('[ ]')
         const version = bundle.version === undefined ? '' : ` ${this.palette.dim(bundle.version)}`
         const description = bundle.description === undefined ? '' : `  ${this.palette.dim(compactText(bundle.description, 80))}`
         this.write(`  ${mark} ${bundle.name}${version}${description}\n`)
+      }
+      if (available.length > 0) {
+        this.write(`\n${this.palette.bold(`Available official bundles (${available.length})`)} ${this.palette.dim('· install with /plugin add <name>')}\n`)
+        for (const bundle of available) {
+          const target = bundle.installTarget
+          const version = target === undefined ? '' : ` ${this.palette.dim(target.version)}`
+          const description = bundle.description === undefined ? '' : `  ${this.palette.dim(compactText(bundle.description, 80))}`
+          this.write(`  ${this.palette.cyan(bundle.name)}${version}${description}\n`)
+        }
       }
       return
     }
@@ -2597,8 +2619,11 @@ export class TuiApp {
         this.write(`${this.palette.yellow('usage:')} /plugin add <package-or-path>\n`)
         return
       }
-      this.write(`${this.palette.dim(`Installing ${rest}…`)}\n`)
-      const result = await control.installBundle(rest)
+      const offered = (await control.listBundles()).find(bundle => bundle.name === rest
+        && bundle.availability === 'missing' && bundle.installTarget !== undefined)
+      const spec = offered?.installTarget?.spec ?? rest
+      this.write(`${this.palette.dim(`Installing ${spec}…`)}\n`)
+      const result = await control.installBundle(spec)
       this.writeResult('plugin', result)
       return
     }

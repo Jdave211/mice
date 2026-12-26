@@ -61,6 +61,9 @@ Informational or analysis prompts are classified as read-only for the turn: writ
 | `add_mcp_server` | pasted config / command / URL | Registers an MCP server plugin row |
 | `browser_navigate` | `url` | Playwright browser (on by default; headless Chromium starts on first use) |
 | `browser_snapshot` | — | Visible text and numbered refs |
-| `browser_click` | `ref` | Click a snapshot ref |
-| `browser_type` | `ref`, `text` | Type into a snapshot ref |
-| `browser_screenshot` | optional path | Capture a screenshot |
+| `browser_click` | `ref` | Click a snapshot ref; overlay hints suggest Escape or a fresh snapshot |
+| `browser_type` | `ref`, `text`, optional `submit` | Fill a snapshot ref, optionally pressing Enter |
+| `browser_press_key` | `key` | Press a key or chord such as Escape, Enter, Tab, ArrowDown, PageDown, or Control+A |
+| `browser_scroll` | `direction`, optional `amount` | Scroll up/down/top/bottom (default 600px; 1-20000px) |
+| `browser_back` | — | Go back one page in browser history |
+| `browser_screenshot` | optional `fullPage` | Capture the viewport or full scrollable page |

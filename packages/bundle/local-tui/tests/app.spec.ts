@@ -1245,9 +1245,15 @@ describe('TuiApp', () => {
     const bundles = [
       { name: '@mice-ai/mice-local', version: '0.2.0', enabled: true, installed: true, optional: false, description: 'Local profile' },
       { name: '@mice-ai/mice-extra', version: '1.0.0', enabled: false, installed: false, optional: true },
+      { name: '@mice-ai/mice-shipped', version: '0.2.0', enabled: false, installed: false, optional: true, availability: 'installation' as const, description: 'Shipped optional' },
+      { name: '@mice-ai/mice-on-demand', enabled: false, installed: false, optional: false, official: true, availability: 'missing' as const, installTarget: { spec: '@mice-ai/mice-on-demand@0.2.3', version: '0.2.3' }, description: 'Official catalog bundle' },
     ]
     const installBundle = vi.fn(async (spec: string) => ({
-      changed: true, application: 'restart-required', bundle: spec, target: spec, version: '1.2.3',
+      changed: true,
+      application: 'restart-required',
+      bundle: spec === '@mice-ai/mice-on-demand@0.2.3' ? '@mice-ai/mice-on-demand' : spec,
+      target: spec,
+      version: '1.2.3',
     }))
     const removeBundle = vi.fn(async (name: string) => ({
       changed: false, application: 'overridden', target: name, error: { code: 'not-removable', diagnostic: 'built in' },
@@ -1274,8 +1280,11 @@ describe('TuiApp', () => {
     const h = await harness({ plugins })
     const plain = (): string => h.text().replace(/\x1b\[[0-9;?]*[A-Za-z]/gu, '')
     h.input.type('/plugin')
-    await vi.waitFor(() => { expect(plain()).toContain('Plugins (1)') })
+    await vi.waitFor(() => { expect(plain()).toContain('Plugins (2)') })
     expect(plain()).toContain('[x] @mice-ai/mice-local 0.2.0  Local profile')
+    expect(plain()).toContain('[ ] @mice-ai/mice-shipped 0.2.0  Shipped optional')
+    expect(plain()).toContain('Available official bundles (1)')
+    expect(plain()).toContain('@mice-ai/mice-on-demand 0.2.3  Official catalog bundle')
     h.input.type('/plugin rows subagent')
     await vi.waitFor(() => { expect(plain()).toContain('Plugin rows (1)') })
     expect(plain()).toContain('[ ] tool-subagent  @mice-ai/mice-tool-subagent')
@@ -1294,6 +1303,10 @@ describe('TuiApp', () => {
     await vi.waitFor(() => { expect(plain()).toContain('✓ plugin @scope/extra@1.2.3 (restart-required)') })
     expect(plain()).toContain('restart Mice to load this change')
     expect(installBundle).toHaveBeenCalledWith('@scope/extra')
+    h.input.type('/plugin add @mice-ai/mice-on-demand')
+    await vi.waitFor(() => { expect(plain()).toContain('✓ plugin @mice-ai/mice-on-demand@1.2.3 (restart-required)') })
+    expect(plain()).toContain('Installing @mice-ai/mice-on-demand@0.2.3…')
+    expect(installBundle).toHaveBeenCalledWith('@mice-ai/mice-on-demand@0.2.3')
     h.input.type('/plugin remove @mice-ai/mice-core')
     await vi.waitFor(() => { expect(plain()).toContain('✗ plugin not-removable: built in') })
     expect(plain()).toContain('pending build scripts: esbuild')

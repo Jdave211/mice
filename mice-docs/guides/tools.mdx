@@ -29,7 +29,7 @@ Tools are exposed through the scoped tool registry. The visible list depends on 
 | `serve_http` | Start, list, or stop a persistent localhost static server |
 | `memory_search`, `memory_save`, `memory_forget` | Hybrid durable memory operations |
 | `add_mcp_server` | Register a pasted MCP server configuration as a plugin row |
-| `browser_navigate`, `browser_snapshot`, `browser_click`, `browser_type`, `browser_screenshot` | Opt-in Playwright browser tools |
+| `browser_navigate`, `browser_snapshot`, `browser_click`, `browser_type`, `browser_press_key`, `browser_scroll`, `browser_back`, `browser_screenshot` | Opt-in Playwright browser tools (default on; Escape key press dismisses modal overlays and `fullPage` captures long pages) |
 | `job_output`, `job_kill` | Read or stop managed background bash jobs |
 
 ## Tool arguments

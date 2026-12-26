@@ -30,7 +30,7 @@ export type SubagentRole = (typeof SUBAGENT_ROLES)[number]
 const ROLE_STATIC_TOOLS = [
   'read', 'read_image', 'write', 'edit', 'glob', 'grep', 'bash', 'project_search', 'repo_map',
   'web_search', 'web_fetch',
-  'browser_navigate', 'browser_snapshot', 'browser_click', 'browser_type', 'browser_screenshot',
+  'browser_navigate', 'browser_snapshot', 'browser_click', 'browser_type', 'browser_press_key', 'browser_scroll', 'browser_back', 'browser_screenshot',
   'memory_search', 'memory_save', 'memory_forget', 'todo_write', 'subagents',
   'schedule_create', 'schedule_list', 'schedule_view', 'schedule_edit',
   'convert_document', 'read_document', 'skill', 'document_render', 'document_convert', 'document_recalculate',
@@ -54,7 +54,7 @@ export const ROLE_PROFILES: Record<SubagentRole, RoleProfile> = {
     outputContract: 'Return the direct outcome, concrete evidence or file paths, and any verification/limitations. For visual work name the rendered pages/screenshots inspected; state unverified limits instead of claiming fidelity. Do not wander outside the assigned task.',
     allowedTools: [
       'read', 'read_image', 'glob', 'grep', 'write', 'edit', 'bash', 'project_search', 'repo_map',
-      'web_search', 'web_fetch', 'browser_navigate', 'browser_snapshot', 'browser_click', 'browser_type', 'browser_screenshot',
+      'web_search', 'web_fetch', 'browser_navigate', 'browser_snapshot', 'browser_click', 'browser_type', 'browser_press_key', 'browser_scroll', 'browser_back', 'browser_screenshot',
       'memory_search', 'memory_save', 'memory_forget', 'todo_write',
       'read_document', 'convert_document', 'skill', 'document_render', 'document_convert', 'document_recalculate', 'serve_http',
     ],
@@ -64,7 +64,7 @@ export const ROLE_PROFILES: Record<SubagentRole, RoleProfile> = {
     outputContract: 'Findings first; each finding names file path(s), observed evidence, impact, and recommendation. State unknowns or blocked checks explicitly. For visual checks name the rendered pages/images inspected. Never edit files or claim visual fidelity or checks you did not verify.',
     allowedTools: [
       'read', 'read_image', 'glob', 'grep', 'project_search', 'repo_map', 'web_search', 'web_fetch',
-      'browser_navigate', 'browser_snapshot', 'browser_screenshot', 'memory_search', 'todo_write',
+      'browser_navigate', 'browser_snapshot', 'browser_press_key', 'browser_scroll', 'browser_back', 'browser_screenshot', 'memory_search', 'todo_write',
       'read_document', 'skill', 'document_render',
     ],
   },
@@ -73,7 +73,7 @@ export const ROLE_PROFILES: Record<SubagentRole, RoleProfile> = {
     outputContract: 'Concise synthesis with a Sources section; every external claim has a URL and publication/access date. Separate verified facts, conflicts, and uncertainty; never invent URLs or unsupported facts.',
     allowedTools: [
       'read', 'glob', 'grep', 'project_search', 'repo_map', 'web_search', 'web_fetch',
-      'browser_navigate', 'browser_snapshot', 'browser_click', 'browser_type', 'browser_screenshot',
+      'browser_navigate', 'browser_snapshot', 'browser_click', 'browser_type', 'browser_press_key', 'browser_scroll', 'browser_back', 'browser_screenshot',
       'memory_search', 'memory_save', 'todo_write',
       'read_document',
     ],
@@ -92,7 +92,7 @@ export const ROLE_PROFILES: Record<SubagentRole, RoleProfile> = {
     outputContract: 'Prioritized findings by severity (blocker/high/medium/low), each with file path/region, why it matters, and a concrete scenario or missing test. For visual reviews cite rendered pages/images inspected and never claim style fidelity without visual evidence. If no findings, state exactly what was checked.',
     allowedTools: [
       'read', 'read_image', 'glob', 'grep', 'project_search', 'repo_map', 'web_search', 'web_fetch',
-      'browser_navigate', 'browser_snapshot', 'browser_screenshot', 'memory_search', 'todo_write',
+      'browser_navigate', 'browser_snapshot', 'browser_press_key', 'browser_scroll', 'browser_back', 'browser_screenshot', 'memory_search', 'todo_write',
       'read_document', 'skill', 'document_render',
     ],
   },

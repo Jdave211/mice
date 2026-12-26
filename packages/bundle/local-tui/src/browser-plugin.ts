@@ -31,6 +31,9 @@ export interface BrowserControl {
   status(): Promise<string>
 }
 
+/** Supported page scroll directions for `browser_scroll`. */
+export type BrowserScrollDirection = 'up' | 'down' | 'top' | 'bottom'
+
 /** Browser tool surface backed by the shared interactive browser session. */
 export interface BrowserSession extends BrowserControl {
   /** Open a URL and return the formatted page snapshot. */
@@ -41,8 +44,14 @@ export interface BrowserSession extends BrowserControl {
   click(ref: string): Promise<string>
   /** Fill an interactive field by ref, optionally submitting, and return the page. */
   type(ref: string, text: string, submit: boolean): Promise<string>
+  /** Press one keyboard key or chord on the page and return the updated snapshot. */
+  pressKey(key: string): Promise<string>
+  /** Scroll the page and return the updated snapshot. */
+  scroll(direction: BrowserScrollDirection, amount?: number): Promise<string>
+  /** Go back one page in browser history and return the updated snapshot. */
+  back(): Promise<string>
   /** Capture a screenshot into the Harness home and return its path. */
-  screenshot(): Promise<string>
+  screenshot(fullPage?: boolean): Promise<string>
   /** Close browser resources. */
   close(): Promise<void>
 }
@@ -104,6 +113,31 @@ function normalizedRef(ref: string): string {
   const trimmed = ref.trim()
   if (!/^e\d+$/u.test(trimmed)) throw new ToolArgsError(['ref: expected an element ref like "e1" from browser_snapshot/browser_navigate'])
   return trimmed
+}
+
+const SCROLL_DIRECTIONS: readonly BrowserScrollDirection[] = ['up', 'down', 'top', 'bottom']
+
+function validateKey(raw: string): string {
+  const trimmed = raw.trim()
+  if (trimmed === '' || trimmed.length > 64 || !/^[A-Za-z0-9+_-]+$/u.test(trimmed)) {
+    throw new ToolArgsError(['key: expected a key name like Escape, Enter, Tab, ArrowDown, PageDown, or Control+A'])
+  }
+  return trimmed
+}
+
+function validateScrollDirection(raw: string): BrowserScrollDirection {
+  if (!(SCROLL_DIRECTIONS as readonly string[]).includes(raw)) {
+    throw new ToolArgsError([`direction: expected one of ${SCROLL_DIRECTIONS.join(', ')}`])
+  }
+  return raw as BrowserScrollDirection
+}
+
+function validateScrollAmount(raw: number | undefined): number {
+  if (raw === undefined) return 600
+  if (!Number.isInteger(raw) || raw < 1 || raw > 20_000) {
+    throw new ToolArgsError(['amount: expected an integer between 1 and 20000 pixels'])
+  }
+  return raw
 }
 
 function validateNavigateUrl(raw: string): string {
@@ -193,7 +227,7 @@ export function createBrowserSession(): BrowserSession {
         enabled = false
         throw error
       }
-      return `Playwright browser started (${headed ? 'headed' : 'headless'} Chromium). Use browser_navigate, browser_snapshot, browser_click, browser_type, and browser_screenshot; /browser off closes it.`
+      return `Playwright browser started (${headed ? 'headed' : 'headless'} Chromium). Use browser_navigate, browser_snapshot, browser_click, browser_type, browser_press_key, browser_scroll, browser_back, and browser_screenshot; /browser off closes it.`
     },
     async disable(): Promise<string> {
       const wasRunning = browser !== undefined
@@ -237,7 +271,11 @@ export function createBrowserSession(): BrowserSession {
         await active.waitForTimeout(250)
         await active.waitForLoadState('domcontentloaded', { timeout: 5_000 }).catch(() => undefined)
       } catch (error: unknown) {
-        throw new HarnessError(`browser click failed: ${error instanceof Error ? error.message : String(error)}`, 'BROWSER_ACTION_FAILED', { cause: error })
+        const message = error instanceof Error ? error.message : String(error)
+        const overlayHint = /intercepts pointer events|not visible|detached|subtree intercepts/iu.test(message)
+          ? ' The target may be covered by a modal or overlay; try browser_press_key with Escape, or take a fresh browser_snapshot.'
+          : ''
+        throw new HarnessError(`browser click failed: ${message}${overlayHint}`, 'BROWSER_ACTION_FAILED', { cause: error })
       }
       return formatSnapshot(await snapshotPage(active))
     },
@@ -255,12 +293,47 @@ export function createBrowserSession(): BrowserSession {
       }
       return formatSnapshot(await snapshotPage(active))
     },
-    async screenshot(): Promise<string> {
+    async pressKey(key: string): Promise<string> {
+      const normalized = validateKey(key)
+      const active = await ensurePage()
+      try {
+        await active.keyboard.press(normalized)
+        await active.waitForTimeout(250)
+        await active.waitForLoadState('domcontentloaded', { timeout: 5_000 }).catch(() => undefined)
+      } catch (error: unknown) {
+        throw new HarnessError(`browser key press failed: ${error instanceof Error ? error.message : String(error)}`, 'BROWSER_ACTION_FAILED', { cause: error })
+      }
+      return formatSnapshot(await snapshotPage(active))
+    },
+    async scroll(direction: BrowserScrollDirection, amount?: number): Promise<string> {
+      const resolvedDirection = validateScrollDirection(direction)
+      const pixels = validateScrollAmount(amount)
+      const active = await ensurePage()
+      try {
+        if (resolvedDirection === 'top') await active.evaluate(() => window.scrollTo(0, 0))
+        else if (resolvedDirection === 'bottom') await active.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+        else await active.mouse.wheel(0, resolvedDirection === 'down' ? pixels : -pixels)
+        await active.waitForTimeout(200)
+      } catch (error: unknown) {
+        throw new HarnessError(`browser scroll failed: ${error instanceof Error ? error.message : String(error)}`, 'BROWSER_ACTION_FAILED', { cause: error })
+      }
+      return formatSnapshot(await snapshotPage(active))
+    },
+    async back(): Promise<string> {
+      const active = await ensurePage()
+      try {
+        await active.goBack({ waitUntil: 'domcontentloaded', timeout: 30_000 })
+      } catch (error: unknown) {
+        throw new HarnessError(`browser back failed: ${error instanceof Error ? error.message : String(error)}`, 'BROWSER_NAVIGATION_FAILED', { cause: error })
+      }
+      return formatSnapshot(await snapshotPage(active))
+    },
+    async screenshot(fullPage = false): Promise<string> {
       const active = await ensurePage()
       const directory = miceHomePath('browser-screenshots')
       await mkdir(directory, { recursive: true })
       const path = `${directory}/shot-${Date.now()}.png`
-      await active.screenshot({ path, fullPage: false })
+      await active.screenshot({ path, fullPage })
       return `Saved browser screenshot to ${path}. Use read_image on this path if you need to inspect it visually.`
     },
     async close(): Promise<void> {
@@ -291,7 +364,7 @@ export function createBrowserTools(browserSession: BrowserSession): ToolDefiniti
       guidance: {
         section: 'tool:browser',
         order: 'TOOL_WEB_FETCH',
-        text: 'Use browser_navigate for JavaScript-rendered, interactive, or login-protected pages; browser tools are on by default and headless Chromium starts on first use (/browser off disables). After navigation use the returned [eN] refs with browser_click and browser_type; call browser_snapshot after manual page changes. Prefer web_search/web_fetch for simple static pages.',
+        text: 'Use browser_navigate for JavaScript-rendered, interactive, or login-protected pages; browser tools are on by default and headless Chromium starts on first use (/browser off disables). After navigation use the returned [eN] refs with browser_click and browser_type; call browser_snapshot after manual page changes. Use browser_press_key (for example Escape to dismiss a modal/overlay, Enter, Tab, or ArrowDown), browser_scroll for long pages, browser_back for history, and browser_screenshot with optional fullPage. Prefer web_search/web_fetch for simple static pages.',
         retirement: 'Browser tools are no longer available; use web_fetch or ask the user to restart the browser session.',
       },
       async execute(args) {
@@ -336,12 +409,49 @@ export function createBrowserTools(browserSession: BrowserSession): ToolDefiniti
       presentCall: args => ({ card: 'generic', title: `browser_type ${args.ref}`, rawInput: args.text }),
     }),
     defineTool({
-      name: 'browser_screenshot',
-      description: 'Capture the current Playwright page viewport to a PNG under the Harness home and return its path for read_image inspection.',
+      name: 'browser_press_key',
+      description: 'Press a keyboard key or chord on the current Playwright page (for example Escape to dismiss a modal or overlay, Enter, Tab, ArrowDown, PageDown, or Control+A), then return the updated page snapshot.',
+      parameters: {
+        key: { type: 'string', required: true, description: 'Key name or chord such as Escape, Enter, Tab, ArrowDown, PageDown, Space, Backspace, or Control+A.' },
+      },
+      output: BROWSER_TEXT_OUTPUT,
+      async execute(args) {
+        return browserSession.pressKey(args.key)
+      },
+      presentCall: args => ({ card: 'generic', title: `browser_press_key ${args.key}` }),
+    }),
+    defineTool({
+      name: 'browser_scroll',
+      description: 'Scroll the current Playwright page up, down, to the top, or to the bottom, then return the updated page snapshot.',
+      parameters: {
+        direction: { type: 'string', required: true, enum: [...SCROLL_DIRECTIONS], description: 'Scroll direction: up, down, top, or bottom.' },
+        amount: { type: 'integer', description: 'Pixels to scroll for up/down; defaults to 600, range 1-20000.' },
+      },
+      output: BROWSER_TEXT_OUTPUT,
+      async execute(args) {
+        return browserSession.scroll(args.direction, args.amount)
+      },
+      presentCall: args => ({ card: 'generic', title: `browser_scroll ${args.direction}` }),
+    }),
+    defineTool({
+      name: 'browser_back',
+      description: 'Go back to the previous page in the Playwright browser history and return the updated page snapshot.',
       parameters: {},
       output: BROWSER_TEXT_OUTPUT,
       async execute() {
-        return browserSession.screenshot()
+        return browserSession.back()
+      },
+      presentCall: () => ({ card: 'generic', title: 'browser_back' }),
+    }),
+    defineTool({
+      name: 'browser_screenshot',
+      description: 'Capture the current Playwright page viewport (or full scrollable page with fullPage) to a PNG under the Harness home and return its path for read_image inspection.',
+      parameters: {
+        fullPage: { type: 'boolean', description: 'Capture the full scrollable page instead of the viewport; defaults to false.' },
+      },
+      output: BROWSER_TEXT_OUTPUT,
+      async execute(args) {
+        return browserSession.screenshot(args.fullPage === true)
       },
       presentCall: () => ({ card: 'generic', title: 'browser_screenshot', kind: 'read' }),
     }),
