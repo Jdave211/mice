@@ -19,8 +19,18 @@ export interface HuggingFaceModelRef {
   readonly revision: string
   /** Requested GGUF path when the source was a direct file link. */
   readonly filePath?: string
+  /** Requested repository subfolder from a `/tree/<revision>/<folder>` link. */
+  readonly folder?: string
   /** Requested quantization tag from a `:quant` suffix or query parameter. */
   readonly quant?: string
+}
+
+/** Structured explanation for a string that is not a supported Hugging Face model link. */
+export interface HuggingFaceSourceFailure {
+  /** Failure class for CLI, TUI, and tool callers. */
+  readonly code: 'HF_INVALID_SOURCE' | 'HF_NOT_MODEL' | 'HF_UNSUPPORTED_LINK'
+  /** Actionable explanation naming the supported model-link forms. */
+  readonly message: string
 }
 
 /** One selectable GGUF model file or split-GGUF shard group. */
@@ -216,6 +226,23 @@ function parseRepoParts(owner: string, repo: string): { readonly repoId: string 
   return { repoId: `${normalizedOwner}/${normalizedRepo}` }
 }
 
+const HUGGING_FACE_HOST = /^(?:www\.)?(?:huggingface\.co|hf\.co)$/iu
+const NON_MODEL_ROUTES = new Set([
+  'account', 'billing', 'blog', 'collections', 'datasets', 'docs', 'enterprise', 'join', 'login', 'logout',
+  'models', 'new', 'notifications', 'organizations', 'papers', 'pricing', 'search', 'settings', 'spaces', 'tasks', 'terms',
+])
+
+/**
+ * Whether text looks like a remote URL or bare Hugging Face host path rather
+ * than a local model tag.
+ * @param raw - candidate model source or tag.
+ * @returns true for absolute URLs and `huggingface.co`/`hf.co` references.
+ */
+export function isLinkLikeSource(raw: string): boolean {
+  const trimmed = raw.trim()
+  return /^[a-z][a-z0-9+.-]*:\/\//iu.test(trimmed) || /^(?:www\.)?(?:huggingface\.co|hf\.co)(?:\/|$)/iu.test(trimmed)
+}
+
 function sourceUrl(raw: string, allowBareRepo: boolean): URL | undefined {
   const trimmed = raw.trim()
   if (trimmed === '') return undefined
@@ -226,66 +253,160 @@ function sourceUrl(raw: string, allowBareRepo: boolean): URL | undefined {
       return undefined
     }
   }
-  if (/^(?:www\.)?(?:huggingface\.co|hf\.co)\//iu.test(trimmed)) {
-    return new URL(`https://${trimmed}`)
-  }
-  if (!allowBareRepo) return undefined
-  const parts = trimmed.split('/')
-  if (parts.length !== 2) return undefined
-  return new URL(`https://huggingface.co/${trimmed}`)
-}
-
-/**
- * Parse a Hugging Face model page, direct GGUF link, `hf.co` reference, or
- * optional bare `owner/repo[:quant]` source.
- * @param raw - source text from a CLI argument or tool call.
- * @param options - source parsing options.
- * @returns parsed model reference, or `undefined` when the text is not a Hugging Face source.
- */
-export function parseHuggingFaceSource(raw: string, options: ParseHuggingFaceSourceOptions = {}): HuggingFaceModelRef | undefined {
-  const url = sourceUrl(raw, options.allowBareRepo === true)
-  if (url === undefined) return undefined
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') return undefined
-  if (!/^(?:www\.)?(?:huggingface\.co|hf\.co)$/iu.test(url.hostname)) return undefined
-
-  const segments = url.pathname.split('/').filter(segment => segment !== '').map((segment) => {
+  if (/^(?:www\.)?(?:huggingface\.co|hf\.co)(?:\/|$)/iu.test(trimmed)) {
     try {
-      return decodeURIComponent(segment)
-    } catch (_invalidEncoding) {
+      return new URL(`https://${trimmed}`)
+    } catch (_invalidUrl) {
       return undefined
     }
-  })
+  }
+  if (!allowBareRepo) return undefined
+  const parts = trimmed.replace(/\/+$/u, '').split('/')
+  if (parts.length !== 2) return undefined
+  try {
+    return new URL(`https://huggingface.co/${trimmed.replace(/\/+$/u, '')}`)
+  } catch (_invalidUrl) {
+    return undefined
+  }
+}
+
+function invalidSource(raw: string): HuggingFaceSourceFailure {
+  return {
+    code: 'HF_INVALID_SOURCE',
+    message: `not a Hugging Face model source: "${raw.trim()}". Link to https://huggingface.co/<owner>/<repo>, hf.co/<owner>/<repo>, /tree/<revision>[/<folder>], or a .gguf file link.`,
+  }
+}
+
+function nonModelRouteFailure(route: string): HuggingFaceSourceFailure {
+  const guidance = 'link to a GGUF model repository instead: https://huggingface.co/<owner>/<repo>.'
+  if (route === 'datasets') return { code: 'HF_NOT_MODEL', message: `Hugging Face dataset links are not supported; ${guidance}` }
+  if (route === 'spaces') return { code: 'HF_NOT_MODEL', message: `Hugging Face Space links are not supported; ${guidance}` }
+  if (route === 'models') return { code: 'HF_NOT_MODEL', message: `Hugging Face model listing links do not identify one repository; ${guidance}` }
+  if (route === 'papers' || route === 'collections') {
+    return { code: 'HF_NOT_MODEL', message: `Hugging Face ${route} links are not model repositories; ${guidance}` }
+  }
+  return { code: 'HF_NOT_MODEL', message: `Hugging Face /${route} links are not model repositories; ${guidance}` }
+}
+
+type HuggingFaceSourceInspection =
+  | { readonly ref: HuggingFaceModelRef; readonly failure?: undefined }
+  | { readonly ref?: undefined; readonly failure: HuggingFaceSourceFailure }
+
+function inspectHuggingFaceSource(raw: string, options: ParseHuggingFaceSourceOptions = {}): HuggingFaceSourceInspection {
+  const trimmed = raw.trim()
+  const url = sourceUrl(trimmed, options.allowBareRepo === true)
+  if (url === undefined || (url.protocol !== 'http:' && url.protocol !== 'https:') || !HUGGING_FACE_HOST.test(url.hostname)) {
+    return { failure: invalidSource(raw) }
+  }
+  const segments: string[] = []
+  for (const rawSegment of url.pathname.split('/').filter(segment => segment !== '')) {
+    try {
+      segments.push(decodeURIComponent(rawSegment))
+    } catch (_invalidEncoding) {
+      return { failure: { code: 'HF_UNSUPPORTED_LINK', message: `Hugging Face link contains invalid URL encoding: "${trimmed}".` } }
+    }
+  }
   const [owner, rawRepo, ...rest] = segments
-  if (owner === undefined || rawRepo === undefined || rest.some(segment => segment === undefined)) return undefined
+  if (owner === undefined) {
+    return { failure: { code: 'HF_NOT_MODEL', message: 'Hugging Face home page is not a model repository; link to https://huggingface.co/<owner>/<repo>.' } }
+  }
+  const route = owner.toLowerCase()
+  if (NON_MODEL_ROUTES.has(route)) return { failure: nonModelRouteFailure(route) }
+  if (rawRepo === undefined) {
+    return { failure: { code: 'HF_NOT_MODEL', message: `Hugging Face profile link "${trimmed}" is not a model repository; link to https://huggingface.co/<owner>/<repo>.` } }
+  }
   const quantFromQuery = url.searchParams.get('quant')?.trim()
   const queryQuant = quantFromQuery !== undefined && quantFromQuery !== '' ? normalizeSegment(quantFromQuery) : undefined
   const repoAndQuant = splitQuantSuffix(rawRepo)
   const repoPart = parseRepoParts(owner, repoAndQuant.name)
-  if (repoPart === undefined) return undefined
-
+  if (repoPart === undefined) {
+    return {
+      failure: {
+        code: 'HF_UNSUPPORTED_LINK',
+        message: `Hugging Face link "${trimmed}" is not a valid model repository; owner and repository names may use letters, digits, ".", "_", and "-".`,
+      },
+    }
+  }
   if (rest.length === 0) {
     const quant = queryQuant ?? repoAndQuant.quant
     return {
-      repoId: repoPart.repoId,
-      revision: 'main',
-      ...(quant === undefined ? {} : { quant }),
+      ref: {
+        repoId: repoPart.repoId,
+        revision: 'main',
+        ...(quant === undefined ? {} : { quant }),
+      },
     }
   }
-
-  const mode = rest[0]
-  if (mode !== 'blob' && mode !== 'resolve') return undefined
-  const revisionPart = rest[1]
-  if (revisionPart === undefined || revisionPart === '') return undefined
-  const fileParts = rest.slice(2).filter((part): part is string => part !== undefined && part !== '')
-  if (fileParts.length === 0) return undefined
-  const filePath = fileParts.join('/')
-  const quant = queryQuant ?? repoAndQuant.quant ?? quantFromFilename(filePath)
-  return {
-    repoId: repoPart.repoId,
-    revision: revisionPart,
-    filePath,
-    ...(quant === undefined ? {} : { quant }),
+  const mode = rest[0]?.toLowerCase()
+  const revision = rest[1]
+  if (mode === 'tree') {
+    if (revision === undefined || revision === '') {
+      return { failure: { code: 'HF_UNSUPPORTED_LINK', message: `Hugging Face tree link "${trimmed}" must include a revision: /tree/<revision>[/<folder>].` } }
+    }
+    const folderParts = rest.slice(2).filter(part => part !== '')
+    const folder = folderParts.length === 0 ? undefined : folderParts.join('/')
+    const quant = queryQuant ?? repoAndQuant.quant
+    return {
+      ref: {
+        repoId: repoPart.repoId,
+        revision,
+        ...(folder === undefined ? {} : { folder }),
+        ...(quant === undefined ? {} : { quant }),
+      },
+    }
   }
+  if (mode === 'blob' || mode === 'resolve') {
+    if (revision === undefined || revision === '') {
+      return { failure: { code: 'HF_UNSUPPORTED_LINK', message: `Hugging Face file link "${trimmed}" must include a revision and GGUF path: /${mode}/<revision>/<file.gguf>.` } }
+    }
+    const fileParts = rest.slice(2).filter(part => part !== '')
+    if (fileParts.length === 0) {
+      return { failure: { code: 'HF_UNSUPPORTED_LINK', message: `Hugging Face file link "${trimmed}" must include a GGUF file path: /${mode}/<revision>/<file.gguf>.` } }
+    }
+    const filePath = fileParts.join('/')
+    const quant = queryQuant ?? repoAndQuant.quant ?? quantFromFilename(filePath)
+    return {
+      ref: {
+        repoId: repoPart.repoId,
+        revision,
+        filePath,
+        ...(quant === undefined ? {} : { quant }),
+      },
+    }
+  }
+  return {
+    failure: {
+      code: 'HF_UNSUPPORTED_LINK',
+      message: `unsupported Hugging Face link "${trimmed}"; use a model page, /tree/<revision>[/<folder>], /blob/<revision>/<file.gguf>, or /resolve/<revision>/<file.gguf>.`,
+    },
+  }
+}
+
+/**
+ * Parse a Hugging Face model page, `/tree/` repository/folder link, direct
+ * `/blob/` or `/resolve/` GGUF link, `hf.co` reference, or optional bare
+ * `owner/repo[:quant]` source.
+ * @param raw - source text from a CLI argument or tool call.
+ * @param options - source parsing options.
+ * @returns parsed model reference, or `undefined` when the text is not a supported Hugging Face model source.
+ */
+export function parseHuggingFaceSource(raw: string, options: ParseHuggingFaceSourceOptions = {}): HuggingFaceModelRef | undefined {
+  const inspected = inspectHuggingFaceSource(raw, options)
+  return inspected.ref
+}
+
+/**
+ * Explain why source text is not a supported Hugging Face model link.
+ * @param raw - source text from a CLI argument or tool call.
+ * @param options - source parsing options.
+ * @returns structured failure when the text is invalid or not a model link; `undefined` for valid model sources.
+ */
+export function diagnoseHuggingFaceSource(
+  raw: string,
+  options: ParseHuggingFaceSourceOptions = {},
+): HuggingFaceSourceFailure | undefined {
+  const inspected = inspectHuggingFaceSource(raw, options)
+  return inspected.ref === undefined ? inspected.failure : undefined
 }
 
 /**
@@ -407,11 +528,9 @@ export async function resolveHuggingFaceModel(
 ): Promise<HuggingFaceModelResolution> {
   let ref: HuggingFaceModelRef
   if (typeof source === 'string') {
-    const parsed = parseHuggingFaceSource(source, { allowBareRepo: true })
-    if (parsed === undefined) {
-      throw new HarnessError(`not a Hugging Face model source: "${source}"`, 'HF_INVALID_SOURCE')
-    }
-    ref = parsed
+    const inspected = inspectHuggingFaceSource(source, { allowBareRepo: true })
+    if (inspected.ref === undefined) throw new HarnessError(inspected.failure.message, inspected.failure.code)
+    ref = inspected.ref
   } else {
     ref = source
   }
@@ -429,6 +548,9 @@ export async function resolveHuggingFaceModel(
     }
     if (response.status === 404) {
       throw new HarnessError(`Hugging Face model ${ref.repoId} was not found at revision ${ref.revision}.`, 'HF_NOT_FOUND')
+    }
+    if (response.status === 429) {
+      throw new HarnessError(`Hugging Face rate limited requests for ${ref.repoId} (HTTP 429). Retry shortly or set HF_TOKEN for a higher request limit.`, 'HF_RATE_LIMITED')
     }
     throw new HarnessError(`Hugging Face returned HTTP ${response.status} for ${ref.repoId}.`, 'HF_REQUEST_FAILED')
   }
@@ -448,11 +570,40 @@ export async function resolveHuggingFaceModel(
     const lfs = isRecord(item.lfs) && typeof item.lfs.size === 'number' && Number.isFinite(item.lfs.size) ? item.lfs.size : undefined
     entries.push({ path: item.path, size: directSize ?? lfs })
   }
-  const files = buildGgufFiles(entries)
+  const folder = ref.folder
+  const scopedEntries = folder === undefined
+    ? entries
+    : entries.filter(entry => entry.path.startsWith(`${folder}/`))
+  const files = buildGgufFiles(scopedEntries)
+  const companions = buildCompanionFiles(entries)
   if (files.length === 0) {
+    const projectorOnly = scopedEntries.some((entry) => {
+      const name = basename(entry.path).toLowerCase()
+      return /\.gguf$/iu.test(entry.path) && name.includes('mmproj')
+    })
+    if (projectorOnly) {
+      throw new HarnessError(`Hugging Face repository ${ref.repoId} contains only projector (mmproj) GGUF files and no runnable model.`, 'HF_NO_GGUF')
+    }
+    if (ref.folder !== undefined) {
+      throw new HarnessError(`Hugging Face repository ${ref.repoId} contains no GGUF files under "${ref.folder}" at revision ${ref.revision}.`, 'HF_NO_GGUF')
+    }
     throw new HarnessError(`Hugging Face repository ${ref.repoId} contains no GGUF files.`, 'HF_NO_GGUF')
   }
-  return { ref, files, companions: buildCompanionFiles(entries) }
+  if (ref.filePath !== undefined) {
+    const target = ref.filePath
+    if (!files.some(file => file.paths.includes(target))) {
+      if (!/\.gguf$/iu.test(target)) {
+        throw new HarnessError(`Hugging Face file "${target}" is not a .gguf model file; link to a GGUF file or repository page.`, 'HF_FILE_NOT_FOUND')
+      }
+      if (companions.some(companion => companion.path === target)) {
+        throw new HarnessError(`Hugging Face file "${target}" is a projector (mmproj) companion, not a runnable model; link to a model GGUF file.`, 'HF_FILE_NOT_FOUND')
+      }
+      if (ref.folder !== undefined && entries.some(entry => entry.path === target)) {
+        throw new HarnessError(`Hugging Face file "${target}" is outside the linked folder "${ref.folder}".`, 'HF_FILE_NOT_FOUND')
+      }
+    }
+  }
+  return { ref, files, companions }
 }
 
 const QUANT_PREFERENCE = ['Q4_K_M', 'Q4_K_S', 'Q5_K_M', 'Q3_K_M', 'Q5_K_S', 'Q6_K', 'Q8_0', 'Q4_0', 'Q2_K'] as const

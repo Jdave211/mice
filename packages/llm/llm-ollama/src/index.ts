@@ -44,10 +44,12 @@ export type {
 } from './server.ts'
 export type { OllamaModelTag, OllamaPullProgress, OllamaShow } from './client.ts'
 export {
+  diagnoseHuggingFaceSource,
   formatHuggingFaceBytes,
   formatHuggingFacePlan,
   installHuggingFaceModel,
   installHuggingFacePlan,
+  isLinkLikeSource,
   parseHuggingFaceSource,
   planHuggingFaceModel,
   precheckHuggingFaceModel,
@@ -68,6 +70,7 @@ export type {
   HuggingFacePrecheck,
   HuggingFaceRamFit,
   HuggingFaceRequestOptions,
+  HuggingFaceSourceFailure,
   HuggingFaceSpeedEstimate,
   HuggingFaceSpeedLevel,
   ParseHuggingFaceSourceOptions,

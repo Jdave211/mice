@@ -17,8 +17,10 @@ import {
   OllamaClient,
   OllamaRequestError,
   deriveModelProfile,
+  diagnoseHuggingFaceSource,
   formatHuggingFacePlan,
   installHuggingFaceModel,
+  isLinkLikeSource,
   normalizeOllamaBaseURL,
   parseHuggingFaceSource,
   pickInstalledModel,
@@ -700,6 +702,9 @@ export function apply(ctx: Context, config: Config): void {
       await installHuggingFace(trimmed, { select: true, force: false })
       return
     }
+    if (isLinkLikeSource(trimmed)) {
+      throw new Error(diagnoseHuggingFaceSource(trimmed)?.message ?? `not a Hugging Face model source: "${trimmed}"`)
+    }
     const tags = await client.listTags()
     if (!tags.some(tag => tag.name === trimmed || tag.model === trimmed)) {
       const hw = hardware(config.selectionFile)
@@ -864,6 +869,9 @@ export function apply(ctx: Context, config: Config): void {
           await installHuggingFace(trimmed, { select: false, force: false })
           return
         }
+        if (isLinkLikeSource(trimmed)) {
+          throw new Error(diagnoseHuggingFaceSource(trimmed)?.message ?? `not a Hugging Face model source: "${trimmed}"`)
+        }
         await pullWithProgress(client, trimmed)
         process.stdout.write(`Downloaded ${trimmed}. Select it with: mice models use ${trimmed}\n`)
       })
@@ -886,7 +894,7 @@ export function apply(ctx: Context, config: Config): void {
         if (trimmed === '') throw new Error('Hugging Face source must not be blank')
         const parsed = parseHuggingFaceSource(trimmed, { allowBareRepo: true })
         if (parsed === undefined) {
-          throw new Error('source must be a Hugging Face model URL, hf.co/owner/repo, or owner/repo')
+          throw new Error(diagnoseHuggingFaceSource(trimmed, { allowBareRepo: true })?.message ?? 'source must be a Hugging Face model URL, hf.co/owner/repo, or owner/repo')
         }
         await installHuggingFace(trimmed, {
           ...(options.quant === undefined ? {} : { quant: options.quant }),

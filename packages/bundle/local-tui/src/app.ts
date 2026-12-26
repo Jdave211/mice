@@ -18,9 +18,11 @@ import type {} from '@mice-ai/mice-system-prompt'
 import { createUserMessage, ReasoningEffortId } from '@mice-ai/mice-llm'
 import type { LlmModelInfo, LlmResolvedModelInfo } from '@mice-ai/mice-llm'
 import {
+  diagnoseHuggingFaceSource,
   formatHuggingFaceBytes,
   formatHuggingFacePlan,
   installHuggingFacePlan,
+  isLinkLikeSource,
   parseHuggingFaceSource,
   planHuggingFaceModel,
   precheckHuggingFaceModel,
@@ -1932,6 +1934,11 @@ export class TuiApp {
       await this.commandInstallHuggingFaceModel(trimmed, mode, persist)
       return
     }
+    if (isLinkLikeSource(trimmed)) {
+      const failure = diagnoseHuggingFaceSource(trimmed)
+      this.write(`${this.palette.red('✗')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('· models')} ${failure?.message ?? `not a Hugging Face model source: "${trimmed}"`}\n`)
+      return
+    }
     const agent = this.requireAgent()
     const selection = agent.model.current()
     const provider = selection?.provider ?? 'local'
@@ -2178,7 +2185,8 @@ export class TuiApp {
     const trimmed = source.trim()
     const parsed = parseHuggingFaceSource(trimmed, { allowBareRepo: true })
     if (parsed === undefined) {
-      this.write(`${this.palette.red('✗')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('· models')} not a Hugging Face model source: "${trimmed}"\n`)
+      const failure = diagnoseHuggingFaceSource(trimmed, { allowBareRepo: true })
+      this.write(`${this.palette.red('✗')} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('· models')} ${failure?.message ?? `not a Hugging Face model source: "${trimmed}"`}\n`)
       return
     }
     const agent = this.requireAgent()

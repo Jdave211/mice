@@ -3,10 +3,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  diagnoseHuggingFaceSource,
   formatHuggingFaceBytes,
   formatHuggingFacePlan,
   installHuggingFaceModel,
   installHuggingFacePlan,
+  isLinkLikeSource,
   parseHuggingFaceSource,
   planHuggingFaceModel,
   precheckHuggingFaceModel,
@@ -83,6 +85,24 @@ describe('parseHuggingFaceSource', () => {
       revision: 'main',
       quant: 'Q4_K_M',
     })
+    expect(parseHuggingFaceSource('https://huggingface.co/owner/repo/tree/main')).toEqual({
+      repoId: 'owner/repo',
+      revision: 'main',
+    })
+    expect(parseHuggingFaceSource('https://huggingface.co/owner/repo/tree/dev/quantized/q4')).toEqual({
+      repoId: 'owner/repo',
+      revision: 'dev',
+      folder: 'quantized/q4',
+    })
+    expect(parseHuggingFaceSource('https://huggingface.co/owner/repo/tree/main/?quant=Q4_K_M')).toEqual({
+      repoId: 'owner/repo',
+      revision: 'main',
+      quant: 'Q4_K_M',
+    })
+    expect(parseHuggingFaceSource('owner/repo/', { allowBareRepo: true })).toEqual({
+      repoId: 'owner/repo',
+      revision: 'main',
+    })
     expect(parseHuggingFaceSource('https://huggingface.co/owner/repo/blob')).toBeUndefined()
     expect(parseHuggingFaceSource('https://huggingface.co/owner/repo/blob/dev')).toBeUndefined()
     expect(parseHuggingFaceSource('owner/repo:Q4_K_M', { allowBareRepo: true })).toEqual({
@@ -101,7 +121,7 @@ describe('parseHuggingFaceSource', () => {
     expect(parseHuggingFaceSource('ftp://huggingface.co/owner/repo')).toBeUndefined()
     expect(parseHuggingFaceSource('http://')).toBeUndefined()
     expect(parseHuggingFaceSource('https://huggingface.co/owner')).toBeUndefined()
-    expect(parseHuggingFaceSource('https://huggingface.co/owner/repo/tree/main')).toBeUndefined()
+    expect(parseHuggingFaceSource('https://huggingface.co/owner/repo/tree')).toBeUndefined()
     expect(parseHuggingFaceSource('https://huggingface.co/owner//repo')).toEqual({
       repoId: 'owner/repo',
       revision: 'main',
@@ -122,6 +142,66 @@ describe('parseHuggingFaceSource', () => {
       revision: 'main',
       quant: 'Q4_K_M',
     })
+  })
+
+  it('diagnoses non-model links, unsupported paths, and invalid sources', () => {
+    expect(diagnoseHuggingFaceSource('https://huggingface.co/owner/repo')).toBeUndefined()
+    expect(diagnoseHuggingFaceSource('https://huggingface.co/datasets/owner/repo')).toMatchObject({
+      code: 'HF_NOT_MODEL', message: expect.stringContaining('dataset links are not supported'),
+    })
+    expect(diagnoseHuggingFaceSource('https://huggingface.co/spaces/owner/repo')).toMatchObject({
+      code: 'HF_NOT_MODEL', message: expect.stringContaining('Space links are not supported'),
+    })
+    expect(diagnoseHuggingFaceSource('https://huggingface.co/models?search=gguf')).toMatchObject({
+      code: 'HF_NOT_MODEL', message: expect.stringContaining('model listing links do not identify one repository'),
+    })
+    expect(diagnoseHuggingFaceSource('https://huggingface.co/papers/1234')).toMatchObject({
+      code: 'HF_NOT_MODEL', message: expect.stringContaining('papers links are not model repositories'),
+    })
+    expect(diagnoseHuggingFaceSource('https://huggingface.co/collections/owner/foo')).toMatchObject({
+      code: 'HF_NOT_MODEL', message: expect.stringContaining('collections links are not model repositories'),
+    })
+    expect(diagnoseHuggingFaceSource('https://huggingface.co/settings/tokens')).toMatchObject({
+      code: 'HF_NOT_MODEL', message: expect.stringContaining('/settings links are not model repositories'),
+    })
+    expect(diagnoseHuggingFaceSource('https://huggingface.co/')).toMatchObject({
+      code: 'HF_NOT_MODEL', message: expect.stringContaining('home page is not a model repository'),
+    })
+    expect(diagnoseHuggingFaceSource('https://huggingface.co/owner')).toMatchObject({
+      code: 'HF_NOT_MODEL', message: expect.stringContaining('profile link'),
+    })
+    expect(diagnoseHuggingFaceSource('https://huggingface.co/owner/repo/tree')).toMatchObject({
+      code: 'HF_UNSUPPORTED_LINK', message: expect.stringContaining('must include a revision'),
+    })
+    expect(diagnoseHuggingFaceSource('https://huggingface.co/owner/repo/blob/main')).toMatchObject({
+      code: 'HF_UNSUPPORTED_LINK', message: expect.stringContaining('must include a GGUF file path'),
+    })
+    expect(diagnoseHuggingFaceSource('https://huggingface.co/owner/repo/blob/main/')).toMatchObject({
+      code: 'HF_UNSUPPORTED_LINK', message: expect.stringContaining('must include a GGUF file path'),
+    })
+    expect(diagnoseHuggingFaceSource('https://huggingface.co/owner/repo/blob')).toMatchObject({
+      code: 'HF_UNSUPPORTED_LINK', message: expect.stringContaining('must include a revision'),
+    })
+    expect(diagnoseHuggingFaceSource('https://huggingface.co/owner/repo/commit/abc')).toMatchObject({
+      code: 'HF_UNSUPPORTED_LINK', message: expect.stringContaining('unsupported Hugging Face link'),
+    })
+    expect(diagnoseHuggingFaceSource('https://huggingface.co/owner/repo/blob/main/%E0%A4%A')).toMatchObject({
+      code: 'HF_UNSUPPORTED_LINK', message: expect.stringContaining('invalid URL encoding'),
+    })
+    expect(diagnoseHuggingFaceSource('https://huggingface.co/owner/bad%20repo')).toMatchObject({
+      code: 'HF_UNSUPPORTED_LINK', message: expect.stringContaining('not a valid model repository'),
+    })
+    expect(diagnoseHuggingFaceSource('https://example.com/owner/repo')).toMatchObject({
+      code: 'HF_INVALID_SOURCE', message: expect.stringContaining('not a Hugging Face model source'),
+    })
+    expect(diagnoseHuggingFaceSource('')).toMatchObject({
+      code: 'HF_INVALID_SOURCE', message: expect.stringContaining('not a Hugging Face model source'),
+    })
+    expect(isLinkLikeSource('https://example.com/x')).toBe(true)
+    expect(isLinkLikeSource('hf.co/owner/repo')).toBe(true)
+    expect(isLinkLikeSource('huggingface.co')).toBe(true)
+    expect(isLinkLikeSource('owner/repo')).toBe(false)
+    expect(isLinkLikeSource('qwen3.5:4b')).toBe(false)
   })
 })
 
@@ -229,11 +309,41 @@ describe('resolveHuggingFaceModel', () => {
     await expect(call(async () => new Response('no', { status: 401 }))).rejects.toMatchObject({ code: 'HF_ACCESS_DENIED' })
     await expect(call(async () => new Response('no', { status: 403 }))).rejects.toMatchObject({ code: 'HF_ACCESS_DENIED' })
     await expect(call(async () => new Response('no', { status: 404 }))).rejects.toMatchObject({ code: 'HF_NOT_FOUND' })
+    await expect(call(async () => new Response('no', { status: 429 }))).rejects.toMatchObject({ code: 'HF_RATE_LIMITED', message: expect.stringContaining('rate limited') })
     await expect(call(async () => new Response('no', { status: 500 }))).rejects.toMatchObject({ code: 'HF_REQUEST_FAILED' })
     await expect(call(async () => new Response('not-json', { status: 200 }))).rejects.toMatchObject({ code: 'HF_INVALID_RESPONSE' })
     await expect(call(fakeFetch([{ type: 'file', path: 'not-gguf.bin', size: 1 }]))).rejects.toMatchObject({ code: 'HF_NO_GGUF' })
     await expect(call(async () => new Response('{}', { status: 200 }))).rejects.toMatchObject({ code: 'HF_INVALID_RESPONSE' })
     await expect(call(fakeFetch([{ type: 'file', path: 'm.gguf', size: 1 }]), 'not-hf')).rejects.toMatchObject({ code: 'HF_INVALID_SOURCE' })
+    await expect(call(fakeFetch([]), 'https://huggingface.co/datasets/owner/repo')).rejects.toMatchObject({
+      code: 'HF_NOT_MODEL', message: expect.stringContaining('dataset links are not supported'),
+    })
+  })
+
+  it('supports tree-folder links and reports projector, folder, and direct-file link errors', async () => {
+    const files = [
+      { type: 'file', path: 'q4/model-Q4_K_M.gguf', size: 2 * GB },
+      { type: 'file', path: 'q8/model-Q8_0.gguf', size: 4 * GB },
+      { type: 'file', path: 'mmproj-model.gguf', size: 500_000_000 },
+    ]
+    const scoped = await resolveHuggingFaceModel('https://huggingface.co/owner/repo/tree/main/q4', { fetchImpl: fakeFetch(files) })
+    expect(scoped.ref).toEqual({ repoId: 'owner/repo', revision: 'main', folder: 'q4' })
+    expect(scoped.files.map(file => file.path)).toEqual(['q4/model-Q4_K_M.gguf'])
+    expect(scoped.companions).toEqual([{ path: 'mmproj-model.gguf', sizeBytes: 500_000_000 }])
+    await expect(resolveHuggingFaceModel('https://huggingface.co/owner/repo/tree/main/empty', { fetchImpl: fakeFetch(files) }))
+      .rejects.toMatchObject({ code: 'HF_NO_GGUF', message: expect.stringContaining('under "empty"') })
+    await expect(resolveHuggingFaceModel('owner/repo', {
+      fetchImpl: fakeFetch([{ type: 'file', path: 'mmproj-model.gguf', size: 500_000_000 }]),
+    })).rejects.toMatchObject({ code: 'HF_NO_GGUF', message: expect.stringContaining('only projector (mmproj)') })
+    await expect(resolveHuggingFaceModel('https://huggingface.co/owner/repo/blob/main/README.md', { fetchImpl: fakeFetch(files) }))
+      .rejects.toMatchObject({ code: 'HF_FILE_NOT_FOUND', message: expect.stringContaining('not a .gguf model file') })
+    await expect(resolveHuggingFaceModel('https://huggingface.co/owner/repo/blob/main/mmproj-model.gguf', { fetchImpl: fakeFetch(files) }))
+      .rejects.toMatchObject({ code: 'HF_FILE_NOT_FOUND', message: expect.stringContaining('projector (mmproj) companion') })
+    await expect(resolveHuggingFaceModel({
+      repoId: 'owner/repo', revision: 'main', folder: 'q4', filePath: 'q8/model-Q8_0.gguf',
+    }, { fetchImpl: fakeFetch(files) })).rejects.toMatchObject({
+      code: 'HF_FILE_NOT_FOUND', message: expect.stringContaining('outside the linked folder "q4"'),
+    })
   })
 
   it('accepts an already-parsed reference object', async () => {
@@ -387,7 +497,7 @@ describe('Hugging Face planning and installation', () => {
     await expect(planHuggingFaceModel('https://huggingface.co/owner/repo/blob/main/missing.gguf', { fetchImpl: fakeFetch(repoFiles), hardware }))
       .rejects.toMatchObject({ code: 'HF_FILE_NOT_FOUND' })
     await expect(planHuggingFaceModel('https://huggingface.co/owner/repo/blob/main/', { fetchImpl: fakeFetch(repoFiles), hardware }))
-      .rejects.toMatchObject({ code: 'HF_INVALID_SOURCE' })
+      .rejects.toMatchObject({ code: 'HF_UNSUPPORTED_LINK' })
   })
 
   it('chooses a smaller fitting quant when the preferred one is too large, and honors force', async () => {
