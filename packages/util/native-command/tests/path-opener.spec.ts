@@ -17,11 +17,37 @@ vi.mock('node:child_process', () => ({ execFile: execFileMock }))
 
 import { release as osRelease } from 'node:os'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { canOpenNativePath, nativeFileManager, revealNativePath, openNativeAssociatedPath, openNativePath, openNativeTextFile, type PathOpenerRunner } from '../src/index.ts'
+import { canOpenNativePath, nativeFileManager, revealNativePath, openNativeAssociatedPath, openNativePath, openNativeTextFile, openNativeUrl, type PathOpenerRunner } from '../src/index.ts'
 
 const signal = () => new AbortController().signal
 
 beforeEach(() => { execFileMock.mockReset() })
+
+describe('native URL opener', () => {
+  it('opens http(s) URLs through the native desktop command without a shell', async () => {
+    const run = vi.fn<PathOpenerRunner>(async () => ({ stdout: '', stderr: '' }))
+    await openNativeUrl('https://example.com/path?x=1&y=2', signal(), { platform: 'darwin', run })
+    expect(run).toHaveBeenCalledWith('open', ['https://example.com/path?x=1&y=2'], expect.any(AbortSignal), 'hidden')
+    await openNativeUrl('http://localhost:3000/', signal(), { platform: 'linux', env: {}, run })
+    expect(run).toHaveBeenLastCalledWith('xdg-open', ['http://localhost:3000/'], expect.any(AbortSignal), 'hidden')
+    await openNativeUrl('https://example.com/', signal(), { platform: 'win32', run })
+    expect(run).toHaveBeenLastCalledWith('explorer.exe', ['https://example.com/'], expect.any(AbortSignal), 'visible')
+    await openNativeUrl('https://example.com/', signal(), { platform: 'linux', osRelease: '6.8.0', env: { WSL_DISTRO_NAME: 'Ubuntu' }, run })
+    expect(run).toHaveBeenLastCalledWith('explorer.exe', ['https://example.com/'], expect.any(AbortSignal), 'visible')
+  })
+
+  it('rejects malformed and non-http URLs, unsupported platforms, and aborts', async () => {
+    const run = vi.fn<PathOpenerRunner>(async () => ({ stdout: '', stderr: '' }))
+    await expect(openNativeUrl('not a url', signal(), { platform: 'darwin', run })).rejects.toThrow('requires an absolute http or https URL')
+    await expect(openNativeUrl('file:///etc/passwd', signal(), { platform: 'darwin', run })).rejects.toThrow('requires an http or https URL')
+    await expect(openNativeUrl('javascript:alert(1)', signal(), { platform: 'darwin', run })).rejects.toThrow('requires an http or https URL')
+    await expect(openNativeUrl('https://example.com', signal(), { platform: 'freebsd' as NodeJS.Platform, run })).rejects.toThrow('unsupported')
+    const aborted = new AbortController()
+    aborted.abort(new Error('cancelled'))
+    await expect(openNativeUrl('https://example.com', aborted.signal, { platform: 'darwin', run })).rejects.toThrow('cancelled')
+    expect(run).not.toHaveBeenCalled()
+  })
+})
 
 describe('native path opener', () => {
   it('opens with macOS open(1)', async () => {

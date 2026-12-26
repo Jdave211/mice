@@ -25,6 +25,7 @@ import type { Session, SessionEvent, SessionId, SessionSeq } from '@mice-ai/mice
 import { createInboxStub, createUnpublishedSession, MemorySessionDataService } from '@mice-ai/mice-agent-loop-testkit'
 import { TuiApp, type ConnectorConnectCallbacks, type ConnectorControl, type LineInput, type MemoryStoreControl, type ModelCatalog, type ModelWakeProbe, type PermissionControl, type PluginControl, type TaskMode, type ToolControl, type TraceRecorder, type TraceSpan, type TuiKey } from '../src/index.ts'
 import { createPalette } from '../src/render.ts'
+import type { OpenDeviceRequest } from '../src/open-device.ts'
 
 /** Scripted line input with direct event triggers for deterministic tests. */
 class FakeLineInput implements LineInput {
@@ -196,6 +197,7 @@ async function harness(options: {
   mcp?: { addFromPasted(input: string): Promise<string> }
   memory?: MemoryStoreControl
   browser?: { enable(headed: boolean): Promise<string>; disable(): Promise<string>; status(): Promise<string>; install(): Promise<string> }
+  openDevice?: (request: OpenDeviceRequest, cwd: string, signal: AbortSignal) => Promise<string>
   initialMode?: TaskMode
   tty?: boolean
   traceRecorder?: TraceRecorder
@@ -256,6 +258,7 @@ async function harness(options: {
     mcp: options.mcp,
     memory: options.memory,
     browser: options.browser,
+    openDevice: options.openDevice,
     openAgent,
     initialPrompt: options.initialPrompt,
     initialMode: options.initialMode,
@@ -1628,6 +1631,33 @@ describe('TuiApp', () => {
     await vi.waitFor(() => { expect(missing.text()).toContain('browser control is unavailable') })
     missing.input.type('/exit')
     await missing.run
+  })
+
+  it('opens files, folders, and websites through /open', async () => {
+    const calls: Array<{ request: OpenDeviceRequest; cwd: string }> = []
+    const h = await harness({
+      openDevice: async (request, cwd) => {
+        calls.push({ request, cwd })
+        return request.url === undefined ? `Opened ${request.path}` : `Opened ${request.url}`
+      },
+    })
+    const plain = (): string => h.text().replace(/\x1b\[[0-9;?]*[A-Za-z]/gu, '')
+    h.input.type('/open https://example.com/news')
+    await vi.waitFor(() => { expect(plain()).toContain('✓ Opened https://example.com/news') })
+    h.input.type('/open localhost:3000/dashboard')
+    await vi.waitFor(() => { expect(plain()).toContain('✓ Opened http://localhost:3000/dashboard') })
+    h.input.type('/open "docs/report.pdf"')
+    await vi.waitFor(() => { expect(plain()).toContain('✓ Opened docs/report.pdf') })
+    h.input.type('/open')
+    await vi.waitFor(() => { expect(plain()).toContain('usage: /open <path-or-url>') })
+    expect(calls.map(call => call.request)).toEqual([
+      { url: 'https://example.com/news' },
+      { url: 'http://localhost:3000/dashboard' },
+      { path: 'docs/report.pdf' },
+    ])
+    expect(calls.every(call => call.cwd.length > 0)).toBe(true)
+    h.input.type('/exit')
+    await h.run
   })
 
   it('exports the session trace as JSONL through /export', async () => {

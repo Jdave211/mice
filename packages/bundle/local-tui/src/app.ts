@@ -42,6 +42,7 @@ import type { LineInput, TuiOutput } from './line-input.ts'
 import { extractMcpPaste } from './mcp-plugin.ts'
 import type { MemoryStoreControl } from './memory.ts'
 import type { BrowserControl } from './browser-plugin.ts'
+import { parseOpenCommandArgument, runOpenOnDevice, type OpenDeviceRequest } from './open-device.ts'
 import { ContextRam } from './context-ram.ts'
 import { formatTraceSpans, type TraceRecorder, type TraceSpan, type TraceSpanKind } from './trace.ts'
 import type { ModelWakeProbe } from './model-wake.ts'
@@ -223,6 +224,8 @@ export interface TuiAppOptions {
   readonly memory?: MemoryStoreControl | undefined
   /** Optional Playwright browser profile controller. */
   readonly browser?: BrowserControl | undefined
+  /** Optional native file/folder/website opener for `/open`; defaults to the host desktop opener. */
+  readonly openDevice?: ((request: OpenDeviceRequest, cwd: string, signal: AbortSignal) => Promise<string>) | undefined
   /** Factory opening a fresh Session or resuming a saved one. */
   readonly openAgent: (resumeSessionId?: string) => Promise<AgentHandle>
   /** Optional first prompt submitted immediately after the banner. */
@@ -1571,6 +1574,9 @@ export class TuiApp {
         case 'browser':
           await this.commandBrowser(command.argument)
           break
+        case 'open':
+          await this.commandOpen(command.argument)
+          break
         case 'profile':
           await this.commandProfile()
           break
@@ -2498,6 +2504,23 @@ export class TuiApp {
     await mkdir(dirname(path), { recursive: true })
     await writeFile(path, `${lines.join('\n')}\n`, 'utf8')
     this.write(`${this.palette.green('✓')} exported ${events.length} events to ${path}\n`)
+  }
+
+  private async commandOpen(argument: string): Promise<void> {
+    let request: OpenDeviceRequest
+    try {
+      request = parseOpenCommandArgument(argument)
+    } catch (error: unknown) {
+      this.write(`${this.palette.red('error')} ${errorMessage(error)}\n`)
+      return
+    }
+    const cwd = this.agent === undefined ? process.cwd() : this.agentCwd(this.agent)
+    try {
+      const summary = await (this.options.openDevice ?? runOpenOnDevice)(request, cwd, new AbortController().signal)
+      this.write(`${this.palette.green('✓')} ${summary}\n`)
+    } catch (error: unknown) {
+      this.write(`${this.palette.red('error')} ${errorMessage(error)}\n`)
+    }
   }
 
   private async commandBrowser(argument: string): Promise<void> {

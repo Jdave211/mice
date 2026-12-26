@@ -57,6 +57,8 @@ describe('model guidance for connectors and Office tools', () => {
     expect(guidance).toContain('127.0.0.1')
     expect(guidance).toContain('/connect [id|<id> off]')
     expect(guidance).toContain('/browser [status|on|off|install]')
+    expect(guidance).toContain('/open <path|url>')
+    expect(guidance).toContain('open (native files/folders/websites on the device)')
     expect(guidance).toContain('/model <tag> (installed only; /models use <tag> downloads)')
     expect(HARNESS_MEMORY_SEEDS[1]?.text).toContain('/model <tag> switches only an already-installed model')
     expect(HARNESS_MEMORY_SEEDS[1]?.text).toContain('arrow-key picker in a terminal')

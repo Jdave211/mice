@@ -14,6 +14,7 @@ Tools are exposed through the scoped tool registry. The visible list depends on 
 | `write` | Create or overwrite a file in any nested folder with a workspace-relative path; requires a prior read before overwriting |
 | `edit` | Apply focused text edits to an existing file after reading it |
 | `glob`, `grep` | Recursively search nested folders, filenames, and file contents with bounded results |
+| `open` | Open a local file or folder in its default desktop app or file manager (`reveal: true` shows it in Finder/Explorer), or open an http(s) website in the default browser on this device |
 | `bash` | Run a shell command; supports background jobs and timeout promotion |
 | `todo_write` | Maintain a visible task list with periodic reminders |
 | `web_search`, `web_fetch` | Search the web and fetch URL content as Markdown |
@@ -92,7 +93,7 @@ See the full [Tools reference](/reference/tools) for every argument and the [Sub
 
 ## Background jobs and serving
 
-`bash` can start managed background jobs; use `job_output` to wait or read and `job_kill` to stop. Timed-out foreground commands can be promoted to managed jobs instead of being killed blindly. For a static site in a workspace, `serve_http` starts a detached loopback server that stays up across Mice exits. For a dashboard, chart, generated image, or HTML demo, write the self-contained files in the workspace, start `serve_http`, open the returned `127.0.0.1` URL with `browser_navigate`, wait with `browser_wait` when charts load asynchronously, then inspect via `browser_screenshot` (`fullPage`/workspace `path`) and `read_image` before presenting the URL.
+`bash` can start managed background jobs; use `job_output` to wait or read and `job_kill` to stop. Timed-out foreground commands can be promoted to managed jobs instead of being killed blindly. For a static site in a workspace, `serve_http` starts a detached loopback server that stays up across Mice exits. For a dashboard, chart, generated image, or HTML demo, write the self-contained files in the workspace, start `serve_http`, open the returned `127.0.0.1` URL with `browser_navigate`, wait with `browser_wait` when charts load asynchronously, then inspect via `browser_screenshot` (`fullPage`/workspace `path`) and `read_image` before presenting the URL. Use `open` or `/open <path|url>` when the user wants the file, folder, or website opened in their own desktop applications rather than inspected by the headless browser.
 
 ## Browser tools
 

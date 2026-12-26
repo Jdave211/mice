@@ -34,7 +34,7 @@ const ROLE_STATIC_TOOLS = [
   'memory_search', 'memory_save', 'memory_forget', 'todo_write', 'subagents',
   'schedule_create', 'schedule_list', 'schedule_view', 'schedule_edit',
   'convert_document', 'read_document', 'skill', 'document_render', 'document_convert', 'document_recalculate',
-  'serve_http', 'add_mcp_server',
+  'serve_http', 'add_mcp_server', 'open',
 ] as const
 
 /** One role's prompt, tool policy, and explicit output contract. */

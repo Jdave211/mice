@@ -256,6 +256,56 @@ export function openNativeTextFile(
   return openNativePathWithIntent(path, signal, 'text-editor', internals)
 }
 
+/**
+ * Validate and normalize one URL for a host desktop browser handoff.
+ * @param rawUrl - absolute http or https URL.
+ * @returns the parsed URL with canonical scheme casing.
+ */
+function parseNativeWebUrl(rawUrl: string): URL {
+  let url: URL
+  try {
+    url = new URL(rawUrl)
+  } catch {
+    throw new Error(`native URL opener requires an absolute http or https URL, got ${JSON.stringify(rawUrl)}`)
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+    throw new Error(`native URL opener requires an http or https URL, got ${JSON.stringify(rawUrl)}`)
+  }
+  return url
+}
+
+/**
+ * Open one http(s) URL in the operating system's default browser on the user's
+ * device. The URL is passed as one argv element to a shell-free desktop opener.
+ * @param url - absolute http or https URL.
+ * @param signal - caller lifetime; abort terminates the native command.
+ * @param internals - platform, environment, and runner hooks for tests.
+ * @returns after the desktop opener accepts the URL.
+ */
+export async function openNativeUrl(
+  url: string,
+  signal: AbortSignal,
+  internals: PathOpenerInternals = {},
+): Promise<void> {
+  signal.throwIfAborted()
+  const parsed = parseNativeWebUrl(url)
+  const platform = internals.platform ?? process.platform
+  const run = internals.run ?? runNativeCommand
+  if (platform === 'darwin') {
+    await run('open', [parsed.href], signal, 'hidden')
+    return
+  }
+  if (platform === 'win32' || (platform === 'linux' && isWsl(internals))) {
+    await runExplorer([parsed.href], signal, run)
+    return
+  }
+  if (platform === 'linux') {
+    await run('xdg-open', [parsed.href], signal, 'hidden')
+    return
+  }
+  throw new Error(`native URL opener is unsupported on ${platform}`)
+}
+
 /** File-manager behavior available on the serving Host, including WSL's Windows desktop. */
 export type NativeFileManager = 'finder' | 'explorer' | 'directory'
 

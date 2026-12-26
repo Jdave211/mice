@@ -255,6 +255,7 @@ export function renderHelp(palette: Palette): string {
     ['/context', 'show structured working-memory slots'],
     ['/search [status|json]', 'show search provider status or SearXNG patch help'],
     ['/browser [status|on|off|headed|headless|install]', 'toggle browser tools or install matching Chromium (on by default)'],
+    ['/open <path|url>', 'open a file, folder, or website on this device'],
     ['/profile', 'show model context and capabilities'],
     ['/tools', 'list tools visible to the model'],
     ['/task [mode]', 'show or switch the deterministic tool mode'],

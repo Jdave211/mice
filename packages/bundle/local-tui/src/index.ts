@@ -38,6 +38,7 @@ import { MICE_GITHUB_OAUTH_CLIENT_ID } from './connectors.ts'
 import { createAddMcpServerTool, addMcpFromText, type McpPluginEditor } from './mcp-plugin.ts'
 import { miceHomePath } from '@mice-ai/mice-home-paths'
 import { createServeHttpTool } from './serve-http.ts'
+import { createOpenDeviceTool } from './open-device.ts'
 import { createDocumentTool, createReadDocumentTool } from './documents.ts'
 import { createModelWakeFromEnv } from './model-wake.ts'
 import { createSubagentsTool } from './subagents.ts'
@@ -73,6 +74,8 @@ export type { LineInput, TuiInput, TuiKey, TuiOutput } from './line-input.ts'
 export { createPalette, compactText, formatDuration, parseSlashCommand, previewToolArguments, renderBanner, renderHelp, renderModelLine } from './render.ts'
 export type { BannerInfo, Palette, SlashCommand } from './render.ts'
 export { SERVE_HTTP_DEFAULT_PORT, SERVE_HTTP_HOST, createServeHttpTool, runServeHttp } from './serve-http.ts'
+export { createOpenDeviceTool, parseOpenCommandArgument, runOpenOnDevice } from './open-device.ts'
+export type { OpenDeviceOptions, OpenDeviceRequest } from './open-device.ts'
 export { MCP_CLIENT_PLUGIN, addMcpFromText, createAddMcpServerTool, extractMcpPaste, normalizeMcpServer, parseMcpInput, registerMcpServers } from './mcp-plugin.ts'
 export type { McpPluginEditor, McpServerConfig } from './mcp-plugin.ts'
 export { LocalMemoryStore, createMemoryTools } from './memory.ts'
@@ -529,6 +532,7 @@ export function apply(ctx: Context, config: Config): void {
   })
   ctx.inject(['tools'], (child) => {
     child.tools.register(createServeHttpTool())
+    child.tools.register(createOpenDeviceTool())
     child.tools.register(createReadDocumentTool())
     child.tools.register(createDocumentTool())
     child.tools.register(createProjectIndexTool(projectIndex))

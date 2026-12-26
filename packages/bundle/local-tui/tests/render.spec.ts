@@ -120,6 +120,7 @@ describe('terminal rendering helpers', () => {
     expect(help).toContain('/models [use|pull|delete <tag>|recommend [task]|guide]')
     expect(help).toContain('/connect [id|id off]')
     expect(help).toContain('/plugin')
+    expect(help).toContain('/open <path|url>')
     expect(help).toContain('/exit, /quit')
     expect(renderModelLine('qwen3.5:4b', '4.5B · nvfp4', true, palette)).toContain('* qwen3.5:4b')
     expect(renderModelLine('other', undefined, false, palette)).toBe('  other\n')

@@ -1,7 +1,7 @@
 {
   "name": "Mice",
   "description": "Mice documentation: a local-first coding harness for local models.",
-  "version": "0.2.3-alpha.28",
+  "version": "0.2.3-alpha.29",
   "favicon": "/favicon.png",
   "logo": {
     "light": "/logo/mice-logo.png",
