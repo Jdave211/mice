@@ -208,17 +208,30 @@ async function buildMessages(
   profile: ModelProfile,
 ): Promise<{ messages: OllamaMessage[]; containsImage: boolean }> {
   const messages: OllamaMessage[] = []
+  const leadingSystem: string[] = []
   const toolNames = new Map<string, string>()
   let containsImage = false
-  if (options.system !== undefined && options.system.length > 0) {
-    messages.push({ role: 'system', content: options.system })
+  let seenConversation = false
+  if (options.system !== undefined) {
+    const system = options.system.trim()
+    if (system.length > 0) leadingSystem.push(system)
   }
   for (const message of options.messages as readonly RequestMessage[]) {
     if (message.role === 'system' || message.role === 'developer') {
-      const content = textOf(message.content as readonly { type: string; text?: string }[])
-      if (content.length > 0) messages.push({ role: 'system', content })
+      const content = textOf(message.content as readonly { type: string; text?: string }[]).trim()
+      if (content.length === 0) continue
+      if (!seenConversation) {
+        leadingSystem.push(content)
+      } else {
+        // Most Ollama templates accept only one leading system message. Keep
+        // later prompt updates as user-role system reminders, matching pi-ai's
+        // fallback for templates without native mid-history system support.
+        const reminder = content.replaceAll('</system-reminder>', '<\\/system-reminder>')
+        messages.push({ role: 'user', content: `<system-reminder>\n${reminder}\n</system-reminder>` })
+      }
       continue
     }
+    seenConversation = true
     if (message.role === 'assistant') {
       const text = textOf(message.content as readonly { type: string; text?: string }[])
       const toolCalls: OllamaToolCall[] = []
@@ -241,13 +254,21 @@ async function buildMessages(
       })
       continue
     }
-    const parts = textOf(message.content as readonly { type: string; text?: string }[])
+    let text = ''
     const images: string[] = []
+    const appendText = (addition: string): void => {
+      if (addition.length === 0) return
+      text = text === '' ? addition : `${text}\n${addition}`
+    }
     for (const block of message.content) {
+      if (block.type === 'text' && typeof block.text === 'string') {
+        appendText(block.text)
+        continue
+      }
       if (block.type !== 'image') continue
       containsImage = true
       if (block.offloaded === true) {
-        messages.push({ role: 'system', content: offloadedImageText(block.attachment) })
+        appendText(offloadedImageText(block.attachment))
         continue
       }
       if (attachments === undefined) {
@@ -263,24 +284,25 @@ async function buildMessages(
         imageTargetBytes: maxBytes,
       }, options.signal)
       images.push(Buffer.from(version.data).toString('base64'))
-      messages.push({ role: 'system', content: requestImageHandleText(block.attachment as ImageAttachmentRef, version) })
+      appendText(requestImageHandleText(block.attachment as ImageAttachmentRef, version))
     }
     if (message.role === 'tool') {
       const toolName = toolNames.get(message.toolCallId)
       messages.push({
         role: 'tool',
-        content: parts.length > 0 ? parts : '(no output)',
+        content: text.length > 0 ? text : '(no output)',
         ...(toolName === undefined ? {} : { tool_name: toolName }),
         ...(images.length > 0 ? { images } : {}),
       })
     } else {
       messages.push({
         role: 'user',
-        content: parts,
+        content: text,
         ...(images.length > 0 ? { images } : {}),
       })
     }
   }
+  if (leadingSystem.length > 0) messages.unshift({ role: 'system', content: leadingSystem.join('\n\n') })
   return { messages, containsImage }
 }
 

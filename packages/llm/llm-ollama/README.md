@@ -69,7 +69,9 @@ Hugging Face GGUF helpers are exported from the package root: `parseHuggingFaceS
 
 #### What the model sees
 
-The model receives the assembled system prompt, history messages, and tool definitions in Ollama chat format. Tool calls arrive as Ollama `tool_calls` with parsed argument objects; tool results return as `tool` messages carrying the originating tool name. Image handles appear as text beside base64 image data. Reasoning arrives as Ollama `thinking` deltas and is recorded as reasoning content.
+The model receives the assembled system prompt, history messages, and tool definitions in Ollama chat format. Tool calls arrive as Ollama `tool_calls` with parsed argument objects; tool results return as `tool` messages carrying the originating tool name. Image handles appear as text beside base64 image data in their user or tool message. Reasoning arrives as Ollama `thinking` deltas and is recorded as reasoning content.
+
+The adapter coalesces leading system and developer text into one leading system message and represents later prompt updates as user-role `<system-reminder>` messages, because local chat templates such as Qwen3.5 reject system messages after the beginning. Image handles and offloaded-image placeholders stay inside their user or tool message content rather than creating mid-history system messages.
 
 #### Token effect
 

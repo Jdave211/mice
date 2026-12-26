@@ -138,7 +138,7 @@ actual_node_version="$("$NODE_BIN" -p 'process.versions.node')" || fail "could n
 
 CHANNEL="${MICE_VERSION:-latest}"
 case "$CHANNEL" in
-  ''|*[!A-Za-z0-9._+-]*) fail "MICE_VERSION must be a version or npm dist-tag such as latest or 0.2.3-alpha.21." ;;
+  ''|*[!A-Za-z0-9._+-]*) fail "MICE_VERSION must be a version or npm dist-tag such as latest or 0.2.3-alpha.22." ;;
 esac
 
 info "resolving Mice $CHANNEL"

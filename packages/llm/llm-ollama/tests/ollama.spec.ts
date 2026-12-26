@@ -306,13 +306,139 @@ describe('OllamaAdapter', () => {
     expect(chunks.at(-1)).toEqual({ type: 'finish', reason: { kind: 'tool-calls' } })
     expect(seen).toMatchObject({
       messages: [
-        { role: 'system', content: 'be brief' },
-        { role: 'system', content: 'guidance' },
+        { role: 'system', content: 'be brief\n\nguidance' },
         { role: 'user', content: 'hello' },
         { role: 'assistant', content: 'sure', thinking: 'why', tool_calls: [{ function: { name: 'read', arguments: { file_path: 'a.txt' } } }] },
         { role: 'tool', content: 'data', tool_name: 'read' },
       ],
     })
+  })
+
+  it('coalesces leading system text and maps late system updates to user reminders', async () => {
+    let seen: Record<string, unknown> | undefined
+    handler = (url, body, res) => {
+      if (url.pathname === '/api/show') {
+        res.writeHead(200, { 'content-type': 'application/json' })
+        res.end(JSON.stringify({ capabilities: ['completion', 'tools'] }))
+        return
+      }
+      seen = body as Record<string, unknown>
+      res.writeHead(200, { 'content-type': 'application/x-ndjson' })
+      res.end(streamBody([{ message: { content: 'ok' }, done: true, done_reason: 'stop' }]))
+    }
+    const a = adapter()
+    for await (const _chunk of a.stream({
+      provider: 'local',
+      model: 'qwen3.5:9b',
+      system: ' lead ',
+      messages: [
+        { role: 'system', content: [{ type: 'text', text: ' second ' }] },
+        { role: 'developer', content: [{ type: 'text', text: ' developer ' }] },
+        { role: 'user', content: [{ type: 'text', text: 'hello' }] },
+        { role: 'assistant', content: [{ type: 'text', text: 'sure' }] },
+        { role: 'system', content: [{ type: 'text', text: 'late system note' }] },
+        { role: 'developer', content: [{ type: 'text', text: '  ' }] },
+        { role: 'system', content: [{ type: 'text', text: 'late </system-reminder> rule' }] },
+        { role: 'user', content: [{ type: 'text', text: 'next' }] },
+      ],
+    } as never)) { /* drain */ }
+    const messages = (seen as { messages: Array<{ role: string; content: string }> }).messages
+    expect(messages[0]).toEqual({ role: 'system', content: 'lead\n\nsecond\n\ndeveloper' })
+    expect(messages[1]).toEqual({ role: 'user', content: 'hello' })
+    expect(messages[2]).toEqual({ role: 'assistant', content: 'sure' })
+    expect(messages[3]).toEqual({
+      role: 'user',
+      content: '<system-reminder>\nlate system note\n</system-reminder>',
+    })
+    expect(messages[4]).toEqual({
+      role: 'user',
+      content: '<system-reminder>\nlate <\\/system-reminder> rule\n</system-reminder>',
+    })
+    expect(messages[5]).toEqual({ role: 'user', content: 'next' })
+    expect(messages.slice(1).some(message => message.role === 'system')).toBe(false)
+
+    for await (const _chunk of a.stream({
+      provider: 'local',
+      model: 'qwen3.5:9b',
+      system: '   ',
+      messages: [{ role: 'user', content: [{ type: 'text', text: 'plain' }] }],
+    } as never)) { /* drain */ }
+    expect(seen).toMatchObject({ messages: [{ role: 'user', content: 'plain' }] })
+  })
+
+  it('keeps image handles and offloaded placeholders in their user or tool messages', async () => {
+    const ref = {
+      attachmentId: 'sha256:' + 'a'.repeat(64),
+      mediaType: 'image/png',
+      bytes: 3,
+      width: 8,
+      height: 8,
+      name: 'shot.png',
+    }
+    const version = {
+      variantId: 'sha256:' + 'b'.repeat(64),
+      attachment: ref,
+      data: Uint8Array.of(1, 2, 3),
+      mediaType: 'image/png',
+      bytes: 3,
+      width: 2,
+      height: 2,
+      depth: 'uchar',
+      space: 'srgb',
+      hasAlpha: false,
+    }
+    const readImageRequest = vi.fn(async () => version)
+    let seen: Record<string, unknown> | undefined
+    handler = (url, body, res) => {
+      if (url.pathname === '/api/show') {
+        res.writeHead(200, { 'content-type': 'application/json' })
+        res.end(JSON.stringify({ capabilities: ['completion', 'tools', 'vision'] }))
+        return
+      }
+      seen = body as Record<string, unknown>
+      res.writeHead(200, { 'content-type': 'application/x-ndjson' })
+      res.end(streamBody([{ message: { content: 'seen' }, done: true, done_reason: 'stop' }]))
+    }
+    const a = adapter({ attachments: { readImageRequest } as never })
+    for await (const _chunk of a.stream({
+      provider: 'local',
+      model: 'qwen3.5:9b',
+      system: 'vision',
+      messages: [
+        { role: 'assistant', content: [{ type: 'tool-call', id: 'shot', name: 'read_image', arguments: '{}' }] },
+        {
+          role: 'tool', toolCallId: 'shot', isError: false,
+          content: [{ type: 'text', text: 'Look:' }, { type: 'image', attachment: ref }],
+        },
+        { role: 'user', content: [{ type: 'image', attachment: ref }, { type: 'text', text: ' after' }] },
+        { role: 'user', content: [{ type: 'image', attachment: ref, offloaded: true }] },
+        { role: 'user', content: [{ type: 'text', text: '' }] },
+      ],
+    } as never)) { /* drain */ }
+    const messages = (seen as {
+      messages: Array<{ role: string; content: string; images?: string[] }>
+    }).messages
+    expect(messages.map(message => message.role)).toEqual(['system', 'assistant', 'tool', 'user', 'user', 'user'])
+    expect(messages[0]).toEqual({ role: 'system', content: 'vision' })
+    expect(messages[2]?.content).toContain('Look:\nImage "shot.png"')
+    expect(messages[2]?.content).toContain('request preview 2x2px')
+    expect(messages[2]?.images).toEqual(['AQID'])
+    expect(messages[3]?.content).toContain('Image "shot.png"')
+    expect(messages[3]?.content).toContain('after')
+    expect(messages[3]?.images).toEqual(['AQID'])
+    expect(messages[4]?.content).toContain('[image omitted to fit request image limits;')
+    expect(messages[4]?.images).toBeUndefined()
+    expect(messages[5]).toEqual({ role: 'user', content: '' })
+    expect(readImageRequest).toHaveBeenCalledTimes(2)
+
+    const bare = adapter()
+    await expect((async () => {
+      for await (const _chunk of bare.stream({
+        provider: 'local',
+        model: 'qwen3.5:9b',
+        messages: [{ role: 'user', content: [{ type: 'image', attachment: ref }] }],
+      } as never)) { /* drain */ }
+    })()).rejects.toMatchObject({ code: 'UNSUPPORTED_CONTENT' })
   })
 
   it('falls back to prompted JSON or grammar-constrained tool calls without native tool templates', async () => {
