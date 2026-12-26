@@ -62,15 +62,25 @@ const types = {
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8',
+  '.map': 'application/json; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
   '.ico': 'image/x-icon',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf',
+  '.otf': 'font/otf',
   '.txt': 'text/plain; charset=utf-8',
   '.md': 'text/markdown; charset=utf-8',
+  '.csv': 'text/csv; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
+  '.wasm': 'application/wasm',
 };
 const server = http.createServer((req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -341,7 +351,7 @@ export async function runServeHttp(
   const record = await spawnStaticServer(directory, port)
   const next = [...records, record]
   await writeRecords(options, next)
-  return `Started ${record.url} (pid ${record.pid}) serving ${record.directory}. It stays running across Mice restarts; stop it with serve_http action "stop" port ${port}.`
+  return `Started ${record.url} (pid ${record.pid}) serving ${record.directory}. Open ${record.url} with browser_navigate to preview it; it stays running across Mice restarts and stops with serve_http action "stop" port ${port}.`
 }
 
 const SERVE_HTTP_OUTPUT = {
@@ -360,11 +370,17 @@ export interface ServeHttpToolOptions extends ServeHttpStoreOptions {}
 export function createServeHttpTool(options: ServeHttpToolOptions = {}): ReturnType<typeof defineTool> {
   return defineTool({
     name: 'serve_http',
-    description: 'Start, inspect, or stop a persistent local static HTTP server for a workspace directory. Servers stay running across Mice restarts and exits; use action start with an optional port (default 8080) and directory (default .), action status to list them, and action stop to stop a server by port or all servers.',
+    description: 'Start, inspect, or stop a persistent local static HTTP server for a workspace directory. Servers stay running across Mice restarts and exits; use action start with an optional port (default 8080) and directory (default .), action status to list them, and action stop to stop a server by port or all servers. Use it to preview local dashboards, charts, generated images, or HTML demos in the browser.',
     parameters: {
       action: { type: 'string', enum: ['start', 'status', 'stop'] as const, required: true, description: 'Server operation to perform.' },
       port: { type: 'integer', description: 'TCP port on 127.0.0.1; defaults to 8080 on start; omit on stop to stop every server.' },
       directory: { type: 'string', description: 'Directory to serve, relative to the session workspace or absolute; defaults to ".".' },
+    },
+    guidance: {
+      section: 'tool:serve-http',
+      order: 'TOOL_WEB_FETCH',
+      text: 'Use serve_http to preview a local website, dashboard, chart, generated image, or HTML demo: write self-contained files in a workspace directory, start the server, open the returned http://127.0.0.1:<port>/ URL with browser_navigate, wait for rendering with browser_wait or browser_snapshot, then inspect with browser_screenshot (fullPage or a workspace path for export) and read_image. Leave needed servers running and stop unneeded ones with serve_http action stop.',
+      retirement: 'The serve_http tool is no longer available; existing detached servers can be stopped from a shell or a later Mice session.',
     },
     output: SERVE_HTTP_OUTPUT,
     async execute(args, exec) {

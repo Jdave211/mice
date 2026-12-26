@@ -25,9 +25,9 @@ export const TASK_MODE_DESCRIPTIONS: Readonly<Record<TaskMode, string>> = {
 
 const MODE_TOOLS: Readonly<Record<TaskMode, readonly string[] | 'all'>> = {
   coding: 'all',
-  extract: ['read', 'read_image', 'read_document', 'convert_document', 'glob', 'grep', 'repo_map', 'web_search', 'web_fetch', 'browser_navigate', 'browser_snapshot', 'browser_click', 'browser_type', 'browser_press_key', 'browser_scroll', 'browser_back', 'browser_screenshot', 'memory_search', 'memory_save', 'memory_forget'],
-  search: ['web_search', 'web_fetch', 'browser_navigate', 'browser_snapshot', 'browser_click', 'browser_type', 'browser_press_key', 'browser_scroll', 'browser_back', 'browser_screenshot', 'memory_search', 'memory_save', 'memory_forget'],
-  docs: ['read', 'read_image', 'read_document', 'convert_document', 'glob', 'grep', 'repo_map', 'web_search', 'web_fetch', 'browser_navigate', 'browser_snapshot', 'browser_click', 'browser_type', 'browser_press_key', 'browser_scroll', 'browser_back', 'browser_screenshot', 'write', 'edit', 'todo_write', 'memory_search', 'memory_save', 'memory_forget'],
+  extract: ['read', 'read_image', 'read_document', 'convert_document', 'glob', 'grep', 'repo_map', 'web_search', 'web_fetch', 'browser_navigate', 'browser_snapshot', 'browser_click', 'browser_type', 'browser_press_key', 'browser_scroll', 'browser_back', 'browser_wait', 'browser_screenshot', 'memory_search', 'memory_save', 'memory_forget'],
+  search: ['web_search', 'web_fetch', 'browser_navigate', 'browser_snapshot', 'browser_click', 'browser_type', 'browser_press_key', 'browser_scroll', 'browser_back', 'browser_wait', 'browser_screenshot', 'memory_search', 'memory_save', 'memory_forget'],
+  docs: ['read', 'read_image', 'read_document', 'convert_document', 'glob', 'grep', 'repo_map', 'web_search', 'web_fetch', 'browser_navigate', 'browser_snapshot', 'browser_click', 'browser_type', 'browser_press_key', 'browser_scroll', 'browser_back', 'browser_wait', 'browser_screenshot', 'write', 'edit', 'todo_write', 'memory_search', 'memory_save', 'memory_forget'],
   vision: ['read', 'read_image', 'read_document', 'convert_document', 'glob', 'grep', 'repo_map', 'write', 'edit', 'todo_write', 'memory_search', 'memory_save', 'memory_forget'],
 }
 

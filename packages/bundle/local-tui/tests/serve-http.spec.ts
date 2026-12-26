@@ -51,6 +51,8 @@ describe('persistent serve_http tool', () => {
     const options = { stateFile: state }
     const started = await runServeHttp({ action: 'start', port, directory: 'site' }, root, options)
     expect(started).toContain(`http://127.0.0.1:${port}/`)
+    expect(started).toContain('Open http://127.0.0.1:')
+    expect(started).toContain('browser_navigate')
     expect(started).toContain('stays running across Mice restarts')
     cleanup.push(async () => { await runServeHttp({ action: 'stop' }, root, options) })
     const page = await fetch(`http://127.0.0.1:${port}/`)
@@ -90,6 +92,9 @@ describe('persistent serve_http tool', () => {
     const tool = createServeHttpTool({ stateFile: state })
     expect(tool.name).toBe('serve_http')
     expect(tool.description).toContain('persistent')
+    expect(tool.description).toContain('dashboards')
+    expect(tool.guidance?.text).toContain('browser_navigate')
+    expect(tool.guidance?.text).toContain('browser_screenshot')
     const port = await freePort()
     const exec = { agent: { session: { header: { cwd: root } } } } as never
     const started = await tool.execute!({ action: 'start', port }, exec)

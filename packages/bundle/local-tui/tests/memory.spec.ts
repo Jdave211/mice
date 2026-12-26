@@ -104,7 +104,7 @@ describe('LocalMemoryStore', () => {
     const modelRecall = await store.recallForPrompt('delete a model', '/work')
     expect(modelRecall).toContain('local-first terminal coding harness')
     expect(modelRecall).toContain('/models delete <tag>')
-    expect(modelRecall).toContain('never delete it via bash')
+    expect(modelRecall).toContain('Never delete the current model via bash')
     const connectRecall = await store.recallForPrompt('connect github', '/work')
     expect(connectRecall).toContain('/connect <id>')
     expect(connectRecall).toContain('GitHub uses Mice OAuth device flow, existing gh CLI login, or GITHUB_TOKEN')

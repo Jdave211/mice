@@ -10,6 +10,7 @@
 
 import { existsSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
+import { dirname, resolve } from 'node:path'
 import type { Browser, BrowserContext, Page } from 'playwright-core'
 import { HarnessError } from '@mice-ai/mice-error'
 import { miceHomePath } from '@mice-ai/mice-home-paths'
@@ -50,8 +51,10 @@ export interface BrowserSession extends BrowserControl {
   scroll(direction: BrowserScrollDirection, amount?: number): Promise<string>
   /** Go back one page in browser history and return the updated snapshot. */
   back(): Promise<string>
-  /** Capture a screenshot into the Harness home and return its path. */
-  screenshot(fullPage?: boolean): Promise<string>
+  /** Wait for a visible CSS selector or a duration, then return the updated snapshot. */
+  waitFor(selector?: string, milliseconds?: number): Promise<string>
+  /** Capture a screenshot into the Harness home or an explicit path and return its path. */
+  screenshot(fullPage?: boolean, outputPath?: string): Promise<string>
   /** Close browser resources. */
   close(): Promise<void>
 }
@@ -138,6 +141,22 @@ function validateScrollAmount(raw: number | undefined): number {
     throw new ToolArgsError(['amount: expected an integer between 1 and 20000 pixels'])
   }
   return raw
+}
+
+function validateSelector(raw: string): string {
+  const trimmed = raw.trim()
+  if (trimmed === '' || trimmed.length > 300) {
+    throw new ToolArgsError(['selector: expected a non-empty CSS selector up to 300 characters'])
+  }
+  return trimmed
+}
+
+function validateWaitMs(raw: number | undefined, fallback: number): number {
+  const value = raw ?? fallback
+  if (!Number.isInteger(value) || value < 1 || value > 30_000) {
+    throw new ToolArgsError(['milliseconds: expected an integer between 1 and 30000'])
+  }
+  return value
 }
 
 function validateNavigateUrl(raw: string): string {
@@ -227,7 +246,7 @@ export function createBrowserSession(): BrowserSession {
         enabled = false
         throw error
       }
-      return `Playwright browser started (${headed ? 'headed' : 'headless'} Chromium). Use browser_navigate, browser_snapshot, browser_click, browser_type, browser_press_key, browser_scroll, browser_back, and browser_screenshot; /browser off closes it.`
+      return `Playwright browser started (${headed ? 'headed' : 'headless'} Chromium). Use browser_navigate, browser_snapshot, browser_click, browser_type, browser_press_key, browser_scroll, browser_back, browser_wait, and browser_screenshot; /browser off closes it.`
     },
     async disable(): Promise<string> {
       const wasRunning = browser !== undefined
@@ -328,11 +347,25 @@ export function createBrowserSession(): BrowserSession {
       }
       return formatSnapshot(await snapshotPage(active))
     },
-    async screenshot(fullPage = false): Promise<string> {
+    async waitFor(selector?: string, milliseconds?: number): Promise<string> {
+      const wantedSelector = selector === undefined ? undefined : validateSelector(selector)
+      const timeout = validateWaitMs(milliseconds, wantedSelector === undefined ? 500 : 10_000)
       const active = await ensurePage()
-      const directory = miceHomePath('browser-screenshots')
-      await mkdir(directory, { recursive: true })
-      const path = `${directory}/shot-${Date.now()}.png`
+      try {
+        if (wantedSelector === undefined) await active.waitForTimeout(timeout)
+        else await active.waitForSelector(wantedSelector, { state: 'visible', timeout })
+      } catch (error: unknown) {
+        throw new HarnessError(`browser wait failed: ${error instanceof Error ? error.message : String(error)}`, 'BROWSER_ACTION_FAILED', { cause: error })
+      }
+      return formatSnapshot(await snapshotPage(active))
+    },
+    async screenshot(fullPage = false, outputPath?: string): Promise<string> {
+      const active = await ensurePage()
+      const configured = outputPath?.trim()
+      const path = configured === undefined || configured === ''
+        ? `${miceHomePath('browser-screenshots')}/shot-${Date.now()}.png`
+        : resolve(configured)
+      await mkdir(dirname(path), { recursive: true })
       await active.screenshot({ path, fullPage })
       return `Saved browser screenshot to ${path}. Use read_image on this path if you need to inspect it visually.`
     },
@@ -364,7 +397,7 @@ export function createBrowserTools(browserSession: BrowserSession): ToolDefiniti
       guidance: {
         section: 'tool:browser',
         order: 'TOOL_WEB_FETCH',
-        text: 'Use browser_navigate for JavaScript-rendered, interactive, or login-protected pages; browser tools are on by default and headless Chromium starts on first use (/browser off disables). After navigation use the returned [eN] refs with browser_click and browser_type; call browser_snapshot after manual page changes. Use browser_press_key (for example Escape to dismiss a modal/overlay, Enter, Tab, or ArrowDown), browser_scroll for long pages, browser_back for history, and browser_screenshot with optional fullPage. Prefer web_search/web_fetch for simple static pages.',
+        text: 'Use browser_navigate for JavaScript-rendered, interactive, or login-protected pages; browser tools are on by default and headless Chromium starts on first use (/browser off disables). After navigation use the returned [eN] refs with browser_click and browser_type; call browser_snapshot after manual page changes. Use browser_press_key (for example Escape to dismiss a modal/overlay, Enter, Tab, or ArrowDown), browser_scroll for long pages, browser_back for history, browser_wait for async selectors/charts or a duration, and browser_screenshot with optional fullPage and path (for example into the workspace) then read_image to inspect it. For local dashboards, charts, generated images, or HTML demos, write self-contained files in the workspace, start serve_http, and browser_navigate the returned 127.0.0.1 URL. Prefer web_search/web_fetch for simple static pages.',
         retirement: 'Browser tools are no longer available; use web_fetch or ask the user to restart the browser session.',
       },
       async execute(args) {
@@ -444,16 +477,34 @@ export function createBrowserTools(browserSession: BrowserSession): ToolDefiniti
       presentCall: () => ({ card: 'generic', title: 'browser_back' }),
     }),
     defineTool({
-      name: 'browser_screenshot',
-      description: 'Capture the current Playwright page viewport (or full scrollable page with fullPage) to a PNG under the Harness home and return its path for read_image inspection.',
+      name: 'browser_wait',
+      description: 'Wait for a visible CSS selector (for example a rendered chart, canvas, or loading indicator) or wait a duration, then return the updated page snapshot.',
       parameters: {
-        fullPage: { type: 'boolean', description: 'Capture the full scrollable page instead of the viewport; defaults to false.' },
+        selector: { type: 'string', description: 'Optional CSS selector to wait for visible, such as canvas or #chart. When given, milliseconds is the timeout.' },
+        milliseconds: { type: 'integer', description: 'Wait duration without a selector (default 500) or selector timeout (default 10000); range 1-30000.' },
       },
       output: BROWSER_TEXT_OUTPUT,
       async execute(args) {
-        return browserSession.screenshot(args.fullPage === true)
+        return browserSession.waitFor(args.selector, args.milliseconds)
       },
-      presentCall: () => ({ card: 'generic', title: 'browser_screenshot', kind: 'read' }),
+      presentCall: args => ({ card: 'generic', title: `browser_wait ${args.selector ?? `${String(args.milliseconds ?? 500)}ms`}` }),
+    }),
+    defineTool({
+      name: 'browser_screenshot',
+      description: 'Capture the current Playwright page viewport (or full scrollable page with fullPage) to a PNG under the Harness home or an optional workspace/output path and return its path for read_image inspection.',
+      parameters: {
+        fullPage: { type: 'boolean', description: 'Capture the full scrollable page instead of the viewport; defaults to false.' },
+        path: { type: 'string', description: 'Optional output PNG path, relative to the session workspace or absolute; defaults under $MICE_HOME/browser-screenshots.' },
+      },
+      output: BROWSER_TEXT_OUTPUT,
+      async execute(args, exec) {
+        const requested = args.path?.trim()
+        const outputPath = requested === undefined || requested === ''
+          ? undefined
+          : resolve(exec.agent?.session.header.cwd ?? process.cwd(), requested)
+        return browserSession.screenshot(args.fullPage === true, outputPath)
+      },
+      presentCall: args => ({ card: 'generic', title: args.path === undefined ? 'browser_screenshot' : `browser_screenshot ${args.path}`, kind: 'read' }),
     }),
   ]
 }

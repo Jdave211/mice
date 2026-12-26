@@ -66,4 +66,5 @@ Informational or analysis prompts are classified as read-only for the turn: writ
 | `browser_press_key` | `key` | Press a key or chord such as Escape, Enter, Tab, ArrowDown, PageDown, or Control+A |
 | `browser_scroll` | `direction`, optional `amount` | Scroll up/down/top/bottom (default 600px; 1-20000px) |
 | `browser_back` | — | Go back one page in browser history |
-| `browser_screenshot` | optional `fullPage` | Capture the viewport or full scrollable page |
+| `browser_wait` | optional `selector`, `milliseconds` | Wait for a visible CSS selector or duration (`500ms` default delay; `10000ms` default selector timeout) |
+| `browser_screenshot` | optional `fullPage`, `path` | Capture the viewport or full scrollable page; save to the default Harness folder or a workspace/absolute path |

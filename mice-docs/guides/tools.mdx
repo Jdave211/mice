@@ -29,7 +29,7 @@ Tools are exposed through the scoped tool registry. The visible list depends on 
 | `serve_http` | Start, list, or stop a persistent localhost static server |
 | `memory_search`, `memory_save`, `memory_forget` | Hybrid durable memory operations |
 | `add_mcp_server` | Register a pasted MCP server configuration as a plugin row |
-| `browser_navigate`, `browser_snapshot`, `browser_click`, `browser_type`, `browser_press_key`, `browser_scroll`, `browser_back`, `browser_screenshot` | Opt-in Playwright browser tools (default on; Escape key press dismisses modal overlays and `fullPage` captures long pages) |
+| `browser_navigate`, `browser_snapshot`, `browser_click`, `browser_type`, `browser_press_key`, `browser_scroll`, `browser_back`, `browser_wait`, `browser_screenshot` | Opt-in Playwright browser tools (default on; Escape dismisses modal overlays, `browser_wait` waits for rendered charts/selectors, `fullPage` captures long pages, and `path` saves screenshots into the workspace) |
 | `job_output`, `job_kill` | Read or stop managed background bash jobs |
 
 ## Tool arguments
@@ -92,7 +92,7 @@ See the full [Tools reference](/reference/tools) for every argument and the [Sub
 
 ## Background jobs and serving
 
-`bash` can start managed background jobs; use `job_output` to wait or read and `job_kill` to stop. Timed-out foreground commands can be promoted to managed jobs instead of being killed blindly. For a static site in a workspace, `serve_http` starts a detached loopback server that stays up across Mice exits.
+`bash` can start managed background jobs; use `job_output` to wait or read and `job_kill` to stop. Timed-out foreground commands can be promoted to managed jobs instead of being killed blindly. For a static site in a workspace, `serve_http` starts a detached loopback server that stays up across Mice exits. For a dashboard, chart, generated image, or HTML demo, write the self-contained files in the workspace, start `serve_http`, open the returned `127.0.0.1` URL with `browser_navigate`, wait with `browser_wait` when charts load asynchronously, then inspect via `browser_screenshot` (`fullPage`/workspace `path`) and `read_image` before presenting the URL.
 
 ## Browser tools
 
