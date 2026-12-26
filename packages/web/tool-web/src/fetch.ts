@@ -51,7 +51,7 @@ function insideContentRegion(node: HTMLElement): boolean {
 const CHROME_ROLES = new Set(['navigation', 'banner', 'contentinfo', 'search', 'complementary'])
 turndown.addRule('removeNonVisibleContent', {
   filter(node) {
-    if (['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'IFRAME', 'OBJECT', 'EMBED'].includes(node.nodeName)) return true
+    if (['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'IFRAME', 'OBJECT', 'EMBED', 'IMG', 'PICTURE', 'SOURCE', 'SVG'].includes(node.nodeName.toUpperCase())) return true
     if (['NAV', 'FOOTER', 'ASIDE'].includes(node.nodeName)) return true
     if (node.nodeName === 'HEADER' && !insideContentRegion(node)) return true
     const role = node.getAttribute('role')?.trim().toLowerCase()

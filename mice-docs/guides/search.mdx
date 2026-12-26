@@ -8,27 +8,27 @@ Mice uses a keyless headless Playwright browser provider for `web_search`, plus 
 ## Default route
 
 ```text title="Fallback order"
-Startpage → Yahoo → Bing → Brave
+Brave → Startpage → Yahoo → Bing
 ```
 
-- **Startpage** is the default for clean result titles and snippets.
-- **Yahoo** renders live score cards and widgets well and is the first fallback if Startpage challenges the browser.
+- **Brave** is the default because its rendered results carry rich text such as live scores, dates, fixture lists, and tables, not only page descriptions.
+- **Startpage** and **Yahoo** are fallbacks; Yahoo renders live score cards and widgets well.
 - **Google** can be selected with `MICE_SEARCH_ENGINE=google`, but Google often shows a captcha to shared IPs; fallback still runs.
-- **Brave** is a later fallback and may rate-limit repeated automated queries.
+- Brave may rate-limit repeated automated queries; fallback proceeds through the remaining engines.
 
 ```sh title="search.sh"
-MICE_SEARCH_ENGINE=startpage mice
+MICE_SEARCH_ENGINE=brave mice
 MICE_SEARCH_ENGINE=yahoo mice
 ```
 
 ## Query and result handling
 
 - Queries are normalized before URL building and searches are serialized so multi-query calls do not race the shared browser.
-- Startpage, Yahoo, and Bing result cards are parsed into clean titles, links, and snippets.
+- Startpage, Yahoo, and Bing result cards are parsed into clean titles, links, and snippets; Brave uses rendered visible context and external links.
 - Empty or challenged pages fall through to the next engine; when fallback is used, the returned content starts with a visible note naming the primary and actual engines.
 - Result content combines leading context and score widgets with clean result digests and a host-diverse source list.
 
-`web_fetch` converts up to 1,000,000 source characters of raw HTML to Markdown before applying the local profile’s 12,000-character output cap. It strips scripts, styles, hidden elements, navigation, footers, asides, and site headers so script-heavy pages expose their readable forecast or article text instead of only a page title. Truncation, 403s, and provider failures are reported in the tool result. Use at most two fetched pages per question and report what the sources say when a detail is still missing.
+`web_fetch` converts up to 1,000,000 source characters of raw HTML to Markdown before applying the local profile’s 12,000-character output cap. It strips scripts, styles, hidden elements, navigation, footers, asides, site headers, and decorative images/icons so script-heavy pages expose their readable forecast or article text instead of only a page title or crest links. Truncation, 403s, and provider failures are reported in the tool result. Use at most two fetched pages per question and report what the sources say when a detail is still missing.
 
 ## SearXNG
 
@@ -47,4 +47,4 @@ MICE_SEARXNG_URL=http://127.0.0.1:8080 mice
 
 ## Citation checks
 
-When a turn used `web_search`, Mice checks whether the answer cites a source URL from the results. If not, it prints a short note and records `cited=false` on the turn’s trace span. Source snippets should be preferred over `web_fetch` unless more detail is needed; the local persona forbids inventing URLs.
+When a turn used `web_search` or `web_fetch`, Mice checks whether the answer cites a source URL from the results. If not, it prints a short note and records `cited=false` on the turn’s trace span. Source snippets should be preferred over `web_fetch` unless more detail is needed; the local persona forbids inventing URLs.

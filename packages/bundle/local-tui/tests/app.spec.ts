@@ -1510,6 +1510,30 @@ describe('TuiApp', () => {
     expect(spans.map(span => span.kind)).toEqual(expect.arrayContaining(['turn', 'context', 'memory', 'model', 'tool']))
     const turnSpan = spans.find(span => span.kind === 'turn')
     expect(turnSpan?.attrs).toMatchObject({ sources: 1, cited: false })
+    h.setFollowup(async (_message, agent) => {
+      const emit = (value: AssistantStreamFrame): void => { agent.ctx.emit('agent/assistant-stream', { agent, frame: value }) }
+      const append = (value: SessionEvent): void => { agent.ctx.emit('session/event', agent.session, value) }
+      append(event('step/start', { turn: 2, step: 1 }))
+      append(event('tool/call', { turn: 2, step: 1, callId: brandString<ToolCallId>('fetch-1'), name: 'web_fetch', arguments: '{"url":"https://www.liverpoolfc.com/fixtures"}' }))
+      append(event('tool/result', {
+        turn: 2,
+        step: 1,
+        message: createToolResultMessage({
+          callId: brandString<ToolCallId>('fetch-1'),
+          content: [{ type: 'text', text: 'Fetched https://www.liverpoolfc.com/fixtures (HTTP 200)\n\nHull City next' }],
+          isError: false,
+        }),
+      }, { surfaceOp: 'append' }))
+      append(event('step/end', { turn: 2, step: 1 }))
+      emit(frame(agent, 'start'))
+      emit(frame(agent, 'chunk', { type: 'text-delta', index: 0, text: 'Next is Hull City: https://www.liverpoolfc.com/fixtures' }))
+      emit(frame(agent, 'end'))
+      append(event('turn/end', { turn: 2, reason: { kind: 'completed' } }))
+    })
+    h.input.type('who is next?')
+    await vi.waitFor(() => { expect(h.input.prompts).toBeGreaterThanOrEqual(10) })
+    const fetchedTurn = spans.filter(span => span.kind === 'turn').at(-1)
+    expect(fetchedTurn?.attrs).toMatchObject({ sources: 1, cited: true })
     h.input.type('/trace spans')
     await vi.waitFor(() => { expect(plain()).toContain('Trace spans') })
     expect(plain()).toContain('web_search')

@@ -26,7 +26,7 @@ export const inject = ['web']
 
 /** Plugin config for the browser search provider. */
 export interface Config {
-  /** Search engine to render: startpage, yahoo, google, brave, or bing; defaults to startpage. */
+  /** Search engine to render: startpage, yahoo, google, brave, or bing; defaults to brave. */
   engine?: SearchEngine
   /** Per-search timeout in milliseconds; defaults to 20000. */
   timeoutMs?: number
@@ -38,7 +38,7 @@ export interface Config {
 
 /** Validate plugin configuration schema. */
 export const Config: z<Config> = z.object({
-  engine: z.union(SEARCH_ENGINES).default('startpage'),
+  engine: z.union(SEARCH_ENGINES).default('brave'),
   timeoutMs: z.number().default(20_000),
   settleMs: z.number().default(1_000),
   executablePath: z.string(),
@@ -51,7 +51,7 @@ export const Config: z<Config> = z.object({
  */
 export function apply(ctx: Context, config: Config): void {
   const configured = process.env.MICE_SEARCH_ENGINE
-  let engine: SearchEngine = config.engine ?? 'startpage'
+  let engine: SearchEngine = config.engine ?? 'brave'
   if (configured !== undefined && configured.trim() !== '') {
     const candidate = configured.trim().toLowerCase()
     if ((SEARCH_ENGINES as readonly string[]).includes(candidate)) engine = candidate as SearchEngine

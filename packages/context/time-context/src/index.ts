@@ -52,12 +52,15 @@ export interface Config {
   timeZone?: string
   /** Minimum milliseconds between durable injections in one session. Defaults to 600000 (10 minutes); 0 injects at every eligible step. */
   refreshIntervalMs?: number
+  /** Refresh at the first step of each turn even when the interval has not elapsed; defaults to false. */
+  refreshOnTurnStart?: boolean
 }
 
 /** Schemastery validation for {@link Config}. */
 export const Config: z<Config> = z.object({
   timeZone: z.string(),
   refreshIntervalMs: z.number(),
+  refreshOnTurnStart: z.boolean(),
 })
 
 /**
@@ -117,6 +120,7 @@ function validateRefreshInterval(refreshIntervalMs: number): void {
 export async function apply(ctx: Context, config: Config): Promise<void> {
   const timeZone = config.timeZone
   const refreshIntervalMs = config.refreshIntervalMs ?? 600_000
+  const refreshOnTurnStart = config.refreshOnTurnStart ?? false
   validateRefreshInterval(refreshIntervalMs)
   let fallbackFormatter: Intl.DateTimeFormat
   try {
@@ -190,7 +194,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     if (decision.kind === 'reject' || signal.aborted) return decision
     const now = Date.now()
     const state = timeContextProjectionHandle.stateOf(agent.session)
-    if (refreshIntervalMs > 0) {
+    if (refreshIntervalMs > 0 && !(refreshOnTurnStart && step === 1)) {
       const lastInjection = state.lastInjectionTime
       if (lastInjection != null
         && now >= lastInjection

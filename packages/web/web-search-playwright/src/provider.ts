@@ -33,7 +33,7 @@ export type SearchEngine = (typeof SEARCH_ENGINES)[number]
 
 /** Resolved browser search options. */
 export interface PlaywrightSearchOptions {
-  /** Primary search engine; defaults to `startpage`. */
+  /** Primary search engine; defaults to `brave`. */
   readonly engine: SearchEngine
   /** Per-search timeout in milliseconds. */
   readonly timeoutMs: number
@@ -196,6 +196,9 @@ const LINE_NOISE_PATTERN = [
   'any time',
   'did you mean:?',
   'turn off all sponsored results.*',
+  'ask',
+  'goggles',
+  'digest',
 ].join('|')
 
 /**
@@ -273,7 +276,10 @@ export function parseRenderedSearchPage(page: RenderedSearchPage, maxSources = 5
     const summary = source.summary === undefined || source.summary === '' ? '' : `: ${source.summary}`
     return `${source.title ?? source.url}${summary}`
   })
-  let content = [...contextLines, ...digestLines].join('\n')
+  const contentParts: string[] = []
+  if (contextLines.length > 0) contentParts.push(contextLines.join('\n'))
+  if (digestLines.length > 0) contentParts.push(`Search result excerpts:\n${digestLines.join('\n')}`)
+  let content = contentParts.join('\n\n')
   if (content.length > 2200) content = `${content.slice(0, 2199)}…`
   if (sources.length === 0) {
     sources.push({ url: page.url, title: page.title || 'Search results', summary: content.slice(0, 300) })

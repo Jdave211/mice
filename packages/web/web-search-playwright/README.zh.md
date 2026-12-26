@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-`mice-web-search-playwright` 在无头 Playwright Chromium 中渲染真实搜索引擎页面，并把清洗后的结果标题、片段、可见上下文、小组件与可引用链接返回给 `ctx.web`。它是 Mice 默认的网页搜索路径：默认使用 Startpage 获取干净的网页结果与片段，可选择 Yahoo 使用实时比分小组件；搜索引擎出现机器人校验时自动回退到 Bing 与 Brave；若未触发机器人校验也可选择 Google。无需 API key 或账号。
+`mice-web-search-playwright` 在无头 Playwright Chromium 中渲染真实搜索引擎页面，并把清洗后的结果标题、片段、可见上下文、小组件与可引用链接返回给 `ctx.web`。它是 Mice 默认的网页搜索路径：默认使用 Brave 获取包含实时比分、日期与赛程列表等丰富结果文本；搜索引擎出现机器人校验时自动回退到 Startpage、Yahoo 与 Bing；若未触发机器人校验也可选择 Google。无需 API key 或账号。
 
 ## 目录
 
@@ -34,7 +34,7 @@ kind: "package-reference"
 - name: '@mice-ai/mice-web-fetch-http'
 - name: '@mice-ai/mice-web-search-playwright'
   config:
-    engine: startpage
+    engine: brave
     timeoutMs: 20000
     settleMs: 1000
 - name: '@mice-ai/mice-tool-web'
@@ -42,7 +42,7 @@ kind: "package-reference"
 
 | 字段 | 默认值 | 含义 |
 |---|---|---|
-| `engine` | `startpage` | 要渲染的搜索引擎：`startpage`、`yahoo`、`google`、`brave` 或 `bing` |
+| `engine` | `brave` | 要渲染的搜索引擎：`brave`、`startpage`、`yahoo`、`google` 或 `bing` |
 | `timeoutMs` | `20000` | 每次搜索的正整数导航超时毫秒数 |
 | `settleMs` | `1000` | DOM 内容加载后的非负渲染等待毫秒数 |
 | `executablePath` | Playwright Chromium 或 `MICE_BROWSER_EXECUTABLE` | 显式 Chromium/Chrome 可执行文件 |
@@ -52,7 +52,7 @@ kind: "package-reference"
 <a id="understand-the-implementation"></a>
 ## 理解实现
 
-`apply` 构造 `PlaywrightSearchProvider`，以 `playwright` id 通过 `ctx.web.registerSearchProvider()` 注册，并在插件卸载时关闭共享浏览器。提供方按需启动一个无头 Chromium 浏览器，每次搜索创建隔离上下文，打开所选搜索引擎 URL，等待 `settleMs`，并提取页面标题、URL、可见文本行和外部链接。`page.evaluate` 会为 Startpage、Yahoo 与 Bing 提取结构化结果卡片及干净的标题与片段，其他引擎回退到通用可见链接扫描。`parseRenderedSearchPage` 检测机器人校验（`captcha`、`unusual traffic`、`/sorry/` URL），按 Startpage、Yahoo、Bing、Brave 顺序回退，把开头可见上下文与干净的结果摘要放入搜索内容，并把主机名多样的外部链接映射为 `sources`。提供方会串行执行搜索，避免多查询 `web_search` 竞争浏览器启动；查询在构造 URL 前统一规范化；空结果或校验页面会回退到下一个引擎，而不是把搜索页本身作为来源返回。发生回退时，渲染内容开头会包含说明主引擎与实际渲染引擎的可见提示。
+`apply` 构造 `PlaywrightSearchProvider`，以 `playwright` id 通过 `ctx.web.registerSearchProvider()` 注册，并在插件卸载时关闭共享浏览器。提供方按需启动一个无头 Chromium 浏览器，每次搜索创建隔离上下文，打开所选搜索引擎 URL，等待 `settleMs`，并提取页面标题、URL、可见文本行和外部链接。`page.evaluate` 会为 Startpage、Yahoo 与 Bing 提取结构化结果卡片及干净的标题与片段，其他引擎回退到通用可见链接扫描。`parseRenderedSearchPage` 检测机器人校验（`captcha`、`unusual traffic`、`/sorry/` URL），按优先级依次回退到其余引擎，把开头可见上下文与干净的结果摘要放入搜索内容，并把主机名多样的外部链接映射为 `sources`。提供方会串行执行搜索，避免多查询 `web_search` 竞争浏览器启动；查询在构造 URL 前统一规范化；空结果或校验页面会回退到下一个引擎，而不是把搜索页本身作为来源返回。发生回退时，渲染内容开头会包含说明主引擎与实际渲染引擎的可见提示。
 
 <a id="model-experience"></a>
 ## 模型体验

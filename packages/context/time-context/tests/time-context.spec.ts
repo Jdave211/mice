@@ -368,6 +368,25 @@ describe('durable step context', () => {
     expect(contextTexts(independent)).toHaveLength(1)
   })
 
+  it('refreshes on each turn start when refreshOnTurnStart is enabled while throttling later steps', async () => {
+    const { ctx } = await mount({ refreshIntervalMs: 60_000, refreshOnTurnStart: true })
+    const session = await createUnpublishedSession(ctx, { id: brandString<SessionId>('turn-start-refresh') })
+    const agent = sessionAgent(session)
+    openMessageTurn(session, 1)
+    await fire(ctx, agent, 1, 1)
+    expect(contextTexts(session)).toHaveLength(1)
+
+    vi.setSystemTime(BASE + 500)
+    session.append('turn/end', { turn: 1, reason: { kind: 'completed' } })
+    openMessageTurn(session, 2)
+    await fire(ctx, agent, 2, 1)
+    expect(contextTexts(session)).toHaveLength(2)
+    expect(contextTexts(session)[1]).toContain('Time sampled while preparing turn 2, step 1:')
+
+    await fire(ctx, agent, 2, 2)
+    expect(contextTexts(session)).toHaveLength(2)
+  })
+
   it('skips an already-aborted prompt submission', async () => {
     const { ctx } = await mount()
     const session = await createUnpublishedSession(ctx, { id: brandString<SessionId>('ordering') })

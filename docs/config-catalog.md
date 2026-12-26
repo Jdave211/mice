@@ -2748,7 +2748,7 @@ export interface Config {
 ## `@mice-ai/mice-llm-ollama`
 
 - `inject`: `llm`
-- `source`: [`packages/llm/llm-ollama/src/index.ts:64`](../packages/llm/llm-ollama/src/index.ts)
+- `source`: [`packages/llm/llm-ollama/src/index.ts:98`](../packages/llm/llm-ollama/src/index.ts)
 
 ```ts config-catalog
 /** Plugin config; every field is optional. */
@@ -3226,7 +3226,7 @@ export type Config = Readonly<Record<string, never>>
 ## `@mice-ai/mice-local-models`
 
 - `inject`: `cmdlineArgs`
-- `source`: [`packages/bundle/local-models/src/index.ts:49`](../packages/bundle/local-models/src/index.ts)
+- `source`: [`packages/bundle/local-models/src/index.ts:55`](../packages/bundle/local-models/src/index.ts)
 
 ```ts config-catalog
 /** Plugin config. */
@@ -3245,7 +3245,7 @@ export interface Config {
 ## `@mice-ai/mice-local-tui`
 
 - `inject`: `agentDefaultModel` · `agents` · `sessions` · `llm`
-- `source`: [`packages/bundle/local-tui/src/index.ts:115`](../packages/bundle/local-tui/src/index.ts)
+- `source`: [`packages/bundle/local-tui/src/index.ts:135`](../packages/bundle/local-tui/src/index.ts)
 
 ```ts config-catalog
 /** Plugin config resolved from the TUI startup service. */
@@ -5263,6 +5263,8 @@ export interface Config {
   timeZone?: string
   /** Minimum milliseconds between durable injections in one session. Defaults to 600000 (10 minutes); 0 injects at every eligible step. */
   refreshIntervalMs?: number
+  /** Refresh at the first step of each turn even when the interval has not elapsed; defaults to false. */
+  refreshOnTurnStart?: boolean
 }
 ```
 <!-- END GENERATED config-catalog:@mice-ai/mice-time-context -->
@@ -6343,7 +6345,7 @@ export interface Config {
 ```ts config-catalog
 /** Plugin config for the browser search provider. */
 export interface Config {
-  /** Search engine to render: startpage, yahoo, google, brave, or bing; defaults to startpage. */
+  /** Search engine to render: startpage, yahoo, google, brave, or bing; defaults to brave. */
   engine?: SearchEngine
   /** Per-search timeout in milliseconds; defaults to 20000. */
   timeoutMs?: number

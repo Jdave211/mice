@@ -123,7 +123,7 @@ Each tool registers in its own `AgentToolRegistry`, which `ctx.tools` includes. 
 
 ### Fetch flow
 
-`web_fetch` removes active, hidden, and page-chrome HTML (navigation, footers, asides, site headers, and landmark roles) before a shared turndown converter renders GFM tables and strikethrough. A lexical nesting guard and conversion failures produce a fixed omission marker instead of returning unsafe raw HTML, and `fetchMaxInputChars` bounds source processing synchronously. The complete output — header, untrusted-content notice, rendered body, and truncation footer — is then bounded by `fetchMaxOutputChars`. Conversion is memoized per result and both caps so registry render and presentation share one parse.
+`web_fetch` removes active, hidden, and page-chrome HTML (navigation, footers, asides, site headers, landmark roles, decorative images, icons, and SVG) before a shared turndown converter renders GFM tables and strikethrough. A lexical nesting guard and conversion failures produce a fixed omission marker instead of returning unsafe raw HTML, and `fetchMaxInputChars` bounds source processing synchronously. The complete output — header, untrusted-content notice, rendered body, and truncation footer — is then bounded by `fetchMaxOutputChars`. Conversion is memoized per result and both caps so registry render and presentation share one parse.
 
 ### Presentation
 

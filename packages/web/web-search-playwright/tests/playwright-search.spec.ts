@@ -48,6 +48,18 @@ describe('Playwright browser search helpers', () => {
     expect(result.result.sources[0]).toMatchObject({ url: 'https://example.com/report', title: 'Match report', summary: 'Liverpool beat Bournemouth 4-2' })
   })
 
+  it('drops Brave navigation noise from rendered result context', () => {
+    const result = parseRenderedSearchPage({
+      url: 'https://search.brave.com/search?q=liverpool',
+      title: 'liverpool - Brave Search',
+      text: 'Ask\nGoggles\nLiverpool\nHull City\nLiverpool\nDigest\n12/19/26 2-1',
+      links: [{ url: 'https://example.com/fixture', title: 'Liverpool fixtures', snippet: 'Hull City next' }],
+    }, 5)
+    expect(result.result.content).toContain('Liverpool\nHull City')
+    expect(result.result.content).not.toContain('Goggles')
+    expect(result.result.content).not.toContain('Ask\n')
+  })
+
   it('flags bot checks and falls back to the search page URL when no links exist', () => {
     const blocked = parseRenderedSearchPage({ url: 'https://www.google.com/sorry/index?continue=x', title: 'Sorry', text: 'unusual traffic', links: [] })
     expect(blocked.blocked).toBe(true)
@@ -174,6 +186,7 @@ describe('Playwright browser search helpers', () => {
     expect(plugin.name).toBe('web-search-playwright')
     expect(plugin.inject).toEqual(['web'])
     expect(plugin.SEARCH_ENGINES).toEqual(['startpage', 'yahoo', 'google', 'brave', 'bing'])
+    expect(plugin.Config({}).engine).toBe('brave')
     expect(plugin.PLAYWRIGHT_SEARCH_PROVIDER_ID).toBe('playwright')
     expect(() => new plugin.PlaywrightSearchProvider({ engine: 'brave', timeoutMs: 0, settleMs: 0 })).toThrow(/timeoutMs/)
     expect(() => new plugin.PlaywrightSearchProvider({ engine: 'yahoo', timeoutMs: 1000, settleMs: -1 })).toThrow(/settleMs/)

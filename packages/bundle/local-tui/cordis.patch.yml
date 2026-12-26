@@ -44,6 +44,12 @@
     headChars: 800
     tailChars: 200
 
+# Keep one bounded web_fetch output inline so the model can read the rendered
+# page directly instead of spilling it and re-reading the spill file.
+- id: spill-policy
+  config:
+    maxInlineTokens: 3600
+
 # Headless disables the interactive credential store and authorization service;
 # Mice's connectors need both for token storage and OAuth browser sign-in.
 - id: credentials
@@ -80,6 +86,8 @@
         port: !!js Number(process.env.MICE_CONNECT_PORT ?? 43123)
     - id: local-tui-time-context
       name: '@mice-ai/mice-time-context'
+      config:
+        refreshOnTurnStart: true
     - id: local-tui-schedule
       name: '@mice-ai/mice-schedule'
     - id: local-tui-tool-schedule

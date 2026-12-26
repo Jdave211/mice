@@ -24,7 +24,7 @@ Use `mice run "<task>"` (or `mice --profile local "<task>"`) for a small local O
 <a id="use-this-package"></a>
 ## Use this package
 
-Download a local model and make it the default, then run one task. Everything model-related stays on this device through the native Ollama API; no model API key or cloud route is mounted. When Ollama is missing, Mice installs it automatically (`MICE_OLLAMA_AUTOINSTALL=0` disables this). When local Ollama is not running, Mice starts `ollama serve` automatically with `OLLAMA_GO_TEMPLATE=0` for reliable native tool calls (`MICE_OLLAMA_AUTOSTART=0` disables auto-start), and uses an already-installed model when no selection exists. Web search defaults to the keyless Playwright browser provider rendering Startpage results in headless Chromium (Yahoo can be selected for its live score widgets); `MICE_SEARCH_ENGINE=yahoo|google|brave|bing` selects another primary engine with automatic fallback when an engine challenges the browser, or set `MICE_SEARXNG_URL` to a SearXNG instance with `json` enabled under `search.formats` to use that instead.
+Download a local model and make it the default, then run one task. Everything model-related stays on this device through the native Ollama API; no model API key or cloud route is mounted. When Ollama is missing, Mice installs it automatically (`MICE_OLLAMA_AUTOINSTALL=0` disables this). When local Ollama is not running, Mice starts `ollama serve` automatically with `OLLAMA_GO_TEMPLATE=0` for reliable native tool calls (`MICE_OLLAMA_AUTOSTART=0` disables auto-start), and uses an already-installed model when no selection exists. Web search defaults to the keyless Playwright browser provider rendering Brave results in headless Chromium (rich snippets carry live scores, dates, and fixture lists); `MICE_SEARCH_ENGINE=startpage|yahoo|google|bing` selects another primary engine with automatic fallback when an engine challenges the browser, or set `MICE_SEARXNG_URL` to a SearXNG instance with `json` enabled under `search.formats` to use that instead.
 
 ```sh
 mice local-models use qwen3.5:9b
@@ -43,7 +43,7 @@ Environment variables configure the local route and search:
 | `MICE_OLLAMA_START_TIMEOUT_MS` | `30000` | Auto-start readiness timeout |
 | `MICE_MODEL` | `$MICE_HOME/local-model.json` or installed model | Model override for one run; `mice models use <model>` sets the persisted default |
 | `MICE_CONTEXT_WINDOW` | `32768` | Fallback context window when Ollama's `/api/show` reports none (legacy `MICE_LOCAL_CONTEXT_WINDOW`) |
-| `MICE_SEARCH_ENGINE` | `startpage` | Primary engine rendered by the Playwright search provider: `startpage`, `yahoo`, `google`, `brave`, or `bing` |
+| `MICE_SEARCH_ENGINE` | `brave` | Primary engine rendered by the Playwright search provider: `brave`, `startpage`, `yahoo`, `google`, or `bing` |
 | `MICE_SEARXNG_URL` | unset | When set, selects the `searxng` provider and its root; unset uses the keyless Playwright provider (legacy `MICE_SEARXNG_URL`) |
 | `MICE_BING_URL` | `https://www.bing.com/search` | Optional Bing HTML endpoint override when the `bing` provider is selected (legacy `MICE_BING_URL`) |
 | `MICE_EMBED_MODEL` | unset | Optional installed Ollama embedding model for hybrid FTS5 + vector memory; no auto-download |
@@ -88,7 +88,7 @@ The persona is fixed at session start; tool schemas stay fixed for the run excep
 - **The `local` profile is one-shot.** It composes `mice-headless` and omits interactive follow-up turns; use `mice` / `mice --profile local-tui` for the interactive terminal agent or the `local-web` profile for the browser surface. A failed automatic install/start or an unreachable Ollama server fails the run.
 - **Native Ollama API only.** The `local` route uses `/api/chat`; other OpenAI-compatible local servers require a different adapter.
 - **Single-call discipline is prompt-only.** The harness serializes tool execution with `maxParallelToolCalls: 1`, but it does not reject a model response containing several tool calls in one step.
-- **Headless web search can be challenged by public engines.** The keyless Playwright provider defaults to Startpage and falls back to Yahoo/Bing/Brave when a page shows a bot check; Google frequently returns a captcha to headless browsers from shared IPs and may only work via `MICE_SEARCH_ENGINE=google` fallback. Page structure can change without notice; configure a self-hosted SearXNG instance with `json` enabled via `MICE_SEARXNG_URL` for a controlled endpoint.
+- **Headless web search can be challenged by public engines.** The keyless Playwright provider defaults to Brave and falls back to Startpage/Yahoo/Bing when a page shows a bot check; Google frequently returns a captcha to headless browsers from shared IPs and may only work via `MICE_SEARCH_ENGINE=google` fallback. Page structure can change without notice; configure a self-hosted SearXNG instance with `json` enabled via `MICE_SEARXNG_URL` for a controlled endpoint.
 
 <a id="dev-note"></a>
 ### Dev Note

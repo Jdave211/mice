@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`mice-web-search-playwright` renders a real search engine page in headless Playwright Chromium and returns cleaned result titles, snippets, visible context, widgets, and citeable links to `ctx.web`. It is the default Mice web search path: Startpage is the default engine for clean web results and snippets, Yahoo can be selected for live score widgets, Bing and Brave are automatic fallbacks when an engine presents a bot check, and Google can be selected when its bot check is not triggered. No API key or account is required.
+`mice-web-search-playwright` renders a real search engine page in headless Playwright Chromium and returns cleaned result titles, snippets, visible context, widgets, and citeable links to `ctx.web`. It is the default Mice web search path: Brave is the default engine for rich result text such as live scores, dates, and fixture lists, Startpage and Yahoo are automatic fallbacks alongside Bing, and Google can be selected when its bot check is not triggered. No API key or account is required.
 
 ## Table of Contents
 
@@ -34,7 +34,7 @@ The local Mice profile mounts this provider automatically. Configure another com
 - name: '@mice-ai/mice-web-fetch-http'
 - name: '@mice-ai/mice-web-search-playwright'
   config:
-    engine: startpage
+    engine: brave
     timeoutMs: 20000
     settleMs: 1000
 - name: '@mice-ai/mice-tool-web'
@@ -42,7 +42,7 @@ The local Mice profile mounts this provider automatically. Configure another com
 
 | Field | Default | Meaning |
 |---|---|---|
-| `engine` | `startpage` | Search engine to render: `startpage`, `yahoo`, `google`, `brave`, or `bing` |
+| `engine` | `brave` | Search engine to render: `brave`, `startpage`, `yahoo`, `google`, or `bing` |
 | `timeoutMs` | `20000` | Positive per-search navigation timeout in milliseconds |
 | `settleMs` | `1000` | Non-negative render settle wait after DOM content loaded |
 | `executablePath` | Playwright Chromium or `MICE_BROWSER_EXECUTABLE` | Explicit Chromium/Chrome executable |
@@ -52,7 +52,7 @@ The local Mice profile mounts this provider automatically. Configure another com
 <a id="understand-the-implementation"></a>
 ## Understand the implementation
 
-`apply` constructs `PlaywrightSearchProvider`, registers it with `ctx.web.registerSearchProvider()` under the `playwright` id, and closes the shared browser on plugin unload. The provider lazily launches one headless Chromium browser, creates an isolated context per search, navigates the selected engine URL, waits `settleMs`, and extracts page title, URL, visible text lines, and external links. `page.evaluate` extracts structured result cards for Startpage, Yahoo, and Bing with clean titles and snippets, then falls back to a generic visible-anchor scan for other engines. `parseRenderedSearchPage` detects bot checks (`captcha`, `unusual traffic`, `/sorry/` URLs) and falls back through Startpage, Yahoo, Bing, and Brave, puts leading visible context plus clean result digests into the search content, and maps host-diverse external links to `sources`. Provider searches are serialized so multi-query `web_search` calls do not race browser startup, queries are normalized before URL building, and empty or challenged pages fall through to the next engine instead of returning the search page itself as a source. When fallback is used, the rendered content starts with a visible note naming the primary engine and the engine that actually rendered results.
+`apply` constructs `PlaywrightSearchProvider`, registers it with `ctx.web.registerSearchProvider()` under the `playwright` id, and closes the shared browser on plugin unload. The provider lazily launches one headless Chromium browser, creates an isolated context per search, navigates the selected engine URL, waits `settleMs`, and extracts page title, URL, visible text lines, and external links. `page.evaluate` extracts structured result cards for Startpage, Yahoo, and Bing with clean titles and snippets, then falls back to a generic visible-anchor scan for other engines. `parseRenderedSearchPage` detects bot checks (`captcha`, `unusual traffic`, `/sorry/` URLs), falls back through the remaining engines in priority order, puts leading visible context plus clean result digests into the search content, and maps host-diverse external links to `sources`. Provider searches are serialized so multi-query `web_search` calls do not race browser startup, queries are normalized before URL building, and empty or challenged pages fall through to the next engine instead of returning the search page itself as a source. When fallback is used, the rendered content starts with a visible note naming the primary engine and the engine that actually rendered results.
 
 <a id="model-experience"></a>
 ## Model Experience

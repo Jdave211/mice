@@ -123,7 +123,7 @@ schema 校验会在执行前拒绝缺失或非数组的 `queries` 字段、非�
 
 ### 抓取流程
 
-`web_fetch` 在共享 turndown 转换器渲染 GFM 表格与删除线之前删除活动、隐藏与页面框架 HTML（导航、页脚、侧栏、站点页头与 landmark roles）。词法嵌套守卫与转换失败会产生固定的省略标记，而不是返回不安全的原始 HTML；`fetchMaxInputChars` 同步约束源处理量。完整输出——状态头、不可信内容提示、渲染正文与截断页脚——随后由 `fetchMaxOutputChars` 设界。转换按结果与两个上限记忆化，使注册表渲染与呈现共享一次解析。
+`web_fetch` 在共享 turndown 转换器渲染 GFM 表格与删除线之前删除活动、隐藏与页面框架 HTML（导航、页脚、侧栏、站点页头、landmark roles、装饰性图像、图标与 SVG）。词法嵌套守卫与转换失败会产生固定的省略标记，而不是返回不安全的原始 HTML；`fetchMaxInputChars` 同步约束源处理量。完整输出——状态头、不可信内容提示、渲染正文与截断页脚——随后由 `fetchMaxOutputChars` 设界。转换按结果与两个上限记忆化，使注册表渲染与呈现共享一次解析。
 
 ### 呈现
 

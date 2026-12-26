@@ -356,6 +356,12 @@ describe('fetch formatting', () => {
       .toBe('| L   | R   | C   |\n| :--- | ---: | :---: |\n| 1   | 2   | 3   |')
     expect(renderHtml('<p><strong>bold <em>italic</em></strong></p><blockquote><p>quoted</p></blockquote>'))
       .toBe('**bold _italic_**\n\n> quoted')
+    const images = renderHtml('<p>before</p><img src="https://a.test/pic.png" alt="logo"><picture><source srcset="x"><img src="y"></picture><svg><text>icon</text></svg><p>after</p>')
+    expect(images).toContain('before')
+    expect(images).toContain('after')
+    expect(images).not.toContain('pic.png')
+    expect(images).not.toContain('logo')
+    expect(images).not.toContain('icon')
   })
 
   it('does not expand numeric colspan attributes into unbounded output', () => {

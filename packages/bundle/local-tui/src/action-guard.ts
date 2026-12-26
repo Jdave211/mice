@@ -111,7 +111,7 @@ const MIDTURN_VERIFY_EDIT_THRESHOLD = 2
 const MIDTURN_VERIFY_MAX_NUDGES = 2
 
 const WEB_FACT_REMINDER = 'The request involves current external facts or a URL. Call web_search (or web_fetch for a supplied URL) now instead of answering from memory; '
-  + 'cite the source URL and date, and state the access limitation if it fails.'
+  + 'check the latest time-context date before interpreting schedules or relative dates, prefer facts already present in search results over repeated page fetches, cite the source URL and date, and state the access limitation if it fails.'
 
 const BLOCKED_REMINDER = 'A tool or operation was blocked by permissions, policy, or a sandbox. Say explicitly what was blocked and why, and what the user can change (for example /permission), instead of implying it succeeded.'
 

@@ -33,7 +33,7 @@ kind: "package-reference"
 
 ### 配置
 
-最小挂载无需任何配置。正的 `refreshIntervalMs` 会抑制距最近一次注入不足该毫秒数的注入；省略时采用 600000 毫秒（10 分钟），设为 `0` 时，每个信号尚未中止且将进入步骤的合格 pre-step 都会注入。
+最小挂载无需任何配置。正的 `refreshIntervalMs` 会抑制距最近一次注入不足该毫秒数的注入；省略时采用 600000 毫秒（10 分钟），设为 `0` 时，每个信号尚未中止且将进入步骤的合格 pre-step 都会注入。设置 `refreshOnTurnStart: true` 可在后续步骤继续使用间隔限制，但在每个新回合的第一步刷新。
 
 ```yaml
 - name: '@mice-ai/mice-time-context'
@@ -45,6 +45,7 @@ kind: "package-reference"
 |---|---|---|
 | `timeZone` | 进程时区 | 当前开放轮次没有唯一浏览器时区时的显示回退时区 |
 | `refreshIntervalMs` | `600000`（10 分钟） | 同一会话中两次持久注入之间的最小毫秒数 |
+| `refreshOnTurnStart` | `false` | 即使 `refreshIntervalMs` 尚未到期，也在每个回合的第一步注入 |
 
 生成的[配置目录](../../../docs/config-catalog.zh.md#mice-aimice-time-context)是每个受支持字段及其 JSDoc 的穷尽式真源。
 

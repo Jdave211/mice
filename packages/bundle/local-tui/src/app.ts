@@ -1439,7 +1439,7 @@ export class TuiApp {
         this.toolLabels.delete(callId)
         const isError = event.data.message.isError === true
         const rawText = extractTextContent(event.data.message.content)
-        if (name === 'web_search') this.collectSourceUrls(rawText)
+        if (name === 'web_search' || name === 'web_fetch') this.collectSourceUrls(rawText)
         const preview = compactText(stripMarkdown(rawText), 180)
         this.contextRam.noteToolResult(name, isError, preview)
         this.toolSpans.get(callId)?.end(isError ? 'error' : 'ok', { resultChars: rawText.length })
@@ -2457,7 +2457,7 @@ export class TuiApp {
   private async commandSearch(argument: string): Promise<void> {
     const action = argument.trim().toLowerCase()
     const searxng = process.env.MICE_SEARXNG_URL
-    const engine = process.env.MICE_SEARCH_ENGINE ?? 'startpage'
+    const engine = process.env.MICE_SEARCH_ENGINE ?? 'brave'
     if (action === 'json' || action === 'patch') {
       this.write(`${this.palette.dim('The local profile already composes the SearXNG provider; start SearXNG with json enabled and set MICE_SEARXNG_URL:')}\nMICE_SEARXNG_URL=http://127.0.0.1:8080 mice\n`)
       return
@@ -2476,9 +2476,10 @@ export class TuiApp {
       this.write(`${this.palette.dim('provider')} searxng (${searxng}) · ${healthy ? this.palette.green('healthy') : this.palette.yellow('unavailable')} ${detail} ${Date.now() - started}ms\n`)
       return
     }
+    const fallback = ['startpage', 'yahoo', 'bing', 'brave'].filter(candidate => candidate !== engine.toLowerCase()).map(candidate => candidate.slice(0, 1).toUpperCase() + candidate.slice(1)).join(' → ')
     this.write([
       `${this.palette.dim('provider   ')} playwright headless Chromium · primary engine ${engine}`,
-      `${this.palette.dim('fallbacks  ')} Startpage → Yahoo → Bing → Brave; Google is captcha-blocked on many shared IPs`,
+      `${this.palette.dim('fallbacks  ')} ${fallback}; Google is captcha-blocked on many shared IPs`,
       `${this.palette.dim('searxng    ')} not configured; set MICE_SEARXNG_URL to a SearXNG instance with json enabled for a controlled endpoint`,
       `${this.palette.dim('setup help ')} /search json prints the profile patch row; /search status checks health`,
     ].join('\n') + '\n')

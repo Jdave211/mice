@@ -33,7 +33,7 @@ Each injected reading is a `<system-reminder>` block, which marks it as injected
 
 ### Configuration
 
-The minimal mount needs no configuration. A positive `refreshIntervalMs` suppresses injections that fall within that many milliseconds of the latest one; omission uses 600000 ms (10 minutes), while `0` injects at every eligible entering pre-step whose signal is not already aborted.
+The minimal mount needs no configuration. A positive `refreshIntervalMs` suppresses injections that fall within that many milliseconds of the latest one; omission uses 600000 ms (10 minutes), while `0` injects at every eligible entering pre-step whose signal is not already aborted. Set `refreshOnTurnStart: true` to keep the interval for later steps but refresh at the first step of each new turn.
 
 ```yaml
 - name: '@mice-ai/mice-time-context'
@@ -45,6 +45,7 @@ The minimal mount needs no configuration. A positive `refreshIntervalMs` suppres
 |---|---|---|
 | `timeZone` | process zone | Fallback display zone when the open turn has no unique browser zone |
 | `refreshIntervalMs` | `600000` (10 minutes) | Minimum milliseconds between durable injections in one session |
+| `refreshOnTurnStart` | `false` | Inject at the first step of each turn even when `refreshIntervalMs` has not elapsed |
 
 The generated [configuration catalog](../../../docs/config-catalog.md#mice-aimice-time-context) is the exhaustive source for every accepted field and its JSDoc.
 
