@@ -8,19 +8,101 @@
  * @module @mice-ai/mice-local-tui/browser-plugin
  */
 
-import { existsSync } from 'node:fs'
+import { spawn as spawnChild } from 'node:child_process'
+import { createRequire } from 'node:module'
 import { mkdir } from 'node:fs/promises'
-import { dirname, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import type { Browser, BrowserContext, Page } from 'playwright-core'
 import { HarnessError } from '@mice-ai/mice-error'
 import { miceHomePath } from '@mice-ai/mice-home-paths'
+import {
+  playwrightChromiumInstallHint,
+  resolveBrowserExecutable,
+} from '@mice-ai/mice-native-command'
 import { ToolArgsError, defineTool, type ToolDefinition } from '@mice-ai/mice-tools'
 
 /** Playwright browser package used at runtime. */
 export const BROWSER_PLAYWRIGHT_PACKAGE = 'playwright-core'
 
-/** Standard missing-browser guidance. */
-const BROWSER_INSTALL_HINT = 'Playwright Chromium is not installed; run `npx playwright-core install chromium` or set MICE_BROWSER_EXECUTABLE to a Chromium/Chrome executable.'
+const playwrightRequire = createRequire(import.meta.url)
+const playwrightVersion = (playwrightRequire('playwright-core/package.json') as { version: string }).version
+const playwrightCliPath = join(dirname(playwrightRequire.resolve('playwright-core/package.json')), 'cli.js')
+
+/** Subprocess handle used by the Playwright Chromium installer. */
+export interface BrowserInstallProcess {
+  readonly stdout: NodeJS.ReadableStream
+  readonly stderr: NodeJS.ReadableStream
+  /** Register a spawn-error listener. */
+  once(event: 'error', listener: (error: Error) => void): unknown
+  /** Register an exit listener. */
+  once(event: 'close', listener: (code: number | null, signal: NodeJS.Signals | null) => void): unknown
+}
+
+/** Spawn boundary for installing Playwright Chromium. */
+export type BrowserInstallSpawn = (
+  command: string,
+  args: readonly string[],
+  options: { readonly env: NodeJS.ProcessEnv; readonly stdio: ['ignore', 'pipe', 'pipe'] },
+) => BrowserInstallProcess
+
+/** Options for installing the matching Playwright Chromium build. */
+export interface InstallPlaywrightChromiumOptions {
+  /** Spawn boundary; defaults to `child_process.spawn`. */
+  readonly spawn?: BrowserInstallSpawn
+}
+
+/** Dependency injection points for one Mice browser session. */
+export interface BrowserSessionOptions {
+  /** Playwright module loader; defaults to importing `playwright-core`. */
+  readonly importPlaywright?: () => Promise<typeof import('playwright-core')>
+  /** Executable lookup; defaults to override, bundled Chromium, then system browser. */
+  readonly resolveBrowser?: typeof resolveBrowserExecutable
+  /** Spawn boundary for `/browser install`; defaults to `child_process.spawn`. */
+  readonly installSpawn?: BrowserInstallSpawn
+}
+
+const defaultInstallSpawn: BrowserInstallSpawn = (command, args, options) =>
+  spawnChild(command, [...args], { env: options.env, stdio: options.stdio })
+
+/**
+ * Download the Playwright Chromium revision required by this Mice runtime.
+ * @param options - optional spawn override for hosts and tests.
+ * @returns completion text naming the installed `playwright-core` version.
+ */
+export async function installPlaywrightChromium(options: InstallPlaywrightChromiumOptions = {}): Promise<string> {
+  const spawnProcess = options.spawn ?? defaultInstallSpawn
+  return await new Promise((resolveInstall, rejectInstall) => {
+    const child = spawnProcess(process.execPath, [playwrightCliPath, 'install', 'chromium'], {
+      env: process.env,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    let output = ''
+    const append = (chunk: Buffer | string): void => {
+      output = (output + chunk.toString()).slice(-4000)
+    }
+    child.stdout.on('data', append)
+    child.stderr.on('data', append)
+    child.once('error', (error) => {
+      rejectInstall(new HarnessError(
+        `could not start the Playwright Chromium installer: ${error.message}`,
+        'BROWSER_INSTALL_FAILED',
+        { cause: error },
+      ))
+    })
+    child.once('close', (code, signal) => {
+      if (code === 0) {
+        resolveInstall(`Playwright Chromium ${playwrightVersion} installed. The browser and Playwright web search can start now.`)
+        return
+      }
+      const reason = signal === null ? `exit ${String(code)}` : `signal ${signal}`
+      const tail = output.trim().slice(-1200)
+      rejectInstall(new HarnessError(
+        `Playwright Chromium install failed (${reason})${tail === '' ? '' : `: ${tail}`}`,
+        'BROWSER_INSTALL_FAILED',
+      ))
+    })
+  })
+}
 
 /** Browser runtime control exposed to the interactive TUI. */
 export interface BrowserControl {
@@ -30,6 +112,8 @@ export interface BrowserControl {
   disable(): Promise<string>
   /** Report whether the browser is running and in which mode. */
   status(): Promise<string>
+  /** Install the matching Playwright Chromium build into the user browser cache. */
+  install(): Promise<string>
 }
 
 /** Supported page scroll directions for `browser_scroll`. */
@@ -174,9 +258,13 @@ function validateNavigateUrl(raw: string): string {
 
 /**
  * Create the Playwright-backed browser session for one Mice process.
+ * @param options - Playwright loader, executable lookup, and installer overrides.
  * @returns browser session controller and tool backend.
  */
-export function createBrowserSession(): BrowserSession {
+export function createBrowserSession(options: BrowserSessionOptions = {}): BrowserSession {
+  const importPlaywright = options.importPlaywright ?? (() => import('playwright-core'))
+  const resolveBrowser = options.resolveBrowser ?? resolveBrowserExecutable
+  const installSpawn = options.installSpawn
   let browser: Browser | undefined
   let context: BrowserContext | undefined
   let page: Page | undefined
@@ -197,17 +285,20 @@ export function createBrowserSession(): BrowserSession {
 
   const launch = async (headed: boolean): Promise<void> => {
     await closeAll()
-    const { chromium } = await import('playwright-core')
+    const { chromium } = await importPlaywright()
     const configured = process.env.MICE_BROWSER_EXECUTABLE?.trim()
-    let executablePath = configured === undefined || configured === '' ? undefined : configured
-    if (executablePath !== undefined && !existsSync(executablePath)) {
-      throw new HarnessError(`MICE_BROWSER_EXECUTABLE "${executablePath}" does not exist`, 'BROWSER_NOT_INSTALLED')
+    const bundled = configured === undefined || configured === '' ? chromium.executablePath() : undefined
+    const resolved = resolveBrowser({
+      override: process.env.MICE_BROWSER_EXECUTABLE,
+      bundled,
+    })
+    if (resolved.kind === 'override-missing') {
+      throw new HarnessError(`MICE_BROWSER_EXECUTABLE "${resolved.path}" does not exist`, 'BROWSER_NOT_INSTALLED')
     }
-    if (executablePath === undefined) {
-      const bundled = chromium.executablePath()
-      if (!existsSync(bundled)) throw new HarnessError(BROWSER_INSTALL_HINT, 'BROWSER_NOT_INSTALLED')
-      executablePath = bundled
+    if (resolved.kind === 'missing') {
+      throw new HarnessError(playwrightChromiumInstallHint(playwrightVersion), 'BROWSER_NOT_INSTALLED')
     }
+    const executablePath = resolved.path
     try {
       browser = await chromium.launch({ headless: !headed, executablePath })
       context = await browser.newContext({ viewport: { width: 1280, height: 720 } })
@@ -238,6 +329,9 @@ export function createBrowserSession(): BrowserSession {
   }
 
   return {
+    async install(): Promise<string> {
+      return await installPlaywrightChromium(installSpawn === undefined ? {} : { spawn: installSpawn })
+    },
     async enable(headed: boolean): Promise<string> {
       enabled = true
       try {

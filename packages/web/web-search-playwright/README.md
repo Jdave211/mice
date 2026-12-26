@@ -47,7 +47,7 @@ The local Mice profile mounts this provider automatically. Configure another com
 | `settleMs` | `1000` | Non-negative render settle wait after DOM content loaded |
 | `executablePath` | Playwright Chromium or `MICE_BROWSER_EXECUTABLE` | Explicit Chromium/Chrome executable |
 
-`MICE_SEARCH_ENGINE` overrides `engine`; set `MICE_SEARXNG_URL` to switch the local profile to SearXNG. Playwright Chromium must be installed with `npx playwright-core install chromium` or pointed at with `MICE_BROWSER_EXECUTABLE`.
+`MICE_SEARCH_ENGINE` overrides `engine`; set `MICE_SEARXNG_URL` to switch the local profile to SearXNG. Browser lookup prefers `MICE_BROWSER_EXECUTABLE`, then Playwright's matching Chromium, then an installed Chrome/Chromium/Edge/Brave; when none exists, run `/browser install` in the Mice terminal or point `MICE_BROWSER_EXECUTABLE` at a browser executable.
 
 <a id="understand-the-implementation"></a>
 ## Understand the implementation

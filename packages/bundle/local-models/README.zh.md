@@ -30,6 +30,9 @@ kind: "package-bundle"
 mice models list              # installed models; * marks the selected one
 mice models use qwen3.5:9b    # download if missing, then select as default
 mice models pull llama3.2:3b  # download only
+mice models cleanup  # remove orphaned Ollama blobs left by failed pulls
+mice models hf hf.co/bartowski/Llama-3.2-1B-Instruct-GGUF  # precheck, download from Hugging Face, switch
+mice models hf https://huggingface.co/bartowski/Llama-3.2-1B-Instruct-GGUF:Q8_0  # choose a quant
 mice models current           # print the selected or auto-discovered installed model
 mice models info qwen3.5:9b   # size, context, capabilities, and tool support
 mice models profile qwen3.5:9b   # derived tier/category/context/tool policy
@@ -42,12 +45,12 @@ mice models recommend --task coding   # fit-grouped cards with install commands 
 mice models delete llama3.2:3b
 ```
 
-`MICE_OLLAMA_URL`（后备：`MICE_LOCAL_BASE_URL`，其次 `http://127.0.0.1:11434`）把应用指向本地 Ollama 进程。当该回环端点不可达时，`OllamaClient` 会在缺少可执行文件时安装 Ollama（`MICE_OLLAMA_AUTOINSTALL=0` 禁用安装；`MICE_OLLAMA_INSTALL_TIMEOUT_MS` 限制安装时间），并在后台启动 `ollama serve`（`MICE_OLLAMA_BIN` 指定可执行文件；`MICE_OLLAMA_AUTOSTART=0` 禁用启动；`MICE_OLLAMA_START_TIMEOUT_MS` 限制等待时间）。`pull` 通过本地 API 以流式进度下载模型；`use` 在缺失时下载并原子写入选择文件。没有选择文件时，命令与 profile 会自动使用首个已安装的生成模型。`local`、`local-tui` 与 `local-web` profile 读取同一个选择文件；`MICE_MODEL` 对单次运行优先。
+`MICE_OLLAMA_URL`（后备：`MICE_LOCAL_BASE_URL`，其次 `http://127.0.0.1:11434`）把应用指向本地 Ollama 进程。当该回环端点不可达时，`OllamaClient` 会在缺少可执行文件时安装 Ollama（`MICE_OLLAMA_AUTOINSTALL=0` 禁用安装；`MICE_OLLAMA_INSTALL_TIMEOUT_MS` 限制安装时间），并在后台启动 `ollama serve`（`MICE_OLLAMA_BIN` 指定可执行文件；`MICE_OLLAMA_AUTOSTART=0` 禁用启动；`MICE_OLLAMA_START_TIMEOUT_MS` 限制等待时间）。`pull` 通过本地 API 以流式进度下载模型；`use` 在缺失时下载并原子写入选择文件。`hf <source>` 与传给 `use`/`pull` 的 Hugging Face URL 会通过 Hugging Face API 解析仓库的 GGUF 文件（门控仓库使用 `HF_TOKEN`/`HUGGING_FACE_HUB_TOKEN`；支持 `HF_ENDPOINT` 覆盖），预检下载大小、RAM 适配、可用磁盘与粗略的活动权重速度估算，除非传入 `--force` 否则拒绝 RAM/磁盘不足，通过 Ollama 拉取选定的 `hf.co/<repo>:<quant>` tag，并验证其出现在 `/api/tags` 中后再选择。没有选择文件时，命令与 profile 会自动使用首个已安装的生成模型。`local`、`local-tui` 与 `local-web` profile 读取同一个选择文件；`MICE_MODEL` 对单次运行优先。
 
 <a id="understand-the-implementation"></a>
 ## 理解实现
 
-bundle（组合包）补丁插入一个 `@mice-ai/mice-local-models` 应用配置项，在启动时解析其端点与 `selectionFile`（`miceHomePath('local-model.json')`）。插件注入 `cmdlineArgs`，并使用带 commander 的 `parseCmdline` 提供帮助与参数错误。每个动作都通过 `@mice-ai/mice-llm-ollama` 的 `OllamaClient` 调用本地 Ollama API：`listTags`、流式 `pull` 与 `deleteModel`。选择通过 `readLocalModelSelection` 与 `writeLocalModelSelection` 读写，后者先写临时文件再重命名到目标位置。`eval` 会强制 `think: false` 并使用小输出上限完成快速本地探测，把 trace-linked 记录写入 `evals.jsonl`、逐测试 span 写入 `traces/<traceId>.jsonl`，与同模型/套件的最新基线对比，并执行通过率/延迟/token 阈值门禁。
+bundle（组合包）补丁插入一个 `@mice-ai/mice-local-models` 应用配置项，在启动时解析其端点与 `selectionFile`（`miceHomePath('local-model.json')`）。插件注入 `cmdlineArgs`，并使用带 commander 的 `parseCmdline` 提供帮助与参数错误。每个动作都通过 `@mice-ai/mice-llm-ollama` 的 `OllamaClient` 调用本地 Ollama API：`listTags`、流式 `pull` 与 `deleteModel`。Hugging Face 解析、量化选择、RAM/磁盘/速度预检与拉取验证位于 `@mice-ai/mice-llm-ollama/huggingface`；CLI 打印计划、流式显示进度，并把实际模型获取交给 Ollama 原生的 `hf.co/...` 拉取支持。选择通过 `readLocalModelSelection` 与 `writeLocalModelSelection` 读写，后者先写临时文件再重命名到目标位置。`eval` 会强制 `think: false` 并使用小输出上限完成快速本地探测，把 trace-linked 记录写入 `evals.jsonl`、逐测试 span 写入 `traces/<traceId>.jsonl`，与同模型/套件的最新基线对比，并执行通过率/延迟/token 阈值门禁。
 
 <a id="model-experience"></a>
 ## 模型体验

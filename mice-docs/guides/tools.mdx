@@ -96,4 +96,4 @@ See the full [Tools reference](/reference/tools) for every argument and the [Sub
 
 ## Browser tools
 
-Browser tools are opt-in and use one Playwright Chromium session shared across turns. Enable them with `/browser on headless` or `/browser on headed`, then ask Mice to open a local page. A captured screenshot stays alive across turns while the Mice process is running. See [Documents and PDFs](/guides/documents) for the render-and-inspect loop.
+Browser tools are on by default and use one Playwright Chromium session shared across turns. `/browser on headless` or `/browser on headed` switches mode, `/browser off` disables them, and `/browser install` downloads the matching Chromium if Playwright's build and system Chrome, Chromium, Edge, and Brave are all unavailable. Ask Mice to open a local page, wait for rendered content, and screenshot it; a captured screenshot stays alive across turns while the Mice process is running. See [Documents and PDFs](/guides/documents) for the render-and-inspect loop.

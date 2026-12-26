@@ -61,7 +61,7 @@ The `NativeCommandRunner` type is the injectable command boundary for host integ
 <details>
 <summary>Implementation internals — click to expand</summary>
 
-The command runner is a thin wrapper over Node's `execFile`. The path opener selects one shell-free command from platform and environment facts, while callers retain authority over which path may be opened.
+The command runner is a thin wrapper over Node's `execFile`. The path opener selects one shell-free command from platform and environment facts, while callers retain authority over which path may be opened. Browser executable resolution prefers `MICE_BROWSER_EXECUTABLE`, then Playwright's bundled Chromium, then an installed system Chrome/Chromium/Edge/Brave; the install hint names `/browser install` and the matching `playwright-core` version.
 
 ### Source map
 
@@ -70,6 +70,7 @@ The command runner is a thin wrapper over Node's `execFile`. The path opener sel
 | [`src/index.ts`](src/index.ts) | Public command-runner and path-opener exports |
 | [`src/runner.ts`](src/runner.ts) | Shell-free `execFile` adapter |
 | [`src/path-opener.ts`](src/path-opener.ts) | Desktop detection, open intents, browser preference, and WSL translation |
+| [`src/browser-executable.ts`](src/browser-executable.ts) | System Chrome/Chromium/Edge/Brave lookup, Playwright executable resolution, and install guidance |
 
 ### What execFile gives the runner
 

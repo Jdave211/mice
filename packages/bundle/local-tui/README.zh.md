@@ -58,7 +58,7 @@ mice local-web                        # browser surface with the local preset
 | `/skills [query]` | 列出或搜索可复用流程技能。 |
 | `/context` | 显示回合前注入的结构化工作记忆槽。 |
 | `/search [status\|json]` | 显示搜索提供方状态/健康检查，或打印 SearXNG profile 补丁。 |
-| `/browser [status\|on [headless\|headed]\|off]` | 检查、切换或禁用 Playwright Chromium 浏览器及其 `browser_navigate`、`browser_snapshot`、`browser_click`、`browser_type` 与 `browser_screenshot` 工具。 |
+| `/browser [status\|on [headless\|headed]\|off\|install]` | 检查、切换、禁用或安装匹配的 Chromium，供 Playwright 浏览器及其 `browser_navigate`、`browser_snapshot`、`browser_click`、`browser_type`、`browser_press_key`、`browser_scroll`、`browser_back`、`browser_wait` 与 `browser_screenshot` 工具使用。 |
 | `/export [path]` | 将当前 Session trace 导出为 JSONL。 |
 | `/profile` | 显示模型上下文、输出上限、输入模态以及派生的大小层级/类别/工具模式摘要。 |
 | `/tools` | 列出当前任务模式下模型可见的工具。 |
@@ -96,17 +96,18 @@ mice local-web                        # browser surface with the local preset
 <a id="known-limitations-and-deferred-work"></a>
 
 - **仅支持本地 Ollama。** 该 profile 继承 Mice 本地 profile 组合包的原生 Ollama 适配器、自动安装 Ollama、模型发现与选择文件；不组合其他 provider。
+- **Hugging Face 安装依赖 Ollama 的 `hf.co/...` 拉取与主机预检。** `mice models hf` / `/models hf` / `install_hf_model` 通过 Hugging Face API 解析 GGUF 文件，选择适配的量化（优先 `Q4_K_M`），并打印下载大小、RAM 适配、磁盘空间与粗略的活动权重速度估算；磁盘需求会自动包含随附下载的文件（例如 `mmproj` 投影器）。RAM/磁盘不足时必须显式传入 `--force`/`force: true`，即使强制安装，若总下载量超过可用空间也会拒绝。终端中同一时间只运行一个模型操作；下载期间输入不会启动第二次下载。速度估算为启发式（实际速度取决于 GPU/后端/上下文），门控/私有仓库需要 `HF_TOKEN`/`HUGGING_FACE_HUB_TOKEN` 并接受许可，且 Ollama 必须支持 `hf.co/...` 拉取与对应 GGUF 架构。
 - **自动安装 Ollama 需要网络访问与受支持的安装程序。** Mice 在 macOS 上优先使用 Homebrew，在 macOS/Linux 上使用官方安装脚本，在 Windows 上使用 winget 或官方安装程序；可用 `MICE_OLLAMA_AUTOINSTALL=0` 关闭，或用 `MICE_OLLAMA_BIN` 指向已有可执行文件。
+- **语义记忆需要已安装的嵌入模型。** 未设置 `MICE_EMBED_MODEL` 时，记忆仍为词法 FTS5 加时间衰减；嵌入模型不会自动下载。未设置 `MICE_SUMMARY_MODEL` 时，整合使用所选模型或启发式回退，清理过期条目只在整合后执行。
 - **终端界面按行交互（多行 JSON 与代码围栏粘贴会先缓冲）。** 输入区图片附件与全屏布局仍延期。
+- **本地推理不是保密边界。** Session、记忆、trace、profile 与连接器凭据以明文文件存储在 `$MICE_HOME`（默认 `~/.mice`）下；凭据文件与部分状态目录仅限所有者权限，但静态数据未加密，其他文件遵循你的 umask。启用的 shell、文件、web、浏览器（默认启用）、MCP 与 `/connect` 工具可以读取本地数据并发送到外部服务，不受信任的网页或工具输出可能提示注入模型。远程 `MICE_OLLAMA_URL` 端点或云模型提供商会收到提示与上下文。避免输入你不愿保存在明文本地文件中的密钥或敏感数据。
+- **浏览器工具需要 Chromium，但默认启用。** 首次使用浏览器工具时会启动 Playwright 无头 Chromium（优先 `MICE_BROWSER_EXECUTABLE`），否则回退到已安装的系统 Chrome、Chromium、Edge 或 Brave；都不存在时用 `/browser install` 下载匹配的 Playwright Chromium。`/browser off` 禁用工具，`/browser on [headless|headed]` 重新启用或切换模式。浏览器页面与 Cookie 仅在进程内存在，Mice 退出即关闭；输入框中的图片附件仍延期。点击被覆盖层拦截时会提示使用 `browser_press_key`（例如 Escape）或刷新 `browser_snapshot`；`browser_wait` 等待选择器或时长，`browser_screenshot` 支持可选 `fullPage` 捕获与输出 `path`。本地仪表盘、图表、生成图像与 HTML 演示可在工作区中写入文件，用 `serve_http` 提供服务，通过 `browser_navigate` 打开返回的 `127.0.0.1` URL，等待、截图并用 `read_image` 检查。
 - **审批提示为是/否。** 审批授权只对请求的调用生效一次；常驻策略变更通过 `/permission`。
 - **连接器需要网络访问与提供商授权。** `/connect` 在本地保存凭据，并通过 `127.0.0.1` 上的 OAuth 浏览器回调完成授权（`MICE_CONNECT_PORT`，默认 `43123`）；Slack 与 Google Workspace 需要一次性配置 OAuth 应用客户端。Gmail 与 Google Calendar 使用 `/mcp/v1` 可写权限，并把 MCP 表单征询审批路由到终端审批提示（Allow once / Don't allow）；Google Drive 保持只读。提供商设置见“连接器与工具”指南。
 - **仓库地图与反馈为启发式。** `repo_map` 对 JS/TS 使用 TypeScript 编译器 AST，对其他语言与 Markdown 使用轻量模式提取，而非完整 tree-sitter 语法；会在 token 预算内报告符号/导入关系与推断的项目检查，不是类型检查器。编辑反馈运行语法检查（安装后支持 `gofmt`/`rustfmt`），且仅在存在本地 `oxlint`/`eslint` 二进制时运行 lint；测试失败反馈解析失败验证命令与已结束失败 `job_output` 读取中的有界失败行，而不是替代完整日志。
 - **本地 Office 工具依赖已安装的引擎。** `office` 技能会在 LibreOffice Kit/Poppler 可用时启用文档工具；`convert_document` 仍作为内置 PDF/DOCX 后备。
 - **自动化需要 Mice 保持运行。** 定时任务会跨重启持久化，但只在 Mice 进程打开时投递到期任务；停机后只运行最近一次错过的触发。被委派的子 agent 不能管理定时任务，且其审批提示被禁用，因此只能在父级工作区权限范围内工作。
 - **恢复 Session 需要精确 id 且位于同一目录。** `--resume` 仍会检查保存的工作目录与兼容 headless 的预设前提；会话选择器与跨目录恢复延期。
-
-- **语义记忆需要已安装的嵌入模型。** 未设置 `MICE_EMBED_MODEL` 时，记忆仍为词法 FTS5 加时间衰减；嵌入模型不会自动下载。未设置 `MICE_SUMMARY_MODEL` 时，整合使用所选模型或启发式回退，清理过期条目只在整合后执行。
-- **浏览器工具需要 Playwright Chromium，但默认启用。** 首次使用浏览器工具时会启动 Playwright 无头 Chromium（或 `MICE_BROWSER_EXECUTABLE`）；缺失时用 `npx playwright-core install chromium` 安装。`/browser off` 禁用工具，`/browser on [headless|headed]` 重新启用或切换模式。浏览器页面与 Cookie 仅在进程内存在，Mice 退出即关闭；输入框中的图片附件仍延期。
 
 <a id="dev-note"></a>
 ### 开发备注

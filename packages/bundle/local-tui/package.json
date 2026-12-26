@@ -61,6 +61,7 @@
     "@mice-ai/mice-llm-ollama": "workspace:*",
     "@mice-ai/mice-mcp-client": "workspace:*",
     "@mice-ai/mice-mcp-manager": "workspace:*",
+    "@mice-ai/mice-native-command": "workspace:*",
     "@mice-ai/mice-office-kit": "workspace:*",
     "@mice-ai/mice-schedule": "workspace:*",
     "@mice-ai/mice-skill-office": "workspace:*",

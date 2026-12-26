@@ -41,7 +41,7 @@ curl -fsSL https://theharnesscompany.ca/install.sh | bash
 On Windows PowerShell set `$env:MICE_INSTALL_DIR` and `$env:MICE_BIN_DIR` before `irm ... | iex`. Set `MICE_NO_MODIFY_PATH=1` to skip PATH updates, and `MICE_VERSION` to install a specific version or dist-tag (default `latest`).
 
 <Note>
-  The current `latest` is `0.2.3-alpha.26`. Prerelease builds publish under the `alpha` tag, so `@mice-ai/mice@alpha` and `MICE_VERSION=alpha` select the newest prerelease. npm rejects a bare `@mice-ai/mice` spec while every published version is a prerelease; include `@latest` or `@alpha` for npm installs until a non-prerelease version is published.
+  The current `latest` is `0.2.3-alpha.27`. Prerelease builds publish under the `alpha` tag, so `@mice-ai/mice@alpha` and `MICE_VERSION=alpha` select the newest prerelease. npm rejects a bare `@mice-ai/mice` spec while every published version is a prerelease; include `@latest` or `@alpha` for npm installs until a non-prerelease version is published.
 </Note>
 
 ## Install from npm
@@ -113,13 +113,13 @@ Opening the Ollama app or running `ollama serve` separately is not required for 
 
 ## Browser runtime
 
-Playwright browser tools are on by default: headless Chromium starts on the first browser tool call, and `/browser off` disables the tools until `/browser on [headless|headed]`. If Chromium is missing, install it once with:
+Playwright browser tools are on by default: headless Chromium starts on the first browser tool call, and `/browser off` disables the tools until `/browser on [headless|headed]`. Mice first uses Playwright's Chromium, then automatically falls back to an installed system Chrome, Chromium, Edge, or Brave. If none is available, install the exact matching Chromium build from the terminal:
 
-```sh
-npx playwright-core install chromium
+```text
+/browser install
 ```
 
-Or point Mice at an existing Chromium/Chrome binary with `MICE_BROWSER_EXECUTABLE`. Headless web search uses the same Chromium runtime. Browser tools can reach external sites and read untrusted page content; see [Local data and network access](/getting-started/local-setup#local-data-and-network-access).
+Or point Mice at an existing Chromium/Chrome binary with `MICE_BROWSER_EXECUTABLE`. Headless web search uses the same browser runtime. Browser tools can reach external sites and read untrusted page content; see [Local data and network access](/getting-started/local-setup#local-data-and-network-access).
 
 ## Optional local models
 

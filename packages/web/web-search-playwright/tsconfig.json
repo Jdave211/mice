@@ -15,13 +15,16 @@
       "path": "../../../vendor/schemastery"
     },
     {
-      "path": "../web"
-    },
-    {
       "path": "../../util/error"
     },
     {
+      "path": "../../util/native-command"
+    },
+    {
       "path": "../../util/package-manifest"
+    },
+    {
+      "path": "../web"
     }
   ]
 }

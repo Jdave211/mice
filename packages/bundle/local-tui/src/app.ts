@@ -2517,6 +2517,11 @@ export class TuiApp {
       this.write(`${this.palette.green('✓')} ${await control.disable()}\n`)
       return
     }
+    if (action === 'install') {
+      this.write(`${this.palette.dim('Installing the matching Playwright Chromium build (~150 MB); this can take a few minutes…')}\n`)
+      this.write(`${this.palette.green('✓')} ${await control.install()}\n`)
+      return
+    }
     if (action === 'on' || action === 'enable' || action === 'start' || action === 'headed' || action === 'headless') {
       const headed = action === 'headed' || rest === 'headed' || rest === '--headed'
       this.write(`${this.palette.dim(`Enabling Playwright browser (${headed ? 'headed' : 'headless'})…`)}\n`)
@@ -2524,7 +2529,7 @@ export class TuiApp {
       this.write(`${this.palette.green('✓')} ${summary}\n`)
       return
     }
-    this.write(`${this.palette.yellow('usage:')} /browser [status|on [headless|headed]|off]\n`)
+    this.write(`${this.palette.yellow('usage:')} /browser [status|on [headless|headed]|off|install]\n`)
   }
 
   private async commandPlugin(argument: string): Promise<void> {

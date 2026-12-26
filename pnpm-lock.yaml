@@ -3273,6 +3273,9 @@ importers:
       '@mice-ai/mice-mcp-manager':
         specifier: workspace:*
         version: link:../../mcp/mcp-manager
+      '@mice-ai/mice-native-command':
+        specifier: workspace:*
+        version: link:../../util/native-command
       '@mice-ai/mice-office-kit':
         specifier: workspace:*
         version: link:../../document/office-kit
@@ -23856,6 +23859,9 @@ importers:
 
   packages/web/web-search-playwright:
     dependencies:
+      '@mice-ai/mice-native-command':
+        specifier: workspace:*
+        version: link:../../util/native-command
       '@mice-ai/schemastery':
         specifier: link:../../../vendor/schemastery
         version: link:../../../vendor/schemastery

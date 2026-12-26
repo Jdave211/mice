@@ -195,7 +195,7 @@ async function harness(options: {
   plugins?: PluginControl
   mcp?: { addFromPasted(input: string): Promise<string> }
   memory?: MemoryStoreControl
-  browser?: { enable(headed: boolean): Promise<string>; disable(): Promise<string>; status(): Promise<string> }
+  browser?: { enable(headed: boolean): Promise<string>; disable(): Promise<string>; status(): Promise<string>; install(): Promise<string> }
   initialMode?: TaskMode
   tty?: boolean
   traceRecorder?: TraceRecorder
@@ -1576,7 +1576,8 @@ describe('TuiApp', () => {
     const enable = vi.fn(async (headed: boolean) => `Playwright browser started (${headed ? 'headed' : 'headless'} Chromium).`)
     const disable = vi.fn(async () => 'Playwright browser stopped.')
     const status = vi.fn(async () => 'Playwright browser is off.')
-    const h = await harness({ browser: { enable, disable, status } })
+    const install = vi.fn(async () => 'Playwright Chromium 1.2.3 installed. The browser and Playwright web search can start now.')
+    const h = await harness({ browser: { enable, disable, status, install } })
     const plain = (): string => h.text().replace(/\x1b\[[0-9;?]*[A-Za-z]/gu, '')
     h.input.type('/browser')
     await vi.waitFor(() => { expect(plain()).toContain('Playwright browser is off.') })
@@ -1589,9 +1590,13 @@ describe('TuiApp', () => {
     h.input.type('/browser off')
     await vi.waitFor(() => { expect(plain()).toContain('✓ Playwright browser stopped.') })
     expect(disable).toHaveBeenCalled()
+    h.input.type('/browser install')
+    await vi.waitFor(() => { expect(plain()).toContain('Installing the matching Playwright Chromium build') })
+    await vi.waitFor(() => { expect(plain()).toContain('✓ Playwright Chromium 1.2.3 installed.') })
+    expect(install).toHaveBeenCalledWith()
     h.input.type('/browser weird')
-    await vi.waitFor(() => { expect(plain()).toContain('usage: /browser [status|on [headless|headed]|off]') })
-    await vi.waitFor(() => { expect(h.input.prompts).toBeGreaterThanOrEqual(5) })
+    await vi.waitFor(() => { expect(plain()).toContain('usage: /browser [status|on [headless|headed]|off|install]') })
+    await vi.waitFor(() => { expect(h.input.prompts).toBeGreaterThanOrEqual(6) })
     h.input.type('/exit')
     await h.run
     const missing = await harness()

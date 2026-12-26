@@ -254,7 +254,7 @@ export function renderHelp(palette: Palette): string {
     ['/skills [query]', 'list or search saved procedural skills'],
     ['/context', 'show structured working-memory slots'],
     ['/search [status|json]', 'show search provider status or SearXNG patch help'],
-    ['/browser [status|on|off|headed|headless]', 'toggle Playwright browser tools (on by default)'],
+    ['/browser [status|on|off|headed|headless|install]', 'toggle browser tools or install matching Chromium (on by default)'],
     ['/profile', 'show model context and capabilities'],
     ['/tools', 'list tools visible to the model'],
     ['/task [mode]', 'show or switch the deterministic tool mode'],

@@ -38,6 +38,7 @@
     "@mice-ai/mice-web": "workspace:*"
   },
   "dependencies": {
+    "@mice-ai/mice-native-command": "workspace:*",
     "@mice-ai/schemastery": "workspace:~",
     "playwright-core": "1.63.0-alpha-2026-08-31"
   },

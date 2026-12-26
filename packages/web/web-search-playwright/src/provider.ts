@@ -6,15 +6,21 @@
  * @module @mice-ai/mice-web-search-playwright/provider
  */
 
-import { existsSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import type { Browser, Page } from 'playwright-core'
 import { errorMessage } from '@mice-ai/mice-error'
+import {
+  playwrightChromiumInstallHint,
+  resolveBrowserExecutable,
+} from '@mice-ai/mice-native-command'
 import { WebError } from '@mice-ai/mice-web'
 import type { WebSearchProvider, WebSearchRequest, WebSearchResult, WebSearchSource } from '@mice-ai/mice-web'
 import type { LocalizedText } from '@mice-ai/mice-package-manifest'
 
 /** Stable provider id registered in `ctx.web`. */
 export const PLAYWRIGHT_SEARCH_PROVIDER_ID = 'playwright'
+
+const playwrightVersion = (createRequire(import.meta.url)('playwright-core/package.json') as { version: string }).version
 
 /** Default browser user agent for rendered search pages. */
 export const PLAYWRIGHT_SEARCH_USER_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36'
@@ -300,6 +306,7 @@ export class PlaywrightSearchProvider implements WebSearchProvider {
   constructor(
     private readonly options: PlaywrightSearchOptions,
     private readonly importPlaywright: () => Promise<typeof import('playwright-core')> = () => import('playwright-core'),
+    private readonly resolveBrowser: typeof resolveBrowserExecutable = resolveBrowserExecutable,
   ) {
     if (!Number.isInteger(options.timeoutMs) || options.timeoutMs <= 0) {
       throw new WebError('Playwright search timeoutMs must be a positive integer', 'WEB_PROVIDER_MISCONFIGURED')
@@ -317,18 +324,18 @@ export class PlaywrightSearchProvider implements WebSearchProvider {
   private async launchBrowser(): Promise<Browser> {
     const { chromium } = await this.importPlaywright()
     const configured = this.options.executablePath?.trim()
-    let executablePath = configured === undefined || configured === '' ? undefined : configured
-    if (executablePath !== undefined && !existsSync(executablePath)) {
-      throw new WebError(`Playwright search executable "${executablePath}" does not exist`, 'WEB_PROVIDER_ERROR')
+    const bundled = configured === undefined || configured === '' ? chromium.executablePath() : undefined
+    const resolved = this.resolveBrowser({
+      override: this.options.executablePath,
+      bundled,
+    })
+    if (resolved.kind === 'override-missing') {
+      throw new WebError(`Playwright search executable "${resolved.path}" does not exist`, 'WEB_PROVIDER_ERROR')
     }
-    if (executablePath === undefined) {
-      const bundled = chromium.executablePath()
-      if (!existsSync(bundled)) {
-        throw new WebError('Playwright Chromium is not installed; run `npx playwright-core install chromium` or set MICE_BROWSER_EXECUTABLE', 'WEB_PROVIDER_ERROR')
-      }
-      executablePath = bundled
+    if (resolved.kind === 'missing') {
+      throw new WebError(playwrightChromiumInstallHint(playwrightVersion), 'WEB_PROVIDER_ERROR')
     }
-    return await chromium.launch({ headless: true, executablePath })
+    return await chromium.launch({ headless: true, executablePath: resolved.path })
   }
 
   /**

@@ -89,8 +89,20 @@ export { installTestFeedback, isVerificationCommand, summarizeCheckFailure } fro
 export { collectWorkspaceFiles, looksLikeWorkspaceText } from './workspace-files.ts'
 export type { CollectWorkspaceFilesOptions, WorkspaceFile } from './workspace-files.ts'
 export type { MemoryConsolidationResult, MemoryEntry, LocalMemoryOptions, MemoryKind, MemorySaveInput, MemoryScope, MemorySearchOptions, MemorySource, MemoryStatus, MemoryStoreControl } from './memory.ts'
-export { BROWSER_PLAYWRIGHT_PACKAGE, createBrowserSession, createBrowserTools } from './browser-plugin.ts'
-export type { BrowserControl, BrowserSession } from './browser-plugin.ts'
+export {
+  BROWSER_PLAYWRIGHT_PACKAGE,
+  createBrowserSession,
+  createBrowserTools,
+  installPlaywrightChromium,
+} from './browser-plugin.ts'
+export type {
+  BrowserControl,
+  BrowserInstallProcess,
+  BrowserInstallSpawn,
+  BrowserSession,
+  BrowserSessionOptions,
+  InstallPlaywrightChromiumOptions,
+} from './browser-plugin.ts'
 export { createInstallHuggingFaceModelTool } from './huggingface-tool.ts'
 export type { HuggingFaceInstallToolOptions } from './huggingface-tool.ts'
 export type { ServeHttpAction, ServeHttpRecord, ServeHttpStoreOptions, ServeHttpToolOptions } from './serve-http.ts'

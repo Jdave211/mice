@@ -90,6 +90,9 @@
       "path": "../../util/home-paths"
     },
     {
+      "path": "../../util/native-command"
+    },
+    {
       "path": "../../util/values"
     }
   ]

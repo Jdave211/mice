@@ -61,7 +61,7 @@ const { stdout, stderr } = await runNativeCommand('osascript', ['-e', script], s
 <details>
 <summary>实现细节——点击展开</summary>
 
-命令运行器是 Node `execFile` 的薄包装。路径打开器根据平台与环境事实选择一条无 shell 命令，而调用方继续负责决定允许打开哪个路径。
+命令运行器是 Node `execFile` 的薄包装。路径打开器根据平台与环境事实选择一条无 shell 命令，而调用方继续负责决定允许打开哪个路径。浏览器可执行文件解析依次优先使用 `MICE_BROWSER_EXECUTABLE`、Playwright 自带的 Chromium、已安装的系统 Chrome/Chromium/Edge/Brave；安装提示会给出 `/browser install` 与匹配的 `playwright-core` 版本。
 
 ### 源码地图
 
@@ -70,6 +70,7 @@ const { stdout, stderr } = await runNativeCommand('osascript', ['-e', script], s
 | [`src/index.ts`](src/index.ts) | 命令运行器与路径打开器的公共导出 |
 | [`src/runner.ts`](src/runner.ts) | 无 shell 的 `execFile` 适配器 |
 | [`src/path-opener.ts`](src/path-opener.ts) | 桌面探测、打开意图、浏览器偏好与 WSL 转换 |
+| [`src/browser-executable.ts`](src/browser-executable.ts) | 系统 Chrome/Chromium/Edge/Brave 查找、Playwright 可执行文件解析与安装指引 |
 
 ### execFile 给了运行器什么
 

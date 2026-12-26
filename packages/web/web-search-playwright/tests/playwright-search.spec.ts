@@ -119,6 +119,57 @@ describe('Playwright browser search helpers', () => {
     expect(result.sources[0]?.url).toBe('https://example.com/a')
   })
 
+  it('falls back to system browsers and reports missing Chromium guidance', async () => {
+    const launches: string[] = []
+    const page = {
+      goto: async () => {},
+      waitForTimeout: async () => {},
+      evaluate: async () => ({
+        url: 'https://search.yahoo.com/search?p=x',
+        title: 'Yahoo Results',
+        text: 'Useful result',
+        links: [{ url: 'https://example.com/a', title: 'Example result', snippet: 'Useful snippet' }],
+      }),
+      close: async () => {},
+    }
+    const browser = {
+      isConnected: () => true,
+      newContext: async () => ({ newPage: async () => page, close: async () => {} }),
+      close: async () => {},
+    }
+    const provider = new plugin.PlaywrightSearchProvider(
+      { engine: 'yahoo', timeoutMs: 1000, settleMs: 0 },
+      async () => ({
+        chromium: {
+          executablePath: () => '/missing/bundled',
+          launch: async (options: { executablePath: string }) => {
+            launches.push(options.executablePath)
+            return browser
+          },
+        },
+      }) as never,
+      () => ({ kind: 'found', path: '/system/chrome', source: 'system' }),
+    )
+    const result = await provider.search({ query: 'x', maxResults: 2 })
+    expect(launches).toEqual(['/system/chrome'])
+    expect(result.sources[0]?.url).toBe('https://example.com/a')
+
+    const missing = new plugin.PlaywrightSearchProvider(
+      { engine: 'yahoo', timeoutMs: 1000, settleMs: 0 },
+      async () => ({
+        chromium: {
+          executablePath: () => '/missing/bundled',
+          launch: async () => { throw new Error('should not launch') },
+        },
+      }) as never,
+      () => ({ kind: 'missing' }),
+    )
+    await expect(missing.search({ query: 'x' })).rejects.toMatchObject({
+      code: 'WEB_PROVIDER_ERROR',
+      message: expect.stringContaining('/browser install'),
+    })
+  })
+
   it('validates config and provider options', async () => {
     expect(plugin.name).toBe('web-search-playwright')
     expect(plugin.inject).toEqual(['web'])

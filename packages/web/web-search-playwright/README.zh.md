@@ -47,7 +47,7 @@ kind: "package-reference"
 | `settleMs` | `1000` | DOM 内容加载后的非负渲染等待毫秒数 |
 | `executablePath` | Playwright Chromium 或 `MICE_BROWSER_EXECUTABLE` | 显式 Chromium/Chrome 可执行文件 |
 
-`MICE_SEARCH_ENGINE` 可覆盖 `engine`；设置 `MICE_SEARXNG_URL` 会让本地 profile 切换到 SearXNG。Playwright Chromium 需通过 `npx playwright-core install chromium` 安装，或用 `MICE_BROWSER_EXECUTABLE` 指向可用浏览器。
+`MICE_SEARCH_ENGINE` 可覆盖 `engine`；设置 `MICE_SEARXNG_URL` 会让本地 profile 切换到 SearXNG。浏览器查找优先使用 `MICE_BROWSER_EXECUTABLE`，其次使用 Playwright 匹配的 Chromium，再使用已安装的 Chrome/Chromium/Edge/Brave；都不存在时，在 Mice 终端运行 `/browser install`，或用 `MICE_BROWSER_EXECUTABLE` 指向可用浏览器。
 
 <a id="understand-the-implementation"></a>
 ## 理解实现

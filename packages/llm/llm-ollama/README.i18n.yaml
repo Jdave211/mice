@@ -15,11 +15,11 @@
   en: 76368b6b1da79c80
   zh: 52384aee991ac542
 /mice-ai-mice-llm-ollama/use-this-package:
-  en: 030340601a9eb8ef
-  zh: f949923ea678c85a
+  en: 61576c3fdd83eb5b
+  zh: 23ad3b5c133a5a91
 /mice-ai-mice-llm-ollama/understand-the-implementation:
   en: 8567da78ff674e8f
-  zh: a8fe852d5999d93c
+  zh: a13d7881c85e132f
 /mice-ai-mice-llm-ollama/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
@@ -27,8 +27,8 @@
   en: d2ef547525e48220
   zh: cd6c6a9ac03f8bdf
 /mice-ai-mice-llm-ollama/model-experience/ollama-request-and-response-projection/what-the-model-sees:
-  en: b694c7c93fec9b5d
-  zh: a7dce8803587011c
+  en: eea9a48c92133e61
+  zh: 91c36babfa282925
 /mice-ai-mice-llm-ollama/model-experience/ollama-request-and-response-projection/token-effect:
   en: ab7d6fb1c0706520
   zh: 4f4e48a95751412d
@@ -36,8 +36,8 @@
   en: a653b401edc23d39
   zh: ff2213769800c82a
 /mice-ai-mice-llm-ollama/known-limitations-and-deferred-work:
-  en: e7d11a4260ba09a3
-  zh: c00298c28e9701c8
+  en: 291993560cd77a9c
+  zh: de818b59b8c13f25
 /mice-ai-mice-llm-ollama/known-limitations-and-deferred-work/dev-note:
   en: 0a1253c6f7b5e8b9
   zh: 9f56528562c7c914
