@@ -552,6 +552,59 @@ function authHeaders(options: HuggingFaceRequestOptions): Record<string, string>
   return headers
 }
 
+const UNSUPPORTED_PIPELINES = new Set([
+  'text-to-image', 'image-to-image', 'image-to-video', 'text-to-video', 'video-to-video',
+  'unconditional-image-generation', 'image-editing', 'image-to-3d', 'text-to-3d',
+  'text-to-speech', 'text-to-audio', 'audio-to-audio', 'image-to-audio', 'text-to-music',
+])
+
+/**
+ * Read Hugging Face model metadata and reject repositories whose declared task
+ * is image, video, or audio generation rather than an Ollama-runnable chat or
+ * vision-language model. Metadata lookup is best-effort so an unreachable or
+ * older metadata endpoint does not block otherwise valid GGUF resolution.
+ * @param fetchImpl - fetch implementation used for the metadata request.
+ * @param endpoint - normalized Hugging Face endpoint.
+ * @param ref - parsed repository reference.
+ * @param options - authorization and cancellation options.
+ * @returns an actionable refusal, or undefined when the repository is allowed or unknown.
+ */
+async function unsupportedModelReason(
+  fetchImpl: typeof fetch,
+  endpoint: string,
+  ref: HuggingFaceModelRef,
+  options: HuggingFaceRequestOptions,
+): Promise<string | undefined> {
+  const url = `${endpoint}/api/models/${ref.repoId}/revision/${encodeURIComponent(ref.revision)}`
+  let response: Response
+  try {
+    response = await fetchImpl(url, { headers: authHeaders(options), signal: options.signal ?? null })
+  } catch (error: unknown) {
+    if (options.signal?.aborted === true) throw error
+    return undefined
+  }
+  if (!response.ok) return undefined
+  let payload: unknown
+  try {
+    payload = await response.json()
+  } catch (_invalidMetadata) {
+    return undefined
+  }
+  if (!isRecord(payload)) return undefined
+  const pipeline = typeof payload.pipeline_tag === 'string' ? payload.pipeline_tag.trim().toLowerCase() : ''
+  const library = typeof payload.library_name === 'string' ? payload.library_name.trim().toLowerCase() : ''
+  const tags = Array.isArray(payload.tags)
+    ? payload.tags.filter((tag): tag is string => typeof tag === 'string').map(tag => tag.toLowerCase())
+    : []
+  const diffusion = library === 'diffusers' || tags.includes('diffusers') || tags.includes('comfyui')
+  if (!diffusion && !UNSUPPORTED_PIPELINES.has(pipeline)) return undefined
+  const kind = pipeline !== '' ? pipeline : diffusion ? 'diffusion' : 'non-chat'
+  const runtimeHint = diffusion || pipeline.includes('image') || pipeline.includes('video')
+    ? 'Use ComfyUI or the model\'s own runtime instead; Mice installs GGUF chat and vision-language models that Ollama can run.'
+    : 'Mice installs GGUF chat and vision-language models that Ollama can run.'
+  return `Hugging Face repository ${ref.repoId} is a ${kind} model, not a chat/text-generation model that Ollama can run. ${runtimeHint}`
+}
+
 /**
  * Resolve a Hugging Face repository to its selectable GGUF files.
  * @param source - Hugging Face URL, `hf.co` reference, or parsed reference.
@@ -572,7 +625,10 @@ export async function resolveHuggingFaceModel(
     ref = source
   }
   const fetchImpl = options.fetchImpl ?? fetch
-  const url = `${endpointFor(options)}/api/models/${ref.repoId}/tree/${encodeURIComponent(ref.revision)}?recursive=true&expand=false`
+  const endpoint = endpointFor(options)
+  const unsupported = await unsupportedModelReason(fetchImpl, endpoint, ref, options)
+  if (unsupported !== undefined) throw new HarnessError(unsupported, 'HF_UNSUPPORTED_MODEL')
+  const url = `${endpoint}/api/models/${ref.repoId}/tree/${encodeURIComponent(ref.revision)}?recursive=true&expand=false`
   let response: Response
   try {
     response = await fetchImpl(url, { headers: authHeaders(options), signal: options.signal ?? null })
@@ -947,6 +1003,13 @@ export async function installHuggingFacePlan(
       throw new HarnessError(
         `Ollama could not pull ${plan.reference}: ${text}. For gated or private Hugging Face repositories, accept the license on huggingface.co and provide Hugging Face credentials to Ollama (for example HF_TOKEN in the Ollama server environment).`,
         'HF_PULL_ACCESS_DENIED',
+        { cause: error },
+      )
+    }
+    if (/no location header in response/iu.test(text)) {
+      throw new HarnessError(
+        `Ollama failed while pulling ${plan.reference}: ${text}. This is a known Ollama bug when pulling Hugging Face repositories with extra layers; update Ollama and retry, or use an Ollama-supported GGUF chat repository.`,
+        'HF_PULL_NO_LOCATION',
         { cause: error },
       )
     }

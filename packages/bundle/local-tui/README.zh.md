@@ -97,7 +97,7 @@ mice local-web                        # browser surface with the local preset
 <a id="known-limitations-and-deferred-work"></a>
 
 - **仅支持本地 Ollama。** 该 profile 继承 Mice 本地 profile 组合包的原生 Ollama 适配器、自动安装 Ollama、模型发现与选择文件；不组合其他 provider。
-- **Hugging Face 安装依赖 Ollama 的 `hf.co/...` 拉取与主机预检。** `mice models hf` / `/models hf` / `install_hf_model` 通过 Hugging Face API 解析 GGUF 文件，选择适配的量化（优先 `Q4_K_M`），并打印下载大小、RAM 适配、磁盘空间与粗略的活动权重速度估算；磁盘需求会自动包含随附下载的文件（例如 `mmproj` 投影器）。RAM/磁盘不足时必须显式传入 `--force`/`force: true`，即使强制安装，若总下载量超过可用空间也会拒绝。终端中同一时间只运行一个模型操作；下载期间输入不会启动第二次下载。速度估算为启发式（实际速度取决于 GPU/后端/上下文），门控/私有仓库需要 `HF_TOKEN`/`HUGGING_FACE_HUB_TOKEN` 并接受许可，且 Ollama 必须支持 `hf.co/...` 拉取与对应 GGUF 架构。
+- **Hugging Face 安装依赖 Ollama 的 `hf.co/...` 拉取与主机预检。** `mice models hf` / `/models hf` / `install_hf_model` 通过 Hugging Face API 解析 GGUF 文件，选择适配的量化（优先 `Q4_K_M`），并打印下载大小、RAM 适配、磁盘空间与粗略的活动权重速度估算；磁盘需求会自动包含随附下载的文件（例如 `mmproj` 投影器）。RAM/磁盘不足时必须显式传入 `--force`/`force: true`，即使强制安装，若总下载量超过可用空间也会拒绝。终端中同一时间只运行一个模型操作；下载期间输入不会启动第二次下载。速度估算为启发式（实际速度取决于 GPU/后端/上下文），门控/私有仓库需要 `HF_TOKEN`/`HUGGING_FACE_HUB_TOKEN` 并接受许可，且 Ollama 必须支持 `hf.co/...` 拉取与对应 GGUF 架构。diffusers/ComfyUI 以及 text-to-image/图像、视频、音频生成仓库会在下载前以 `HF_UNSUPPORTED_MODEL` 拒绝，Ollama 的 `http: no Location header in response` 拉取失败会映射为 `HF_PULL_NO_LOCATION` 并附上 Ollama 升级或重试说明。
 - **自动安装 Ollama 需要网络访问与受支持的安装程序。** Mice 在 macOS 上优先使用 Homebrew，在 macOS/Linux 上使用官方安装脚本，在 Windows 上使用 winget 或官方安装程序；可用 `MICE_OLLAMA_AUTOINSTALL=0` 关闭，或用 `MICE_OLLAMA_BIN` 指向已有可执行文件。
 - **语义记忆需要已安装的嵌入模型。** 未设置 `MICE_EMBED_MODEL` 时，记忆仍为词法 FTS5 加时间衰减；嵌入模型不会自动下载。未设置 `MICE_SUMMARY_MODEL` 时，整合使用所选模型或启发式回退，清理过期条目只在整合后执行。
 - **终端界面按行交互（多行 JSON 与代码围栏粘贴会先缓冲）。** 输入区图片附件与全屏布局仍延期。

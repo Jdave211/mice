@@ -43,7 +43,7 @@ const HF_TEXT_OUTPUT = {
 export function createInstallHuggingFaceModelTool(options: HuggingFaceInstallToolOptions): ToolDefinition {
   return defineTool({
     name: 'install_hf_model',
-    description: 'Precheck and install a GGUF model directly from Hugging Face through Ollama, then switch to it by default. Call this immediately when the user provides a Hugging Face model URL, hf.co reference, or owner/repo and asks to install, try, or switch to it instead of only printing a command. It reports download size, RAM fit, free disk space, and a rough speed estimate, and refuses RAM/disk failures unless force is explicitly authorized.',
+    description: 'Precheck and install a GGUF chat or vision-language model directly from Hugging Face through Ollama, then switch to it by default. Call this immediately when the user provides a Hugging Face model URL, hf.co reference, or owner/repo and asks to install, try, or switch to it instead of only printing a command. It reports download size, RAM fit, free disk space, and a rough speed estimate, and refuses RAM/disk failures unless force is explicitly authorized. Image, video, and audio generation repositories such as diffusers/ComfyUI text-to-image models are refused because Ollama cannot run them; report that error instead of retrying.',
     parameters: {
       source: { type: 'string', required: true, description: 'Hugging Face model URL, direct GGUF link, hf.co/owner/repo[:quant], or owner/repo[:quant].' },
       quant: { type: 'string', description: 'Optional quantization tag or GGUF filename such as Q4_K_M, Q8_0, or IQ4_XS; omit to pick a fitting quant, preferring Q4_K_M.' },

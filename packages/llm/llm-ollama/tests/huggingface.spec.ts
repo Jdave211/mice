@@ -207,7 +207,7 @@ describe('parseHuggingFaceSource', () => {
 
 describe('resolveHuggingFaceModel', () => {
   it('lists GGUF choices, groups split shards, excludes projectors, and parses metadata', async () => {
-    let seenUrl = ''
+    const seenUrls: string[] = []
     let seenInit: RequestInit | undefined
     const fetchImpl = fakeFetch([
       null,
@@ -230,7 +230,7 @@ describe('resolveHuggingFaceModel', () => {
       { type: 'file', path: 'bad-00001-of-00000.gguf', size: 5 },
       { type: 'file', path: 'bad-00000-of-00001.gguf', size: 6 },
     ], (url, init) => {
-      seenUrl = url
+      seenUrls.push(url)
       seenInit = init
     })
     const signal = new AbortController().signal
@@ -240,7 +240,10 @@ describe('resolveHuggingFaceModel', () => {
       fetchImpl,
       signal,
     })
-    expect(seenUrl).toBe('https://hf.test/api/models/owner/repo/tree/main?recursive=true&expand=false')
+    expect(seenUrls).toEqual([
+      'https://hf.test/api/models/owner/repo/revision/main',
+      'https://hf.test/api/models/owner/repo/tree/main?recursive=true&expand=false',
+    ])
     expect(seenInit?.headers).toEqual({ accept: 'application/json', authorization: 'Bearer secret-token' })
     expect(seenInit?.signal).toBe(signal)
     expect(resolution.ref).toEqual({ repoId: 'owner/repo', revision: 'main', quant: 'Q8_0' })
@@ -266,6 +269,38 @@ describe('resolveHuggingFaceModel', () => {
     ])
   })
 
+  it('rejects diffusion and text-to-image repositories with a clear unsupported-model error', async () => {
+    const fetchImpl: typeof fetch = async (input) => {
+      const url = String(input)
+      if (url.includes('/revision/main')) {
+        return new Response(JSON.stringify({
+          pipeline_tag: 'text-to-image',
+          library_name: 'diffusers',
+          tags: ['diffusers', 'text-to-image', 'gguf', 'comfyui'],
+        }), { status: 200, headers: { 'content-type': 'application/json' } })
+      }
+      return metadataResponse([{ type: 'file', path: 'qwen-image-Q4_0.gguf', size: 4 * GB }])
+    }
+    await expect(resolveHuggingFaceModel('owner/qwen-image', { fetchImpl })).rejects.toMatchObject({
+      code: 'HF_UNSUPPORTED_MODEL',
+      message: expect.stringContaining('text-to-image model'),
+    })
+    await expect(resolveHuggingFaceModel('owner/qwen-image', { fetchImpl })).rejects.toThrow(/ComfyUI/)
+
+    const textGeneration: typeof fetch = async (input) => {
+      if (String(input).includes('/revision/main')) {
+        return new Response(JSON.stringify({
+          pipeline_tag: 'text-generation',
+          library_name: 'transformers',
+          tags: ['gguf', 'text-generation'],
+        }), { status: 200, headers: { 'content-type': 'application/json' } })
+      }
+      return metadataResponse([{ type: 'file', path: 'model-Q4_K_M.gguf', size: 2 * GB }])
+    }
+    await expect(resolveHuggingFaceModel('owner/chat-model', { fetchImpl: textGeneration }))
+      .resolves.toMatchObject({ ref: { repoId: 'owner/chat-model' } })
+  })
+
   it('uses HF_ENDPOINT and token environment variables and rejects malformed metadata', async () => {
     vi.stubEnv('HF_ENDPOINT', 'https://env-hf.test/')
     vi.stubEnv('HUGGING_FACE_HUB_TOKEN', 'env-token')
@@ -276,6 +311,7 @@ describe('resolveHuggingFaceModel', () => {
     })
     await expect(resolveHuggingFaceModel('owner/repo')).resolves.toMatchObject({ ref: { repoId: 'owner/repo' } })
     expect(seen).toEqual([
+      { url: 'https://env-hf.test/api/models/owner/repo/revision/main', auth: 'Bearer env-token' },
       { url: 'https://env-hf.test/api/models/owner/repo/tree/main?recursive=true&expand=false', auth: 'Bearer env-token' },
     ])
 
@@ -710,6 +746,14 @@ describe('Hugging Face planning and installation', () => {
       })
       await expect(installHuggingFacePlan({ pull: authPull, listTags: async () => [] }, plan)).rejects.toMatchObject({
         code: 'HF_PULL_ACCESS_DENIED', message: expect.stringContaining('HF_TOKEN'),
+      })
+
+      const noLocationPull = vi.fn<HuggingFaceOllamaClient['pull']>(async () => {
+        throw new Error('http: no Location header in response')
+      })
+      await expect(installHuggingFacePlan({ pull: noLocationPull, listTags: async () => [] }, plan)).rejects.toMatchObject({
+        code: 'HF_PULL_NO_LOCATION',
+        message: expect.stringContaining('known Ollama bug'),
       })
 
       const genericPull = vi.fn<HuggingFaceOllamaClient['pull']>(async () => {
