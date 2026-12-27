@@ -52,7 +52,7 @@ kind: "package-reference"
 | `keepAlive` | `15m` | 随 `/api/chat` 发送的 Ollama `keep_alive`，让本地模型在回合之间保持加载 |
 | `retryPolicy` | 省略 | 提供方拥有的模型请求重试策略（省略时使用普通模式与五次重试）；本地 profile 配置一次纠正性重试 |
 
-派生模型画像按主机内存与模型规模限制有效上下文窗口：16 GB 主机对不超过 10B 的模型使用 32,768 token（更大模型为 16,384），8 GB 主机使用 8,192，更大主机最高扩展到 65,536，微型模型保持 8,192；配置的 `contextWindow` 是后备值，受 `/api/show` 元数据与该内存预算共同约束。自动启动会在 `PATH` 与常见安装位置查找 `ollama`，也可用 `MICE_OLLAMA_BIN` 指定。可执行文件仍缺失时，自动安装会在 macOS 上优先使用 Homebrew，在 macOS/Linux 上使用官方安装脚本，在 Windows 上使用 winget 或官方安装程序；`MICE_OLLAMA_INSTALL_TIMEOUT_MS` 限制安装等待时间（默认 `600000`）。`MICE_OLLAMA_START_TIMEOUT_MS` 限制启动等待时间（默认 `30000`）。
+派生模型画像按主机内存与模型规模限制有效上下文窗口：16 GB 主机对不超过 10B 的模型使用 32,768 token（更大模型为 16,384），12 GB 主机对不超过 5B 的模型使用 32,768（更大模型为 16,384），8 GB 主机对不超过 10B 的模型使用 16,384（更大模型为 8,192），更大主机最高扩展到 65,536，微型模型上限为 16,384；配置的 `contextWindow` 是后备值，受 `/api/show` 元数据与该内存预算共同约束。自动启动会在 `PATH` 与常见安装位置查找 `ollama`，也可用 `MICE_OLLAMA_BIN` 指定。可执行文件仍缺失时，自动安装会在 macOS 上优先使用 Homebrew，在 macOS/Linux 上使用官方安装脚本，在 Windows 上使用 winget 或官方安装程序；`MICE_OLLAMA_INSTALL_TIMEOUT_MS` 限制安装等待时间（默认 `600000`）。`MICE_OLLAMA_START_TIMEOUT_MS` 限制启动等待时间（默认 `30000`）。
 
 Ollama 服务针对模型生成的格式错误或截断工具调用参数返回的拒绝（`llama-server returned invalid tool call arguments...`）会映射为 `INVALID_TOOL_ARGUMENTS`，让共享重试策略附带纠正指引重试，而不是当作普通服务端错误。包根与 `@mice-ai/mice-llm-ollama/client` 导出 `OllamaClient` 与选择/服务器辅助函数：`listTags`、`show`、`pull`、`deleteModel`、`request`、`ensureServer`、`pickInstalledModel`、`readLocalModelSelection`、`writeLocalModelSelection`、`ensureOllamaServer`、`installOllama`、`ollamaInstallCommand`、`isLoopbackOllamaBaseURL`、`isOllamaAutoInstallEnabled`、`resolveOllamaBinary` 与 `ollamaServeEnvironment`。
 

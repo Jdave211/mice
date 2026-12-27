@@ -98,6 +98,7 @@ describe('local-tui bundle', () => {
       expect(byId.get('llm-ollama')?.name).toBe('@mice-ai/mice-llm-ollama')
       expect(byId.get('llm-ollama')?.config).toMatchObject({ maxTokens: 4096, retryPolicy: { mode: 'normal', maxRetries: 1 } })
       expect(byId.get('tool-result-pruner')?.config).toMatchObject({ thresholdChars: 8000, headChars: 5000, tailChars: 1500 })
+      expect(byId.get('repeat-tool-reminder')?.config).toMatchObject({ thresholds: [2, 3, 5], maxConsecutiveRepeats: 3 })
     } finally {
       rmSync(home, { recursive: true, force: true })
     }

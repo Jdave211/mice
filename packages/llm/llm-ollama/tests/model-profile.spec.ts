@@ -23,7 +23,7 @@ describe('deriveModelProfile', () => {
   it('restricts tiny text-only tool-caller/extractor models', () => {
     const profile = deriveModelProfile('lfm3:1.7b', { capabilities: ['tools', 'thinking'] }, { ramGB: 8 })
     expect(profile).toMatchObject({
-      sizeTier: 'tiny', category: 'tool-caller-extractor', contextBudget: 8192,
+      sizeTier: 'tiny', category: 'tool-caller-extractor', contextBudget: 16384,
       toolCallMode: 'native-template', deniedTools: expect.arrayContaining(['bash', 'web_search', 'todo_write']),
     })
   })
@@ -46,6 +46,14 @@ describe('deriveModelProfile', () => {
   it('chooses grammar-constrained mode for tiny models without native tools', () => {
     const profile = deriveModelProfile('unknown:1b', { capabilities: [] }, { ramGB: 8 })
     expect(profile.toolCallMode).toBe('grammar-constrained')
-    expect(profile.contextBudget).toBe(8192)
+    expect(profile.contextBudget).toBe(16384)
+  })
+
+  it('keeps 8 GB hosts usable for recommended small models without inflating larger ones', () => {
+    const show = { capabilities: ['completion', 'tools'], details: { parameter_size: '4B' }, model_info: { context_length: 262144 } }
+    expect(deriveModelProfile('qwen3.5:4b', show, { ramGB: 8 }).contextBudget).toBe(16384)
+    expect(deriveModelProfile('qwen3.5:9b', { capabilities: ['tools'], details: { parameter_size: '9B' } }, { ramGB: 8 }).contextBudget).toBe(16384)
+    expect(deriveModelProfile('qwen4:14b', { capabilities: ['tools'], details: { parameter_size: '14B' } }, { ramGB: 8 }).contextBudget).toBe(8192)
+    expect(deriveModelProfile('qwen3.5:4b', { capabilities: ['tools'], details: { parameter_size: '4B' } }, { ramGB: 12 }).contextBudget).toBe(32768)
   })
 })

@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-This package helps a model escape loops in which it calls the same tool with identical arguments without making progress. At configured repeat counts, it asks the model to inspect the previous result and change approach or finish. The reminder is advisory: it never blocks or delays a legitimate repeated call. Repeats are tracked separately for each agent and cleared by a new user message. The `mice` base bundle enables the package with reminders at 3, 5, and 8 repeats.
+This package helps a model escape loops in which it calls the same tool with identical arguments without making progress. At configured repeat counts, it asks the model to inspect the previous result and change approach or finish. Reminders are advisory; an optional `maxConsecutiveRepeats` limit can additionally deny an identical call once the configured run is exhausted. Repeats are tracked separately for each agent and cleared by a new user message. The `mice` base bundle enables default reminders at 3, 5, and 8 repeats, and local profiles add `maxConsecutiveRepeats: 3`.
 
 ## Table of Contents
 
@@ -29,7 +29,7 @@ Mount this plugin when the model should catch itself looping on identical tool c
 
 ### When to choose it
 
-Choose it when the model works autonomously for long stretches and a stuck loop is the failure you want to break with advice rather than force. Avoid it when identical repeats are legitimate and must run undisturbed — the guard only reminds, and a reminder is a small extra message after the repeated call — and when near-identical variants must be caught, because only exact repeats (same tool, same arguments regardless of property order) are detected.
+Choose it when the model works autonomously for long stretches and a stuck loop is the failure you want to break. Reminders stay advisory by default; set `maxConsecutiveRepeats` when a repeated identical call should eventually be denied with `TOOL_REPEAT_LIMIT`. Leave the hard limit at `0` when identical repeats are legitimate and must run undisturbed, and note that only exact repeats (same tool, same arguments regardless of property order) are detected.
 
 ### Setting the thresholds and scope
 
@@ -44,6 +44,7 @@ When you want to change when reminders fire or which tools they cover, mount the
     restartCountAfter: [wait_agent] # these calls restart the count without counting
     argumentsPreviewChars: 500   # cap on arguments shown in the detailed reminder
     maxCallsPerTurn: 0          # 0 = unlimited; positive caps root tool calls per user turn
+    maxConsecutiveRepeats: 0     # 0 = advisory only; integer >= 2 denies the next identical call
 ```
 
 | Field | Default | Meaning |
@@ -54,12 +55,13 @@ When you want to change when reminders fire or which tools they cover, mount the
 | `restartCountAfter` | `[]` | Successful calls to these tools end the count without counting, while failed calls count as usual; the `mice` base bundle lists `wait_agent`, `job_output`, and `ask_user_question`, so waiting for a subagent, a background job, or a user answer draws no reminder |
 | `argumentsPreviewChars` | `500` | How many characters of the repeated arguments the detailed reminder shows |
 | `maxCallsPerTurn` | `0` | Maximum model-direct tool calls per user turn; `0` is unlimited; further calls deny with `TOOL_BUDGET_EXCEEDED` and the final allowed call adds a finish notice |
+| `maxConsecutiveRepeats` | `0` | Maximum identical consecutive model-direct calls allowed before another identical call is denied with `TOOL_REPEAT_LIMIT`; `0` is unlimited and a positive value must be at least `2` |
 
-Invalid configuration fails at startup with a clear error — an empty `thresholds` list, a repeat count below 2, or a duplicate — never a silent change of behavior. The generated [configuration catalog](../../../docs/config-catalog.md#mice-aimice-repeat-tool-reminder) documents every accepted value.
+Invalid configuration fails at startup with a clear error — an empty `thresholds` list, a repeat count below 2, a duplicate threshold, or a `maxConsecutiveRepeats` value other than `0` or an integer of at least `2` — never a silent change of behavior. The generated [configuration catalog](../../../docs/config-catalog.md#mice-aimice-repeat-tool-reminder) documents every accepted value.
 
 ### What you get
 
-With the defaults, a model that repeats the same call with identical arguments receives a short reminder on the third repeat — to analyze the previous result before calling again — and detailed reminders on the fifth and eighth, naming the tool and the repeated arguments so it can decide whether to change approach, gather more evidence, or finish. Only model-direct calls count, including `run_code`; calls inside a PTC program neither increment nor reset the count. A new user message clears the count, so a fresh instruction is never treated as a loop. The `mice` base bundle also lists `wait_agent`, `job_output`, and `ask_user_question` in `restartCountAfter`, so waiting repeatedly for a subagent, a background job, or a user answer draws no reminder, and lists `todo_write`, `team_task_update`, and `update_goal` in `exclude`, so these updates between repeated calls do not hide a loop. Reminders appear in the conversation after the repeated call's result, attributed to the plugin, so the model reads them like any other message.
+With the defaults, a model that repeats the same call with identical arguments receives a short reminder on the third repeat — to analyze the previous result before calling again — and detailed reminders on the fifth and eighth, naming the tool and the repeated arguments so it can decide whether to change approach, gather more evidence, or finish. Only model-direct calls count, including `run_code`; calls inside a PTC program neither increment nor reset the count. A new user message clears the count, so a fresh instruction is never treated as a loop. The `mice` base bundle also lists `wait_agent`, `job_output`, and `ask_user_question` in `restartCountAfter`, so waiting repeatedly for a subagent, a background job, or a user answer draws no reminder, and lists `todo_write`, `team_task_update`, and `update_goal` in `exclude`, so these updates between repeated calls do not hide a loop. Reminders appear in the conversation after the repeated call's result, attributed to the plugin, so the model reads them like any other message. When `maxConsecutiveRepeats` is positive, the first matching call past that run is denied before execution with `TOOL_REPEAT_LIMIT` and clear feedback to use different arguments or another tool.
 
 -----
 
@@ -75,7 +77,7 @@ This section explains how the guard detects repeats and delivers reminders, and 
 
 The guard is built on four commitments:
 
-- **Advisory, not veto.** The guard enriches post-execute decisions with model context; it never blocks or rewrites a call, so `PostToolDecision` blocking stays a later listener's job.
+- **Advisory reminders, opt-in hard cap.** The guard enriches post-execute decisions with model context; it never rewrites a call, and blocks only exact repeats past a positive `maxConsecutiveRepeats` limit.
 - **Count in post-execute.** Detection runs on `tools/post-execute`, which also fires for denied calls; counting there lets one listener cover every attempt with no cross-event state.
 - **Exact-match canonicalization.** Arguments reach the guard as the loop's `JSON.parse` output (or its raw-string fallback), so JSON's value domain is the whole input domain and a deep key-sort plus `JSON.stringify` is a complete, deterministic identity — no bigint, cycle, or `undefined` handling exists because no input path can produce them.
 - **Fail loud at load.** `thresholds` and `argumentsPreviewChars` validate in `apply` and throw, never falling back to defaults.

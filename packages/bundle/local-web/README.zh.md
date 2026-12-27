@@ -35,7 +35,7 @@ mice --profile local-web
 <a id="understand-the-implementation"></a>
 ## 理解实现
 
-补丁把 `agent-preset-registry` 的 `default` 设为 `local`，并插入一个 `@mice-ai/mice-agent-preset` 配置项，其 `plugins` 声明精简 persona、按平台启用的 `bash`/`pwsh`（禁用后台提升）、由宿主策略提供先读后写且 `applyPatch: false` 的 `tool-fs`、有界的 `tool-fs-search`、包含提前压缩与工具结果裁剪的 `compaction` 组、带提醒的 `tool-todo`，以及同时启用搜索与抓取的 `tool-web`。来自 `mice-base` 与 `mice-local` 的宿主配置项提供这些工具所需的共享服务、`local` 模型路由、SearXNG 提供方与默认模型选择。
+补丁把 `agent-preset-registry` 的 `default` 设为 `local`，并插入一个 `@mice-ai/mice-agent-preset` 配置项，其 `plugins` 声明精简 persona、按平台启用的 `bash`/`pwsh`（禁用后台提升）、由宿主策略提供先读后写且 `applyPatch: false` 的 `tool-fs`、有界的 `tool-fs-search`、包含在 85% 压力时才压缩（512 token 余量、1,024 token 保留尾部、512 token 摘要）与 8,000 字符工具结果裁剪的 `compaction` 组、带提醒的 `tool-todo`，以及同时启用搜索与抓取的 `tool-web`。来自 `mice-base` 与 `mice-local` 的宿主配置项提供这些工具所需的共享服务、`local` 模型路由、SearXNG 提供方与默认模型选择。
 
 <a id="model-experience"></a>
 ## 模型体验
@@ -48,7 +48,7 @@ mice --profile local-web
 
 #### Token 影响
 
-该 preset 用精简串行工具集替换标准编程工具清单，并采用更早的压缩、更小的保留尾部、有界读取与搜索，以及 2,200 字符的工具结果裁剪器。`web_search` 每次调用最多返回五个来源，schema 最多两个查询；工具结果裁剪器与 spill 策略约束观察结果。
+该 preset 用精简串行工具集替换标准编程工具清单，并采用 85% 压力压缩、1,024 token 保留尾部、有界读取与搜索，以及保留前 5,000 与后 1,500 字符的 8,000 字符工具结果裁剪器。persona 要求新文本文件通过 `write` 创建，禁止用 bash `mkdir`/`rm` 操作 `.txt` 文件，并把长文档拆成较短的初始文件再通过 `edit` 追加章节。`web_search` 每次调用最多返回五个来源，schema 最多两个查询；工具结果裁剪器与 spill 策略约束观察结果。
 
 #### KV Cache 影响
 

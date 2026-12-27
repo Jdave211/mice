@@ -130,6 +130,39 @@ describe('tool-call budget', () => {
   })
 })
 
+describe('hard repeat limit', () => {
+  it('allows the configured run of identical calls and denies later identical calls', async () => {
+    const ctx = await harness({ thresholds: [99], maxConsecutiveRepeats: 2 })
+    onTestFinished(async () => { await ctx.fiber.dispose() })
+    const adapter = new MockAdapter([
+      toolCallResponse('c1', 'probe', { q: 'same' }),
+      toolCallResponse('c2', 'probe', { q: 'same' }),
+      toolCallResponse('c3', 'probe', { q: 'same' }),
+      toolCallResponse('c4', 'probe', { q: 'same' }),
+      textResponse('done'),
+    ])
+    ctx.llm.registerAdapter(['mock'], adapter)
+    const agent = await ctx.agentLoop.create(brandString<SessionId>('repeat-limit'), { provider: 'mock', model: 'mock' })
+    agent.followup(createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }))
+    await waitForIdle(ctx, agent)
+
+    const results = agent.session.snapshotEvents()
+      .filter((event): event is SessionEvent<'tool/result'> => event.type === 'tool/result' && event.surfaceOp === 'append')
+    const denied = results.filter(event => event.data.message.isError === true)
+    expect(results.length - denied.length).toBe(2)
+    expect(denied.length).toBeGreaterThanOrEqual(2)
+    expect(JSON.stringify(denied[0]?.data)).toContain('TOOL_REPEAT_LIMIT')
+    expect(JSON.stringify(denied[0]?.data)).toContain('Repeated identical probe call blocked after 2')
+  })
+
+  it('validates maxConsecutiveRepeats fail-loud', async () => {
+    const ctx = new Context()
+    onTestFinished(async () => { await ctx.fiber.dispose() })
+    await expect(ctx.plugin(RepeatToolGuard, { maxConsecutiveRepeats: 1 })).rejects.toThrow(/maxConsecutiveRepeats/)
+    await expect(ctx.plugin(RepeatToolGuard, { maxConsecutiveRepeats: 2.5 })).rejects.toThrow(/maxConsecutiveRepeats/)
+  })
+})
+
 describe('chain semantics', () => {
   it.each(['composite', 'other'])('nested %s calls neither count nor reset the model-direct chain', async (nestedName) => {
     const ctx = await harness()

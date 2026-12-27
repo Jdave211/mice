@@ -61,6 +61,12 @@ export interface Config {
    * with what it already has.
    */
   maxCallsPerTurn?: number
+  /**
+   * Maximum consecutive identical model-direct calls before another identical
+   * call is denied (default `0` = unlimited). A positive value must be at
+   * least 2; denial reports `TOOL_REPEAT_LIMIT`.
+   */
+  maxConsecutiveRepeats?: number
 }
 
 export const Config: z<Config> = z.object({
@@ -70,6 +76,7 @@ export const Config: z<Config> = z.object({
   restartCountAfter: z.array(z.string()).default([]),
   argumentsPreviewChars: z.number().default(500),
   maxCallsPerTurn: z.number().default(0),
+  maxConsecutiveRepeats: z.number().default(0),
 })
 
 /**
@@ -197,6 +204,10 @@ export function apply(ctx: Context, config: Config): void {
   if (!Number.isInteger(maxToolCallsPerTurn) || maxToolCallsPerTurn < 0) {
     throw new Error(`repeat-tool-reminder: invalid maxCallsPerTurn ${maxToolCallsPerTurn} — must be an integer >= 0`)
   }
+  const maxConsecutiveRepeats = config.maxConsecutiveRepeats as number
+  if (!Number.isInteger(maxConsecutiveRepeats) || (maxConsecutiveRepeats !== 0 && maxConsecutiveRepeats < 2)) {
+    throw new Error(`repeat-tool-reminder: invalid maxConsecutiveRepeats ${maxConsecutiveRepeats} — must be 0 (unlimited) or an integer >= 2`)
+  }
 
   const chains = new WeakMap<Agent, Chain>()
   const budgetCounts = new WeakMap<Agent, number>()
@@ -260,7 +271,19 @@ export function apply(ctx: Context, config: Config): void {
   })
 
   ctx.on('tools/pre-execute', async (exec, next): Promise<PreToolDecision> => {
-    if (maxToolCallsPerTurn === 0 || exec.agent === undefined || exec.parent !== undefined) return next()
+    if (exec.agent === undefined || exec.parent !== undefined) return next()
+    if (maxConsecutiveRepeats > 0) {
+      const chain = chains.get(exec.agent)
+      const key = JSON.stringify([exec.name, canonicalize(exec.arguments)])
+      if (chain !== undefined && chain.key === key && chain.count >= maxConsecutiveRepeats) {
+        return {
+          kind: 'deny',
+          reason: `Repeated identical ${exec.name} call blocked after ${chain.count} consecutive calls. Choose a different tool or arguments, or answer with what you have; do not repeat this call.`,
+          info: { name: 'ToolRepeatError', code: 'TOOL_REPEAT_LIMIT' },
+        }
+      }
+    }
+    if (maxToolCallsPerTurn === 0) return next()
     const count = (budgetCounts.get(exec.agent) ?? 0) + 1
     if (count > maxToolCallsPerTurn) {
       return {

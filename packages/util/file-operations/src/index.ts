@@ -418,7 +418,7 @@ export async function fileOperation(
     for (let index = content.indexOf(oldString); index !== -1; index = content.indexOf(oldString, index + oldString.length)) matches++
     if (matches === 0) throw fail('FS_EDIT_NOT_FOUND', `old_string was not found in "${display}"`)
     if (!edit.replaceAll && matches > 1) {
-      throw fail('FS_AMBIGUOUS_EDIT', `old_string matched ${matches} times in "${display}"; provide a more specific old_string or set replace_all to true`)
+      throw fail('FS_AMBIGUOUS_EDIT', `old_string matched ${matches} times in "${display}"; include unique surrounding lines, or set replace_all to true only if every match should change`)
     }
     return content.split(oldString).join(normalize(edit.newString))
   }

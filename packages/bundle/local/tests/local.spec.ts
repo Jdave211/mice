@@ -50,8 +50,9 @@ describe('mice-local bundle', () => {
     expect(byId.get('tool-bash')?.config).toMatchObject({ enableRunInBackground: true, promoteOnTimeout: true, requireDescription: false })
     expect(byId.get('tool-jobs')?.disabled).toBeUndefined()
     expect(byId.get('tool-todo')?.config).toMatchObject({ allowParallelInProgress: false })
+    expect(byId.get('compaction-basic')?.config).toMatchObject({ thresholdRatio: 0.85, headroomTokens: 512, retainTokens: 1024, maxTokens: 512 })
     expect(byId.get('tool-result-pruner')?.config).toMatchObject({ thresholdChars: 8000, headChars: 5000, tailChars: 1500 })
-    expect(byId.get('repeat-tool-reminder')?.config).toMatchObject({ thresholds: [2, 3, 5] })
+    expect(byId.get('repeat-tool-reminder')?.config).toMatchObject({ thresholds: [2, 3, 5], maxConsecutiveRepeats: 3 })
     expect(JSON.stringify((byId.get('repeat-tool-reminder')?.config as { maxCallsPerTurn?: unknown }).maxCallsPerTurn)).toContain('MICE_MAX_TOOL_CALLS_PER_TURN')
     expect(JSON.stringify((byId.get('repeat-tool-reminder')?.config as { maxCallsPerTurn?: unknown }).maxCallsPerTurn)).toContain('return 64')
     for (const id of [

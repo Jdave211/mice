@@ -29,7 +29,7 @@ kind: "package-reference"
 
 ### 何时选择
 
-当模型长时间自主工作、且卡住的循环是你想用建议而非强制来打破的失败模式时，选择它。当相同的重复是合理且必须不受打扰地运行时——guard 只会提醒，提醒只是重复调用之后的一条小消息——以及必须捕获近似变体时（因为只有精确重复——同一工具、同一参数且与属性顺序无关——才会被检测到），避免使用它。
+当模型长时间自主工作、且卡住的循环需要被打破时，选择它。提醒默认仅作建议；当重复相同调用最终应被拒绝时设置 `maxConsecutiveRepeats`，拒绝会报告 `TOOL_REPEAT_LIMIT`。相同的重复合理且必须不受打扰地运行时，把硬上限保持为 `0`；并且只有精确重复（同一工具、同一参数且与属性顺序无关）会被检测。
 
 ### 设置阈值与范围
 
@@ -44,6 +44,7 @@ kind: "package-reference"
     restartCountAfter: [wait_agent] # these calls restart the count without counting
     argumentsPreviewChars: 500   # cap on arguments shown in the detailed reminder
     maxCallsPerTurn: 0          # 0 = unlimited; positive caps root tool calls per user turn
+    maxConsecutiveRepeats: 0     # 0 = advisory only; integer >= 2 denies the next identical call
 ```
 
 | 字段 | 默认值 | 含义 |
@@ -54,12 +55,13 @@ kind: "package-reference"
 | `restartCountAfter` | `[]` | 对这些工具的成功调用会结束当前计数且自身不计数，失败的调用照常计数；`mice` 基础组合包列出 `wait_agent`、`job_output` 和 `ask_user_question`，因此等待 subagent、后台任务或用户回答不会收到提醒 |
 | `argumentsPreviewChars` | `500` | 详细提醒中显示多少字符的重复参数 |
 | `maxCallsPerTurn` | `0` | 每个用户回合允许的模型直接工具调用上限；`0` 表示不限制；超出后以 `TOOL_BUDGET_EXCEEDED` 拒绝，并在最后一次允许调用时附加结束提示 |
+| `maxConsecutiveRepeats` | `0` | 下一次相同连续模型直接调用被拒绝前允许的最大次数；`0` 表示不限制，正值必须至少为 `2`；拒绝报告 `TOOL_REPEAT_LIMIT` |
 
-无效配置会在启动时以清晰错误失败——空的 `thresholds` 列表、小于 2 的重复次数或重复值——绝不会静默改变行为。生成的[配置目录](../../../docs/config-catalog.zh.md#mice-aimice-repeat-tool-reminder)记录每个受支持的值。
+无效配置会在启动时以清晰错误失败——空的 `thresholds` 列表、小于 2 的重复次数、重复阈值，或不是 `0` 且小于 `2` 的 `maxConsecutiveRepeats`——绝不会静默改变行为。生成的[配置目录](../../../docs/config-catalog.zh.md#mice-aimice-repeat-tool-reminder)记录每个受支持的值。
 
 ### 你会得到什么
 
-按默认值，以相同参数重复同一调用的模型会在第三次重复时收到简短提醒——先分析上一次结果再调用——并在第五次和第八次收到详细提醒，列出工具与重复参数，使其决定改变方法、收集更多证据还是结束任务。只统计模型直接发起的调用，包括 `run_code`；PTC 程序内部的调用既不递增也不重置计数。新的用户消息会清零计数，因此全新指令绝不会被当作循环。`mice` 基础组合包还把 `wait_agent`、`job_output` 和 `ask_user_question` 列入 `restartCountAfter`，因此反复等待 subagent、后台任务或用户回答不会收到提醒；并把 `todo_write`、`team_task_update` 和 `update_goal` 列入 `exclude`，因此穿插在重复调用之间的这些更新不会掩盖循环。提醒出现在重复调用的结果之后、归属于插件，模型像阅读任何其他消息一样阅读它。
+按默认值，以相同参数重复同一调用的模型会在第三次重复时收到简短提醒——先分析上一次结果再调用——并在第五次和第八次收到详细提醒，列出工具与重复参数，使其决定改变方法、收集更多证据还是结束任务。只统计模型直接发起的调用，包括 `run_code`；PTC 程序内部的调用既不递增也不重置计数。新的用户消息会清零计数，因此全新指令绝不会被当作循环。`mice` 基础组合包还把 `wait_agent`、`job_output` 和 `ask_user_question` 列入 `restartCountAfter`，因此反复等待 subagent、后台任务或用户回答不会收到提醒；并把 `todo_write`、`team_task_update` 和 `update_goal` 列入 `exclude`，因此穿插在重复调用之间的这些更新不会掩盖循环。提醒出现在重复调用的结果之后、归属于插件，模型像阅读任何其他消息一样阅读它。`maxConsecutiveRepeats` 为正数时，超出该连续次数的第一个匹配调用会在执行前以 `TOOL_REPEAT_LIMIT` 和清晰反馈被拒绝，要求改用不同参数或另一工具。
 
 -----
 
@@ -75,7 +77,7 @@ kind: "package-reference"
 
 guard 建立在四项承诺之上：
 
-- **仅建议，不否决。** guard 用模型上下文丰富 post-execute 决策；它从不阻止或改写调用，因此 `PostToolDecision` 阻止仍是后续监听器的事。
+- **默认仅建议，硬上限需显式启用。** guard 用模型上下文丰富 post-execute 决策；它从不改写调用，仅在正数 `maxConsecutiveRepeats` 超出时阻止精确重复。
 - **在 post-execute 中计数。** 检测运行在 `tools/post-execute` 上，被拒绝的调用同样会经过它；在那里计数让一个监听器即可覆盖所有尝试，无需跨事件状态。
 - **精确匹配规范化。** 参数以循环的 `JSON.parse` 输出（或畸形参数 JSON 的原始字符串回退）到达 guard，因此 JSON 的值域就是全部输入域，深度键排序加 `JSON.stringify` 是完整、确定性的同一性判定——不存在 bigint、循环引用或 `undefined` 处理，因为没有输入路径能产生它们。
 - **加载时快速失败。** `thresholds` 与 `argumentsPreviewChars` 在 `apply` 中校验并抛出错误，绝不回退到默认值。

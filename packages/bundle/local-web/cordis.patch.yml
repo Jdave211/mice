@@ -26,7 +26,11 @@
                 missing information; for greetings, plain conversation, explanations, or
                 questions you can answer directly, reply without calling a tool.
                 Read a file before editing it. Use edit for focused changes and write
-                only for new files. Keep the task list current with todo_write.
+                for new files. To create a new text file, call write with its path;
+                never use bash mkdir or rm for a .txt file. For a long document, write
+                only the first section, then append sections with edit using the final
+                lines as old_string and those lines plus the next section as new_string.
+                Keep the task list current with todo_write.
                 If a tool call fails, read the error and change your approach; never
                 repeat the same failing call. Saved procedure memories are reusable
                 skills; follow matching procedure steps when they apply.
@@ -93,10 +97,10 @@
               - id: compaction-basic
                 name: '@mice-ai/mice-compaction-basic'
                 config:
-                  thresholdRatio: 0.75
-                  headroomTokens: 2048
-                  retainTokens: 4096
-                  maxTokens: 1024
+                  thresholdRatio: 0.85
+                  headroomTokens: 512
+                  retainTokens: 1024
+                  maxTokens: 512
                   auto: true
                   summarizationProvider: !!js "process.env.MICE_SUMMARY_MODEL ? 'local' : undefined"
                   summarizationModel: !!js "process.env.MICE_SUMMARY_MODEL || undefined"
@@ -105,9 +109,9 @@
               - id: tool-result-pruner
                 name: '@mice-ai/mice-compaction-tool-result-pruner'
                 config:
-                  thresholdChars: 2200
-                  headChars: 1000
-                  tailChars: 300
+                  thresholdChars: 8000
+                  headChars: 5000
+                  tailChars: 1500
           - id: tool-todo
             name: '@mice-ai/mice-tool-todo'
             config:

@@ -35,7 +35,7 @@ The `local-web` profile template stacks `mice-base`, `mice-web-app`, `mice-local
 <a id="understand-the-implementation"></a>
 ## Understand the implementation
 
-The patch overrides `agent-preset-registry` with `default: local` and inserts one `@mice-ai/mice-agent-preset` row whose `plugins` declare the compact persona, platform-gated `bash`/`pwsh` without background promotion, `tool-fs` with read-before-write supplied by the host policy row and `applyPatch: false`, bounded `tool-fs-search`, a `compaction` group with early compaction and tool-result pruning, `tool-todo` with reminders, and `tool-web` with both operations. The host rows from `mice-base` and `mice-local` supply the tools' shared services, the `local` model route, the SearXNG provider, and the default model selection.
+The patch overrides `agent-preset-registry` with `default: local` and inserts one `@mice-ai/mice-agent-preset` row whose `plugins` declare the compact persona, platform-gated `bash`/`pwsh` without background promotion, `tool-fs` with read-before-write supplied by the host policy row and `applyPatch: false`, bounded `tool-fs-search`, a `compaction` group with late 85% pressure compaction (512-token headroom, 1,024-token retained tail, 512-token summaries) and 8,000-character tool-result pruning, `tool-todo` with reminders, and `tool-web` with both operations. The host rows from `mice-base` and `mice-local` supply the tools' shared services, the `local` model route, the SearXNG provider, and the default model selection.
 
 <a id="model-experience"></a>
 ## Model Experience
@@ -48,7 +48,7 @@ The model sees the compact local persona and the schemas and guidance of `bash` 
 
 #### Token effect
 
-The preset replaces the standard coding tool roster with the lean serial toolset and uses earlier compaction, a smaller retained tail, bounded reads and searches, and a 2,200-character tool-result pruner. `web_search` returns at most five sources per call and two queries per schema; the tool result pruner and spill policy bound observations.
+The preset replaces the standard coding tool roster with the lean serial toolset and uses 85% pressure compaction, a 1,024-token retained tail, bounded reads and searches, and an 8,000-character tool-result pruner that keeps 5,000 leading and 1,500 trailing characters. The persona directs new text files through `write`, forbids bash `mkdir`/`rm` for a `.txt` file, and splits long documents into a shorter initial file extended by `edit`-appended sections. `web_search` returns at most five sources per call and two queries per schema; the tool result pruner and spill policy bound observations.
 
 #### KV Cache effect
 

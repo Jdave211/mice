@@ -4006,6 +4006,12 @@ export interface Config {
    * with what it already has.
    */
   maxCallsPerTurn?: number
+  /**
+   * Maximum consecutive identical model-direct calls before another identical
+   * call is denied (default `0` = unlimited). A positive value must be at
+   * least 2; denial reports `TOOL_REPEAT_LIMIT`.
+   */
+  maxConsecutiveRepeats?: number
 }
 ```
 <!-- END GENERATED config-catalog:@mice-ai/mice-repeat-tool-reminder -->

@@ -30,6 +30,10 @@ describe('mice-local-web bundle', () => {
       'persona', 'tool-bash', 'tool-pwsh', 'tool-fs', 'tool-fs-search', 'compaction', 'tool-todo', 'tool-web',
     ])
     expect(plugins.find(plugin => plugin.id === 'tool-fs')?.config).toMatchObject({ applyPatch: false, readMaxBytes: 16384 })
+    const grouped = (plugins.find(plugin => plugin.id === 'compaction')?.config ?? []) as Array<{ id?: string; config?: Record<string, unknown> }>
+    expect(grouped.find(plugin => plugin.id === 'compaction-basic')?.config).toMatchObject({ thresholdRatio: 0.85, headroomTokens: 512, retainTokens: 1024, maxTokens: 512 })
+    expect(grouped.find(plugin => plugin.id === 'tool-result-pruner')?.config).toMatchObject({ thresholdChars: 8000, headChars: 5000, tailChars: 1500 })
+    expect(plugins.find(plugin => plugin.id === 'persona')?.config?.prefix).toContain('never use bash mkdir or rm for a .txt file')
     expect(plugins.find(plugin => plugin.id === 'persona')?.config?.prefix).toContain('Call at most one tool per response')
     expect(plugins.find(plugin => plugin.id === 'persona')?.config?.prefix).toContain('reply without calling a tool')
   })

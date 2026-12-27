@@ -167,14 +167,14 @@
     agents: []
     maxParallelToolCalls: 1
 
-# Good context management for a 16-32K effective window: compact early, keep a
-# small recent tail, and summarize cheaply.
+# Good context management for a 16-32K effective window: compact late, keep a
+# short recent tail, and summarize cheaply.
 - id: compaction-basic
   config:
-    thresholdRatio: 0.75
-    headroomTokens: 2048
-    retainTokens: 4096
-    maxTokens: 1024
+    thresholdRatio: 0.85
+    headroomTokens: 512
+    retainTokens: 1024
+    maxTokens: 512
     auto: true
     summarizationProvider: !!js "process.env.MICE_SUMMARY_MODEL ? 'local' : undefined"
     summarizationModel: !!js "process.env.MICE_SUMMARY_MODEL || undefined"
@@ -203,6 +203,8 @@
     exclude: [todo_write, team_task_update, update_goal]
     restartCountAfter: [wait_agent, job_output, ask_user_question]
     argumentsPreviewChars: 300
+    # Block a fourth identical consecutive call after two reminders.
+    maxConsecutiveRepeats: 3
     # Higher default for multi-step document/coding tasks; set
     # MICE_MAX_TOOL_CALLS_PER_TURN=0 for unlimited or a custom positive cap.
     maxCallsPerTurn: !!js "(() => { const raw = process.env.MICE_MAX_TOOL_CALLS_PER_TURN; if (raw === undefined || raw === '') return 64; const value = Number(raw); return Number.isInteger(value) && value >= 0 ? value : 64; })()"

@@ -36,7 +36,7 @@ const cases: EditCase[] = [
   { name: 'unique match', content: 'one two', edit: edit('two', '2'), expected: { before: 'one two', after: 'one 2' }, stored: 'one 2' },
   {
     name: 'ambiguous match', content: 'a a a', edit: edit('a', 'b'), stored: 'a a a',
-    expected: { code: 'FS_AMBIGUOUS_EDIT', message: path => `old_string matched 3 times in "${path}"; provide a more specific old_string or set replace_all to true` },
+    expected: { code: 'FS_AMBIGUOUS_EDIT', message: path => `old_string matched 3 times in "${path}"; include unique surrounding lines, or set replace_all to true only if every match should change` },
   },
   { name: 'replace all', content: 'a a a', edit: edit('a', 'b', true), expected: { before: 'a a a', after: 'b b b' }, stored: 'b b b' },
   {
