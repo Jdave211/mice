@@ -2306,6 +2306,38 @@ describe('TuiApp', () => {
     }
   })
 
+  it('keeps long download progress within the terminal width instead of wrapping the spinner', async () => {
+    let releasePull: (() => void) | undefined
+    const longTag = 'chatrlabs-qwen-image-2.1-uncensored-omni-quantized:Q4_K_M'
+    const llm: ModelCatalog = {
+      listModels: async () => [{ provider: 'local', id: 'qwen3.5:4b', name: 'qwen3.5:4b' }],
+      resolveModelInfo: async (provider, model): Promise<LlmResolvedModelInfo> => ({
+        provider,
+        id: model,
+        name: model,
+        context: { contextWindow: 16384 },
+      }),
+      pullModel: async (_model, onProgress) => {
+        onProgress({ status: 'pulling layer', completed: 5_000_000_000, total: 20_000_000_000 })
+        await new Promise<void>((resolve) => { releasePull = resolve })
+      },
+    }
+    const h = await harness({ llm, tty: true, columns: 44 })
+    const plain = (): string => h.text().replace(/\x1b\[[0-9;?]*[A-Za-z]/gu, '')
+    h.input.type(`/models use ${longTag}`)
+    await vi.waitFor(() => { expect(releasePull).toBeDefined() })
+    await vi.waitFor(() => {
+      const frames = plain().split(/[\r\n]+/u).map(line => line.trimEnd()).filter(line => line.includes('Downloading'))
+      expect(frames.length).toBeGreaterThan(1)
+      expect(frames.every(line => line.length <= 44)).toBe(true)
+      expect(frames.at(-1)).toContain('25%')
+    })
+    releasePull?.()
+    await vi.waitFor(() => { expect(plain()).toContain(`using ${longTag} in this session`) })
+    h.input.type('/exit')
+    await h.run
+  })
+
   it('shows progress and cancels an in-flight model download with Ctrl-C', async () => {
     let aborted = false
     const llm: ModelCatalog = {

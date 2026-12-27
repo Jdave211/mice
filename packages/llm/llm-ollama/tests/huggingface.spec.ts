@@ -482,6 +482,20 @@ describe('Hugging Face planning and installation', () => {
     { type: 'file', path: 'm-Q4_K_S.gguf', size: 1 * GB },
   ]
 
+  it('lists each available quant once when duplicate files share a quantization tag', async () => {
+    const hardware = { ramGB: 16, freeDiskGB: 50 }
+    const plan = await planHuggingFaceModel('owner/repo', {
+      fetchImpl: fakeFetch([
+        { type: 'file', path: 'v1/m-Q4_K_M.gguf', size: 2 * GB },
+        { type: 'file', path: 'v2/m-Q4_K_M.gguf', size: 2 * GB },
+        { type: 'file', path: 'v1/m-Q8_0.gguf', size: 4 * GB },
+      ]),
+      hardware,
+    })
+    expect(plan.availableTags).toEqual(['Q4_K_M', 'Q8_0'])
+    expect(formatHuggingFacePlan(plan).join('\n')).toContain('available quants: Q4_K_M, Q8_0 (choose with :tag or --quant)')
+  })
+
   it('selects the preferred fitting quant, an explicit quant, or a direct file', async () => {
     const hardware = { ramGB: 16, freeDiskGB: 50 }
     const defaultPlan = await planHuggingFaceModel('owner/repo', { fetchImpl: fakeFetch(repoFiles), hardware })

@@ -266,6 +266,23 @@ function formatTransferBytes(bytes: number): string {
   return `${Math.max(0, Math.round(bytes / 1e3))} KB`
 }
 
+/**
+ * Shorten a single-line label from the middle so both its leading command and
+ * trailing value or progress remain visible within the character budget.
+ * @param text - single-line label text.
+ * @param limit - maximum output characters, including the ellipsis.
+ * @returns the original text when it fits, otherwise a middle-shortened form.
+ */
+function compactMiddleText(text: string, limit: number): string {
+  if (limit <= 0) return ''
+  if (text.length <= limit) return text
+  if (limit === 1) return '…'
+  const available = limit - 1
+  const head = Math.ceil(available / 2)
+  const tail = available - head
+  return `${text.slice(0, head)}…${text.slice(text.length - tail)}`
+}
+
 interface ToolActivity {
   readonly displayName: string
   readonly workingLabel: string
@@ -1230,7 +1247,14 @@ export class TuiApp {
     const glyph = frames[work.frame] ?? '✻'
     work.frame = (work.frame + 1) % frames.length
     const elapsed = Math.max(0, Math.floor((Date.now() - work.startedAt) / 1000))
-    const line = `  ${this.palette.cyan(glyph)} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('·')} ${this.palette.dim(work.label)} ${this.palette.dim(`· ${elapsed}s`)}`
+    const timing = ` · ${elapsed}s`
+    const columns = this.output.columns
+    // Keep the redraw within one terminal row: a wrapped line would make
+    // carriage-return redraws leave older frames stranded on screen.
+    const label = columns === undefined
+      ? work.label
+      : compactMiddleText(work.label, Math.max(1, columns - 11 - timing.length - 1))
+    const line = `  ${this.palette.cyan(glyph)} ${this.palette.bold(this.palette.cyan('mice'))} ${this.palette.dim('·')} ${this.palette.dim(label)}${this.palette.dim(timing)}`
     this.output.write(`\r\x1b[2K${line}`)
     this.atLineStart = false
     work.drawn = true
@@ -2222,7 +2246,8 @@ export class TuiApp {
       let choices: readonly HuggingFaceGgufFile[] = []
       if (requestedQuant === undefined) {
         const resolution = await resolveHuggingFaceModel(trimmed, { signal: controller.signal })
-        choices = [...resolution.files].sort((left, right) => left.sizeBytes - right.sizeBytes || left.tag.localeCompare(right.tag))
+        const ranked = [...resolution.files].sort((left, right) => left.sizeBytes - right.sizeBytes || left.tag.localeCompare(right.tag))
+        choices = ranked.filter((file, index) => ranked.findIndex(other => other.tag === file.tag) === index)
         if (choices.length > 1) {
           const picked = await this.pickHuggingFaceQuant(resolution, choices, hardware)
           if (picked === undefined) {
@@ -2285,12 +2310,27 @@ export class TuiApp {
 
   private downloadLabel(tag: string, progress: ModelPullProgress): string {
     const status = progress.status?.trim() ?? ''
+    let detail = ''
     if (progress.total !== undefined && progress.total > 0 && progress.completed !== undefined) {
       const percent = Math.min(100, Math.max(0, Math.floor((progress.completed / progress.total) * 100)))
-      return `Downloading ${tag} · ${percent}% (${formatTransferBytes(progress.completed)} / ${formatTransferBytes(progress.total)})`
+      detail = ` · ${percent}% (${formatTransferBytes(progress.completed)} / ${formatTransferBytes(progress.total)})`
+    } else if (status !== '') {
+      detail = ` · ${status}`
+    } else {
+      return `Downloading ${tag}…`
     }
-    if (status !== '') return `Downloading ${tag} · ${status}`
-    return `Downloading ${tag}…`
+    const columns = this.output.columns
+    if (columns === undefined) return `Downloading ${tag}${detail}`
+    const base = 'Downloading '
+    const labelLimit = Math.max(16, columns - 11 - 8 - 1)
+    if (base.length + detail.length + 8 > labelLimit) {
+      const percent = progress.total !== undefined && progress.total > 0 && progress.completed !== undefined
+        ? ` · ${Math.min(100, Math.max(0, Math.floor((progress.completed / progress.total) * 100)))}%`
+        : ''
+      detail = percent !== '' ? percent : compactText(detail, Math.max(6, Math.floor(labelLimit / 3)))
+    }
+    const tagLimit = Math.max(4, labelLimit - base.length - detail.length)
+    return `${base}${compactMiddleText(tag, tagLimit)}${detail}`
   }
 
   private async commandProfile(): Promise<void> {

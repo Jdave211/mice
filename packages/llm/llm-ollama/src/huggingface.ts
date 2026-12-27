@@ -432,6 +432,10 @@ function optionTag(file: { readonly quant?: string | undefined; readonly path: s
   return file.quant ?? basename(file.path)
 }
 
+function optionTags(files: readonly HuggingFaceGgufFile[]): string[] {
+  return [...new Set(files.map(optionTag))]
+}
+
 function splitShard(path: string): { readonly base: string; readonly index: number; readonly total: number } | undefined {
   const match = /^(.*)-(\d{5})-of-(\d{5})\.gguf$/iu.exec(path)
   if (match === null) return undefined
@@ -772,7 +776,7 @@ function chooseFile(
   quant: string | undefined,
   force: boolean,
 ): HuggingFaceGgufFile {
-  const availableTags = files.map(optionTag)
+  const availableTags = optionTags(files)
   if (ref.filePath !== undefined) {
     const wantedPath = ref.filePath.replace(/^\/+/u, '')
     const file = files.find(entry => entry.paths.includes(wantedPath))
@@ -858,7 +862,7 @@ export async function planHuggingFaceModel(
     companions: resolution.companions,
     reference,
     precheck,
-    availableTags: resolution.files.map(optionTag),
+    availableTags: optionTags(resolution.files),
   }
 }
 
